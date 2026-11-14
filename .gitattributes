@@ -1,5 +1,9 @@
 # Auto detect
-*                 text eol=lf
+*                 text=auto eol=lf
+
+# Minecraft and app binaries not covered below
+*.nbt             binary
+*.icns            binary
 
 # Source code
 *.bash            text eol=lf
