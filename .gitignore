@@ -1,2 +1,9 @@
 .claude
 old
+
+node_modules/
+dist/
+.cache/
+target/
+app/src-tauri/target/
+app/src-tauri/resources/*.zip

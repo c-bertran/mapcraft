@@ -1,0 +1,10 @@
+{
+	"mapcraft": {
+		"version": "1.0.9-beta",
+		"minecraft": [ "1.21", "1.21.1" ]
+	},
+	"pack": {
+		"pack_format": 41,
+		"description": "Official Mapcraft Datapack - version 1.21"
+	}
+}
