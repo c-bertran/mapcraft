@@ -10,9 +10,8 @@ execute if score @s MC_FillBlock matches 0 run tag @e[tag=Cursor,tag=Allowed_Mov
 execute if score @s MC_FillBlock matches 1 run tag @e[tag=Cursor,tag=Allowed_Movement,distance=0] add DrawAir
 execute if score @s MC_FillBlock matches 2 run tag @e[tag=Cursor,tag=Allowed_Movement,distance=0] add DrawBlock
 
-# Place Unique ID of player on Attributes[0].Base (armor)
-execute store result entity @e[tag=Cursor,tag=Allowed_Movement,distance=0,limit=1] attributes[0].base double 1 run scoreboard players get @s MC_PlayerID
-execute as @e[tag=Cursor,tag=Allowed_Movement,distance=0,limit=1] if data entity @s attributes[0].base store result score @s MC_CursorTemp run data get entity @s attributes[0].base
+# Copy player ID to the entity
+scoreboard players operation @e[tag=Cursor,tag=Allowed_Movement,distance=0,limit=1] MC_CursorTemp = @s MC_PlayerID
 
 function mapcraft:built_in/cursor/width_draw
 

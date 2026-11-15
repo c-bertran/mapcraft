@@ -1,6 +1,7 @@
-execute at @s run teleport @s -30000000 0 -30000000 0 0
-execute at @s run function mapcraft:built_in/instant_tp/x
-execute at @s run function mapcraft:built_in/instant_tp/y
-execute at @s run function mapcraft:built_in/instant_tp/z
-execute at @s run function mapcraft:built_in/instant_tp/rx
-execute at @s run function mapcraft:built_in/instant_tp/ry
+# @s: entity with MC_PlayerX/Y/Z (absolute blocks) and MC_PlayerRx (yaw) / MC_PlayerRy (pitch) in degrees.
+execute store result storage mapcraft:tmp tp.x int 1 run scoreboard players get @s MC_PlayerX
+execute store result storage mapcraft:tmp tp.y int 1 run scoreboard players get @s MC_PlayerY
+execute store result storage mapcraft:tmp tp.z int 1 run scoreboard players get @s MC_PlayerZ
+execute store result storage mapcraft:tmp tp.rx int 1 run scoreboard players get @s MC_PlayerRx
+execute store result storage mapcraft:tmp tp.ry int 1 run scoreboard players get @s MC_PlayerRy
+function mapcraft:built_in/instant_tp/tp with storage mapcraft:tmp tp

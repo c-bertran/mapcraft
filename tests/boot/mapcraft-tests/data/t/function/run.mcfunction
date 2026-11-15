@@ -20,4 +20,6 @@ function t:case/brush_diamond_3_block
 function t:case/brush_diamond_5_all
 function t:case/brush_diamond_5_air
 function t:case/brush_diamond_5_block
+function t:case/cursor_id
+function t:case/instant_tp
 forceload remove all
