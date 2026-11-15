@@ -6,7 +6,7 @@
 			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
 			class="q-ma-xs"
 		>
-			<interface-entity v-model="data.player" :is-player="true" />
+			<interface-entity v-model="data.player" />
 		</q-expansion-item>
 		<q-expansion-item
 			expand-separator

@@ -1,5 +1,5 @@
 <template>
-	<interface-entity v-model="data.player" :is-player="true" />
+	<interface-entity v-model="data.player" />
 </template>
 
 <script lang="ts">

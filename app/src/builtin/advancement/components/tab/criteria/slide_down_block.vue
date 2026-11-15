@@ -1,16 +1,20 @@
 <template>
-	<block-item v-model="data.block" :block="true" :item="false" />
+	<block-item v-model="data.blocks" :block="true" :item="false" />
+	<type-state v-model="data.state" />
 </template>
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import BlockItem from '../../select/blockItem.vue';
-import { slide_down_block } from '../../../interfaces/1.17_1.19';
+import TypeState from '../../type/state.vue';
+import type { state } from '../../../model';
+interface slide_down_block { blocks: string | null; state: state | null }
 
 export default defineComponent({
 	name: 'TabSlideDownBlock',
 	components: {
-		BlockItem
+		BlockItem,
+		TypeState
 	},
 	props: {
 		modelValue: {
@@ -21,7 +25,8 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<slide_down_block>({
-			block: props.modelValue.block ?? null
+			blocks: props.modelValue.blocks ?? null,
+			state: props.modelValue.state ?? null
 		} as slide_down_block);
 
 		onBeforeMount(() => {

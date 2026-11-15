@@ -1,6 +1,6 @@
 <template>
-	<q-input
-		v-model="data.recipe"
+	<q-select use-input use-chips multiple new-value-mode="add-unique"
+		v-model="data.recipes"
 		:label="$capitalize($t('builtin.advancement.type.recipe'))"
 	/>
 </template>
@@ -8,7 +8,7 @@
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 
-import { recipe_unlocked } from '../../../interfaces/1.17_1.19';
+interface recipe_unlocked { recipes: string | string[] | null }
 
 export default defineComponent({
 	name: 'TabRecipeUnlocked',
@@ -24,7 +24,7 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<recipe_unlocked>({
-			recipe: props.modelValue.recipe ?? null
+			recipes: props.modelValue.recipes == null ? [] : [props.modelValue.recipes].flat()
 		} as recipe_unlocked);
 
 		onBeforeMount(() => {

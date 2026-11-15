@@ -1,17 +1,20 @@
 <template>
+	<interface-biome v-model="data.start_position" />
 	<interface-distance v-model="data.distance" />
 </template>
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceDistance from '../../interface/distance.vue';
-import { nether_travel } from '../../../interfaces/1.17_1.19';
-import { distance } from '../../../model';
+import InterfaceBiome from '../../interface/biome.vue';
+interface nether_travel { start_position: biome | null; distance: distance }
+import { biome, distance } from '../../../model';
 
 export default defineComponent({
 	name: 'TabNetherTravel',
 	components: {
-		InterfaceDistance
+		InterfaceDistance,
+		InterfaceBiome
 	},
 	props: {
 		modelValue: {
@@ -22,6 +25,7 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<nether_travel>({
+			start_position: props.modelValue.start_position ?? null,
 			distance: props.modelValue.distance ?? {} as distance
 		} as nether_travel);
 

@@ -12,8 +12,8 @@
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceDistance from '../../interface/distance.vue';
 import NumberRange from '../../type/numberRange.vue';
-import { levitation } from '../../../interfaces/1.17_1.19';
-import { distance } from '../../../model';
+interface levitation { distance: distance; duration: number | numberRange | null }
+import { distance, numberRange } from '../../../model';
 
 export default defineComponent({
 	name: 'TabLevitation',
@@ -31,7 +31,7 @@ export default defineComponent({
 	setup (props, { emit }) {
 		const data = ref<levitation>({
 			distance: props.modelValue.distance ?? {} as distance,
-			duration: props.modelValue.duration ?? 0
+			duration: props.modelValue.duration ?? null
 		} as levitation);
 
 		onBeforeMount(() => {
