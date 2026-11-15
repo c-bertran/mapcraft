@@ -1,242 +1,143 @@
-# 1
-execute unless block ~ ~-5 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-5 ~ replace force
-# 2
-execute unless block ~ ~-4 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-4 ~-1 replace force
-execute unless block ~-1 ~-4 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-4 ~ replace force
-execute unless block ~ ~-4 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-4 ~ replace force
-execute unless block ~1 ~-4 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-4 ~ replace force
-execute unless block ~ ~-4 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-4 ~1 replace force
-# 3
-execute unless block ~ ~-3 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-3 ~-2 replace force
-execute unless block ~-1 ~-3 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-3 ~-1 replace force
-execute unless block ~ ~-3 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-3 ~-1 replace force
-execute unless block ~1 ~-3 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-3 ~-1 replace force
-execute unless block ~-2 ~-3 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~-3 ~ replace force
-execute unless block ~-1 ~-3 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-3 ~ replace force
-execute unless block ~ ~-3 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-3 ~ replace force
-execute unless block ~1 ~-3 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-3 ~ replace force
-execute unless block ~2 ~-3 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~-3 ~ replace force
-execute unless block ~-1 ~-3 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-3 ~1 replace force
-execute unless block ~ ~-3 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-3 ~1 replace force
-execute unless block ~1 ~-3 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-3 ~1 replace force
-execute unless block ~ ~-3 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-3 ~2 replace force
-# 4
-execute unless block ~ ~-2 ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-2 ~-3 replace force
-execute unless block ~-1 ~-2 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-2 ~-2 replace force
-execute unless block ~ ~-2 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-2 ~-2 replace force
-execute unless block ~1 ~-2 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-2 ~-2 replace force
-execute unless block ~-2 ~-2 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~-2 ~-1 replace force
-execute unless block ~-1 ~-2 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-2 ~-1 replace force
-execute unless block ~ ~-2 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-2 ~-1 replace force
-execute unless block ~1 ~-2 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-2 ~-1 replace force
-execute unless block ~2 ~-2 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~-2 ~-1 replace force
-execute unless block ~-3 ~-2 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~-2 ~ replace force
-execute unless block ~-2 ~-2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~-2 ~ replace force
-execute unless block ~-1 ~-2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-2 ~ replace force
-execute unless block ~ ~-2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-2 ~ replace force
-execute unless block ~1 ~-2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-2 ~ replace force
-execute unless block ~2 ~-2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~-2 ~ replace force
-execute unless block ~3 ~-2 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~-2 ~ replace force
-execute unless block ~-2 ~-2 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~-2 ~1 replace force
-execute unless block ~-1 ~-2 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-2 ~1 replace force
-execute unless block ~ ~-2 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-2 ~1 replace force
-execute unless block ~1 ~-2 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-2 ~1 replace force
-execute unless block ~2 ~-2 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~-2 ~1 replace force
-execute unless block ~-1 ~-2 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-2 ~2 replace force
-execute unless block ~ ~-2 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-2 ~2 replace force
-execute unless block ~1 ~-2 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-2 ~2 replace force
-execute unless block ~ ~-2 ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-2 ~3 replace force
-# 5
-execute unless block ~ ~-1 ~-4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-1 ~-4 replace force
-execute unless block ~-1 ~-1 ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-1 ~-3 replace force
-execute unless block ~ ~-1 ~-3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~-3 replace force
-execute unless block ~1 ~-1 ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-1 ~-3 replace force
-execute unless block ~-2 ~-1 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~-1 ~-2 replace force
-execute unless block ~-1 ~-1 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-1 ~-2 replace force
-execute unless block ~ ~-1 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~-2 replace force
-execute unless block ~1 ~-1 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-1 ~-2 replace force
-execute unless block ~2 ~-1 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~-1 ~-2 replace force
-execute unless block ~-3 ~-1 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~-1 ~-1 replace force
-execute unless block ~-2 ~-1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~-1 ~-1 replace force
-execute unless block ~-1 ~-1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-1 ~-1 replace force
-execute unless block ~ ~-1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~-1 replace force
-execute unless block ~1 ~-1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-1 ~-1 replace force
-execute unless block ~2 ~-1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~-1 ~-1 replace force
-execute unless block ~3 ~-1 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~-1 ~-1 replace force
-execute unless block ~-4 ~-1 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-4 ~-1 ~ replace force
-execute unless block ~-3 ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-3 ~-1 ~ replace force
-execute unless block ~-2 ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~-1 ~ replace force
-execute unless block ~-1 ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-1 ~ replace force
-execute unless block ~ ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~ replace force
-execute unless block ~1 ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-1 ~ replace force
-execute unless block ~2 ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~-1 ~ replace force
-execute unless block ~3 ~-1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~3 ~-1 ~ replace force
-execute unless block ~4 ~-1 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~4 ~-1 ~ replace force
-execute unless block ~-3 ~-1 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~-1 ~1 replace force
-execute unless block ~-2 ~-1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~-1 ~1 replace force
-execute unless block ~-1 ~-1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-1 ~1 replace force
-execute unless block ~ ~-1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~1 replace force
-execute unless block ~1 ~-1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-1 ~1 replace force
-execute unless block ~2 ~-1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~-1 ~1 replace force
-execute unless block ~3 ~-1 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~-1 ~1 replace force
-execute unless block ~-2 ~-1 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~-1 ~2 replace force
-execute unless block ~-1 ~-1 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~-1 ~2 replace force
-execute unless block ~ ~-1 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~2 replace force
-execute unless block ~1 ~-1 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~-1 ~2 replace force
-execute unless block ~2 ~-1 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~-1 ~2 replace force
-execute unless block ~-1 ~-1 ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~-1 ~3 replace force
-execute unless block ~ ~-1 ~3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~-1 ~3 replace force
-execute unless block ~1 ~-1 ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~-1 ~3 replace force
-execute unless block ~ ~-1 ~4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~-1 ~4 replace force
-# 6
-execute unless block ~ ~ ~-5 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~ ~-5 replace force
-execute unless block ~-1 ~ ~-4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~ ~-4 replace force
-execute unless block ~ ~ ~-4 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~-4 replace force
-execute unless block ~1 ~ ~-4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~ ~-4 replace force
-execute unless block ~-2 ~ ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~ ~-3 replace force
-execute unless block ~-1 ~ ~-3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~-3 replace force
-execute unless block ~ ~ ~-3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~-3 replace force
-execute unless block ~1 ~ ~-3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~-3 replace force
-execute unless block ~2 ~ ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~ ~-3 replace force
-execute unless block ~-3 ~ ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~ ~-2 replace force
-execute unless block ~-2 ~ ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~ ~-2 replace force
-execute unless block ~-1 ~ ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~-2 replace force
-execute unless block ~ ~ ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~-2 replace force
-execute unless block ~1 ~ ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~-2 replace force
-execute unless block ~2 ~ ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~ ~-2 replace force
-execute unless block ~3 ~ ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~ ~-2 replace force
-execute unless block ~-4 ~ ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-4 ~ ~-1 replace force
-execute unless block ~-3 ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-3 ~ ~-1 replace force
-execute unless block ~-2 ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~ ~-1 replace force
-execute unless block ~-1 ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~-1 replace force
-execute unless block ~ ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~-1 replace force
-execute unless block ~1 ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~-1 replace force
-execute unless block ~2 ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~ ~-1 replace force
-execute unless block ~3 ~ ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~3 ~ ~-1 replace force
-execute unless block ~4 ~ ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~4 ~ ~-1 replace force
-execute unless block ~-5 ~ ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-5 ~ ~ replace force
-execute unless block ~-4 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-4 ~ ~ replace force
-execute unless block ~-3 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-3 ~ ~ replace force
-execute unless block ~-2 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~ ~ replace force
-execute unless block ~-1 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~ replace force
-execute unless block ~ ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~ replace force
-execute unless block ~1 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~ replace force
-execute unless block ~2 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~ ~ replace force
-execute unless block ~3 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~3 ~ ~ replace force
-execute unless block ~4 ~ ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~4 ~ ~ replace force
-execute unless block ~5 ~ ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~5 ~ ~ replace force
-execute unless block ~-4 ~ ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-4 ~ ~1 replace force
-execute unless block ~-3 ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-3 ~ ~1 replace force
-execute unless block ~-2 ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~ ~1 replace force
-execute unless block ~-1 ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~1 replace force
-execute unless block ~ ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~1 replace force
-execute unless block ~1 ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~1 replace force
-execute unless block ~2 ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~ ~1 replace force
-execute unless block ~3 ~ ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~3 ~ ~1 replace force
-execute unless block ~4 ~ ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~4 ~ ~1 replace force
-execute unless block ~-3 ~ ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~ ~2 replace force
-execute unless block ~-2 ~ ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~ ~2 replace force
-execute unless block ~-1 ~ ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~2 replace force
-execute unless block ~ ~ ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~2 replace force
-execute unless block ~1 ~ ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~2 replace force
-execute unless block ~2 ~ ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~ ~2 replace force
-execute unless block ~3 ~ ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~ ~2 replace force
-execute unless block ~-2 ~ ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~ ~3 replace force
-execute unless block ~-1 ~ ~3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~ ~3 replace force
-execute unless block ~ ~ ~3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~3 replace force
-execute unless block ~1 ~ ~3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~ ~3 replace force
-execute unless block ~2 ~ ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~ ~3 replace force
-execute unless block ~-1 ~ ~4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~ ~4 replace force
-execute unless block ~ ~ ~4 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~ ~4 replace force
-execute unless block ~1 ~ ~4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~ ~4 replace force
-execute unless block ~ ~ ~5 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~ ~5 replace force
-# 7
-execute unless block ~ ~1 ~-4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~1 ~-4 replace force
-execute unless block ~-1 ~1 ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~1 ~-3 replace force
-execute unless block ~ ~1 ~-3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~-3 replace force
-execute unless block ~1 ~1 ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~1 ~-3 replace force
-execute unless block ~-2 ~1 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~1 ~-2 replace force
-execute unless block ~-1 ~1 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~1 ~-2 replace force
-execute unless block ~ ~1 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~-2 replace force
-execute unless block ~1 ~1 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~1 ~-2 replace force
-execute unless block ~2 ~1 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~1 ~-2 replace force
-execute unless block ~-3 ~1 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~1 ~-1 replace force
-execute unless block ~-2 ~1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~1 ~-1 replace force
-execute unless block ~-1 ~1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~1 ~-1 replace force
-execute unless block ~ ~1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~-1 replace force
-execute unless block ~1 ~1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~1 ~-1 replace force
-execute unless block ~2 ~1 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~1 ~-1 replace force
-execute unless block ~3 ~1 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~1 ~-1 replace force
-execute unless block ~-4 ~1 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-4 ~1 ~ replace force
-execute unless block ~-3 ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-3 ~1 ~ replace force
-execute unless block ~-2 ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~1 ~ replace force
-execute unless block ~-1 ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~1 ~ replace force
-execute unless block ~ ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~ replace force
-execute unless block ~1 ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~1 ~ replace force
-execute unless block ~2 ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~1 ~ replace force
-execute unless block ~3 ~1 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~3 ~1 ~ replace force
-execute unless block ~4 ~1 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~4 ~1 ~ replace force
-execute unless block ~-3 ~1 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~1 ~1 replace force
-execute unless block ~-2 ~1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~1 ~1 replace force
-execute unless block ~-1 ~1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~1 ~1 replace force
-execute unless block ~ ~1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~1 replace force
-execute unless block ~1 ~1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~1 ~1 replace force
-execute unless block ~2 ~1 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~1 ~1 replace force
-execute unless block ~3 ~1 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~1 ~1 replace force
-execute unless block ~-2 ~1 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~1 ~2 replace force
-execute unless block ~-1 ~1 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~1 ~2 replace force
-execute unless block ~ ~1 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~2 replace force
-execute unless block ~1 ~1 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~1 ~2 replace force
-execute unless block ~2 ~1 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~1 ~2 replace force
-execute unless block ~-1 ~1 ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~1 ~3 replace force
-execute unless block ~ ~1 ~3 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~1 ~3 replace force
-execute unless block ~1 ~1 ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~1 ~3 replace force
-execute unless block ~ ~1 ~4 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~1 ~4 replace force
-# 8
-execute unless block ~ ~2 ~-3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~2 ~-3 replace force
-execute unless block ~-1 ~2 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~2 ~-2 replace force
-execute unless block ~ ~2 ~-2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~2 ~-2 replace force
-execute unless block ~1 ~2 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~2 ~-2 replace force
-execute unless block ~-2 ~2 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~2 ~-1 replace force
-execute unless block ~-1 ~2 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~2 ~-1 replace force
-execute unless block ~ ~2 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~2 ~-1 replace force
-execute unless block ~1 ~2 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~2 ~-1 replace force
-execute unless block ~2 ~2 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~2 ~-1 replace force
-execute unless block ~-3 ~2 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-3 ~2 ~ replace force
-execute unless block ~-2 ~2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-2 ~2 ~ replace force
-execute unless block ~-1 ~2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~2 ~ replace force
-execute unless block ~ ~2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~2 ~ replace force
-execute unless block ~1 ~2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~2 ~ replace force
-execute unless block ~2 ~2 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~2 ~2 ~ replace force
-execute unless block ~3 ~2 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~3 ~2 ~ replace force
-execute unless block ~-2 ~2 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~2 ~1 replace force
-execute unless block ~-1 ~2 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~2 ~1 replace force
-execute unless block ~ ~2 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~2 ~1 replace force
-execute unless block ~1 ~2 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~2 ~1 replace force
-execute unless block ~2 ~2 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~2 ~1 replace force
-execute unless block ~-1 ~2 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~2 ~2 replace force
-execute unless block ~ ~2 ~2 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~2 ~2 replace force
-execute unless block ~1 ~2 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~2 ~2 replace force
-execute unless block ~ ~2 ~3 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~2 ~3 replace force
-# 9
-execute unless block ~ ~3 ~-2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~3 ~-2 replace force
-execute unless block ~-1 ~3 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~3 ~-1 replace force
-execute unless block ~ ~3 ~-1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~3 ~-1 replace force
-execute unless block ~1 ~3 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~3 ~-1 replace force
-execute unless block ~-2 ~3 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-2 ~3 ~ replace force
-execute unless block ~-1 ~3 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~-1 ~3 ~ replace force
-execute unless block ~ ~3 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~3 ~ replace force
-execute unless block ~1 ~3 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~1 ~3 ~ replace force
-execute unless block ~2 ~3 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~2 ~3 ~ replace force
-execute unless block ~-1 ~3 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~3 ~1 replace force
-execute unless block ~ ~3 ~1 #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~3 ~1 replace force
-execute unless block ~1 ~3 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~3 ~1 replace force
-execute unless block ~ ~3 ~2 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~3 ~2 replace force
-# 10
-execute unless block ~ ~4 ~-1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~4 ~-1 replace force
-execute unless block ~-1 ~4 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~-1 ~4 ~ replace force
-execute unless block ~ ~4 ~ #mapcraft:air run clone ~ -63 ~ ~ -63 ~ ~ ~4 ~ replace force
-execute unless block ~1 ~4 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~1 ~4 ~ replace force
-execute unless block ~ ~4 ~1 #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~4 ~1 replace force
-# 11
-execute unless block ~ ~5 ~ #mapcraft:air run clone ~ -64 ~ ~ -64 ~ ~ ~5 ~ replace force
+$fill ~ ~-5 ~ ~ ~-5 ~ $(s8) replace #mapcraft:not_air
+$fill ~ ~-4 ~-1 ~ ~-4 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-4 ~ ~-1 ~-4 ~ $(s8) replace #mapcraft:not_air
+$fill ~ ~-4 ~ ~ ~-4 ~ $(s7) replace #mapcraft:not_air
+$fill ~1 ~-4 ~ ~1 ~-4 ~ $(s8) replace #mapcraft:not_air
+$fill ~ ~-4 ~1 ~ ~-4 ~1 $(s8) replace #mapcraft:not_air
+$fill ~ ~-3 ~-2 ~ ~-3 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-3 ~-1 ~-1 ~-3 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~ ~-3 ~-1 ~ ~-3 ~-1 $(s7) replace #mapcraft:not_air
+$fill ~1 ~-3 ~-1 ~1 ~-3 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-3 ~ ~-2 ~-3 ~ $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-3 ~ ~1 ~-3 ~ $(s7) replace #mapcraft:not_air
+$fill ~2 ~-3 ~ ~2 ~-3 ~ $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-3 ~1 ~-1 ~-3 ~1 $(s8) replace #mapcraft:not_air
+$fill ~ ~-3 ~1 ~ ~-3 ~1 $(s7) replace #mapcraft:not_air
+$fill ~1 ~-3 ~1 ~1 ~-3 ~1 $(s8) replace #mapcraft:not_air
+$fill ~ ~-3 ~2 ~ ~-3 ~2 $(s8) replace #mapcraft:not_air
+$fill ~ ~-2 ~-3 ~ ~-2 ~-3 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-2 ~-2 ~-1 ~-2 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~ ~-2 ~-2 ~ ~-2 ~-2 $(s7) replace #mapcraft:not_air
+$fill ~1 ~-2 ~-2 ~1 ~-2 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-2 ~-1 ~-2 ~-2 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-2 ~-1 ~1 ~-2 ~-1 $(s7) replace #mapcraft:not_air
+$fill ~2 ~-2 ~-1 ~2 ~-2 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~-2 ~ ~-3 ~-2 ~ $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-2 ~ ~2 ~-2 ~ $(s7) replace #mapcraft:not_air
+$fill ~3 ~-2 ~ ~3 ~-2 ~ $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-2 ~1 ~-2 ~-2 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-2 ~1 ~1 ~-2 ~1 $(s7) replace #mapcraft:not_air
+$fill ~2 ~-2 ~1 ~2 ~-2 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-2 ~2 ~-1 ~-2 ~2 $(s8) replace #mapcraft:not_air
+$fill ~ ~-2 ~2 ~ ~-2 ~2 $(s7) replace #mapcraft:not_air
+$fill ~1 ~-2 ~2 ~1 ~-2 ~2 $(s8) replace #mapcraft:not_air
+$fill ~ ~-2 ~3 ~ ~-2 ~3 $(s8) replace #mapcraft:not_air
+$fill ~ ~-1 ~-4 ~ ~-1 ~-4 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-1 ~-3 ~-1 ~-1 ~-3 $(s8) replace #mapcraft:not_air
+$fill ~ ~-1 ~-3 ~ ~-1 ~-3 $(s7) replace #mapcraft:not_air
+$fill ~1 ~-1 ~-3 ~1 ~-1 ~-3 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-1 ~-2 ~-2 ~-1 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-1 ~-2 ~1 ~-1 ~-2 $(s7) replace #mapcraft:not_air
+$fill ~2 ~-1 ~-2 ~2 ~-1 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~-1 ~-1 ~-3 ~-1 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-1 ~-1 ~2 ~-1 ~-1 $(s7) replace #mapcraft:not_air
+$fill ~3 ~-1 ~-1 ~3 ~-1 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-4 ~-1 ~ ~-4 ~-1 ~ $(s8) replace #mapcraft:not_air
+$fill ~-3 ~-1 ~ ~3 ~-1 ~ $(s7) replace #mapcraft:not_air
+$fill ~4 ~-1 ~ ~4 ~-1 ~ $(s8) replace #mapcraft:not_air
+$fill ~-3 ~-1 ~1 ~-3 ~-1 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-1 ~1 ~2 ~-1 ~1 $(s7) replace #mapcraft:not_air
+$fill ~3 ~-1 ~1 ~3 ~-1 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~-1 ~2 ~-2 ~-1 ~2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-1 ~2 ~1 ~-1 ~2 $(s7) replace #mapcraft:not_air
+$fill ~2 ~-1 ~2 ~2 ~-1 ~2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~-1 ~3 ~-1 ~-1 ~3 $(s8) replace #mapcraft:not_air
+$fill ~ ~-1 ~3 ~ ~-1 ~3 $(s7) replace #mapcraft:not_air
+$fill ~1 ~-1 ~3 ~1 ~-1 ~3 $(s8) replace #mapcraft:not_air
+$fill ~ ~-1 ~4 ~ ~-1 ~4 $(s8) replace #mapcraft:not_air
+$fill ~ ~ ~-5 ~ ~ ~-5 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~ ~-4 ~-1 ~ ~-4 $(s8) replace #mapcraft:not_air
+$fill ~ ~ ~-4 ~ ~ ~-4 $(s7) replace #mapcraft:not_air
+$fill ~1 ~ ~-4 ~1 ~ ~-4 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~ ~-3 ~-2 ~ ~-3 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~ ~-3 ~1 ~ ~-3 $(s7) replace #mapcraft:not_air
+$fill ~2 ~ ~-3 ~2 ~ ~-3 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~ ~-2 ~-3 ~ ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~ ~-2 ~2 ~ ~-2 $(s7) replace #mapcraft:not_air
+$fill ~3 ~ ~-2 ~3 ~ ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-4 ~ ~-1 ~-4 ~ ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~ ~-1 ~3 ~ ~-1 $(s7) replace #mapcraft:not_air
+$fill ~4 ~ ~-1 ~4 ~ ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-5 ~ ~ ~-5 ~ ~ $(s8) replace #mapcraft:not_air
+$fill ~-4 ~ ~ ~4 ~ ~ $(s7) replace #mapcraft:not_air
+$fill ~5 ~ ~ ~5 ~ ~ $(s8) replace #mapcraft:not_air
+$fill ~-4 ~ ~1 ~-4 ~ ~1 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~ ~1 ~3 ~ ~1 $(s7) replace #mapcraft:not_air
+$fill ~4 ~ ~1 ~4 ~ ~1 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~ ~2 ~-3 ~ ~2 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~ ~2 ~2 ~ ~2 $(s7) replace #mapcraft:not_air
+$fill ~3 ~ ~2 ~3 ~ ~2 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~ ~3 ~-2 ~ ~3 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~ ~3 ~1 ~ ~3 $(s7) replace #mapcraft:not_air
+$fill ~2 ~ ~3 ~2 ~ ~3 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~ ~4 ~-1 ~ ~4 $(s8) replace #mapcraft:not_air
+$fill ~ ~ ~4 ~ ~ ~4 $(s7) replace #mapcraft:not_air
+$fill ~1 ~ ~4 ~1 ~ ~4 $(s8) replace #mapcraft:not_air
+$fill ~ ~ ~5 ~ ~ ~5 $(s8) replace #mapcraft:not_air
+$fill ~ ~1 ~-4 ~ ~1 ~-4 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~1 ~-3 ~-1 ~1 ~-3 $(s8) replace #mapcraft:not_air
+$fill ~ ~1 ~-3 ~ ~1 ~-3 $(s7) replace #mapcraft:not_air
+$fill ~1 ~1 ~-3 ~1 ~1 ~-3 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~1 ~-2 ~-2 ~1 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~1 ~-2 ~1 ~1 ~-2 $(s7) replace #mapcraft:not_air
+$fill ~2 ~1 ~-2 ~2 ~1 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~1 ~-1 ~-3 ~1 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~1 ~-1 ~2 ~1 ~-1 $(s7) replace #mapcraft:not_air
+$fill ~3 ~1 ~-1 ~3 ~1 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-4 ~1 ~ ~-4 ~1 ~ $(s8) replace #mapcraft:not_air
+$fill ~-3 ~1 ~ ~3 ~1 ~ $(s7) replace #mapcraft:not_air
+$fill ~4 ~1 ~ ~4 ~1 ~ $(s8) replace #mapcraft:not_air
+$fill ~-3 ~1 ~1 ~-3 ~1 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~1 ~1 ~2 ~1 ~1 $(s7) replace #mapcraft:not_air
+$fill ~3 ~1 ~1 ~3 ~1 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~1 ~2 ~-2 ~1 ~2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~1 ~2 ~1 ~1 ~2 $(s7) replace #mapcraft:not_air
+$fill ~2 ~1 ~2 ~2 ~1 ~2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~1 ~3 ~-1 ~1 ~3 $(s8) replace #mapcraft:not_air
+$fill ~ ~1 ~3 ~ ~1 ~3 $(s7) replace #mapcraft:not_air
+$fill ~1 ~1 ~3 ~1 ~1 ~3 $(s8) replace #mapcraft:not_air
+$fill ~ ~1 ~4 ~ ~1 ~4 $(s8) replace #mapcraft:not_air
+$fill ~ ~2 ~-3 ~ ~2 ~-3 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~2 ~-2 ~-1 ~2 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~ ~2 ~-2 ~ ~2 ~-2 $(s7) replace #mapcraft:not_air
+$fill ~1 ~2 ~-2 ~1 ~2 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~2 ~-1 ~-2 ~2 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~2 ~-1 ~1 ~2 ~-1 $(s7) replace #mapcraft:not_air
+$fill ~2 ~2 ~-1 ~2 ~2 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-3 ~2 ~ ~-3 ~2 ~ $(s8) replace #mapcraft:not_air
+$fill ~-2 ~2 ~ ~2 ~2 ~ $(s7) replace #mapcraft:not_air
+$fill ~3 ~2 ~ ~3 ~2 ~ $(s8) replace #mapcraft:not_air
+$fill ~-2 ~2 ~1 ~-2 ~2 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~2 ~1 ~1 ~2 ~1 $(s7) replace #mapcraft:not_air
+$fill ~2 ~2 ~1 ~2 ~2 ~1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~2 ~2 ~-1 ~2 ~2 $(s8) replace #mapcraft:not_air
+$fill ~ ~2 ~2 ~ ~2 ~2 $(s7) replace #mapcraft:not_air
+$fill ~1 ~2 ~2 ~1 ~2 ~2 $(s8) replace #mapcraft:not_air
+$fill ~ ~2 ~3 ~ ~2 ~3 $(s8) replace #mapcraft:not_air
+$fill ~ ~3 ~-2 ~ ~3 ~-2 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~3 ~-1 ~-1 ~3 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~ ~3 ~-1 ~ ~3 ~-1 $(s7) replace #mapcraft:not_air
+$fill ~1 ~3 ~-1 ~1 ~3 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-2 ~3 ~ ~-2 ~3 ~ $(s8) replace #mapcraft:not_air
+$fill ~-1 ~3 ~ ~1 ~3 ~ $(s7) replace #mapcraft:not_air
+$fill ~2 ~3 ~ ~2 ~3 ~ $(s8) replace #mapcraft:not_air
+$fill ~-1 ~3 ~1 ~-1 ~3 ~1 $(s8) replace #mapcraft:not_air
+$fill ~ ~3 ~1 ~ ~3 ~1 $(s7) replace #mapcraft:not_air
+$fill ~1 ~3 ~1 ~1 ~3 ~1 $(s8) replace #mapcraft:not_air
+$fill ~ ~3 ~2 ~ ~3 ~2 $(s8) replace #mapcraft:not_air
+$fill ~ ~4 ~-1 ~ ~4 ~-1 $(s8) replace #mapcraft:not_air
+$fill ~-1 ~4 ~ ~-1 ~4 ~ $(s8) replace #mapcraft:not_air
+$fill ~ ~4 ~ ~ ~4 ~ $(s7) replace #mapcraft:not_air
+$fill ~1 ~4 ~ ~1 ~4 ~ $(s8) replace #mapcraft:not_air
+$fill ~ ~4 ~1 ~ ~4 ~1 $(s8) replace #mapcraft:not_air
+$fill ~ ~5 ~ ~ ~5 ~ $(s8) replace #mapcraft:not_air
