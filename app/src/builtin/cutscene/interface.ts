@@ -1,4 +1,4 @@
-export type end = 'origin' | 'last' | 'custom';
+export type end = 'origin' | 'last';
 
 export type transition = 'ease' | 'ease-in' | 'ease-in-out' | 'ease-out' | 'linear';
 
@@ -20,7 +20,7 @@ export interface cutsceneInterface {
 	tag: string;
 	duration: number;
 	description: string;
-	position: string;
+	position: number;
 }
 
 export interface bezier {
@@ -32,7 +32,6 @@ export interface cutscene {
 	cutscene: cutsceneInterface,
 	points: cutscenePointInterface[],
 	option: {
-		end: end,
-		point: cutscenePointInterface
+		end: end
 	}
 }

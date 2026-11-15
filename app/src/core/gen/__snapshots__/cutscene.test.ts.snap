@@ -1,0 +1,145 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`cutscene generator > matches snapshot 1`] = `
+{
+  "data/mapcraft-data/function/cutscene/1/camera_entity.mcfunction": "# Point 0
+execute if score @s MC_Cutscene matches ..20 run tp @s ~0.5 ~0 ~0 ~0 ~0
+# Point 1
+execute if score @s MC_Cutscene matches 21 run tp @s ~0.096595 ~0 ~0.048297 ~0 ~0
+execute if score @s MC_Cutscene matches 22 run tp @s ~0.297854 ~0 ~0.148927 ~0 ~0
+execute if score @s MC_Cutscene matches 23 run tp @s ~0.509757 ~0 ~0.254879 ~0 ~0
+execute if score @s MC_Cutscene matches 24 run tp @s ~0.728991 ~0 ~0.364495 ~0 ~0
+execute if score @s MC_Cutscene matches 25 run tp @s ~0.950041 ~0 ~0.475021 ~0 ~0
+execute if score @s MC_Cutscene matches 26 run tp @s ~1.16468 ~0 ~0.58234 ~0 ~0
+execute if score @s MC_Cutscene matches 27 run tp @s ~1.361794 ~0 ~0.680897 ~0 ~0
+execute if score @s MC_Cutscene matches 28 run tp @s ~1.527965 ~0 ~0.763983 ~0 ~0
+execute if score @s MC_Cutscene matches 29 run tp @s ~1.649117 ~0 ~0.824558 ~0 ~0
+execute if score @s MC_Cutscene matches 30 run tp @s ~1.713206 ~0 ~0.856603 ~0 ~0
+execute if score @s MC_Cutscene matches 31 run tp @s ~1.713206 ~0 ~0.856603 ~0 ~0
+execute if score @s MC_Cutscene matches 32 run tp @s ~1.649117 ~0 ~0.824558 ~0 ~0
+execute if score @s MC_Cutscene matches 33 run tp @s ~1.527965 ~0 ~0.763983 ~0 ~0
+execute if score @s MC_Cutscene matches 34 run tp @s ~1.361794 ~0 ~0.680897 ~0 ~0
+execute if score @s MC_Cutscene matches 35 run tp @s ~1.16468 ~0 ~0.58234 ~0 ~0
+execute if score @s MC_Cutscene matches 36 run tp @s ~0.950041 ~0 ~0.475021 ~0 ~0
+execute if score @s MC_Cutscene matches 37 run tp @s ~0.728991 ~0 ~0.364495 ~0 ~0
+execute if score @s MC_Cutscene matches 38 run tp @s ~0.509757 ~0 ~0.254879 ~0 ~0
+execute if score @s MC_Cutscene matches 39 run tp @s ~0.297854 ~0 ~0.148927 ~0 ~0
+execute if score @s MC_Cutscene matches 40 run tp @s ~0.096595 ~0 ~0.048297 ~0 ~0
+",
+  "data/mapcraft-data/function/cutscene/1/camera_player.mcfunction": "# Point 0
+execute if score @s MC_Cutscene matches ..20 run tp @e[tag=Camera,sort=nearest] ~0.5 ~0 ~0 ~0 ~0
+# Point 1
+execute if score @s MC_Cutscene matches 21 run tp @e[tag=Camera,sort=nearest] ~0.096595 ~0 ~0.048297 ~0 ~0
+execute if score @s MC_Cutscene matches 22 run tp @e[tag=Camera,sort=nearest] ~0.297854 ~0 ~0.148927 ~0 ~0
+execute if score @s MC_Cutscene matches 23 run tp @e[tag=Camera,sort=nearest] ~0.509757 ~0 ~0.254879 ~0 ~0
+execute if score @s MC_Cutscene matches 24 run tp @e[tag=Camera,sort=nearest] ~0.728991 ~0 ~0.364495 ~0 ~0
+execute if score @s MC_Cutscene matches 25 run tp @e[tag=Camera,sort=nearest] ~0.950041 ~0 ~0.475021 ~0 ~0
+execute if score @s MC_Cutscene matches 26 run tp @e[tag=Camera,sort=nearest] ~1.16468 ~0 ~0.58234 ~0 ~0
+execute if score @s MC_Cutscene matches 27 run tp @e[tag=Camera,sort=nearest] ~1.361794 ~0 ~0.680897 ~0 ~0
+execute if score @s MC_Cutscene matches 28 run tp @e[tag=Camera,sort=nearest] ~1.527965 ~0 ~0.763983 ~0 ~0
+execute if score @s MC_Cutscene matches 29 run tp @e[tag=Camera,sort=nearest] ~1.649117 ~0 ~0.824558 ~0 ~0
+execute if score @s MC_Cutscene matches 30 run tp @e[tag=Camera,sort=nearest] ~1.713206 ~0 ~0.856603 ~0 ~0
+execute if score @s MC_Cutscene matches 31 run tp @e[tag=Camera,sort=nearest] ~1.713206 ~0 ~0.856603 ~0 ~0
+execute if score @s MC_Cutscene matches 32 run tp @e[tag=Camera,sort=nearest] ~1.649117 ~0 ~0.824558 ~0 ~0
+execute if score @s MC_Cutscene matches 33 run tp @e[tag=Camera,sort=nearest] ~1.527965 ~0 ~0.763983 ~0 ~0
+execute if score @s MC_Cutscene matches 34 run tp @e[tag=Camera,sort=nearest] ~1.361794 ~0 ~0.680897 ~0 ~0
+execute if score @s MC_Cutscene matches 35 run tp @e[tag=Camera,sort=nearest] ~1.16468 ~0 ~0.58234 ~0 ~0
+execute if score @s MC_Cutscene matches 36 run tp @e[tag=Camera,sort=nearest] ~0.950041 ~0 ~0.475021 ~0 ~0
+execute if score @s MC_Cutscene matches 37 run tp @e[tag=Camera,sort=nearest] ~0.728991 ~0 ~0.364495 ~0 ~0
+execute if score @s MC_Cutscene matches 38 run tp @e[tag=Camera,sort=nearest] ~0.509757 ~0 ~0.254879 ~0 ~0
+execute if score @s MC_Cutscene matches 39 run tp @e[tag=Camera,sort=nearest] ~0.297854 ~0 ~0.148927 ~0 ~0
+execute if score @s MC_Cutscene matches 40 run tp @e[tag=Camera,sort=nearest] ~0.096595 ~0 ~0.048297 ~0 ~0
+",
+  "data/mapcraft-data/function/cutscene/1/during.mcfunction": "# Cutscene_1 during
+",
+  "data/mapcraft-data/function/cutscene/1/end.mcfunction": "# Cutscene_1 end
+",
+  "data/mapcraft-data/function/cutscene/1/entity.mcfunction": "# Core
+# Save data
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveX run data get entity @s Pos[0]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveY run data get entity @s Pos[1]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveZ run data get entity @s Pos[2]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveRx run data get entity @s Rotation[0]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveRy run data get entity @s Rotation[1]
+execute if score @s MC_Cutscene matches 0 run tp @s[tag=Cutscene_1,tag=Cutscene,tag=!Debug] 0 64 0 0 0
+execute if score @s MC_Cutscene matches 0 unless entity @e[sort=nearest,tag=Cutscene,tag=Camera] run function mapcraft:built_in/cutscene/summon_camera
+execute if score @s MC_Cutscene matches 0 run tag @e[tag=Cutscene,tag=Camera,sort=nearest,limit=1] add Cutscene_1
+execute if score @s MC_Cutscene matches 0 run tp @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] 0 64 0 0 0
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=Debug] run data merge entity @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,tag=DebugCutscene,sort=nearest,limit=1] {CustomNameVisible:1b,CustomName:"Say \\"hi\\""}
+# Init
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] run function mapcraft-data:cutscene/1/start
+execute if entity @s[tag=Debug] positioned as @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,tag=DebugCutscene,sort=nearest,limit=1] run particle minecraft:happy_villager ~ ~0.6 ~ 0 0 0 0 0 force
+execute if score @s MC_Cutscene matches 0.. if entity @s[tag=Cutscene_1,tag=!Debug] run kill @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,tag=DebugCutscene,sort=nearest,limit=1]
+# Cutscene
+execute if score @s MC_Cutscene matches 1..40 run function mapcraft-data:cutscene/1/camera_entity
+execute if score @s MC_Cutscene matches 1..40 if entity @s[tag=!Debug] run function mapcraft-data:cutscene/1/during
+scoreboard players add @s MC_Cutscene 1
+# End
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=Cutscene_1,tag=!Debug] run tag @s remove Cutscene_1
+execute if score @s MC_Cutscene matches 40.. run kill @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1]
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerX = @s MC_CutsceneSaveX
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerY = @s MC_CutsceneSaveY
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerZ = @s MC_CutsceneSaveZ
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerRx = @s MC_CutsceneSaveRx
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerRy = @s MC_CutsceneSaveRy
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run function mapcraft:built_in/instant_tp/main
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run function mapcraft-data:cutscene/1/end
+execute if score @s MC_Cutscene matches 40.. run scoreboard players set @s MC_Cutscene 0
+",
+  "data/mapcraft-data/function/cutscene/1/main.mcfunction": "execute if entity @s[type=minecraft:player] positioned 0 64 0 rotated 0 0 run function mapcraft-data:cutscene/1/player
+execute unless entity @s[type=minecraft:player] run function mapcraft-data:cutscene/1/entity
+",
+  "data/mapcraft-data/function/cutscene/1/player.mcfunction": "# Core
+# Save data
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveX run data get entity @s Pos[0]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveY run data get entity @s Pos[1]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveZ run data get entity @s Pos[2]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveRx run data get entity @s Rotation[0]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] positioned as @s store result score @s MC_CutsceneSaveRy run data get entity @s Rotation[1]
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug,gamemode=survival] run tag @s add CutsceneGm_survival
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug,gamemode=creative] run tag @s add CutsceneGm_creative
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug,gamemode=adventure] run tag @s add CutsceneGm_adventure
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug,gamemode=spectator] run tag @s add CutsceneGm_spectator
+execute if score @s MC_Cutscene matches 0 run tp @s[tag=Cutscene_1,tag=Cutscene,tag=!Debug] ~ ~ ~ ~ ~
+execute if score @s MC_Cutscene matches 0 unless entity @e[sort=nearest,tag=Cutscene,tag=Camera] run function mapcraft:built_in/cutscene/summon_camera
+execute if score @s MC_Cutscene matches 0 run tag @e[tag=Cutscene,tag=Camera,sort=nearest,limit=1] add Cutscene_1
+execute if score @s MC_Cutscene matches 0 run tp @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] ~ ~ ~ ~ ~
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=Debug] run data merge entity @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,tag=DebugCutscene,sort=nearest,limit=1] {CustomNameVisible:1b,CustomName:"Say \\"hi\\""}
+# Init
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] run gamemode spectator @s
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] run spectate @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] @s
+execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] run function mapcraft-data:cutscene/1/start
+execute if entity @s[tag=Debug] positioned as @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,tag=DebugCutscene,sort=nearest,limit=1] run particle minecraft:happy_villager ~ ~0.6 ~ 0 0 0 0 0 force
+execute if score @s MC_Cutscene matches 0.. if entity @s[tag=Cutscene_1,tag=!Debug] run kill @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,tag=DebugCutscene,sort=nearest,limit=1]
+# Cutscene
+execute if entity @s[tag=Cutscene_1,tag=!Debug] if score @s MC_Cutscene matches ..40 if entity @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1,distance=1..] run spectate @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] @s
+scoreboard players add @s MC_Cutscene 1
+execute if score @s MC_Cutscene matches 1..40 if entity @s[tag=!Debug] run function mapcraft-data:cutscene/1/during
+execute if score @s MC_Cutscene matches 1..40 at @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] run function mapcraft-data:cutscene/1/camera_player
+# End
+execute if score @s[tag=Cutscene_1,tag=!Debug] MC_Cutscene matches ..40 if entity @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1,distance=1..] run spectate @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] @s
+execute if score @s MC_Cutscene matches 40.. run kill @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1]
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerX = @s MC_CutsceneSaveX
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerY = @s MC_CutsceneSaveY
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerZ = @s MC_CutsceneSaveZ
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerRx = @s MC_CutsceneSaveRx
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run scoreboard players operation @s MC_PlayerRy = @s MC_CutsceneSaveRy
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run function mapcraft:built_in/instant_tp/main
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug,tag=CutsceneGm_survival] run gamemode survival @s
+execute if score @s MC_Cutscene matches 40.. run tag @s remove CutsceneGm_survival
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug,tag=CutsceneGm_creative] run gamemode creative @s
+execute if score @s MC_Cutscene matches 40.. run tag @s remove CutsceneGm_creative
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug,tag=CutsceneGm_adventure] run gamemode adventure @s
+execute if score @s MC_Cutscene matches 40.. run tag @s remove CutsceneGm_adventure
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug,tag=CutsceneGm_spectator] run gamemode spectator @s
+execute if score @s MC_Cutscene matches 40.. run tag @s remove CutsceneGm_spectator
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=Cutscene_1,tag=!Debug] run tag @s remove Cutscene_1
+execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run function mapcraft-data:cutscene/1/end
+execute if score @s MC_Cutscene matches 40.. run scoreboard players set @s MC_Cutscene 0
+",
+  "data/mapcraft-data/function/cutscene/1/start.mcfunction": "# Cutscene_1 start
+",
+  "data/mapcraft-data/function/cutscene/start.mcfunction": "execute if entity @s[tag=Cutscene,tag=Cutscene_1] run function mapcraft-data:cutscene/1/main
+",
+}
+`;

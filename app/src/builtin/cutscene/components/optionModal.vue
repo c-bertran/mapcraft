@@ -33,42 +33,6 @@
 						<q-item-label caption>{{ $capitalize($t('builtin.cutscene.option.end.last.desc')) }}</q-item-label>
 					</q-item-section>
 				</q-item>
-				<q-item v-ripple tag="label">
-					<q-item-section avatar top>
-						<q-radio v-model="$props.modelValue.option.end" val="custom" color="cyan" />
-					</q-item-section>
-					<q-item-section>
-						<q-item-label>{{ $capitalize($t('builtin.cutscene.option.end.custom.label')) }}</q-item-label>
-						<q-item-label caption>{{ $capitalize($t('builtin.cutscene.option.end.custom.desc')) }}</q-item-label>
-						<div v-if="$props.modelValue.option.end === 'custom'" class="row no-wrap">
-							<q-input
-								v-model.number="$props.modelValue.option.point.x" type="number"
-								step="0.01" class="q-pr-xs"
-								:label="$t('builtin.cutscene.content.header.x')"
-							/>
-							<q-input
-								v-model.number="$props.modelValue.option.point.y" type="number"
-								step="0.01" class="q-pl-xs q-pr-xs"
-								:label="$t('builtin.cutscene.content.header.y')"
-							/>
-							<q-input
-								v-model.number="$props.modelValue.option.point.z" type="number"
-								step="0.01" class="q-pl-xs q-pr-xs"
-								:label="$t('builtin.cutscene.content.header.z')"
-							/>
-							<q-input
-								v-model.number="$props.modelValue.option.point.rx" type="number"
-								step="0.01" class="q-pl-xs q-pr-xs"
-								:label="$t('builtin.cutscene.content.header.rx')"
-							/>
-							<q-input
-								v-model.number="$props.modelValue.option.point.ry" type="number"
-								step="0.01" class="q-pl-xs"
-								:label="$t('builtin.cutscene.content.header.ry')"
-							/>
-						</div>
-					</q-item-section>
-				</q-item>
 			</q-list>
 		</q-card-section>
 	</q-card>
