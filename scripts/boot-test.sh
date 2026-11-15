@@ -28,7 +28,7 @@ if [ ! -f "$JAR" ] || [ "$(sha1sum "$JAR" | cut -d" " -f1)" != "$(cat "$JAR.sha1
 fi
 
 rm -rf "$RUN"; mkdir -p "$RUN/world/datapacks"
-for p in "${PACKS[@]}"; do cp -r "$p" "$RUN/world/datapacks/$(basename "$p")"; done
+i=0; for p in "${PACKS[@]}"; do i=$((i+1)); cp -r "$p" "$RUN/world/datapacks/$i-$(basename "$p")"; done  # index: two packs may share a folder name
 echo "eula=true" > "$RUN/eula.txt"
 cat > "$RUN/server.properties" <<PROPS
 level-type=minecraft\:flat
