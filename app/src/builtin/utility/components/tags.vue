@@ -32,6 +32,7 @@
 						<img
 							v-else
 							:src="genPath(item, item.type)"
+							v-lazy-texture="item.type === 'entity' ? '' : item.name"
 							:class="item.type === 'items' ? 'pixelated' : ''"
 							loading="lazy"
 							@error="$imgErr"
@@ -49,12 +50,13 @@
 
 <script lang="ts">
 import { defineComponent, PropType, ref } from 'vue';
-import { toPublic, path } from '@/app/plugins/app';
-import { copyToClipboard, repUnderscore } from './lib';
+import { toPublic } from '@/app/plugins/app';
+import { copyToClipboard, lazyTexture, repUnderscore } from './lib';
 import type { tabsType, tags, tagEl } from './lib';
 
 export default defineComponent({
 	name: 'Tags',
+	directives: { lazyTexture },
 	props: {
 		list: {
 			type: Array as PropType<tags[]>,
@@ -71,17 +73,10 @@ export default defineComponent({
 		const genPath = (el: tagEl, type: tabsType) => {
 			switch (type) {
 			case 'blocks':
-				return toPublic(
-					el.href
-						? `/imgs/minecraft/block/${el.name}.webp`
-						: '/imgs/minecraft/no_data.png'
-				);
 			case 'items':
-				return el.href
-					? path(el.href)
-					: toPublic('/imgs/minecraft/no_data.png');
+				return toPublic('/imgs/minecraft/no_data.png');
 			case 'entity':
-				return toPublic(`/imgs/minecraft/entity/${el.name}.webp`);
+				return toPublic(`/imgs/minecraft/entity/${el.name.replace('minecraft:', '')}.webp`);
 			}
 		};
 

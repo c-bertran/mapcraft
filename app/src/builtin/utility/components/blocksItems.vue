@@ -10,6 +10,7 @@
 			>
 				<img
 					:src="genPath(el)"
+					v-lazy-texture="el.id"
 					loading="lazy"
 					:class="$props.item ? 'pixelated' : ''"
 					@error="$imgErr"
@@ -24,12 +25,13 @@
 
 <script lang="ts">
 import { PropType, defineComponent } from 'vue';
-import { toPublic, path } from '@/app/plugins/app';
-import { copyToClipboard, repUnderscore } from './lib';
+import { toPublic } from '@/app/plugins/app';
+import { copyToClipboard, lazyTexture, repUnderscore } from './lib';
 import type { list } from './lib';
 
 export default defineComponent({
 	name: 'BlocksItems',
+	directives: { lazyTexture },
 	props: {
 		list: {
 			type: Array as PropType<list[]>,
@@ -46,20 +48,8 @@ export default defineComponent({
 			default: null
 		}
 	},
-	setup (props) {
-		const genPath = (el: list) => {
-			if (props.item) {
-				return el.path
-					? path(el.path)
-					: toPublic('/imgs/minecraft/no_data.png');
-			} else {
-				return toPublic(
-					el.path
-						? `/imgs/minecraft/block/${el.id}.webp`
-						: '/imgs/minecraft/no_data.png'
-				);
-			}
-		};
+	setup () {
+		const genPath = (el: list) => toPublic('/imgs/minecraft/no_data.png');
 
 		return {
 			copyToClipboard,

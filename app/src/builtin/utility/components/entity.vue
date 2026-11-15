@@ -44,11 +44,11 @@ export default defineComponent({
 		/*
 		const genPath = (el: list) => toPublic(
 			el.path
-				? `/imgs/minecraft/entity/${el.id}.webp`
+				? `/imgs/minecraft/entity/${el.id.replace('minecraft:', '')}.webp`
 				: '/imgs/minecraft/no_data.png'
 		);
 		*/
-		const genPath = (el: list) => toPublic(`/imgs/minecraft/entity/${el.id}.webp`);
+		const genPath = (el: list) => toPublic(`/imgs/minecraft/entity/${el.id.replace('minecraft:', '')}.webp`);
 
 		return {
 			copyToClipboard,

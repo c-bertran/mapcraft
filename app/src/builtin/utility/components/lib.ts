@@ -1,3 +1,4 @@
+import { textureUrl } from '@/app/gameData';
 import * as bridge from '@/bridge';
 import { capitalize } from '@/app/plugins/app';
 import type { QVueGlobals } from 'quasar';
@@ -38,3 +39,18 @@ export const copyToClipboard = (
 };
 
 export const repUnderscore = (e: string): string => e.replaceAll('_', ' ');
+
+// v-lazy-texture="id": inflate the texture from the jar only once the <img> scrolls into view.
+const io = new IntersectionObserver((entries) => {
+	for (const e of entries) {
+		if (!e.isIntersecting)
+			continue;
+		io.unobserve(e.target);
+		const img = e.target as HTMLImageElement;
+		textureUrl(img.dataset.tex ?? '').then((u) => { if (u) img.src = u; });
+	}
+});
+export const lazyTexture = {
+	mounted: (el: HTMLImageElement, { value }: { value: string }) => { if (value) { el.dataset.tex = value; io.observe(el); } },
+	beforeUnmount: (el: HTMLImageElement) => io.unobserve(el)
+};

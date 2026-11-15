@@ -43,10 +43,8 @@
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
-import * as bridge from '@/bridge';
+import { gameList, gameTags } from '@/app/gameData';
 import { defineComponent, onBeforeMount, ref, watch } from 'vue';
-import { mapStore } from '@/store/map';
 import { tabsType, list, tags } from './components/lib';
 
 import blocksItems from './components/blocksItems.vue';
@@ -65,8 +63,6 @@ export default defineComponent({
 		entity
 	},
 	setup () {
-		const store = mapStore();
-		
 		const tab = ref<tabsType>('blocks');
 		const search = ref<string | null>(null);
 		const blocksList = ref<list[]>([]);
@@ -129,13 +125,12 @@ export default defineComponent({
 		};
 
 		onBeforeMount(() => {
-			bridge.utility.init(store.getMapPath(), store.minecraftVersion);
 			Promise.all([
-				bridge.utility.textures('blocks').then((d) => blocksList.value = d),
-				bridge.utility.textures('items').then((d) => itemsList.value = d),
-				bridge.utility.entities().then((d) => entitiesList.value = d)
+				gameList('block').then((d) => blocksList.value = d),
+				gameList('item').then((d) => itemsList.value = d),
+				gameList('entity_type').then((d) => entitiesList.value = d)
 			])
-				.finally(() => generateTag(minecraft.get(store.minecraftVersion, 'tag') as genTag));
+				.then(gameTags).then(generateTag).catch(console.error);
 
 			watch(tab, (after) => {
 				if (after)
