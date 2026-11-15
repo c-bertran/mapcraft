@@ -106,10 +106,10 @@ describe('world installation and export', () => {
 		await exportWorld('/saves/map', '/saves/map/map.zip');
 		const files = unzipSync(state.files.get('/saves/map/map.zip')!);
 		expect(Object.keys(files)).toContain('level.dat'); expect(Object.keys(files)).not.toContain('mapcraft.yaml'); expect(Object.keys(files)).not.toContain('map.zip');
-		// resources.zip merges the default pack with the map pack; the map's pack.mcmeta wins.
+		// resources.zip is the map pack alone: the editor-only default pack stays out.
 		const resources = unzipSync(files['resources.zip']);
 		expect(strFromU8(resources['assets/mapcraft/sounds/theme.ogg'])).toBe('music');
-		expect(Object.keys(resources)).toContain('assets/minecraft/lang/en_us.json');
+		expect(Object.keys(resources)).not.toContain('assets/minecraft/lang/en_us.json');
 		expect(JSON.parse(strFromU8(resources['pack.mcmeta'])).pack.description).toBe('Mapcraft map resources');
 		expect([...state.files.keys()].some((p) => p.endsWith('.tmp'))).toBe(false);
 		expect(state.closed).toBe(state.opened);

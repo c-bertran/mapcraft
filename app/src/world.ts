@@ -66,7 +66,7 @@ export async function exportWorld(worldDir: string, outPath: string): Promise<vo
 	if (output.startsWith(`${world}/`) && output !== `${world}/map.zip`)
 		throw new Error('Inside the world folder, export must be named map.zip.');
 	await installWorld(worldDir);
-	// One server resource pack: the default pack, overridden by the map's own files.
-	await exportWorldTauri([`${env.resource}/${defaultPackDir(env.version)}`, `${env.resource}/${mapPackDir(mapName(worldDir))}`], `${worldDir}/resources.zip`);
-	await exportWorldTauri([worldDir], outPath);
+	// The default pack only serves the editor: the exported map ships its own pack alone.
+	await exportWorldTauri(`${env.resource}/${mapPackDir(mapName(worldDir))}`, `${worldDir}/resources.zip`);
+	await exportWorldTauri(worldDir, outPath);
 }
