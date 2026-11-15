@@ -1,5 +1,5 @@
 import { textureUrl } from '@/app/gameData';
-import * as bridge from '@/bridge';
+import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { capitalize } from '@/app/plugins/app';
 import type { QVueGlobals } from 'quasar';
 import type { ComposerTranslation } from 'vue-i18n';
@@ -29,7 +29,7 @@ export const copyToClipboard = (
 	t: ComposerTranslation,
 	e: string
 ): void => {
-	bridge.mapcraft.clipboard.writeText(e);
+	void writeText(e).catch(console.error);
 	$q.notify({
 		message: capitalize(t('builtin.utility.copy')),
 		icon: 'content_paste',

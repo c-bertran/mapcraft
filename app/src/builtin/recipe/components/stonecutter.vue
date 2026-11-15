@@ -40,7 +40,6 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge'; // log only
 import { defineComponent, onMounted, ref, toRaw, watch } from 'vue';
 import type { PropType } from 'vue';
 import { toCase, type caseData, type stonecutterTable } from '../interface';
@@ -105,7 +104,7 @@ export default defineComponent({
 		}))
 			.then(() => emit('create', recipe.value.outputName))
 			.catch((e) => {
-				bridge.log.error('table', e);
+				console.error('table', e);
 				emit('error', recipe.value.outputName);
 			});
 

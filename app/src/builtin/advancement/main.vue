@@ -117,7 +117,6 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
 import { computed, defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useQuasar, QSpinnerPuff } from 'quasar';
@@ -220,7 +219,7 @@ export default defineComponent({
 					});
 				})
 				.catch((e) => {
-					bridge.log.error(e);
+					console.error(e);
 					if (e.code) {
 						notif({
 							color: 'red-7',
@@ -266,7 +265,7 @@ export default defineComponent({
 					});
 				})
 				.catch((e) => {
-					bridge.log.error(e);
+					console.error(e);
 					console.error(e);
 					if (e.code) {
 						notif({
@@ -345,7 +344,7 @@ export default defineComponent({
 					map = m;
 					advancementsList.value = m.advancements.map((a) => ({ path: a.name, data: { id: a.name, name: a.name, ...a.data } as main }));
 				})
-				.catch((e) => bridge.log.error(e));
+				.catch((e) => console.error(e));
 			autosaveInterval = setInterval(() => saveAll(true), 300000); // 5min
 			watch(selectedNode, (node) => {
 				if (!node)

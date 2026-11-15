@@ -65,7 +65,8 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { onShellCommand } from '@/app/shellWatch';
+import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { defineComponent, onBeforeMount, onBeforeUnmount, ref, PropType } from 'vue';
 import { cutsceneInterface } from '../interface';
 import { ipcCommand } from '@/types';
@@ -81,13 +82,14 @@ export default defineComponent({
 	},
 	emits: ['selected', 'created', 'deleted'],
 	setup (props, { emit }) {
+		let unsubscribe = () => {};
 		const drawerOpen = ref<boolean>(false);
 		const createCutsceneModal = ref<boolean>(false);
 		const modalCutsceneName = ref<string | null>(null);
 		const cutsceneSelectedId = ref<number>(-1);
 
 		const openCutscene = (id: number) => {
-			bridge.mapcraft.clipboard.writeText(`cutscene_${id}`);
+			writeText(`cutscene_${id}`);
 			const x = props.list.findIndex((e) => e.id === id);
 			cutsceneSelectedId.value = id;
 			emit('selected', x);
@@ -109,8 +111,8 @@ export default defineComponent({
 				createCutsceneModal.value = true;
 		};
 
-		onBeforeMount(() => bridge.ipc.receiveAll('shell::command', handleCommand));
-		onBeforeUnmount(() => bridge.ipc.remove('shell::command', handleCommand));
+		onBeforeMount(() => unsubscribe = onShellCommand(handleCommand));
+		onBeforeUnmount(() => unsubscribe());
 
 		return {
 			drawerOpen,

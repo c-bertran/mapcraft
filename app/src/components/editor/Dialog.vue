@@ -1,66 +1,31 @@
 <template>
 	<q-dialog
-		ref="dialog"
+		:model-value="!!editor.path"
 		square
 		persistent
 	>
 		<q-card style="width: 85%;">
 			<q-card-section>
-				<editor-vue
-					:data="data"
-					@close="closeEditor"
-					@save="saveEditor"
-				/>
+				<div class="text-h6">{{ editor.path.split(/[\\/]/).pop() }}</div>
+				<q-banner v-if="editor.error" class="bg-negative text-white" role="alert">{{ editor.error }}</q-banner>
+				<q-input v-model="editor.text" type="textarea" label="Minecraft function" :rows="25" :disable="editor.saving" input-style="font-family: monospace" @keydown.ctrl.s.prevent="saveFunction" @keydown.meta.s.prevent="saveFunction" />
+				<q-card-actions align="right">
+					<q-btn label="Cancel" :disable="editor.saving" @click="closeFunction" />
+					<q-btn label="Save" color="positive" :loading="editor.saving" @click="saveFunction" />
+				</q-card-actions>
 			</q-card-section>
 		</q-card>
 	</q-dialog>
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { QDialog } from 'quasar';
-import { defineComponent, onMounted, onUnmounted, ref } from 'vue';
-import EditorVue, { type editorData } from './Editor.vue';
+import { defineComponent } from 'vue';
+import { editor, closeFunction, saveFunction } from '@/app/editor';
 
 export default defineComponent({
 	name: 'DialogEditor',
-	components: {
-		EditorVue
-	},
 	setup () {
-		const dialog = ref<QDialog | null>(null);
-		const data = ref<editorData>({ extension: '', filename: '', data: '' });
-
-		const openEditor = (d: editorData) => {
-			data.value = d;
-			dialog.value?.show();
-		};
-		const saveEditor = (code: string) => {
-			bridge.ipc.send('editor::save-editor', code);
-			closeEditor();
-		};
-		const closeEditor = () => {
-			data.value = { extension: '', filename: '', data: '' };
-			dialog.value?.hide();
-		};
-
-		onMounted(() => {
-			bridge.ipc.receiveAll('editor::open', openEditor);
-			bridge.ipc.receiveAll('editor::close', closeEditor);
-		});
-
-		onUnmounted(() => {
-			bridge.ipc.remove('editor::open', openEditor);
-			bridge.ipc.remove('editor::close', closeEditor);
-		});
-
-		return {
-			dialog,
-			data,
-
-			saveEditor,
-			closeEditor
-		};
+		return { editor, closeFunction, saveFunction };
 	}
 });
 </script>

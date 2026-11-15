@@ -18,34 +18,14 @@
 </template>
 
 <script lang="ts">
-import { useQuasar } from 'quasar';
-import { defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { defineComponent, computed } from 'vue';
 import { userStore } from '@/store/user';
-import type { userStorage } from '@/types';
-
 export default defineComponent({
-	name: 'OptionsMinecraftUser',
-	setup () {
-		const quasar = useQuasar();
-		const store = userStore();
-		const username = ref<string | null>(store.minecraftUsername);
-
-		onBeforeMount(() => {
-			watch(username, (after) => {
-				if (after) {
-					const temp = quasar.localStorage.getItem('user') as userStorage;
-					store.minecraftUsername = after;
-					temp.minecraftUsername = after;
-					quasar.localStorage.set('user', temp);
-				}
-			});
-		});
-
-		return {
-			quasar,
-			username
-		};
-	}
+ name: 'OptionsMinecraftUser',
+ setup () {
+  const store = userStore();
+  const username = computed({ get: () => store.minecraftUsername, set: (value: string | null) => { store.minecraftUsername = value; } });
+  return { username };
+ }
 });
 </script>
-@/app/store/user

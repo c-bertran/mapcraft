@@ -22,6 +22,11 @@
     "clipboard-manager:default",
     "clipboard-manager:allow-write-text",
     "fs:allow-read-file",
+    "fs:allow-open",
+    "fs:allow-read",
+    "fs:allow-seek",
+    "fs:allow-create",
+    "fs:allow-write",
     "fs:allow-read-text-file",
     "fs:allow-read-dir",
     "fs:allow-write-file",
@@ -38,7 +43,9 @@
       "identifier": "fs:scope",
       "allow": [
         { "path": "$HOME" }, { "path": "$HOME/**" },
-        { "path": "$APPDATA" }, { "path": "$APPDATA/**" }
+        { "path": "$APPDATA" }, { "path": "$APPDATA/**" },
+        { "path": "$RESOURCE" }, { "path": "$RESOURCE/**" },
+        { "path": "$TEMP" }, { "path": "$TEMP/**" }
       ]
     }
   ]

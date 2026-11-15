@@ -1,18 +1,12 @@
 <template>
 	<div class="titlebar-title" data-tauri-drag-region>
-		<img v-if="store.updateData === undefined" src="imgs/app/icon_small.png" />
-		<span
-			:class="(store.updateData !== undefined) ? 'q-pl-md' : ''"
-		>
-			{{ $t((store.updateData === undefined) ? 'app.title' : 'app.update') }}
+		<img src="imgs/app/icon_small.png" />
+		<span>
+			{{ $t('app.title') }}
 		</span>
 	</div>
 	<div class="titlebar-buttons">
-		<div v-if="isDev" :title="$t('app.dev')" @click="() => click('construction')">
-			<span class="material-icons" aria-hidden="true">construction</span>
-		</div>
 		<div
-			v-if="store.updateData === undefined"
 			:title="$t('app.fullscreen')"
 			@click="() => click('fullscreen')"
 		>
@@ -20,9 +14,8 @@
 				{{ (!isFullscreen) ? 'fullscreen' : 'fullscreen_exit' }}
 			</span>
 		</div>
-		<i v-if="store.updateData === undefined"></i>
-		<template v-if="store.updateData === undefined">
-			<div :title="$t('app.minimize')" @click="() => click('minimize')">
+		<i></i>
+		<div :title="$t('app.minimize')" @click="() => click('minimize')">
 				<span class="material-icons" aria-hidden="true">remove</span>
 			</div>
 			<div :title="$t('app.maximize')" @click="() => click('maximize')">
@@ -30,7 +23,6 @@
 					{{ (!isMaximize) ? 'filter_none' : 'check_box_outline_blank' }}
 				</span>
 			</div>
-		</template>
 		<div class="close-button" :title="$t('app.close')" @click="() => click('close')">
 			<span class="material-icons" aria-hidden="true">close</span>
 		</div>
@@ -38,43 +30,36 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { defineComponent, ref } from 'vue';
-import { mapStore } from '@/store/map';
 
 export default defineComponent({
 	name: 'BarWindows',
 	setup () {
-		const store = mapStore();
-		const isDev = ref(import.meta.env.DEV);
 		const isMaximize = ref(false);
 		const isFullscreen = ref(false);
 
 		const click = (type: string) => {
 			switch (type) {
-			case 'construction':
-				bridge.ipc.send('window::dev');
-				break;
+
 			case 'close':
-				bridge.ipc.send('window::close');
+				void getCurrentWindow().close();
 				break;
 			case 'fullscreen':
-				bridge.ipc.send('window::fullscreen');
+				void getCurrentWindow().setFullscreen(!isFullscreen.value);
 				isFullscreen.value = !isFullscreen.value;
 				break;
 			case 'maximize':
-				bridge.ipc.send('window::maximize');
+				void getCurrentWindow().toggleMaximize();
 				isMaximize.value = !isMaximize.value;
 				break;
 			case 'minimize':
 			default:
-				bridge.ipc.send('window::minimize');
+				void getCurrentWindow().minimize();
 			}
 		};
 
 		return {
-			store,
-			isDev,
 			isMaximize,
 			isFullscreen,
 			click

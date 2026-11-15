@@ -39,7 +39,6 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge'; // log only
 import { readType } from '@/app/core/gen/recipe';
 import { defineComponent, onMounted, ref, toRaw, watch, type PropType } from 'vue';
 import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
@@ -107,7 +106,7 @@ export default defineComponent({
 		const createRecipe = () => putRecipe(recipe.value.options.outputName, tableTo(recipe.value, 4))
 			.then(() => emit('create', recipe.value.options.outputName))
 			.catch((e) => {
-				bridge.log.error('table', e);
+				console.error('table', e);
 				emit('error', recipe.value.options.outputName);
 			});
 

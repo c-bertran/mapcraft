@@ -1,6 +1,5 @@
 import type { minecraftVersion } from '@/types';
-import { minecraft } from '@/bridge';
-import * as bridge from '@/bridge';
+import registries from '../core/data/registries.json';
 import { defineStore } from 'pinia';
 import deepClone from '@/api/deepClone';
 import { reactive, ref } from 'vue';
@@ -19,9 +18,7 @@ export const mapStore = defineStore('map', () => {
 		},
 		resourcepack: ''
 	});
-	const minecraftVersion = ref<minecraftVersion>(
-		minecraft.minecraft()[minecraft.minecraft().length - 1] as minecraftVersion
-	);
+	const minecraftVersion = ref<minecraftVersion>(registries.version);
 	const updateData = ref<update | undefined>(undefined);
 
 	function setIcon(str: string) {
@@ -41,9 +38,9 @@ export const mapStore = defineStore('map', () => {
 	}
 
 	function setMapPath(savePath: string, resourcePath: string, nameOfMap: string) {
-		path.resourcepack = bridge.mapcraft.module.path.resolve(resourcePath, nameOfMap);
-		path.datapack.base = bridge.mapcraft.module.path.resolve(savePath, nameOfMap, 'datapacks', 'mapcraft-data', 'data', 'mapcraft-data');
-		path.datapack.default = bridge.mapcraft.module.path.resolve(savePath, nameOfMap, 'datapacks', 'mapcraft', 'data', 'mapcraft');
+		path.resourcepack = `${resourcePath}/${nameOfMap}`;
+		path.datapack.base = `${savePath}/${nameOfMap}/datapacks/mapcraft-data/data/mapcraft-data`;
+		path.datapack.default = `${savePath}/${nameOfMap}/datapacks/mapcraft/data/mapcraft`;
 	}
 
 	function getMapPath() {

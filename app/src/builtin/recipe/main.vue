@@ -140,7 +140,6 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge'; // log only
 import { defineComponent, onBeforeMount, ref } from 'vue';
 import { useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
@@ -248,7 +247,7 @@ export default defineComponent({
 				}))
 				.then(() => reset())
 				.catch((e) => {
-					bridge.log.error('delete', e);
+					console.error('delete', e);
 					$q.notify({
 						position: 'top-right',
 						message: capitalize(t('builtin.recipe.notify.deleteError', { name })),
@@ -259,7 +258,7 @@ export default defineComponent({
 		};
 
 		// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
-		onBeforeMount(() => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => bridge.log.error('recipe', e)));
+		onBeforeMount(() => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e)));
 
 		return {
 			selectedRecipeType,

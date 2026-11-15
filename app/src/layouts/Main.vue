@@ -51,11 +51,8 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { defineComponent, onMounted, ref } from 'vue';
-import { useQuasar } from 'quasar';
+import { defineComponent, ref } from 'vue';
 import { globalStore } from '@/store/global';
-import { mapStore } from '@/store/map';
 
 import MenuList from '@/components/menu/List.vue';
 import DarkMode from '@/components/menu/DarkMode.vue';
@@ -75,30 +72,12 @@ export default defineComponent({
 		EditorDialog
 	},
 	setup() {
-		const $q = useQuasar();
 		const store = globalStore();
-		const storeMap = mapStore();
 		const leftDrawerOpen = ref(false);
 		const toggleLeftDrawer = () =>
 			(leftDrawerOpen.value = !leftDrawerOpen.value);
 
-		onMounted(() => {
-			bridge.update.check(bridge.env, storeMap.info.name, storeMap.minecraftVersion)
-				.then((update) => {
-					if (Object.keys(update).length)
-						bridge.ipc.send('update::init', update);
-				})
-				.catch((e) => {
-					bridge.log.error(e);
-					if ($q) {
-						$q.notify({
-							color: 'red',
-							message: e ?? 'Error with uâdte'
-						});
-					}
-				});
-		});
-		
+
 		return {
 			store,
 			leftDrawerOpen,

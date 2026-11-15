@@ -2,6 +2,7 @@
 	<span class="text-h6">{{ $t('components.options.directory.title') }}</span>
 	<q-input
 		v-model="store.directory.game"
+		readonly
 		standard
 		:label="$t('components.options.directory.game')"
 	>
@@ -12,6 +13,7 @@
 		
 	<q-input
 		v-model="store.directory.resource"
+		readonly
 		standard
 		:label="$t('components.options.directory.resource')"
 	>
@@ -21,6 +23,7 @@
 	</q-input>
 	<q-input
 		v-model="store.directory.save"
+		readonly
 		standard
 		:label="$t('components.options.directory.save')"
 	>
@@ -30,6 +33,7 @@
 	</q-input>
 	<q-input
 		v-model="store.directory.temp"
+		readonly
 		standard
 		:label="$t('components.options.directory.temp')"
 	>
@@ -40,43 +44,24 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { defineComponent, ref } from 'vue';
+import { open } from '@tauri-apps/plugin-dialog';
+import { defineComponent } from 'vue';
+import { useQuasar } from 'quasar';
 import { globalStore } from '@/store/global';
 
 export default defineComponent({
 	name: 'OptionsDirectory',
-	setup () {
-		const store = globalStore();
-		const selectedType = ref(0);
-		
-		const changeDir = (type: number) => {
-			selectedType.value = type;
-			bridge.ipc.invoke('dialog::select-directory')?.then((data) => {
-				if (data.canceled)
-					return;
-				switch (selectedType.value) {
-				case 0:
-					store.directory.game = data.filePaths[0];
-					break;
-				case 1:
-					store.directory.resource = data.filePaths[0];
-					break;
-				case 2:
-					store.directory.save = data.filePaths[0];
-					break;
-				case 3:
-				default:
-					store.directory.temp = data.filePaths[0];
-				}
-			});
+	setup() {
+		const store = globalStore(), quasar = useQuasar();
+		const changeDir = async (type: number) => {
+			try {
+				const key = (['game', 'resource', 'save', 'temp'] as const)[type];
+				if (!key) return;
+				const path = await open({ directory: true, recursive: true, defaultPath: store.directory[key] });
+				if (typeof path === 'string') store.directory[key] = path;
+			} catch (cause) { quasar.notify({ color: 'negative', message: String(cause) }); }
 		};
-
-		return {
-			store,
-			changeDir
-		};
+		return { store, changeDir };
 	}
 });
 </script>
-@/app/store/global

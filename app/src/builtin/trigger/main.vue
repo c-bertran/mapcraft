@@ -42,7 +42,8 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { onShellCommand } from '@/app/shellWatch';
+import { openFunction } from '@/app/editor';
 import { useQuasar } from 'quasar';
 import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw } from 'vue';
 import { mapStore } from '@/store/map';
@@ -58,6 +59,7 @@ export default defineComponent({
 	name: 'Trigger',
 	components: { rowVue },
 	setup () {
+		let unsubscribe = () => {};
 		const Quasar = useQuasar();
 		const storeMap = mapStore();
 		const search = ref<string | null>(null);
@@ -79,16 +81,16 @@ export default defineComponent({
 				message: e,
 				timeout: 2500
 			});
-			bridge.log.error('trigger', e);
+			console.error('trigger', e);
 		};
 
 		let mapDir = '';
 		let data: MapData;
+		let ready = Promise.resolve();
 		const save = () => saveMapData(mapDir, data).catch(errorNotif);
 
-		const editFile = (id: number) => bridge.ipc.send(
-			'editor::open-editor', `${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/${id}/execute.mcfunction`
-		);
+		const editFile = (id: number) => openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/${id}/execute.mcfunction`
+		).catch(errorNotif);
 
 		const createTrigger = (d: Partial<createTrigger> = {}) => {
 			const t: triggerInterface = {
@@ -114,7 +116,9 @@ export default defineComponent({
 			save();
 		};
 
-		const newCommand = (d: ipcCommand) => {
+		const newCommand = async (d: ipcCommand) => {
+			await ready;
+			if (!data) return;
 			if (d.ret.command === shell.name && d.ret.data) {
 				createTrigger({
 					onlyOnce: false,
@@ -138,16 +142,16 @@ export default defineComponent({
 		onBeforeMount(() => {
 			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
 			mapDir = storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-			loadMapData(mapDir)
+			ready = loadMapData(mapDir)
 				.then((m) => {
 					data = m;
 					triggers.value = m.triggers.map((e) => ({ ...e }));
 				})
 				.catch(errorNotif);
-			bridge.ipc.receiveAll('shell::command', newCommand);
+			unsubscribe = onShellCommand(newCommand);
 		});
 
-		onUnmounted(() => bridge.ipc.remove('shell::command', newCommand));
+		onUnmounted(() => unsubscribe());
 
 		return {
 			Quasar,

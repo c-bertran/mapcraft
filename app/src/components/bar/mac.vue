@@ -3,25 +3,19 @@
 		<div :title="$t('app.close')" @click="() => click('close')">
 			<span class="material-icons text-red" aria-hidden="true">lens</span>
 		</div>
-		<template v-if="store.updateData === undefined">
-			<div :title="$t('app.minimize')" @click="() => click('minimize')">
+		<div :title="$t('app.minimize')" @click="() => click('minimize')">
 				<span class="material-icons text-yellow" aria-hidden="true">lens</span>
 			</div>
 			<div :title="$t('app.maximize')" @click="() => click('maximize')">
 				<span class="material-icons text-green" aria-hidden="true">lens</span>
 			</div>
-		</template>
 	</div>
 	<div class="titlebar-title">
-		<img v-if="store.updateData === undefined" src="imgs/app/icon_small.png" />
-		<span>{{ $t((store.updateData === undefined) ? 'app.title' : 'app.update') }}</span>
+		<img src="imgs/app/icon_small.png" />
+		<span>{{ $t('app.title') }}</span>
 	</div>
 	<div class="titlebar-buttons">
-		<div v-if="isDev" :title="$t('app.dev')" @click="() => click('construction')">
-			<span class="material-icons" aria-hidden="true">construction</span>
-		</div>
 		<div
-			v-if="store.updateData === undefined"
 			:title="$t('app.fullscreen')"
 			@click="() => click('fullscreen')"
 		>
@@ -31,43 +25,36 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { defineComponent, ref } from 'vue';
-import { mapStore } from '@/store/map';
 
 export default defineComponent({
-	name: 'BarWindows',
+	name: 'BarMac',
 	setup () {
-		const store = mapStore();
-		const isDev = ref(import.meta.env.DEV);
 		const isMaximize = ref(false);
 		const isFullscreen = ref(false);
 
 		const click = (type: string) => {
 			switch (type) {
-			case 'construction':
-				bridge.ipc.send('window::dev');
-				break;
+
 			case 'close':
-				bridge.ipc.send('window::close');
+				void getCurrentWindow().close();
 				break;
 			case 'fullscreen':
-				bridge.ipc.send('window::fullscreen');
+				void getCurrentWindow().setFullscreen(!isFullscreen.value);
 				isFullscreen.value = !isFullscreen.value;
 				break;
 			case 'maximize':
-				bridge.ipc.send('window::maximize');
+				void getCurrentWindow().toggleMaximize();
 				isMaximize.value = !isMaximize.value;
 				break;
 			case 'minimize':
 			default:
-				bridge.ipc.send('window::minimize');
+				void getCurrentWindow().minimize();
 			}
 		};
 
 		return {
-			store,
-			isDev,
 			isMaximize,
 			isFullscreen,
 			click
@@ -75,4 +62,3 @@ export default defineComponent({
 	}
 });
 </script>
-@/app/store/map

@@ -1,5 +1,5 @@
 import { exists, mkdir, readDir, readTextFile, remove, rename, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
-import { loadMap, saveMap, type MapData } from './core/mapFile';
+import { loadMap, saveMap, parseMap, stringifyMap, type MapData } from './core/mapFile';
 import { generate as trigger } from './core/gen/trigger';
 import { generate as recipe } from './core/gen/recipe';
 import { generate as cutscene } from './core/gen/cutscene';
@@ -47,7 +47,8 @@ async function put(root: string, files: Files): Promise<void> {
 }
 
 export async function saveMapData(mapDir: string, data: MapData): Promise<void> {
-	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });
+	// Validate the hand-editable document and all generated paths before changing files.
+	data = parseMap(stringifyMap(data));
 	const datapack: Files = {
 		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }),
 	};
@@ -57,6 +58,11 @@ export async function saveMapData(mapDir: string, data: MapData): Promise<void> 
 		Object.assign(datapack, out.datapack);
 		Object.assign(resourcepack, out.resourcepack);
 	}
+	for (const path of [...Object.keys(datapack), ...Object.keys(resourcepack)]) {
+		if (!path || /^[\\/]/.test(path) || path.split(/[\\/]/).some((part) => part === '..' || part.includes(':')))
+			throw new Error(`Invalid generated file path: ${path}`);
+	}
+	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });
 	const root = `${mapDir}/datapacks/mapcraft-data`;
 	for (const [, dir] of generators) await wipe(`${root}/${dir}`);
 	await put(root, datapack);

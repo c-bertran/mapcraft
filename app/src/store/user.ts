@@ -1,15 +1,22 @@
 import type { userStorage } from '@/types';
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 
 // Local-only profile (accounts are dropped, D4); Quasar LocalStorage format '__q_objt|{json}'.
-const stored: Partial<userStorage> = JSON.parse(window.localStorage.getItem('user')?.split('|')[1] ?? '{}');
+let stored: Partial<userStorage> = {};
+try { stored = JSON.parse(window.localStorage.getItem('user')?.split('|').slice(1).join('|') ?? '{}') ?? {}; }
+catch { /* An invalid local profile must not prevent opening maps. */ }
 
 export const userStore = defineStore('user', () => {
-	const username = ref<string | null>(stored.username ?? null);
-	const minecraftUsername = ref<string | null>(stored.minecraftUsername ?? stored.username ?? null);
+	const username = ref<string | null>(typeof stored.username === 'string' ? stored.username : 'Steve');
+	const minecraftUsername = ref<string | null>(typeof stored.minecraftUsername === 'string' ? stored.minecraftUsername : username.value);
 	const offline = ref<boolean>(stored.offline ?? false);
 	const remember = ref<boolean>(stored.remember ?? false);
+
+	watch(minecraftUsername, (value) => {
+  username.value = value;
+  window.localStorage.setItem('user', '__q_objt|' + JSON.stringify({ username: value, minecraftUsername: value }));
+ });
 
 	function setUsername(user: string): void {
 		username.value = user;

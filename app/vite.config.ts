@@ -16,7 +16,6 @@ export default defineConfig({
       '@/main': fileURLToPath(new URL('.', import.meta.url)),
       '@/api': src('api'),
       '@/app': src('.'),
-      '@/bridge': src('bridge.ts'),
       '@/builtin': src('builtin'),
       '@/components': src('components'),
       '@/i18n': src('i18n'),

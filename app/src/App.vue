@@ -9,147 +9,77 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
 import { defineComponent, onBeforeMount, onBeforeUnmount, provide, ref } from 'vue';
 import { QSpinnerPuff, useMeta, useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
-
+import { open } from '@tauri-apps/plugin-dialog';
+import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import router from '@/router/index';
 import path from '@/router/path';
 import { generateMeta } from '@/meta';
 import { getBuiltin } from '@/builtin/front';
 import { mapStore } from '@/store/map';
-import { userStore } from '@/store/user';
-import type { ipcCommand } from '@/types';
-import type { update } from '@/types';
-import type { QNotifyUpdateOptions } from 'quasar';
-
+import { env } from './env';
+import { exportWorld } from './world';
+import { onShellCommand, dispatchShellCommand, startLogWatch, logWatched } from './shellWatch';
 import BarWindows from '@/components/bar/windows.vue';
 import BarMac from '@/components/bar/mac.vue';
 
 export default defineComponent({
-	name: 'App',
-	components: {
-		BarWindows,
-		BarMac
-	},
-	setup () {
-		const $q = useQuasar();
-		const { t } = useI18n();
-		const storeMap = mapStore();
-		const storeUser = userStore();
-		const isBlur = ref<boolean>(false);
-		const os = bridge.env.os;
-		let interval: NodeJS.Timer, statusInterval: NodeJS.Timer; // eslint-disable-line no-undef
-		let notif: any = undefined;
-
-		useMeta(generateMeta());
-
-		const build = ref<boolean>(false);
-		const buildStatus = ref<number>(0);
-		const buildPath = ref<string | null>(null);
-		const buildStart = () => buildMap();
-		// eslint-disable-next-line no-undef, no-unused-vars
-		let buildNotif: (_props?: QNotifyUpdateOptions | undefined) => void;
-
-		provide('build', { build, buildStatus, buildPath, buildStart });
-
-		const buildMap = () => {
-			const ret = () => buildStatus.value > 0
-				? buildStatus.value
-				: 1;
-
-			if (build.value)
-				return;
-			build.value = true;
-			buildStatus.value = 1;
-			buildPath.value = null;
-			buildNotif = $q.notify({
-				group: false,
-				timeout: 0,
-				spinner: true,
-				color: 'info',
-				multiLine: true,
-				message: t(`components.options.build.${ret()}`)
-			});
-			statusInterval = setInterval(() => {
-				buildStatus.value = Number(bridge.mapcraft.engine.buildStatus());
-				buildNotif({ message: t(`components.options.build.${ret()}`) });
-			}, 10);
-			bridge.mapcraft.engine.build()
-				.then((path) => {
-					build.value = false;
-					buildPath.value = path;
-					buildStatus.value = 8;
-					clearInterval(statusInterval as any);
-					buildNotif({
-						timeout: 7500,
-						spinner: false,
-						icon: 'handyman',
-						message: t(`components.options.build.${ret()}`),
-						actions: [
-							{
-								label: t('components.options.build.download'),
-								color: 'yellow',
-								handler: () => bridge.ipc.send('dialog::open-directory', buildPath.value)
-							}
-						]
-					});
-				})
-				.catch((e) => bridge.log.error(e));
-		};
-
-		const notification = (command: ipcCommand) => {
-			if (!storeMap.info.path || !storeUser.username)
-				return;
-			const route = path(getBuiltin(command.plugin));
-			if (router.currentRoute.value.fullPath.localeCompare(route) !== 0) {
-				$q.loading.show();
-				router
-					.push({ path: route })
-					.finally(() => {
-						$q.loading.hide();
-						bridge.ipc.send('shell::new-command', command);
-					});
-			}
-		};
-
-		onBeforeMount(() => {
-			bridge.ipc.receiveAll('update::start', (data: update) => {
-				storeMap.updateData = data;
-				router.push('/update');
-			});
-
-			bridge.log.info('Application finish to mounted');
-			router.push('/map');
-			interval = setInterval(() => {
-				if (!bridge.mapcraft.logIsWatch() && !notif) {
-					notif = $q.notify({
-						group: false,
-						timeout: 0,
-						color: 'orange-7',
-						spinner: QSpinnerPuff,
-						position: 'bottom-right',
-						message: t('app.logError'),
-					});
-				} else if (bridge.mapcraft.logIsWatch() && notif !== undefined) {
-					notif();
-					notif = undefined;
-				}
-			}, 2500);
-			// Handle notifications
-			bridge.ipc.receiveAll('notification::selected', notification);
-		});
-
-		onBeforeUnmount(() => {
-			clearInterval(interval as any);
-			bridge.ipc.remove('notification::selected', notification);
-		});
-
-		return {
-			os,
-			isBlur
-		};
-	}
+ name: 'App',
+ components: { BarWindows, BarMac },
+ setup () {
+  const $q = useQuasar();
+  const { t } = useI18n();
+  const storeMap = mapStore();
+  useMeta(generateMeta());
+  const build = ref(false);
+  const buildStatus = ref(0);
+  const buildPath = ref<string | null>(null);
+  const buildStart = async () => {
+   if (build.value || !storeMap.info.path) return;
+   build.value = true;
+   try {
+    const directory = await open({ directory: true, recursive: true, title: 'Export map' });
+    if (!directory) return;
+    buildStatus.value = 1;
+    buildPath.value = null;
+    const output = directory + '/map.zip';
+    await exportWorld(storeMap.info.path, output);
+    buildPath.value = output;
+    buildStatus.value = 8;
+    $q.notify({ color: 'positive', message: t('components.options.build.8'), actions: [
+     { label: t('components.options.build.download'), handler: () => { void revealItemInDir(output).catch(console.error); } }
+    ] });
+   } catch (error) {
+    buildStatus.value = 0;
+    $q.notify({ color: 'negative', message: String(error) });
+   } finally { build.value = false; }
+  };
+  provide('build', { build, buildStatus, buildPath, buildStart });
+  let stopWatch = () => {};
+  let unsubscribe = () => {};
+  let interval: ReturnType<typeof setInterval>;
+  let dismiss: (() => void) | undefined;
+  onBeforeMount(() => {
+   void router.push('/map');
+   stopWatch = startLogWatch();
+   unsubscribe = onShellCommand((command) => {
+    if (!storeMap.info.path) return;
+    const builtin = getBuiltin(command.plugin);
+    if (!builtin) return;
+    const target = path(builtin);
+    if (router.currentRoute.value.path !== target) {
+     void router.push(target).then(() => dispatchShellCommand(command)).catch(console.error);
+    }
+   });
+   if ('__TAURI_INTERNALS__' in window) interval = setInterval(() => {
+    if (!logWatched.value && !dismiss) dismiss = $q.notify({ group: false, timeout: 0, color: 'orange-7', spinner: QSpinnerPuff, position: 'bottom-right', message: t('app.logError') });
+    if (logWatched.value && dismiss) { dismiss(); dismiss = undefined; }
+   }, 2500);
+  });
+  onBeforeUnmount(() => { clearInterval(interval); stopWatch(); unsubscribe(); dismiss?.(); });
+  return { os: env.os };
+ }
 });
 </script>

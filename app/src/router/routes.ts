@@ -24,32 +24,12 @@ const routes: RouteRecordRaw[] = [
 		]
 	},
 	{
-		path: '/user',
-		component: () => import('@/layouts/User.vue'),
-		children: [
-			{
-				path: '',
-				component: () => import('@/pages/User.vue')
-			}
-		]
-	},
-	{
 		path: '/options',
 		component: () => import('@/layouts/Main.vue'),
 		children: [
 			{
 				path: '',
 				component: () => import('@/pages/Options.vue')
-			}
-		]
-	},
-	{
-		path: '/update',
-		component: () => import('@/layouts/Update.vue'),
-		children: [
-			{
-				path: '',
-				component: () => import('@/pages/Update.vue')
 			}
 		]
 	},

@@ -45,7 +45,6 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge'; // log only
 import { defineComponent, onMounted, ref, toRaw, watch, type PropType } from 'vue';
 import caseVue from './case.vue';
 import optionButtonVue from './optionButton.vue';
@@ -107,7 +106,7 @@ export default defineComponent({
 			.then(() => emit('create', recipe.value.outputName))
 			.catch((e) => {
 				console.error(e);
-				bridge.log.error('table', e);
+				console.error('table', e);
 				emit('error', recipe.value.outputName);
 			});
 

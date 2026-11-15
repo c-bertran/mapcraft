@@ -12,9 +12,20 @@ export type Kind = 'block' | 'item' | 'entity_type';
 const WANT = /^(assets\/minecraft\/(lang\/en_us\.json|items\/.*\.json|models\/(item|block)\/.*\.json)|data\/minecraft\/tags\/(block|item|entity_type)\/.*\.json)$/;
 type GameJar = Reader & { files: Record<string, Uint8Array> };
 let jar: Promise<GameJar | undefined> | undefined;
+let jarGame: string | undefined;
+const urls = new Map<string, Promise<string | undefined>>();
+
+function checkGame(): void {
+  if (jarGame === env.game) return;
+  jarGame = env.game;
+  jar = undefined;
+  for (const url of urls.values()) void url.then((value) => { if (value) URL.revokeObjectURL(value); });
+  urls.clear();
+}
 
 /** Opened once per session (only the entries we need are inflated); undefined when the client jar is missing. */
 export function gameJar(): Promise<GameJar | undefined> {
+  checkGame();
   jar ??= (async () => {
     try {
       const v = registries.version;
@@ -34,10 +45,9 @@ export function gameJar(): Promise<GameJar | undefined> {
   return jar;
 }
 
-const urls = new Map<string, Promise<string | undefined>>();
-
 /** blob: URL of an item/block texture (inflated on first ask, then cached by id), or undefined. */
 export function textureUrl(id: string): Promise<string | undefined> {
+  checkGame();
   let u = urls.get(id);
   if (!u) {
     u = gameJar().then((j) => {

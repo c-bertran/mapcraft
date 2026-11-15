@@ -1,357 +1,67 @@
 <template>
-	<q-page>
-		<template v-if="mapsError">
-			<h5 class="text-center">{{ $t(`pages.options.error.${mapsError}`) }}</h5>
-			<div class="flex justify-center items-center q-pb-md">
-				<q-btn round color="deep-orange" icon="restart_alt" @click="reloadSearch" />
-			</div>
-		</template>
-		
-		<div class="flex justify-center items-center">
-			<template v-if="maps === null">
-				<div class="card-size skeleton">
-					<div class="column justify-center items-center">
-						<q-spinner-cube color="secondary" size="4em" />
-					</div>
-				</div>
-			</template>
-			<template v-else>
-				<div v-for="map in maps" :key="map.path" class="card-size" @click="handleClick(map.name)">
-					<img :src="(map.icon !== false) ? map.icon : $toPublic('/imgs/app/default_logo.png')" />
-					<span class="text-h6 text-white text-center">{{ $capitalize(map.name) }}</span>
-				</div>
-			</template>
+	<q-page class="q-pa-md">
+		<q-banner v-if="error" class="bg-red-8 text-white q-mb-md">{{ error }}</q-banner>
+		<div class="row justify-center q-mb-md">
+			<q-btn icon="refresh" label="Refresh worlds" :loading="loading" :disable="opening" @click="reloadSearch" />
 		</div>
-
-		<!-- Dialog for init name map and minecraft version if one or all of them not exist -->
-		<q-dialog v-model="dialogDef" persistent>
-			<q-card style="width: 700px; max-width: 80vw;" flat>
-				<q-card-section>
-					<div class="text-h6">Informations</div>
-				</q-card-section>
-				<q-card-section class="q-pt-none">
-					<q-input v-model="mapName" label="Name of project" class="q-pb-md"/>
-					<q-select
-						v-model="mapVersion"
-						filled use-input input-debounce="0"
-						style="max-height: 50px"
-						label="Minecraft version"
-						:options="minecraftVersions" @filter="filterVersion"
-					>
-						<template v-slot:no-option>
-							<q-item>
-								<q-item-section class="text-grey">
-									{{ $q.lang.table.noResults }}
-								</q-item-section>
-							</q-item>
-						</template>
-					</q-select>
-				</q-card-section>
-				<q-card-actions align="right" >
-					<q-btn
-						v-close-popup
-						icon="close"
-						color="red-7"
-						@click="dialogDef = false; mapVersion = ''; mapName = ''"
-					/>
-					<q-btn
-						v-close-popup
-						icon="check"
-						color="teal"
-						:disable="(!mapName || !mapName.length || !mapVersion || !mapVersion.length)"
-						@click="dialogDefRegister"
-					/>
-				</q-card-actions>
-			</q-card>
-		</q-dialog>
+		<div v-if="!loading && !maps.length && !error" class="text-center">No Minecraft worlds found. Choose your saves folder in Options.</div>
+		<div class="row justify-center q-gutter-md">
+			<q-btn v-for="map in maps" :key="map.path" class="column q-pa-md" outline :disable="opening" :aria-label="'Open ' + map.name" @click="openMap(map)">
+				<div class="column items-center q-gutter-sm">
+					<img :src="map.icon || '/imgs/app/default_logo.png'" alt="" width="75" height="75" />
+					<span>{{ map.name }}</span>
+				</div>
+			</q-btn>
+		</div>
 	</q-page>
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
-import * as bridge from '@/bridge';
-import { defineComponent, inject, onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
 import { useQuasar } from 'quasar';
-import { useI18n } from 'vue-i18n';
 import { globalStore } from '@/store/global';
 import { mapStore } from '@/store/map';
 import router from '@/router/index';
-import { capitalize } from '@/app/plugins/app';
-
-interface appMapGet {
-	icon: string | false;
-	name: string;
-	path: string;
-}
+import { listWorlds, installWorld } from '@/app/world';
+import { loadMapData } from '@/app/mapData';
+import type { MapItem } from '@/app/core/maps';
+import registries from '@/app/core/data/registries.json';
 
 export default defineComponent({
-	setup () {
-		const $q = useQuasar();
-		const $path: any = inject('$path');
-		const store = globalStore();
-		const storeMap = mapStore();
-		const { t } = useI18n();
-
-		const maps = ref<null | appMapGet[]>(null);
-		const mapsError = ref<'noMinecraft' | 'noMaps' | null>(null);
-		let mapsInterval: NodeJS.Timer; // eslint-disable-line no-undef
-		
-		const mapName = ref<string>('');
-		const mapVersion = ref<string>('');
-		const minecraftVersions = ref<string[]>(minecraft.minecraft());
-		const dialogDef = ref<boolean>(false);
-		let instanceInterval: NodeJS.Timer; // eslint-disable-line no-undef
-
-		const getMaps = (dir: string) => {
-			bridge.mapcraft.getMap(dir)
-				.then((data) => {
-					mapsError.value = null;
-					if (data !== maps.value)
-						maps.value = data;
-				})
-				.catch((e) => {
-					maps.value = null;
-					if (e === 'NO_MAPS')
-						mapsError.value = 'noMaps';
-					else
-						mapsError.value = 'noMinecraft';
-				});
+	setup() {
+		const store = globalStore(), storeMap = mapStore(), quasar = useQuasar();
+		const maps = ref<MapItem[]>([]), error = ref(''), loading = ref(false), opening = ref(false);
+		let interval: ReturnType<typeof setInterval> | undefined;
+		const reloadSearch = async () => {
+			if (loading.value || opening.value) return;
+			loading.value = true;
+			try { maps.value = await listWorlds(store.directory.save); error.value = ''; }
+			catch (cause) { error.value = String(cause); }
+			finally { loading.value = false; }
 		};
-
-		const reloadSearch = (): void => getMaps(store.directory.save);
-		
-		// eslint-disable-next-line no-unused-vars
-		const filterVersion = (val: string, update: (...args: any[]) => void) => {
-			if (val === '')
-				update(() => minecraftVersions.value = minecraft.minecraft());
-			else {
-				update(() => {
-					const needle = val.toLowerCase();
-					minecraftVersions.value = minecraft.minecraft().filter(v => v.toLowerCase().indexOf(needle) > -1);
-				});
-			}
+		const openMap = async (map: MapItem) => {
+			if (opening.value) return;
+			opening.value = true;
+			quasar.loading.show();
+			try {
+				await installWorld(map.path);
+				const data = await loadMapData(map.path);
+				storeMap.setIcon(map.icon || '/imgs/app/default_logo.png');
+				storeMap.setPath(map.path);
+				storeMap.setName(data.info?.name || map.name);
+				storeMap.setMinecraftVersion(registries.version);
+				storeMap.setMapPath(store.directory.save, store.directory.resource, map.name);
+				await router.push('/');
+			} catch (cause) { error.value = String(cause); }
+			finally { opening.value = false; quasar.loading.hide(); }
 		};
-
-		const startInstall = () => {
-			let isError = false;
-			const loaderText = (text: string, val?: number) => {
-				if (isError)
-					return;
-				$q.loading.show({
-					message: `<span class="text-body1 bg-grey-3 q-pa-sm">${text}${(val !== undefined)
-						? `<span class="text-yellow"> (${val.toFixed(0)}%) </span>`
-						: ''}</span>`,
-					html: true
-				});
-			};
-
-			$q.loading.show();
-			setTimeout(() => {
-				bridge.mapcraft.engine.init(mapVersion.value as any);
-				let step = 0;
-				instanceInterval = setInterval(() => {
-					if (step === 0) {
-						if (bridge.mapcraft.engine.instance().instance.datapack.instanceDownload.stat.percent >= 100) {
-							if (bridge.mapcraft.engine.instance().instance.resourcepack.instanceDownload.stat.percent > 0)
-								step = 1;
-							else
-								loaderText(t('pages.main.install.datapack.install'));
-						} else {
-							loaderText(
-								t('pages.main.install.datapack.download'),
-								bridge.mapcraft.engine.instance().instance.datapack.instanceDownload.stat.percent
-							);
-						}
-					}
-
-					if (step === 1) {
-						if (bridge.mapcraft.engine.instance().instance.resourcepack.instanceDownload.stat.percent >= 100) {
-							if (bridge.mapcraft.engine.instance().instance.resourcepack.instanceExtract.stat.total > 0)
-								step = 2;
-							else
-								loaderText(t('pages.main.install.resourcepack.default.install'));
-						} else {
-							loaderText(
-								t('pages.main.install.resourcepack.default.download'),
-								bridge.mapcraft.engine.instance().instance.resourcepack.instanceDownload.stat.percent
-							);
-						}
-					}
-
-					if (step === 2) {
-						if (bridge.mapcraft.engine.instance().instance.resourcepack.instanceExtract.stat.total >= 100) {
-							loaderText(
-								t('pages.main.install.resourcepack.map.hash'),
-								bridge.mapcraft.engine.instance().instance.resourcepack.instanceExtract.hashStat.percent
-							);
-						} else {
-							loaderText(
-								t('pages.main.install.resourcepack.map.extraction'),
-								bridge.mapcraft.engine.instance().instance.resourcepack.instanceExtract.stat.total
-							);
-						}
-					}
-				}, 100);
-				bridge.mapcraft.engine.install()
-					.then(() => {
-						clearInterval(instanceInterval as never);
-						const user = $q.localStorage.getItem('user') as any;
-						if (user !== null && user.remember)
-							router.push('/').finally(() => $q.loading.hide());
-						else
-							router.push('/user').finally(() => $q.loading.hide());
-					})
-					.catch((err: string) => {
-						const message = () => {
-							if (/enotfound/i.test(err))
-								return t('pages.main.error.enotfound');
-							if (/not exist/i.test(err))
-								return t('pages.main.error.version', { version: mapVersion.value });
-							if (/resource pack/i.test(err))
-								return t('pages.main.error.resourcepack', { version: mapVersion.value });
-							return err
-						};
-						isError = true;
-						$q.loading.hide();
-						console.log(message());
-						$q.notify({
-							progress: true,
-							color: 'red',
-							position: 'center',
-							message: capitalize(message().toString())
-						});
-					})
-					.finally(() => {
-						if ($q.loading.isActive)
-							$q.loading.hide();
-					});
-			}, 2000);
-			
-		};
-
-		const handleClick = (name: string): void => {
-			if (!maps.value) {
-				$q.loading.hide();
-				return;
-			}
-			for (const el of maps.value) {
-				if (el.name === name) {
-					storeMap.setIcon((el.icon !== false)
-						? el.icon
-						: '/imgs/app/default_logo.png');
-					storeMap.setPath(el.path);
-					storeMap.setMapPath(bridge.env.save, bridge.env.resource, name);
-					bridge.mapcraft.engine.newInstance(bridge.env, name);
-					bridge.mapcraft.engine.getInfo()
-						.then((d: any) => {
-							storeMap.setName(d.name);
-							storeMap.setMinecraftVersion(d.minecraftVersion);
-							mapName.value = d.name;
-							mapVersion.value = d.minecraftVersion;
-							startInstall();
-						})
-						.catch((d: any) => {
-							$q.loading.hide();
-							mapName.value = (d && d.name && d.name.length)
-								? d.name
-								: name;
-							mapVersion.value = (d && d.minecraftVersion && d.minecraftVersion.length)
-								? d.minecraftVersion
-								: minecraft.minecraft()[minecraft.minecraft().length - 1];
-							dialogDef.value = true;
-						});
-					return;
-				}
-			}
-		};
-
-		const dialogDefRegister = () => {
-			if (!mapName.value.length || !mapVersion.value.length || !minecraft.minecraft().includes(mapVersion.value))
-				return;
-			bridge.mapcraft.engine.updateInfo(mapName.value, mapVersion.value)
-				.then(() => {
-					dialogDef.value = false;
-					startInstall();
-				})
-				.catch((e) => console.error(e));
-		};
-		
 		onBeforeMount(() => {
-			getMaps(store.directory.save);
-			mapsInterval = setInterval(() => getMaps(store.directory.save), 5 * 1000);
+			void reloadSearch();
+			interval = setInterval(reloadSearch, 5000);
 		});
-		onMounted(() => {
-			const ret = $q.localStorage.getItem('darkMode');
-			if (ret)
-				$q.dark.set(Boolean(ret));
-			watch(store.directory, (after) => getMaps(after.save));
-		});
-		onBeforeUnmount(() => clearInterval(mapsInterval as never));
-
-		return {
-			maps,
-			mapsError,
-
-			mapName,
-			mapVersion,
-			dialogDef,
-			minecraftVersions,
-
-			filterVersion,
-			reloadSearch,
-			handleClick,
-			dialogDefRegister
-		};
+		watch(() => store.directory.save, reloadSearch);
+		onBeforeUnmount(() => clearInterval(interval));
+		return { maps, error, loading, opening, reloadSearch, openMap };
 	}
 });
 </script>
-
-<style scoped>
-	.custom-loader-hide {
-		display: none !important;
-	}
-	.custom-loader {
-		z-index: 10000;
-		position: fixed;
-		background-color: rgba(210, 210, 210, .3);
-		width: 100%;
-    height: 100%;
-    top: 0;
-    left: 0;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    align-content: center;
-	}
-
-	.card-size {
-		width: 100%;
-    max-width: 200px;
-		height: 200px;
-    margin: 1em;
-    padding: .5em;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-		justify-content: space-evenly;
-		cursor: pointer;
-		border-radius: 5px;
-    background-color: #383737;
-		transition: .3s;
-	}
-	.card-size > img {
-		width: 75px;
-		height: 75px;
-	}
-	.card-size:hover {
-		background-color: #4a4a4a;
-	}
-	
-	.skeleton {
-		height: 200px;
-	}
-	.skeleton > div {
-		height: inherit;
-	}
-</style>

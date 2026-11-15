@@ -52,9 +52,12 @@ export async function exportMap(files: string[], reader: ExportReader, sink: Exp
 	await sink.close();
 }
 
-/** Tauri wiring: not unit-tested. Writes `<world>/../map.zip`-style output to `outPath`. */
+/** Write a sibling temporary archive, then replace the destination only after success. */
 export async function exportWorldTauri(worldDir: string, outPath: string): Promise<void> {
-	const { open, create, readDir } = await import('@tauri-apps/plugin-fs');
+	const { open, create, readDir, rename, remove, exists } = await import('@tauri-apps/plugin-fs');
+	const { resolve } = await import('@tauri-apps/api/path');
+	const absoluteOutput = await resolve(outPath);
+	const temp = `${absoluteOutput}.${crypto.randomUUID()}.tmp`;
 	const walk = async (rel: string): Promise<string[]> => {
 		const out: string[] = [];
 		for (const e of await readDir(rel ? `${worldDir}/${rel}` : worldDir)) {
@@ -75,12 +78,28 @@ export async function exportWorldTauri(worldDir: string, outPath: string): Promi
 			}
 		},
 	};
-	const out = await create(outPath);
-	await exportMap(selectFiles(await walk('')), reader, {
-		write: async (c) => {
-			// write() may return fewer bytes than given; loop until all are written
-			for (let off = 0; off < c.length; ) off += await out.write(c.subarray(off));
-		},
-		close: () => out.close(),
-	});
+	const paths = selectFiles(await walk(''));
+	const files: string[] = [];
+	for (const path of paths) {
+		const absolute = await resolve(worldDir, path);
+		if (absolute.toLowerCase() !== absoluteOutput.toLowerCase()) files.push(path);
+	}
+	let out: Awaited<ReturnType<typeof create>> | undefined;
+	try {
+		out = await create(temp);
+		await exportMap(files, reader, {
+			write: async (chunk) => {
+				for (let offset = 0; offset < chunk.length;) {
+					const written = await out!.write(chunk.subarray(offset));
+					if (!written) throw new Error('Export stopped: the file write made no progress.');
+					offset += written;
+				}
+			},
+			close: async () => { await out!.close(); out = undefined; },
+		});
+		await rename(temp, absoluteOutput);
+	} finally {
+		try { await out?.close(); }
+		finally { if (await exists(temp)) await remove(temp); }
+	}
 }

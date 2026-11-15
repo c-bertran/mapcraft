@@ -1,0 +1,63 @@
+import { exists, mkdir, readDir, readFile, writeFile } from '@tauri-apps/plugin-fs';
+import { strToU8 } from 'fflate';
+import { listMaps, type MapItem, type SaveEntry } from './core/maps';
+import { installPacks, loadEmbeddedPacks, type PackFiles } from './core/packs';
+import { exportWorldTauri } from './core/export';
+import registries from './core/data/registries.json';
+import { loadMapData, saveMapData } from './mapData';
+import { env } from './env';
+import { resolve } from '@tauri-apps/api/path';
+
+export async function listWorlds(dir: string): Promise<MapItem[]> {
+	const entries = await Promise.all((await readDir(dir)).map(async (entry): Promise<SaveEntry> => {
+		const base = `${dir}/${entry.name}`;
+		let icon: string | false = false;
+		if (entry.isDirectory && await exists(`${base}/icon.png`)) {
+			const bytes = await readFile(`${base}/icon.png`);
+			let binary = '';
+			for (const byte of bytes) binary += String.fromCharCode(byte);
+			icon = `data:image/png;base64,${btoa(binary)}`;
+		}
+		return { name: entry.name, isDirectory: entry.isDirectory, hasLevelDat: entry.isDirectory && await exists(`${base}/level.dat`), icon };
+	}));
+	return listMaps(dir, entries);
+}
+
+async function put(root: string, files: PackFiles): Promise<void> {
+	for (const [path, content] of Object.entries(files)) {
+		if (!path || path.split(/[\\/]/).some((part) => part === '..' || part.includes(':')) || /^[\\/]/.test(path))
+			throw new Error(`Invalid pack path: ${path}`);
+		const dest = `${root}/${path}`;
+		await mkdir(dest.slice(0, dest.lastIndexOf('/')), { recursive: true });
+		await writeFile(dest, typeof content === 'string' ? strToU8(content) : content);
+	}
+}
+
+export async function installWorld(worldDir: string): Promise<void> {
+	if (!(await exists(`${worldDir}/level.dat`))) throw new Error('This folder is not a Minecraft world (level.dat is missing).');
+	if (await exists(`${worldDir}/mapcraft.db`))
+		throw new Error('This is a Mapcraft v1 map. Open it with Mapcraft v1; v2 does not migrate old maps.');
+	const data = await loadMapData(worldDir);
+	if (data.info?.minecraftVersion && data.info.minecraftVersion !== registries.version)
+		throw new Error(`This map targets Minecraft ${data.info.minecraftVersion}; Mapcraft supports ${registries.version} only.`);
+	const embedded = await loadEmbeddedPacks();
+	const packs = installPacks(embedded.datapack, embedded.resourcepack, registries);
+	const name = worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!;
+	data.info ??= { name, minecraftVersion: registries.version };
+	await put(worldDir, packs.datapack);
+	await put(`${env.resource}/${name}`, packs.resourcepack);
+	await saveMapData(worldDir, data);
+}
+
+export async function exportWorld(worldDir: string, outPath: string): Promise<void> {
+	if (!worldDir) throw new Error('Open a map before exporting.');
+	// The destination must not overwrite any source file, including level.dat or mapcraft.yaml.
+	const normalized = (path: string) => path.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
+	const world = normalized(await resolve(worldDir)), output = normalized(await resolve(outPath));
+	if (output.startsWith(`${world}/`) && output !== `${world}/map.zip`)
+		throw new Error('Inside the world folder, export must be named map.zip.');
+	await installWorld(worldDir);
+	const pack = `${env.resource}/${worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}`;
+	await exportWorldTauri(pack, `${worldDir}/resources.zip`);
+	await exportWorldTauri(worldDir, outPath);
+}

@@ -28,9 +28,6 @@
       "@/app/*": [
         "./src/*"
       ],
-      "@/bridge": [
-        "./src/bridge.ts"
-      ],
       "@/builtin/*": [
         "./src/builtin/*"
       ],
@@ -59,7 +56,7 @@
         "./src/types.ts"
       ]
     },
-    "noImplicitAny": false
+    "noImplicitAny": true
   },
   "include": [
     "src/**/*.ts",

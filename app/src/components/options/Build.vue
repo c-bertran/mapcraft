@@ -43,7 +43,7 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { defineComponent, inject, ref } from 'vue';
 import type { Ref } from 'vue';
 
@@ -70,7 +70,7 @@ export default defineComponent({
 			? buildStatus.value
 			: 1;
 
-		const handleClick = () => bridge.ipc.send('dialog::open-directory', buildPath.value);
+		const handleClick = () => { if (buildPath.value) void revealItemInDir(buildPath.value).catch(console.error); };
 
 		return {
 			isGenerate,

@@ -38,7 +38,8 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { onShellCommand } from '@/app/shellWatch';
+import { openFunction } from '@/app/editor';
 import { useQuasar, QSpinnerPuff } from 'quasar';
 import { useI18n } from 'vue-i18n';
 import { defineComponent, onBeforeMount, onUnmounted, onMounted, ref, toRaw, watch } from 'vue';
@@ -62,13 +63,14 @@ export default defineComponent({
 		SidenavComponent
 	},
 	setup () {
+		let unsubscribe = () => {};
 		const $q = useQuasar();
 		const { t } = useI18n();
 		const storeMap = mapStore();
 		const splitter = ref<number>(20);
 		const cutsceneList = ref<cutsceneInterface[]>([]);
 		const cutsceneSelected = ref<cutscene | null>(null);
-		let saveCutscene: NodeJS.Timer; // eslint-disable-line no-undef
+		let saveCutscene: ReturnType<typeof setInterval>; // eslint-disable-line no-undef
 		let mapDir = '';
 		let data: MapData;
 
@@ -90,11 +92,10 @@ export default defineComponent({
 		const openFile = async (type: 'start' | 'during' | 'end') => {
 			if (!cutsceneSelected.value)
 				return;
+			try {
 			await persist(); // writes the .mcfunction files
-			bridge.ipc.send(
-				'editor::open-editor',
-				`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/${cutsceneSelected.value.cutscene.id}/${type}.mcfunction`
-			);
+			await openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/${cutsceneSelected.value.cutscene.id}/${type}.mcfunction`);
+			} catch (error) { $q.notify({ color: 'negative', message: String(error) }); }
 		};
 
 		//#region Cutscene
@@ -142,7 +143,7 @@ export default defineComponent({
 			return persist()
 				.then(() => notif({ color: 'green-7', spinner: false, icon: 'task_alt', timeout: 2500, message: capitalize(t(end)) }))
 				.catch((e) => {
-					bridge.log.error('cutscene', e);
+					console.error('cutscene', e);
 					notif({ color: 'red-7', spinner: false, icon: 'error', timeout: 2500, message: capitalize(t(fail)) });
 				});
 		};
@@ -202,12 +203,12 @@ export default defineComponent({
 			mapDir = storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
 			loadMapData(mapDir)
 				.then((m) => { data = m; getCutscenes(); })
-				.catch((e) => bridge.log.error('cutscene', e))
+				.catch((e) => console.error('cutscene', e))
 				.finally(() => saveCutscene = setInterval(saveData, 300000 /* 5min */));
 		});
 
 		onMounted(() => {
-			bridge.ipc.receiveAll('shell::command', shellCommand);
+			unsubscribe = onShellCommand(shellCommand);
 			watch(cutsceneSelected, (val) => {
 				if (val)
 					val.cutscene.duration = val.points.reduce((sum, e) => sum + Number(e.duration), 0);
@@ -215,7 +216,7 @@ export default defineComponent({
 		});
 
 		onUnmounted(() => {
-			bridge.ipc.remove('shell::command', shellCommand);
+			unsubscribe();
 			clearInterval(saveCutscene as any);
 			saveData();
 		});

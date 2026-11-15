@@ -24,7 +24,6 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
 import { useQuasar } from 'quasar';
 import { defineComponent } from 'vue';
 import { globalStore } from '@/store/global';
@@ -43,7 +42,7 @@ export default defineComponent({
 				: '/';
 			store.plugin = data;
 			$q.loading.show();
-			bridge.log.info(`[PLUGIN] ${data
+			console.info(`[PLUGIN] ${data
 				? data.name
 				: '/'} is selected`
 			);

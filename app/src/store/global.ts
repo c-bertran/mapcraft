@@ -1,4 +1,4 @@
-import * as bridge from '@/bridge';
+import { env, saveDirectories } from '../env';
 import { defineStore } from 'pinia';
 import { ref, reactive, watch } from 'vue';
 
@@ -7,13 +7,13 @@ const stored = (key: string): string | undefined => window.localStorage.getItem(
 
 export const globalStore = defineStore('global', () => {
 	const directory = reactive({
-		app: bridge.env.app,
-		appData: bridge.env.appData,
-		game: bridge.env.game,
-		log: bridge.env.log,
-		save: bridge.env.save,
-		resource: bridge.env.resource,
-		temp: bridge.env.temp
+		app: env.app,
+		appData: env.appData,
+		game: env.game,
+		log: env.log,
+		save: env.save,
+		resource: env.resource,
+		temp: env.temp
 	});
 	const darkMode = ref<boolean>(stored('darkMode') === '1');
 	const lang = ref<string>(stored('lang') ?? 'en-US');
@@ -28,18 +28,14 @@ export const globalStore = defineStore('global', () => {
 	}
 
 	watch(() => directory.game, () => {
-		directory.save = bridge.mapcraft.module.path.resolve(directory.game, 'saves');
-		directory.resource = bridge.mapcraft.module.path.resolve(directory.game, 'resourcepacks');
-	});
+		directory.save = `${directory.game}/saves`;
+		directory.resource = `${directory.game}/resourcepacks`;
+	}, { flush: 'sync' });
 
 	watch(directory, () => {
-		bridge.mapcraft.updateConfig({
-			game: directory.game,
-			temp: directory.temp,
-			resource_game: directory.resource,
-			save_game: directory.save
-		});
-	});
+		Object.assign(env, directory);
+		saveDirectories();
+	}, { flush: 'sync' });
 
 	return {
 		directory,

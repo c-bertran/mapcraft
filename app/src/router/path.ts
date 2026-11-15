@@ -1,4 +1,3 @@
-import * as bridge from '@/bridge';
 import { globalStore } from '@/store/global';
 
 export default (data: { name: string, path: string } | null = null): string => {
@@ -8,7 +7,7 @@ export default (data: { name: string, path: string } | null = null): string => {
 		: '/';
 	if (__store__)
 		__store__.plugin = data;
-	bridge.log.info(`[PLUGIN] ${data
+	console.info(`[PLUGIN] ${data
 		? data.name
 		: '/'} is selected`
 	);

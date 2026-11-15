@@ -23,6 +23,11 @@ export interface Env {
 // Filled once by initEnv() before the app is mounted, then read synchronously.
 export const env = {} as Env;
 
+const directoryKeys = ['game', 'save', 'resource', 'temp'] as const;
+export function saveDirectories(): void {
+	window.localStorage.setItem('mapcraft-directories', JSON.stringify(Object.fromEntries(directoryKeys.map((key) => [key, env[key]]))));
+}
+
 export async function initEnv(): Promise<void> {
 	const os = platform();
 	const s = sep();
@@ -39,4 +44,13 @@ export async function initEnv(): Promise<void> {
 		resource: [game, 'resourcepacks'].join(s),
 		temp: await tempDir()
 	});
+	try {
+		const stored: unknown = JSON.parse(window.localStorage.getItem('mapcraft-directories') ?? '{}');
+		if (stored && typeof stored === 'object') {
+			for (const key of directoryKeys) {
+				const value = (stored as Record<string, unknown>)[key];
+				if (typeof value === 'string' && value.length) env[key] = value;
+			}
+		}
+	} catch (error) { console.error('Could not restore directory settings', error); }
 }

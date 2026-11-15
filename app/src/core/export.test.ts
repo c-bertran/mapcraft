@@ -59,8 +59,8 @@ describe('exportMap', () => {
 		let maxLagChunks = 0;
 		const out: Uint8Array[] = [];
 		const reader = {
-			async *openChunks(path: string) {
-				if (small[path] !== undefined) return yield new TextEncoder().encode(small[path]);
+			async *openChunks(path: string): AsyncGenerator<Uint8Array, void, unknown> {
+				if (small[path] !== undefined) { yield new TextEncoder().encode(small[path]); return; }
 				const [seed, rep] = big[path];
 				const base = produced - written;
 				for (const c of bigChunks(seed, rep)) {
