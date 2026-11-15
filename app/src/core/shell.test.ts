@@ -35,6 +35,20 @@ describe('shell log parser', () => {
 		expect(parseLog(start, '/mapcraft boom Steve\n', 0, bad).commands).toEqual([]);
 	});
 
+	it('parses the 26.3 client chat lines the datapack tellraws produce', async () => {
+		const trigger = (await import('../builtin/trigger/shell')).default;
+		const cutscene = (await import('../builtin/cutscene/shell')).default;
+		const real: shellModel[] = [{ ...trigger, plugin: 'Trigger' }, { ...cutscene, plugin: 'Cutscene' }];
+		// Format from the client's ChatComponent: "[{}] [CHAT] {}"
+		const text = [
+			'[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft trigger Steve 1 -60 2 10 -50 20',
+			'[19:47:13] [Render thread/INFO]: [System] [CHAT] /mapcraft cutscene Steve add-point 12.53d -59.0d 7.5d 90.0f 12.25f'
+		].join('\n') + '\n';
+		const [t, c] = parseLog(start, text, 0, real).commands;
+		expect(t).toEqual({ plugin: 'Trigger', ret: { command: 'trigger', player: 'Steve', notification: true, data: { coordinates: { p1: [1, -60, 2], p2: [10, -50, 20] } } } });
+		expect(c.ret.data).toEqual({ type: 'add-point', coordinates: { point: [12.5, -59, 7.5], rotation: [90, 12.3] } });
+	});
+
 	it('resets on rotation', () => {
 		const s = { offset: 100, rest: 'abc' };
 		expect(rotate(s, 100)).toBe(s);
