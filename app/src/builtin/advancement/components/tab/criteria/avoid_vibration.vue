@@ -1,11 +1,13 @@
 <template>
-	<interface-entity v-model="data.player" :is-player="true" />
+	<interface-entity v-model="data.player" />
 </template>
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceEntity from '../../interface/entityPlayer.vue';
-import type { avoid_vibration } from '../../../interfaces/1.20';
+import type { entity } from '../../../model';
+
+interface avoid_vibration { player: entity | null }
 
 export default defineComponent({
 	name: 'TabAvoidVibration',

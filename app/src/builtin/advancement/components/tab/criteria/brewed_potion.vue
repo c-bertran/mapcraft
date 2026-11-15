@@ -5,7 +5,7 @@
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import SelectPotion from '../../select/potion.vue';
-import { brewed_potion } from '../../../interfaces/1.17_1.19';
+interface brewed_potion { potion: string | null }
 
 export default defineComponent({
 	name: 'TabBrewedPotion',
@@ -21,7 +21,7 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<brewed_potion>({
-			potion: props.modelValue.potion ?? 'empty'
+			potion: props.modelValue.potion ?? null
 		});
 
 		onBeforeMount(() => {

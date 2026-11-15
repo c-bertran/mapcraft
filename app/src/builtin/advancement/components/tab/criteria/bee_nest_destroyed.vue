@@ -1,6 +1,6 @@
 <template>
 	<select-block-item
-		v-model="data.block"
+		v-model="data.blocks"
 		:item="false"
 		:block="true"
 		:label="$capitalize($t('builtin.advancement.select.block'))"
@@ -27,8 +27,9 @@
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import SelectBlockItem from '../../select/blockItem.vue';
 import InterfaceItem from '../../interface/item.vue';
-import { bee_nest_destroyed } from '../../../interfaces/1.17_1.19';
-import { item } from '../../../model';
+import type { item } from '../../../model';
+
+interface bee_nest_destroyed { blocks: string | null; item: item; num_bees_inside: number | null }
 
 export default defineComponent({
 	name: 'TabBeeNestDestroyed',
@@ -45,7 +46,7 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<bee_nest_destroyed>({
-			block: props.modelValue.block ?? '',
+			blocks: props.modelValue.blocks ?? null,
 			item: props.modelValue.item ?? {} as item,
 			num_bees_inside: props.modelValue.num_bees_inside ?? null
 		} as bee_nest_destroyed);
