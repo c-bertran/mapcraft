@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { version } from '../../../package.json';
+import { version } from '../../../src-tauri/tauri.conf.json';
 import vueLicense from '../../../node_modules/vue/LICENSE?raw';
 import quasarLicense from '../../../node_modules/quasar/LICENSE?raw';
 import Updater from '../Updater.vue';

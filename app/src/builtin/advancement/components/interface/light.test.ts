@@ -1,7 +1,7 @@
 import { effectScope, nextTick, type Ref } from 'vue';
 import * as vue from 'vue';
 import { describe, expect, it, vi } from 'vitest';
-import { parse } from '@vue/compiler-sfc';
+import { parse } from 'vue/compiler-sfc';
 import ts from 'typescript';
 import source from './light.vue?raw';
 

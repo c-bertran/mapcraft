@@ -8,7 +8,7 @@ export const imgErr = (event: Event): void => {
 };
 export const toPublic = (url: string): string => url;
 
-declare module '@vue/runtime-core' {
+declare module 'vue' {
  interface ComponentCustomProperties {
   $capitalize: typeof capitalize;
   $imgErr: typeof imgErr;

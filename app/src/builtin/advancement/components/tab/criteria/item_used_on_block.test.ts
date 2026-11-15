@@ -1,7 +1,7 @@
 ﻿import { effectScope, nextTick } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import * as vue from 'vue';
-import { parse } from '@vue/compiler-sfc';
+import { parse } from 'vue/compiler-sfc';
 import ts from 'typescript';
 import source from './item_used_on_block.vue?raw';
 

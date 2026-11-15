@@ -1,5 +1,5 @@
 {
-  "name": "mapcraft-site",
+  "name": "@mapcraft/site",
   "private": true,
   "type": "module",
   "scripts": {
