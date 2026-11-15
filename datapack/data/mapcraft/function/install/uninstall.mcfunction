@@ -119,4 +119,5 @@
 	gamerule max_command_sequence_length 65536
 	gamerule send_command_feedback true
 # Disable datapack
+	data remove storage mapcraft:data item_block
 	datapack disable "file/mapcraft"

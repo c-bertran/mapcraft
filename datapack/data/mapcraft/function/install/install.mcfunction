@@ -142,3 +142,5 @@
 	gamerule command_block_output false
 	gamerule max_command_sequence_length 1000000000
 	gamerule send_command_feedback false
+# Item -> block, only where the block id differs from the item id (get_block)
+	data modify storage mapcraft:data item_block set value {"minecraft:nether_star":"minecraft:end_portal","minecraft:ender_pearl":"minecraft:nether_portal","minecraft:water_bucket":"minecraft:water","minecraft:lava_bucket":"minecraft:lava","minecraft:wheat_seeds":"minecraft:short_grass","minecraft:snowball":"minecraft:powder_snow","minecraft:sweet_berries":"minecraft:sweet_berry_bush"}

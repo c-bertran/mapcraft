@@ -18,8 +18,8 @@ bossbar set mapcraft:progress value 0
 scoreboard players set @s MC_Progress 0
 
 # Setblock
-execute at @e[tag=Cursor,tag=One] if score @e[type=magma_cube,distance=0,sort=nearest,limit=1] MC_CursorTemp = @s MC_PlayerID positioned 0 -63 0 run function mapcraft:built_in/player/get_block/slot7b
-execute at @e[tag=Cursor,tag=One] if score @e[type=magma_cube,distance=0,sort=nearest,limit=1] MC_CursorTemp = @s MC_PlayerID positioned 0 -64 0 run function mapcraft:built_in/player/get_block/slot8b
+execute at @e[tag=Cursor,tag=One] if score @e[type=magma_cube,distance=0,sort=nearest,limit=1] MC_CursorTemp = @s MC_PlayerID positioned 0 -63 0 run function mapcraft:built_in/player/get_block/main {slot:7}
+execute at @e[tag=Cursor,tag=One] if score @e[type=magma_cube,distance=0,sort=nearest,limit=1] MC_CursorTemp = @s MC_PlayerID positioned 0 -64 0 run function mapcraft:built_in/player/get_block/main {slot:8}
 
 # Init
 function mapcraft:built_in/fill/set_direction
