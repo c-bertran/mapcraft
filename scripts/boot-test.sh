@@ -10,7 +10,7 @@ done
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 JAR_DIR="$ROOT/.cache/server/$VERSION"; JAR="$JAR_DIR/server.jar"
-RUN="$ROOT/.cache/run"
+RUN="$ROOT/.cache/run${BOOT_RUN:+/$BOOT_RUN}"  # BOOT_RUN=<name>: separate dir for parallel runs
 
 # the expected sha1 is saved next to the jar so the cached copy can be verified offline
 if [ ! -f "$JAR" ] || [ "$(sha1sum "$JAR" | cut -d" " -f1)" != "$(cat "$JAR.sha1" 2>/dev/null)" ]; then
