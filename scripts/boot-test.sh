@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Boots a real Minecraft server with the given datapacks; exit 1 on datapack errors.
 # Usage: boot-test.sh <datapack dir>... [--version 26.3]
-set -u
+set -euo pipefail
 VERSION=26.3; PACKS=()
 while [ $# -gt 0 ]; do
   case "$1" in --version) VERSION="$2"; shift 2;; *) PACKS+=("$(cd "$1" && pwd)") || exit 1; shift;; esac
@@ -12,7 +12,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 JAR_DIR="$ROOT/.cache/server/$VERSION"; JAR="$JAR_DIR/server.jar"
 RUN="$ROOT/.cache/run"
 
-if [ ! -f "$JAR" ]; then
+# the expected sha1 is saved next to the jar so the cached copy can be verified offline
+if [ ! -f "$JAR" ] || [ "$(sha1sum "$JAR" | cut -d" " -f1)" != "$(cat "$JAR.sha1" 2>/dev/null)" ]; then
   mkdir -p "$JAR_DIR"
   # node prints "<url> <sha1>" for the server download of $VERSION
   vurl=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | node -e '
@@ -23,7 +24,7 @@ if [ ! -f "$JAR" ]; then
     || { echo "FAIL: version json"; exit 1; }
   curl -fsSL "$url" -o "$JAR.part" || { echo "FAIL: download"; rm -f "$JAR.part"; exit 1; }
   [ "$(sha1sum "$JAR.part" | cut -d' ' -f1)" = "$sha" ] || { echo "FAIL: sha1 mismatch"; rm -f "$JAR.part"; exit 1; }
-  mv "$JAR.part" "$JAR"
+  mv "$JAR.part" "$JAR"; echo "$sha" > "$JAR.sha1"
 fi
 
 rm -rf "$RUN"; mkdir -p "$RUN/world/datapacks"
@@ -44,10 +45,10 @@ PROPS
 cd "$RUN"
 touch stop.flag; rm stop.flag
 # stdin feeder: sends "stop" once stop.flag appears (works in Git Bash and Linux, no FIFO)
-{ while [ ! -f stop.flag ]; do sleep 0.5; done; echo stop; } | java -jar "$JAR" nogui > server.log 2>&1 &
+{ while [ ! -f stop.flag ]; do sleep 0.5; done; echo stop; } | java -jar "$JAR" --nogui > server.log 2>&1 &
 JPID=$!
 # make sure no java is left behind, even on error/ctrl-c
-cleanup() { touch stop.flag; kill "$JPID" 2>/dev/null; taskkill //F //PID "$JPID" >/dev/null 2>&1; true; }
+cleanup() { touch stop.flag; kill "$JPID" 2>/dev/null || true; taskkill //F //PID "$JPID" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 
 rc=0; i=0
@@ -60,7 +61,7 @@ touch stop.flag
 # graceful stop, up to 30s, then force
 for _ in $(seq 60); do kill -0 "$JPID" 2>/dev/null || break; sleep 0.5; done
 
-bad=$(grep -E 'Failed to load datapacks|Registry loading errors|Failed to parse |Failed to load function|Error reading pack metadata|FAIL:' server.log | grep -v 'No key layers in MapLike')
+bad=$(grep -E 'Failed to load datapacks|Registry loading errors|Failed to parse |Failed to load function|Error reading pack metadata|FAIL:' server.log | grep -v 'No key layers in MapLike' || true)
 if [ -n "$bad" ]; then echo "$bad"; rc=1; fi
 [ $rc -eq 0 ] && echo "boot OK ($VERSION)"
 exit $rc
