@@ -53,9 +53,11 @@ const MapSchema = v.strictObject({
 export type MapData = v.InferOutput<typeof MapSchema>;
 
 export class MapFileError extends Error {
-	constructor(message: string, readonly line?: number) {
+	readonly line?: number;
+	constructor(message: string, line?: number) {
 		super(line === undefined ? message : `${message} (line ${line})`);
 		this.name = 'MapFileError';
+		this.line = line;
 	}
 }
 
