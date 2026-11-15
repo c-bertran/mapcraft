@@ -36,7 +36,11 @@ export default {
 	},
 	minecraftUser: {
 		title: 'Minecraft username',
-		tooltip: 'The username you use in the game, this allows Mapcraft to intercept only the commands relating to you'
+		tooltip: 'The username you use in the game: Mapcraft will only intercept your commands. Leave empty to detect every player\'s commands',
+		askTitle: 'Filter commands by player?',
+		ask: 'Enter your Minecraft username so Mapcraft only detects your /mapcraft commands. Without a username, every player\'s commands are detected. You can change it in Options.',
+		filter: 'Filter',
+		noFilter: 'Detect all'
 	},
 	name: {
 		pack: 'Datapack',

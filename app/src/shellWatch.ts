@@ -25,8 +25,8 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const log = (...a: unknown[]) => console.info('[shellWatch]', ...a);
 let lastStatError: string | undefined; // log a missing log file once, not every poll
 const dispatch = (plugin: string, ret: ipcCommand['ret']) => {
-	const user = userStore().minecraftUsername;
-	if (typeof user !== 'string' || ret.player?.toLowerCase() !== user.toLowerCase()) {
+	const user = userStore().minecraftUsername?.trim();
+	if (user && ret.player?.toLowerCase() !== user.toLowerCase()) {
 		log(`ignored ${plugin} command: player "${ret.player}" is not the Minecraft username set in Options ("${user}")`);
 		return;
 	}

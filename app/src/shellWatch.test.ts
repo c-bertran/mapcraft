@@ -18,7 +18,8 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 	})
 }));
 vi.mock('@tauri-apps/plugin-notification', () => ({ isPermissionGranted: async () => true, requestPermission: vi.fn(), sendNotification: vi.fn() }));
-vi.mock('./store/user', () => ({ userStore: () => ({ minecraftUsername: 'Steve' }) }));
+const user = vi.hoisted(() => ({ minecraftUsername: 'Steve' as string | null }));
+vi.mock('./store/user', () => ({ userStore: () => user }));
 vi.mock('./store/global', () => ({ globalStore: () => ({ lang: 'en-US' }) }));
 vi.mock('./env', () => ({ env: { game: '/game' } }));
 vi.mock('./i18n', () => ({ default: {} }));
@@ -55,5 +56,9 @@ it('skips history, joins UTF8 bytes across polls, filters players, and reads a t
 		file.bytes = encode('/mapcraft test Steve y\n');
 		await vi.advanceTimersByTimeAsync(2500);
 		expect(commands[1].ret.data).toEqual({ value: 'y' });
-	} finally { stop(); unsubscribe(); }
+		user.minecraftUsername = ''; // no username: every player's commands pass
+		file.bytes = encode('/mapcraft test Steve y\n/mapcraft test Other z\n');
+		await vi.advanceTimersByTimeAsync(2500);
+		expect(commands[2].ret.data).toEqual({ value: 'z' });
+	} finally { stop(); unsubscribe(); user.minecraftUsername = 'Steve'; }
 });

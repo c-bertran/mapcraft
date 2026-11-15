@@ -2,6 +2,7 @@ import { Window } from '@tauri-apps/api/window';
 import {
 	Quasar,
 	AppFullscreen,
+	Dialog,
 	Loading,
 	LocalStorage,
 	SessionStorage,
@@ -49,6 +50,7 @@ const app = createApp(App);
 app.use(Quasar, {
 	plugins: {
 		AppFullscreen,
+		Dialog,
 		Loading,
 		LocalStorage,
 		SessionStorage,

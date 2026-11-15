@@ -22,14 +22,30 @@ import { useQuasar } from 'quasar';
 import { globalStore } from '@/store/global';
 import { mapStore } from '@/store/map';
 import router from '@/router/index';
+import { useI18n } from 'vue-i18n';
+import { userStore } from '@/store/user';
 import { listWorlds, installWorld } from '@/app/world';
 import { loadMapData } from '@/app/mapData';
 import type { MapItem } from '@/app/core/maps';
 import registries from '@/app/core/data/registries.json';
 
+let askedUsername = false; // once per app session
+
 export default defineComponent({
 	setup() {
-		const store = globalStore(), storeMap = mapStore(), quasar = useQuasar();
+		const store = globalStore(), storeMap = mapStore(), storeUser = userStore(), quasar = useQuasar(), { t } = useI18n();
+		const askUsername = () => {
+			if (askedUsername || storeUser.minecraftUsername?.trim()) return;
+			askedUsername = true;
+			quasar.dialog({
+				title: t('components.options.minecraftUser.askTitle'),
+				message: t('components.options.minecraftUser.ask'),
+				prompt: { model: '', type: 'text', isValid: (v: string) => v.trim().length > 0 },
+				ok: { label: t('components.options.minecraftUser.filter') },
+				cancel: { label: t('components.options.minecraftUser.noFilter'), flat: true },
+				persistent: true
+			}).onOk((name: string) => { storeUser.minecraftUsername = name.trim(); });
+		};
 		const maps = ref<MapItem[]>([]), error = ref(''), loading = ref(false), opening = ref(false);
 		let interval: ReturnType<typeof setInterval> | undefined;
 		const reloadSearch = async () => {
@@ -52,6 +68,7 @@ export default defineComponent({
 				storeMap.setMinecraftVersion(registries.version);
 				storeMap.setMapPath(store.directory.save, store.directory.resource, map.name);
 				await router.push('/');
+				askUsername();
 			} catch (cause) { error.value = String(cause); }
 			finally { opening.value = false; quasar.loading.hide(); }
 		};

@@ -36,7 +36,11 @@ export default {
 	},
 	minecraftUser: {
 		title: 'Nom d\'utilisateur Minecraft',
-		tooltip: 'Le nom d\'utilisateur que vous utilisez dans le jeu, ce qui permet à Mapcraft d\'intercepter uniquement les commandes qui vous concernent'
+		tooltip: 'Le nom d\'utilisateur que vous utilisez dans le jeu : Mapcraft n\'interceptera que vos commandes. Laissez vide pour détecter les commandes de tous les joueurs',
+		askTitle: 'Filtrer les commandes par joueur ?',
+		ask: 'Entrez votre pseudo Minecraft pour que Mapcraft ne détecte que vos commandes /mapcraft. Sans pseudo, les commandes de tous les joueurs sont détectées. Modifiable dans Options.',
+		filter: 'Filtrer',
+		noFilter: 'Tout détecter'
 	},
 	name: {
 		pack: 'Pack de données',
