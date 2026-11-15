@@ -74,7 +74,7 @@ app.use(pinia);
 app.use(router);
 app.use(appPlugin);
 try {
-	app.mount('#app');
+	app.mount('#main-app');
 } finally {
 	// Outside Tauri (plain browser dev) there is no window API; skip.
 	if ('__TAURI_INTERNALS__' in window) {

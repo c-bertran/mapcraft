@@ -1,5 +1,6 @@
 import type { minecraftVersion } from '@/types';
 import registries from '../core/data/registries.json';
+import { mapPackDir } from '../core/packs';
 import { defineStore } from 'pinia';
 import deepClone from '@/api/deepClone';
 import { reactive, ref } from 'vue';
@@ -38,7 +39,7 @@ export const mapStore = defineStore('map', () => {
 	}
 
 	function setMapPath(savePath: string, resourcePath: string, nameOfMap: string) {
-		path.resourcepack = `${resourcePath}/${nameOfMap}`;
+		path.resourcepack = `${resourcePath}/${mapPackDir(nameOfMap)}`;
 		path.datapack.base = `${savePath}/${nameOfMap}/datapacks/mapcraft-data/data/mapcraft-data`;
 		path.datapack.default = `${savePath}/${nameOfMap}/datapacks/mapcraft/data/mapcraft`;
 	}

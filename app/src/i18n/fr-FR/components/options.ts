@@ -13,7 +13,13 @@ export default {
 		6: 'nettoyage du répertoire temporaire du pack de ressources et de données',
 		7: 'nettoyage du répertoire temporaire',
 		8: 'votre carte est prête !',
-		download: 'télécharger'
+		download: 'télécharger',
+		reinstall: {
+			text: 'Réinstalle de zéro le datapack de Mapcraft de la carte ouverte et le resource pack Mapcraft_[version]. Le resource pack de la carte (Mapcraft_[carte]) et mapcraft-data sont conservés.',
+			button: 'réinstaller les packs Mapcraft',
+			confirm: 'cliquer encore pour confirmer',
+			done: 'Packs Mapcraft réinstallés. En jeu : /reload pour le datapack, F3+T pour le resource pack.'
+		}
 	},
 	directory: {
 		title: 'Chemin des dossiers',

@@ -52,25 +52,30 @@ export async function exportMap(files: string[], reader: ExportReader, sink: Exp
 	await sink.close();
 }
 
-/** Write a sibling temporary archive, then replace the destination only after success. */
-export async function exportWorldTauri(worldDir: string, outPath: string): Promise<void> {
+/**
+ * Zips dirs merged into one tree (a later dir's file replaces an earlier one at the same path).
+ * Write a sibling temporary archive, then replace the destination only after success.
+ */
+export async function exportWorldTauri(dirs: string[], outPath: string): Promise<void> {
 	const { open, create, readDir, rename, remove, exists } = await import('@tauri-apps/plugin-fs');
 	const { resolve } = await import('@tauri-apps/api/path');
 	const absoluteOutput = await resolve(outPath);
 	const temp = `${absoluteOutput}.${crypto.randomUUID()}.tmp`;
-	const walk = async (rel: string): Promise<string[]> => {
+	const walk = async (root: string, rel: string): Promise<string[]> => {
 		const out: string[] = [];
-		for (const e of await readDir(rel ? `${worldDir}/${rel}` : worldDir)) {
+		for (const e of await readDir(rel ? `${root}/${rel}` : root)) {
 			const p = rel ? `${rel}/${e.name}` : e.name;
-			if (e.isDirectory) out.push(...(await walk(p)));
+			if (e.isDirectory) out.push(...(await walk(root, p)));
 			else if (e.isFile) out.push(p);
 		}
 		return out;
 	};
+	const source = new Map<string, string>();
+	for (const dir of dirs) for (const path of await walk(dir, '')) source.set(path, dir);
 	const buf = new Uint8Array(CHUNK_SIZE);
 	const reader: ExportReader = {
 		async *openChunks(path) {
-			const f = await open(`${worldDir}/${path}`, { read: true });
+			const f = await open(`${source.get(path)}/${path}`, { read: true });
 			try {
 				for (let n = await f.read(buf); n; n = await f.read(buf)) yield buf.subarray(0, n);
 			} finally {
@@ -78,10 +83,9 @@ export async function exportWorldTauri(worldDir: string, outPath: string): Promi
 			}
 		},
 	};
-	const paths = selectFiles(await walk(''));
 	const files: string[] = [];
-	for (const path of paths) {
-		const absolute = await resolve(worldDir, path);
+	for (const path of selectFiles([...source.keys()])) {
+		const absolute = await resolve(source.get(path)!, path);
 		if (absolute.toLowerCase() !== absoluteOutput.toLowerCase()) files.push(path);
 	}
 	let out: Awaited<ReturnType<typeof create>> | undefined;

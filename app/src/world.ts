@@ -1,7 +1,7 @@
-import { exists, mkdir, readDir, readFile, writeFile } from '@tauri-apps/plugin-fs';
+import { exists, mkdir, readDir, readFile, remove, writeFile } from '@tauri-apps/plugin-fs';
 import { strToU8 } from 'fflate';
 import { listMaps, type MapItem, type SaveEntry } from './core/maps';
-import { installPacks, loadEmbeddedPacks, type PackFiles } from './core/packs';
+import { DATAPACK_DIR, defaultPackDir, installPacks, loadEmbeddedPacks, mapPackDir, type PackFiles } from './core/packs';
 import { exportWorldTauri } from './core/export';
 import registries from './core/data/registries.json';
 import { loadMapData, saveMapData } from './mapData';
@@ -33,7 +33,10 @@ async function put(root: string, files: PackFiles): Promise<void> {
 	}
 }
 
-export async function installWorld(worldDir: string): Promise<void> {
+const mapName = (worldDir: string) => worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!;
+
+/** reset: wipe Mapcraft's default data pack and resource pack first; mapcraft-data and the map's resource pack are kept. */
+export async function installWorld(worldDir: string, reset = false): Promise<void> {
 	if (!(await exists(`${worldDir}/level.dat`))) throw new Error('This folder is not a Minecraft world (level.dat is missing).');
 	if (await exists(`${worldDir}/mapcraft.db`))
 		throw new Error('This is a Mapcraft v1 map. Open it with Mapcraft v1; v2 does not migrate old maps.');
@@ -42,10 +45,16 @@ export async function installWorld(worldDir: string): Promise<void> {
 		throw new Error(`This map targets Minecraft ${data.info.minecraftVersion}; Mapcraft supports ${registries.version} only.`);
 	const embedded = await loadEmbeddedPacks();
 	const packs = installPacks(embedded.datapack, embedded.resourcepack, registries);
-	const name = worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!;
+	const name = mapName(worldDir);
+	if (mapPackDir(name) === defaultPackDir(env.version))
+		throw new Error(`A map cannot be named ${env.version}: its resource pack would replace Mapcraft's default one.`);
 	data.info ??= { name, minecraftVersion: registries.version };
+	const resource = `${env.resource}/${defaultPackDir(env.version)}`;
+	if (reset)
+		for (const dir of [`${worldDir}/${DATAPACK_DIR}`, resource])
+			if (await exists(dir)) await remove(dir, { recursive: true });
 	await put(worldDir, packs.datapack);
-	await put(`${env.resource}/${name}`, packs.resourcepack);
+	await put(resource, packs.resourcepack);
 	await saveMapData(worldDir, data);
 }
 
@@ -57,7 +66,7 @@ export async function exportWorld(worldDir: string, outPath: string): Promise<vo
 	if (output.startsWith(`${world}/`) && output !== `${world}/map.zip`)
 		throw new Error('Inside the world folder, export must be named map.zip.');
 	await installWorld(worldDir);
-	const pack = `${env.resource}/${worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()}`;
-	await exportWorldTauri(pack, `${worldDir}/resources.zip`);
-	await exportWorldTauri(worldDir, outPath);
+	// One server resource pack: the default pack, overridden by the map's own files.
+	await exportWorldTauri([`${env.resource}/${defaultPackDir(env.version)}`, `${env.resource}/${mapPackDir(mapName(worldDir))}`], `${worldDir}/resources.zip`);
+	await exportWorldTauri([worldDir], outPath);
 }

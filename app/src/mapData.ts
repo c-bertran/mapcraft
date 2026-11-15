@@ -7,6 +7,7 @@ import { generate as advancement } from './core/gen/advancement';
 import { generate as music } from './core/gen/music';
 import reg from './core/data/registries.json';
 import { env } from './env';
+import { mapPackDir } from './core/packs';
 
 type Files = Record<string, string | Uint8Array>;
 type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files };
@@ -52,7 +53,9 @@ export async function saveMapData(mapDir: string, data: MapData): Promise<void> 
 	const datapack: Files = {
 		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }),
 	};
-	const resourcepack: Files = {};
+	const resourcepack: Files = {
+		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft map resources', min_format: [reg.resource_major, reg.resource_minor], max_format: [reg.resource_major, reg.resource_minor] } }),
+	};
 	for (const [gen] of generators) {
 		const out = gen(data);
 		Object.assign(datapack, out.datapack);
@@ -66,5 +69,5 @@ export async function saveMapData(mapDir: string, data: MapData): Promise<void> 
 	const root = `${mapDir}/datapacks/mapcraft-data`;
 	for (const [, dir] of generators) await wipe(`${root}/${dir}`);
 	await put(root, datapack);
-	await put(`${env.resource}/${mapDir.split(/[\/]/).pop()}`, resourcepack);
+	await put(`${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`, resourcepack);
 }

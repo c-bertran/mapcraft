@@ -1,9 +1,10 @@
 import { exists, mkdir, readFile, remove, rename, writeFile } from '@tauri-apps/plugin-fs';
 import { parseBuffer } from 'music-metadata';
 import { env } from '@/app/env';
+import { mapPackDir } from '@/app/core/packs';
 
-// The user's .ogg files live in the resource pack next to the generated sounds.json.
-const root = (mapDir: string) => `${env.resource}/${mapDir.split(/[\\/]/).pop()}/assets/mapcraft/sounds`;
+// The user's .ogg files live in the map's resource pack next to the generated sounds.json.
+const root = (mapDir: string) => `${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}/assets/mapcraft/sounds`;
 // "mapcraft:music/village" -> "<root>/music/village.ogg"
 const pathOf = (mapDir: string, name: string) => `${root(mapDir)}/${name.slice(name.indexOf(':') + 1)}.ogg`;
 

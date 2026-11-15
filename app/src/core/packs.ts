@@ -6,6 +6,10 @@ export type PackFiles = Record<string, Uint8Array | string>;
 /** Map-relative folder of the default datapack (same as v1). */
 export const DATAPACK_DIR = 'datapacks/mapcraft';
 
+/** resourcepacks/ folders: Mapcraft's default pack (shared by every map of one app version) and each map's own pack. */
+export const defaultPackDir = (appVersion: string) => `Mapcraft_${appVersion}`;
+export const mapPackDir = (mapName: string) => `Mapcraft_${mapName}`;
+
 function unpack(zip: Uint8Array, prefix: string, formats: [number, number]): PackFiles {
   const out: PackFiles = {};
   for (const [name, bytes] of Object.entries(unzipSync(zip))) {
@@ -24,7 +28,7 @@ function unpack(zip: Uint8Array, prefix: string, formats: [number, number]): Pac
 
 /**
  * Pure: files to write for both default packs.
- * datapack: relative to the map folder; resourcepack: relative to the pack's own folder (env.resource/<map name>/).
+ * datapack: relative to the map folder; resourcepack: relative to the pack's own folder (env.resource/Mapcraft_<version>/).
  */
 export function installPacks(datapackZip: Uint8Array, resourcepackZip: Uint8Array, v: PackVersion): { datapack: PackFiles; resourcepack: PackFiles } {
   return {

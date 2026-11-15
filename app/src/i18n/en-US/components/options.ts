@@ -13,7 +13,13 @@ export default {
 		6: 'clean temp directory of resource and data pack',
 		7: 'clean temp directory',
 		8: 'your map is ready !',
-		download: 'download'
+		download: 'download',
+		reinstall: {
+			text: 'Reinstalls the Mapcraft data pack of the open map and the Mapcraft_[version] resource pack from scratch. The map resource pack (Mapcraft_[map]) and mapcraft-data are kept.',
+			button: 'reinstall Mapcraft packs',
+			confirm: 'click again to confirm',
+			done: 'Mapcraft packs reinstalled. In game: /reload for the data pack, F3+T for the resource pack.'
+		}
 	},
 	directory: {
 		title: 'Folder path',

@@ -40,12 +40,28 @@
 			/>
 		</div>
 	</div>
+	<div class="column items-center q-mt-xl">
+		<p>{{ $t('components.options.build.reinstall.text') }}</p>
+		<q-btn
+			:label="$t(`components.options.build.reinstall.${confirming ? 'confirm' : 'button'}`)"
+			icon="restart_alt"
+			:color="confirming ? 'red-8' : 'grey-8'"
+			class="button"
+			:loading="reinstalling"
+			:disable="!map.info.path"
+			@click="reinstall"
+		/>
+	</div>
 </template>
 
 <script lang="ts">
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
 import { defineComponent, inject, ref } from 'vue';
 import type { Ref } from 'vue';
+import { useQuasar } from 'quasar';
+import { useI18n } from 'vue-i18n';
+import { mapStore } from '@/store/map';
+import { installWorld } from '@/app/world';
 
 interface buildInject {
 	build: Ref<boolean>,
@@ -72,7 +88,26 @@ export default defineComponent({
 
 		const handleClick = () => { if (buildPath.value) void revealItemInDir(buildPath.value).catch(console.error); };
 
+		const map = mapStore(), quasar = useQuasar(), { t } = useI18n();
+		const confirming = ref(false), reinstalling = ref(false);
+		// First click arms the button, second click wipes and reinstalls Mapcraft's packs.
+		const reinstall = async () => {
+			if (!confirming.value) { confirming.value = true; return; }
+			confirming.value = false;
+			reinstalling.value = true;
+			try {
+				await installWorld(map.info.path, true);
+				quasar.notify({ type: 'positive', message: t('components.options.build.reinstall.done') });
+			} catch (cause) {
+				quasar.notify({ type: 'negative', message: String(cause) });
+			} finally { reinstalling.value = false; }
+		};
+
 		return {
+			map,
+			confirming,
+			reinstalling,
+			reinstall,
 			isGenerate,
 			build,
 			buildPath,
