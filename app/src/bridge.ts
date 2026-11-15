@@ -7,6 +7,8 @@ import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { exit } from '@tauri-apps/plugin-process';
+import { exists, readDir, readFile } from '@tauri-apps/plugin-fs';
+import { listMaps } from './core/maps';
 import { env } from './env';
 import type { minecraftVersion } from '@/types';
 
@@ -56,7 +58,30 @@ export const ipc: any = {
 	remove: (channel: string, fn: (...a: any[]) => void) => { listeners.get(channel)?.delete(fn); }
 };
 // window.mapcraft: engine.*, getMap, logIsWatch, updateConfig, clipboard.writeText, module.path.resolve/normalize
-export const mapcraft: any = stub('mapcraft', { clipboard: { writeText } });
+const dataUrl = async (file: string) => {
+	const bytes = await readFile(file);
+	let bin = '';
+	for (const b of bytes) bin += String.fromCharCode(b);
+	return `data:image/png;base64,${btoa(bin)}`;
+};
+const getMap = async (dir: string) => {
+	const entries = await Promise.all((await readDir(dir)).map(async (e) => {
+		const base = `${dir}/${e.name}`;
+		const hasIcon = e.isDirectory && await exists(`${base}/icon.png`);
+		return {
+			name: e.name,
+			isDirectory: e.isDirectory,
+			hasLevelDat: e.isDirectory && await exists(`${base}/level.dat`),
+			icon: hasIcon ? await dataUrl(`${base}/icon.png`) : false as const
+		};
+	}));
+	const maps = listMaps(dir, entries);
+	if (!maps.length) throw 'NO_MAPS'; // eslint-disable-line no-throw-literal -- the UI compares against this string
+	return maps;
+};
+// Sync join with '/', which Windows accepts too; enough for the paths the UI builds (all absolute).
+const resolve = (...parts: string[]) => parts.join('/').replace(/[\\/]+/g, '/');
+export const mapcraft: any = stub('mapcraft', { clipboard: { writeText }, getMap, module: { path: { resolve } } });
 // window.log: info, error
 // Console only for now; the log file comes with the engine/log task.
 export const log: any = { info: console.info, error: console.error };

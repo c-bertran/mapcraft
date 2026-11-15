@@ -17,7 +17,7 @@
 			</template>
 			<template v-else>
 				<div v-for="map in maps" :key="map.path" class="card-size" @click="handleClick(map.name)">
-					<img :src="(map.icon !== false) ? $path(map.icon) : $toPublic('/imgs/app/default_logo.png')" />
+					<img :src="(map.icon !== false) ? map.icon : $toPublic('/imgs/app/default_logo.png')" />
 					<span class="text-h6 text-white text-center">{{ $capitalize(map.name) }}</span>
 				</div>
 			</template>
@@ -237,7 +237,7 @@ export default defineComponent({
 			for (const el of maps.value) {
 				if (el.name === name) {
 					storeMap.setIcon((el.icon !== false)
-						? $path(el.icon)
+						? el.icon
 						: '/imgs/app/default_logo.png');
 					storeMap.setPath(el.path);
 					storeMap.setMapPath(bridge.env.save, bridge.env.resource, name);
