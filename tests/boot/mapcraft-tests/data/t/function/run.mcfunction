@@ -1,0 +1,22 @@
+forceload add -16 -16 31 15
+say PASS:trivial
+function t:get_block
+function t:case/brush_cube_3_all
+function t:case/brush_cube_3_air
+function t:case/brush_cube_3_block
+function t:case/brush_cube_5_all
+function t:case/brush_cube_5_air
+function t:case/brush_cube_5_block
+function t:case/brush_sphere_3_all
+function t:case/brush_sphere_3_air
+function t:case/brush_sphere_3_block
+function t:case/brush_sphere_5_all
+function t:case/brush_sphere_5_air
+function t:case/brush_sphere_5_block
+function t:case/brush_diamond_3_all
+function t:case/brush_diamond_3_air
+function t:case/brush_diamond_3_block
+function t:case/brush_diamond_5_all
+function t:case/brush_diamond_5_air
+function t:case/brush_diamond_5_block
+forceload remove all
