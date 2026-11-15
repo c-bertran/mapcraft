@@ -1,6 +1,6 @@
 <template>
 	<div :class="(dialogOpen) ? 'background' : 'background hide'">
-		<q-card style="width: 75%" square>
+		<q-card v-if="dialogOpen" style="width: 75%" square>
 			<q-card-section>
 				<div class="row justify-end">
 					<q-btn icon="close" flat round dense @click="closeModal" />
@@ -27,13 +27,9 @@
 						<div
 							v-for="block of filter('block')"
 							:key="block.id"
-							@click="selectedItem('block', `/imgs/minecraft/block/${block.id}.webp`, block.id)"
+							@click="selectedItem('block', block.id)"
 						>
-							<img
-								:src="$toPublic(`/imgs/minecraft/block/${block.id}.webp`)"
-								loading="lazy"
-								@error="$imgErr"
-							/>
+							<tex :id="block.id" />
 							<q-tooltip class="bg-secondary text-body2">
 								{{ repUnderscore(block.name) }}
 							</q-tooltip>
@@ -45,13 +41,9 @@
 						<div
 							v-for="item of filter('item')"
 							:key="item.name"
-							@click="selectedItem('item', String(item.path), item.id)"
+							@click="selectedItem('item', item.id)"
 						>
-							<img
-								:src="$path(String(item.path))"
-								loading="lazy"
-								@error="$imgErr"
-							/>
+							<tex :id="item.id" />
 							<q-tooltip class="bg-secondary text-body2">
 								{{ repUnderscore(item.name) }}
 							</q-tooltip>
@@ -64,7 +56,8 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import { gameList } from '@/app/gameData';
+import tex from './tex.vue';
 import { defineComponent, onBeforeMount, ref, watch } from 'vue';
 
 interface list {
@@ -77,6 +70,7 @@ type search = 'block' | 'item';
 
 export default defineComponent({
 	name: 'SelectDialog',
+	components: { tex },
 	props: {
 		modal: {
 			type: Boolean,
@@ -97,35 +91,30 @@ export default defineComponent({
 			emit('close');
 		};
 
-		const selectedItem = (type: 'block' | 'item', path: string, selected: string) => {
+		const selectedItem = (type: 'block' | 'item', selected: string) => {
 			dialogOpen.value = false;
 			emit('selected', {
 				type,
-				path,
+				path: '',
 				selected
 			});
 		};
 
 		const repUnderscore = (e: string) => e.replaceAll('_', ' ');
 
+		// capped: each icon is inflated from the client jar on demand, search narrows it
 		const filter = (type: search) => {
-			if (!search.value) {
-				return (type === 'block')
-					? blocksList.value
-					: itemsList.value;
-			}
-			const __search = search.value.toLowerCase();
-			return (type === 'block')
-				? blocksList.value.filter((e) => e.name.includes(__search))
-				: itemsList.value.filter((e) => e.name.includes(__search));
+			const all = (type === 'block') ? blocksList.value : itemsList.value;
+			const q = search.value?.toLowerCase();
+			return (q ? all.filter((e) => e.name.toLowerCase().includes(q) || e.id.includes(q)) : all).slice(0, 200);
 		};
 
 		onBeforeMount(() => {
-			bridge.recipe.textures('block')
+			gameList('block')
 				.then((d) => {
 					blocksList.value = d;
 				});
-			bridge.recipe.textures('item')
+			gameList('item')
 				.then((d) => {
 					itemsList.value = d;
 				});

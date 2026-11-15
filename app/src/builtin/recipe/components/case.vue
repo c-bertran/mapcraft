@@ -1,12 +1,7 @@
 <template>
 	<template v-if="data.id">
 		<div class="case">
-			<img
-				:title="data.id"
-				:src="genPath(data)"
-				@click="select"
-				@error="$imgErr"
-			/>
+			<tex :id="data.id" @click="select" />
 			<q-btn
 				square icon="close"
 				color="secondary" class="close_button"
@@ -21,11 +16,12 @@
 
 <script lang="ts">
 import { defineComponent, type PropType } from 'vue';
-import { toPublic, path } from '@/app/plugins/app';
+import tex from './tex.vue';
 import type { caseData } from '../interface';
 
 export default defineComponent({
 	name: 'Case',
+	components: { tex },
 	props: {
 		data: {
 			type: Object as PropType<caseData>,
@@ -43,24 +39,9 @@ export default defineComponent({
 			emit('select');
 		};
 
-		const genPath = (data: caseData) => {
-			if (data.type === 'item') {
-				return data.path
-					? path(data.path)
-					: toPublic('/imgs/minecraft/no_data.png');
-			} else {
-				return toPublic(
-					data.path
-						? `/imgs/minecraft/block/${data.id}.webp`
-						: '/imgs/minecraft/no_data.png'
-				);
-			}
-		};
-
 		return {
 			remove,
-			select,
-			genPath
+			select
 		};
 	}
 });

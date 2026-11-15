@@ -1,3 +1,5 @@
+import { readTable, writeTable } from '@/app/core/gen/recipe';
+
 /**
  * furnace: smelting
  * blast_furnace: blasting
@@ -5,123 +7,23 @@
  * smoker: smoking
  */
 export type typeFurnace = 'minecraft:smelting' | 'minecraft:blasting' | 'minecraft:campfire_cooking' | 'minecraft:smoking';
-export type typeCraft = 'minecraft:crafting_shapeless' | 'minecraft:crafting_shaped';
 export type typeStoneCutter = 'minecraft:stonecutting';
-export type typeSmithing = 'minecraft:smithing';
+export type typeSmithing = 'minecraft:smithing'; // UI tab name; the file holds smithing_transform
 
-/**
- * shapeless, ingredients is using, and pattern & key is deleted
- * shape, ingredients is deleted, and pattern & key is using
- */
-export interface crafting {
-	type: typeCraft,
-	group?: string,
-	ingredients?: { item: string }[],
-	pattern?: string[],
-	key?: Record<string, { item: string }>,
-	result: {
-		item: string,
-		count: number,
-	},
-	isPlayer: boolean,
-	exactPosition: boolean
-}
-
-export interface furnace {
-	type: typeFurnace,
-	group?: string,
-	ingredient: {
-		item: string
-	},
-	result: string,
-	experience: number,
-	cookingtime: number
-}
-
-export interface stonecutter {
-	type: typeStoneCutter,
-	group?: string,
-	ingredient: {
-		item: string
-	},
-	result: string,
-	count: number
-}
-
-export interface smithing {
-	type: typeSmithing,
-	group?: string,
-	base: {
-		item: string
-	},
-	addition: {
-		item: string
-	},
-	result: {
-		item: string
-	}
-}
-
+// path is unused (textures come from textureUrl(id)); kept so the selection objects keep their shape
 export interface caseData {
 	type: 'block' | 'item',
 	id: string;
 	path: string
 }
 
-export interface tableGen {
-	recipes: string[],
-	result: string,
-	count: number,
-	options: {
-		shapeless: boolean,
-		exactPosition: boolean,
-		group: string | null,
-		outputName: string | null
-	}
-}
-
-export interface furnaceGen {
-	type: typeFurnace,
-	recipe: string,
-	result: string,
-	options: {
-		experience: number,
-		time: number,
-		group: string | null,
-		outputName: string | null
-	}
-}
-
-export interface stonecutterGen {
-	recipe: string,
-	result: string,
-	count: number,
-	group?: string
-	outputName?: string
-}
-
-export interface smithingGen {
-	base: string,
-	addition: string,
-	result: string,
-	group?: string
-	outputName?: string
-}
-
-export type tabsName = 'player' | 'craft' | 'furnace' | 'blast' | 'campfire' | 'smoker' | 'stonecutter' | 'smithing';
-
-export type texturesType = 'block' | 'item';
+export const toCase = (id: string): caseData => ({ type: 'item', id, path: '' });
 
 export interface listInterface {
 	group: string,
-	el: {
-		name: string,
-		type: tabsName,
-		path: string
-	}[]
+	el: { name: string }[]
 }
 
-// Read data interface
 export interface resultTable {
 	cases: caseData[],
 	result: { item: caseData, count: number },
@@ -152,9 +54,29 @@ export interface stonecutterTable {
 }
 
 export interface smithingTable {
+	template: caseData,
 	base: caseData,
 	addition: caseData,
 	result: caseData,
-	group?: string
 	outputName?: string
 }
+
+// UI model <-> recipe JSON (the logic lives in core/gen/recipe.ts)
+type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+
+export const tableFrom = (name: string, d: Json): resultTable => {
+	const t = readTable(d);
+	return {
+		cases: t.cases.map(toCase),
+		result: { item: toCase(t.cases[t.cases.length - 1]), count: t.count },
+		options: { exact: t.exact, group: t.group, outputName: name }
+	};
+};
+
+/** n = 4 (player) or 9 (table) grid slots; the result is slot n of `cases`. */
+export const tableTo = (r: resultTable, n: number): Json => writeTable({
+	cases: Array.from({ length: n + 1 }, (_, i) => r.cases[i]?.id ?? ''),
+	count: r.result.count,
+	exact: r.options.exact,
+	group: r.options.group || undefined
+});

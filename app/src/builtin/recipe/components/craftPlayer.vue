@@ -39,10 +39,11 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import * as bridge from '@/bridge'; // log only
+import { readType } from '@/app/core/gen/recipe';
 import { defineComponent, onMounted, ref, toRaw, watch, type PropType } from 'vue';
-import { selectedRecipeData, selectedRecipeName } from '../store';
-import { resultTable } from '../interface';
+import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
+import { tableFrom, tableTo, type resultTable } from '../interface';
 
 import caseVue from './case.vue';
 import optionButtonVue from './optionButton.vue';
@@ -74,12 +75,11 @@ export default defineComponent({
 		const readData = () => {
 			if (
 				!selectedRecipeData.value
-				|| !((selectedRecipeData.value as any).type as string).includes('crafting_shape')
-				|| !(selectedRecipeData.value as any).isPlayer
-			) 
+				|| readType(selectedRecipeData.value) !== 'player'
+			)
 				return;
 			try {
-				recipe.value = bridge.recipe.read.table(
+				recipe.value = tableFrom(
 					selectedRecipeName.value as string,
 					toRaw(selectedRecipeData.value)
 				);
@@ -104,17 +104,7 @@ export default defineComponent({
 
 		const openSelect = (id: number) => emit('openDialog', { type: 'recipe', id });
 
-		const createRecipe = () => bridge.recipe.generate.table({
-			recipes: recipe.value.cases.slice(0, 4).map((e) => e.id),
-			result: recipe.value.cases[4].id,
-			count: recipe.value.result.count,
-			options: {
-				shapeless: (recipe.value.options.exact === false),
-				exactPosition: (recipe.value.options.exact === true),
-				group: recipe.value.options.group ?? null,
-				outputName: recipe.value.options.outputName ?? null
-			}
-		})
+		const createRecipe = () => putRecipe(recipe.value.options.outputName, tableTo(recipe.value, 4))
 			.then(() => emit('create', recipe.value.options.outputName))
 			.catch((e) => {
 				bridge.log.error('table', e);

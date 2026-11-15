@@ -1,0 +1,94 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`recipe generator > matches snapshot 1`] = `
+{
+  "data/mapcraft-data/recipe/blasting.json": "{
+  "type": "minecraft:blasting",
+  "ingredient": "minecraft:iron_ore",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 100
+}
+",
+  "data/mapcraft-data/recipe/campfire.json": "{
+  "type": "minecraft:campfire_cooking",
+  "ingredient": "minecraft:beef",
+  "result": {
+    "id": "minecraft:cooked_beef"
+  },
+  "experience": 0.35,
+  "cookingtime": 600
+}
+",
+  "data/mapcraft-data/recipe/shaped.json": "{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "A": "minecraft:stick"
+  },
+  "pattern": [
+    "A  ",
+    "A  ",
+    "   "
+  ],
+  "result": {
+    "id": "minecraft:torch",
+    "count": 4
+  },
+  "group": "light"
+}
+",
+  "data/mapcraft-data/recipe/shapeless.json": "{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:stick",
+    "minecraft:coal"
+  ],
+  "result": {
+    "id": "minecraft:torch",
+    "count": 2
+  }
+}
+",
+  "data/mapcraft-data/recipe/smelting.json": "{
+  "type": "minecraft:smelting",
+  "ingredient": "minecraft:iron_ore",
+  "result": {
+    "id": "minecraft:iron_ingot"
+  },
+  "experience": 0.7,
+  "cookingtime": 200
+}
+",
+  "data/mapcraft-data/recipe/smithing.json": "{
+  "type": "minecraft:smithing_transform",
+  "template": "minecraft:netherite_upgrade_smithing_template",
+  "base": "minecraft:diamond_sword",
+  "addition": "minecraft:netherite_ingot",
+  "result": {
+    "id": "minecraft:netherite_sword"
+  }
+}
+",
+  "data/mapcraft-data/recipe/smoking.json": "{
+  "type": "minecraft:smoking",
+  "ingredient": "minecraft:beef",
+  "result": {
+    "id": "minecraft:cooked_beef"
+  },
+  "experience": 0.35,
+  "cookingtime": 100
+}
+",
+  "data/mapcraft-data/recipe/stonecutting.json": "{
+  "type": "minecraft:stonecutting",
+  "ingredient": "minecraft:stone",
+  "result": {
+    "id": "minecraft:stone_bricks",
+    "count": 1
+  }
+}
+",
+}
+`;

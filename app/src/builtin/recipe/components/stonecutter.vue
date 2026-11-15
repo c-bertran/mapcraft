@@ -40,14 +40,15 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import * as bridge from '@/bridge'; // log only
 import { defineComponent, onMounted, ref, toRaw, watch } from 'vue';
 import type { PropType } from 'vue';
-import { caseData, stonecutterTable } from '../interface';
+import { toCase, type caseData, type stonecutterTable } from '../interface';
+import { readStonecutter, writeStonecutter } from '@/app/core/gen/recipe';
 import caseVue from './case.vue';
 import optionButtonVue from './optionButton.vue';
 import optionBase from './optionBase.vue';
-import { selectedRecipeData, selectedRecipeName } from '../store';
+import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
 
 export default defineComponent({
 	name: 'Stonecutter',
@@ -85,10 +86,8 @@ export default defineComponent({
 			)
 				return;
 			try {
-				recipe.value = bridge.recipe.read.stonecutter(
-					selectedRecipeName.value as string,
-					toRaw(selectedRecipeData.value)
-				);
+				const s = readStonecutter(toRaw(selectedRecipeData.value));
+				recipe.value = { recipe: toCase(s.recipe), result: toCase(s.result), count: s.count, group: s.group, outputName: selectedRecipeName.value as string };
 			} catch {
 				recipe.value = {
 					recipe: {} as caseData,
@@ -98,13 +97,12 @@ export default defineComponent({
 			}
 		};
 
-		const createRecipe = () => bridge.recipe.generate.stonecutter({
+		const createRecipe = () => putRecipe(recipe.value.outputName, writeStonecutter({
 			recipe: recipe.value.recipe.id,
 			result: recipe.value.result.id,
 			count: recipe.value.count,
-			group: recipe.value.group,
-			outputName: recipe.value.outputName
-		})
+			group: recipe.value.group
+		}))
 			.then(() => emit('create', recipe.value.outputName))
 			.catch((e) => {
 				bridge.log.error('table', e);

@@ -8,6 +8,11 @@
 	<div class="craft">
 		<div class="craft_background">
 			<case-vue
+				:data="recipe.template"
+				@remove="removeSelect('template')"
+				@select="openSelect('template')"
+			/>
+			<case-vue
 				:data="recipe.base"
 				@remove="removeSelect('base')"
 				@select="openSelect('base')"
@@ -40,13 +45,14 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import * as bridge from '@/bridge'; // log only
 import { defineComponent, onMounted, ref, toRaw, watch, type PropType } from 'vue';
 import caseVue from './case.vue';
 import optionButtonVue from './optionButton.vue';
 import optionBase from './optionBase.vue';
-import { selectedRecipeData, selectedRecipeName } from '../store';
-import type { caseData, smithingTable } from '../interface';
+import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
+import { toCase, type caseData, type smithingTable } from '../interface';
+import { readSmithing, writeSmithing } from '@/app/core/gen/recipe';
 
 export default defineComponent({
 	name: 'Smithing',
@@ -61,6 +67,7 @@ export default defineComponent({
 	emits: ['openDialog', 'create', 'error', 'delete'],
 	setup (props, { emit }) {
 		const recipe = ref<smithingTable>({
+			template: {} as caseData,
 			base: {} as caseData,
 			addition: {} as caseData,
 			result: {} as caseData
@@ -75,16 +82,15 @@ export default defineComponent({
 		const readData = () => {
 			if (
 				!selectedRecipeData.value
-				|| (selectedRecipeData.value as any).type !== 'minecraft:smithing'
+				|| (selectedRecipeData.value as any).type !== 'minecraft:smithing_transform' && (selectedRecipeData.value as any).type !== 'minecraft:smithing'
 			)
 				return;
 			try {
-				recipe.value = bridge.recipe.read.smithing(
-					selectedRecipeName.value as string,
-					toRaw(selectedRecipeData.value)
-				);
+				const s = readSmithing(toRaw(selectedRecipeData.value));
+				recipe.value = { template: toCase(s.template), base: toCase(s.base), addition: toCase(s.addition), result: toCase(s.result), outputName: selectedRecipeName.value as string };
 			} catch {
 				recipe.value = {
+					template: {} as caseData,
 					base: {} as caseData,
 					addition: {} as caseData,
 					result: {} as caseData,
@@ -92,13 +98,12 @@ export default defineComponent({
 			}
 		};
 
-		const createRecipe = () => bridge.recipe.generate.smithing({
+		const createRecipe = () => putRecipe(recipe.value.outputName, writeSmithing({
+			template: recipe.value.template.id,
 			base: recipe.value.base.id,
 			addition: recipe.value.addition.id,
-			result: recipe.value.result.id,
-			group: recipe.value.group,
-			outputName: recipe.value.outputName
-		})
+			result: recipe.value.result.id
+		}))
 			.then(() => emit('create', recipe.value.outputName))
 			.catch((e) => {
 				console.error(e);

@@ -40,9 +40,64 @@ recipes:
       result:
         id: minecraft:diamond
         count: 1
+  - name: sample_pickaxe
+    data:
+      type: minecraft:crafting_shaped
+      pattern:
+        - "AAA"
+        - " B "
+        - " B "
+      key:
+        A: minecraft:iron_ingot
+        B: minecraft:stick
+      result:
+        id: minecraft:iron_pickaxe
+        count: 1
+  - name: sample_smelting
+    data:
+      type: minecraft:smelting
+      ingredient: minecraft:raw_iron
+      result:
+        id: minecraft:iron_ingot
+      experience: 0.7
+      cookingtime: 200
 advancements:
   - name: welcome
     data:
-      criteria:
-        tick:
-          trigger: minecraft:tick
+      background: minecraft:textures/gui/advancements/backgrounds/stone.png
+      data:
+        id: '0'
+        data:
+          display:
+            title: { text: Welcome, color: white }
+            description: { text: Start here, color: white }
+            icon: { item: minecraft:stone }
+            frame: task
+            show_toast: false
+            announce_to_chat: false
+            hidden: false
+          criteria:
+            - name: tick
+              trigger: tick
+          requirements: [[tick]]
+          rewards: { experience: 5 }
+        children:
+          - id: '1'
+            data:
+              display:
+                title: { text: Crafter, color: gold }
+                description: { text: Hold a crafting table, color: white }
+                icon: { item: minecraft:crafting_table }
+                frame: goal
+                show_toast: true
+                announce_to_chat: true
+                hidden: false
+              criteria:
+                - name: table
+                  trigger: inventory_changed
+                  conditions:
+                    items:
+                      - items: minecraft:crafting_table
+                        count: { min: 1 }
+              requirements: [[table]]
+              rewards: {}

@@ -35,10 +35,11 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import * as bridge from '@/bridge'; // log only
 import { defineComponent, onMounted, ref, toRaw, watch, type PropType } from 'vue';
-import { selectedRecipeData, selectedRecipeName } from '../store';
-import type { caseData, furnaceTable, typeFurnace } from '../interface';
+import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
+import { toCase, type caseData, type furnaceTable, type typeFurnace } from '../interface';
+import { readFurnace, writeFurnace } from '@/app/core/gen/recipe';
 import caseVue from './case.vue';
 import optionFurnaceVue from './optionFurnace.vue';
 import optionButtonVue from './optionButton.vue';
@@ -90,10 +91,12 @@ export default defineComponent({
 			)
 				return;
 			try {
-				recipe.value = bridge.recipe.read.furnace(
-					selectedRecipeName.value as string,
-					toRaw(selectedRecipeData.value)
-				);
+				const f = readFurnace(toRaw(selectedRecipeData.value));
+				recipe.value = {
+					recipe: toCase(f.recipe),
+					result: toCase(f.result),
+					options: { experience: f.experience, time: f.time, group: f.group, outputName: selectedRecipeName.value as string }
+				};
 			} catch {
 				recipe.value = {
 					recipe: {} as caseData,
@@ -106,17 +109,11 @@ export default defineComponent({
 			}
 		};
 
-		const createRecipe = () => bridge.recipe.generate.furnace({
-			type: props.type,
+		const createRecipe = () => putRecipe(recipe.value.options.outputName, writeFurnace(props.type, {
 			recipe: recipe.value.recipe.id,
 			result: recipe.value.result.id,
-			options: {
-				experience: recipe.value.options.experience,
-				time: recipe.value.options.time,
-				group: recipe.value.options.group ?? null,
-				outputName: recipe.value.options.outputName ?? null
-			}
-		})
+			...recipe.value.options
+		}))
 			.then(() => emit('create', recipe.value.options.outputName))
 			.catch((e) => {
 				bridge.log.error('table', e);

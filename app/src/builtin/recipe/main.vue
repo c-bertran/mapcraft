@@ -140,7 +140,7 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
+import * as bridge from '@/bridge'; // log only
 import { defineComponent, onBeforeMount, ref } from 'vue';
 import { useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
@@ -149,8 +149,12 @@ import { capitalize } from '@/app/plugins/app';
 import {
 	selectedRecipeType,
 	selectedRecipeData,
-	selectedRecipeName
+	selectedRecipeName,
+	recipeData,
+	initRecipes,
+	deleteRecipe
 } from './store';
+import { readType } from '@/app/core/gen/recipe';
 import list from './components/list.vue';
 import dialogItemSelection from './components/dialog.vue';
 import craftPlayer from './components/craftPlayer.vue';
@@ -203,19 +207,12 @@ export default defineComponent({
 		};
 
 		const handleListSelection = (recipe: any) => {
-			bridge.recipe.file.read(recipe.path)
-				.then((data) => JSON.parse(data))
-				.then((data) => {
-					selectedRecipeName.value = recipe.name;
-					selectedRecipeType.value = bridge.recipe.read.type(data);
-					selectedRecipeData.value = data;
-				})
-				.catch((e) => $q.notify({
-					position: 'top-right',
-					message: capitalize(e),
-					icon: 'error',
-					color: 'red-7'
-				}));
+			const data = recipeData(recipe.name);
+			if (!data)
+				return;
+			selectedRecipeType.value = readType(data) as typeof selectedRecipeType.value;
+			selectedRecipeName.value = recipe.name;
+			selectedRecipeData.value = data;
 		};
 
 		const reset = () => {
@@ -242,7 +239,7 @@ export default defineComponent({
 		};
 
 		const deletion = (name: string) => {
-			bridge.recipe.file.delete(name)
+			deleteRecipe(name)
 				.then(() => $q.notify({
 					position: 'top-right',
 					message: capitalize(t('builtin.recipe.notify.delete', { name })),
@@ -261,7 +258,8 @@ export default defineComponent({
 				});
 		};
 
-		onBeforeMount(() => bridge.recipe.init(storeMap.getMapPath(), storeMap.minecraftVersion));
+		// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
+		onBeforeMount(() => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => bridge.log.error('recipe', e)));
 
 		return {
 			selectedRecipeType,

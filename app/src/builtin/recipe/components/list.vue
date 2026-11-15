@@ -25,51 +25,22 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { defineComponent, onBeforeMount, onUnmounted, ref } from 'vue';
-import { listInterface } from '../interface';
+import { defineComponent, ref } from 'vue';
+import { recipeList } from '../store';
 
 export default defineComponent({
 	name: 'List',
 	emits: ['select'],
 	setup (_props, { emit }) {
-		const list = ref<listInterface[]>([]);
 		const selected = ref<string | null>(null);
-		let timer: NodeJS.Timer; // eslint-disable-line no-undef
 
-		const get = (list: listInterface, name: string) => {
-			for (const el of list.el) {
-				if (el.name === name)
-					return el;
-			}
-			return undefined;
-		};
-
-		const openRecipe = (x: number, name: string) => {
+		const openRecipe = (_x: number, name: string) => {
 			selected.value = name;
-			const temp = get(list.value[x], name);
-			if (temp)
-				emit('select', temp);
+			emit('select', { name });
 		};
-
-		const getFiles = () => {
-			bridge.recipe.list()
-				.then((files) => {
-					if (list.value !== files)
-						list.value = files;
-				})
-				.catch((e) => console.error(e));
-		};
-
-		onBeforeMount(() => {
-			timer = setInterval(() => getFiles(), 2500);
-			getFiles();
-		});
-
-		onUnmounted(() => clearInterval(timer as any));
 
 		return {
-			list,
+			list: recipeList,
 			selected,
 			openRecipe
 		};
