@@ -139,6 +139,6 @@
 		team add MC_NoClip
 		team modify MC_NoClip collisionRule never
 # Gamerule
-	gamerule commandBlockOutput false
-	gamerule maxCommandChainLength 1000000000
-	gamerule sendCommandFeedback false
+	gamerule command_block_output false
+	gamerule max_command_sequence_length 1000000000
+	gamerule send_command_feedback false

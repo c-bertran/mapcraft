@@ -115,8 +115,8 @@
 		team remove MC_DarkRed
 		team remove MC_NoClip
 # Gamerule
-	gamerule commandBlockOutput true
-	gamerule maxCommandChainLength 65536
-	gamerule sendCommandFeedback true
+	gamerule command_block_output true
+	gamerule max_command_sequence_length 65536
+	gamerule send_command_feedback true
 # Disable datapack
 	datapack disable "file/mapcraft"
