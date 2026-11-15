@@ -22,9 +22,15 @@ const shellCommands: shellModel[] = builtinList.flatMap((b) => b.shell ?? []);
 export const logWatched = ref(false);
 let logState: LogState | undefined; // undefined until the first stat: history is not replayed
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const log = (...a: unknown[]) => console.info('[shellWatch]', ...a);
+let lastStatError: string | undefined; // log a missing log file once, not every poll
 const dispatch = (plugin: string, ret: ipcCommand['ret']) => {
 	const user = userStore().minecraftUsername;
-	if (typeof user !== 'string' || ret.player?.toLowerCase() !== user.toLowerCase()) return;
+	if (typeof user !== 'string' || ret.player?.toLowerCase() !== user.toLowerCase()) {
+		log(`ignored ${plugin} command: player "${ret.player}" is not the Minecraft username set in Options ("${user}")`);
+		return;
+	}
+	log(`dispatch ${plugin}`, ret);
 	const l = lang[globalStore().lang]?.builtin?.[plugin.toLowerCase()];
 	const command: ipcCommand = { plugin, ret, text: { title: cap(l?.menu?.name ?? plugin), description: cap(l?.notification ?? '') } };
 	if (ret.notification !== false) {
@@ -57,21 +63,31 @@ const pollLog = async () => {
 	let size: number;
 	try {
 		size = (await stat(path)).size;
-	} catch {
+	} catch (e) {
+		if (String(e) !== lastStatError) console.warn('[shellWatch] cannot stat', path, e);
+		lastStatError = String(e);
 		logWatched.value = false; // Minecraft has not created it yet; a later file is read from its start
 		logState = { offset: 0, rest: '' };
   decoder = new TextDecoder();
 		return;
 	}
+	if (!logWatched.value) log(`watching ${path} (size ${size}, reading from byte ${logState?.offset ?? size})`);
+	lastStatError = undefined;
 	logWatched.value = true;
-	if (logState && size < logState.offset) decoder = new TextDecoder();
+	if (logState && size < logState.offset) {
+		log(`log shrank (${logState.offset} -> ${size}): game restarted, reading from the start`);
+		decoder = new TextDecoder();
+	}
  logState = rotate(logState ?? { offset: size, rest: '' }, size);
 	if (size === logState.offset) return;
 	try {
 		while (logState.offset < size) {
    const bytes = await readAppended(path, logState.offset, size);
    if (!bytes.length) break;
-   const parsed = parseLog(logState, decoder.decode(bytes, { stream: true }), bytes.length, shellCommands);
+   const text = decoder.decode(bytes, { stream: true });
+   text.split(/\r?\n/).filter((l) => l.includes('/mapcraft')).forEach((l) => log('line seen:', l));
+   const parsed = parseLog(logState, text, bytes.length, shellCommands);
+   log(`read ${bytes.length} bytes, ${parsed.commands.length} command(s) parsed`);
    logState = parsed.state;
    parsed.commands.forEach((c) => dispatch(c.plugin, c.ret));
   }
@@ -82,6 +98,7 @@ const pollLog = async () => {
 };
 let logTimer: ReturnType<typeof setInterval> | undefined;
 export const startLogWatch = (): (() => void) => {
+ log(`start: game dir "${env.game}", commands [${shellCommands.map((c) => c.name).join(', ')}], tauri ${'__TAURI_INTERNALS__' in window}`);
  if ('__TAURI_INTERNALS__' in window) {
   void pollLog();
   logTimer ??= setInterval(() => void pollLog().catch(console.error), 2500);

@@ -65,9 +65,10 @@ export default defineComponent({
    void router.push('/map');
    stopWatch = startLogWatch();
    unsubscribe = onShellCommand((command) => {
-    if (!storeMap.info.path) return;
+    if (!storeMap.info.path) { console.info('[shellWatch] command ignored: no map is open'); return; }
     const builtin = getBuiltin(command.plugin);
-    if (!builtin) return;
+    if (!builtin) { console.info(`[shellWatch] command ignored: no builtin "${command.plugin}"`); return; }
+    console.info(`[shellWatch] routing ${command.plugin} to ${path(builtin)}`);
     const target = path(builtin);
     if (router.currentRoute.value.path !== target) {
      void router.push(target).then(() => dispatchShellCommand(command)).catch(console.error);
