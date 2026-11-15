@@ -1,6 +1,6 @@
 <template>
-	<div class="titlebar">
-		<bar-mac v-if="os === 'darwin'" />
+	<div class="titlebar" data-tauri-drag-region>
+		<bar-mac v-if="os === 'macos'" />
 		<bar-windows v-else />
 	</div>
 	<div class="titlebar-page">
@@ -39,7 +39,7 @@ export default defineComponent({
 		const storeMap = mapStore();
 		const storeUser = userStore();
 		const isBlur = ref<boolean>(false);
-		const os = bridge.env.directory.os;
+		const os = bridge.env.os;
 		let interval: NodeJS.Timer, statusInterval: NodeJS.Timer; // eslint-disable-line no-undef
 		let notif: any = undefined;
 

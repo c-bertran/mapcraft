@@ -161,7 +161,7 @@ export default defineComponent({
 			if (isUpdate.value)
 				return;
 			isUpdate.value = true;
-			bridge.update.install(bridge.env.directory, toRaw(storeMap.updateData) as update);
+			bridge.update.install(bridge.env, toRaw(storeMap.updateData) as update);
 			interval = setInterval(() => {
 				stat.value = bridge.update.getStat();
 				for (const i in stat.value) {

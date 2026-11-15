@@ -1,14 +1,15 @@
-import * as bridge from '@/bridge';
+import type { userStorage } from '@/types';
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 
-window.localStorage.setItem('user', `__q_objt|${JSON.stringify(bridge.env.user())}`);
+// Local-only profile (accounts are dropped, D4); Quasar LocalStorage format '__q_objt|{json}'.
+const stored: Partial<userStorage> = JSON.parse(window.localStorage.getItem('user')?.split('|')[1] ?? '{}');
 
 export const userStore = defineStore('user', () => {
-	const username = ref<string | null>(bridge.env.user().username);
-	const minecraftUsername = ref<string | null>(bridge.env.user().minecraftUsername ?? bridge.env.user().username);
-	const offline = ref<boolean>(bridge.env.user().offline);
-	const remember = ref<boolean>(bridge.env.user().remember);
+	const username = ref<string | null>(stored.username ?? null);
+	const minecraftUsername = ref<string | null>(stored.minecraftUsername ?? stored.username ?? null);
+	const offline = ref<boolean>(stored.offline ?? false);
+	const remember = ref<boolean>(stored.remember ?? false);
 
 	function setUsername(user: string): void {
 		username.value = user;

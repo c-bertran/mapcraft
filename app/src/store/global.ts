@@ -2,21 +2,21 @@ import * as bridge from '@/bridge';
 import { defineStore } from 'pinia';
 import { ref, reactive, watch } from 'vue';
 
-window.localStorage.setItem('darkMode', `__q_bool|${Number(bridge.env.darkMode())}`);
-window.localStorage.setItem('lang', `__q_strn|${bridge.env.lang()}`);
+// Quasar LocalStorage format: '__q_bool|1', '__q_strn|fr-FR'
+const stored = (key: string): string | undefined => window.localStorage.getItem(key)?.split('|')[1];
 
 export const globalStore = defineStore('global', () => {
 	const directory = reactive({
-		app: bridge.env.directory.app,
-		appData: bridge.env.directory.appData,
-		game: bridge.env.directory.game,
-		log: bridge.env.directory.log,
-		save: bridge.env.directory.save,
-		resource: bridge.env.directory.resource,
-		temp: bridge.env.directory.temp
+		app: bridge.env.app,
+		appData: bridge.env.appData,
+		game: bridge.env.game,
+		log: bridge.env.log,
+		save: bridge.env.save,
+		resource: bridge.env.resource,
+		temp: bridge.env.temp
 	});
-	const darkMode = ref<boolean>(bridge.env.darkMode());
-	const lang = ref<string>(bridge.env.lang());
+	const darkMode = ref<boolean>(stored('darkMode') === '1');
+	const lang = ref<string>(stored('lang') ?? 'en-US');
 	const plugin = ref<{ name: string, path: string } | null>(null);
 	
 	function setLang(val: string) {

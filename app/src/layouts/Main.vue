@@ -83,7 +83,7 @@ export default defineComponent({
 			(leftDrawerOpen.value = !leftDrawerOpen.value);
 
 		onMounted(() => {
-			bridge.update.check(bridge.env.directory, storeMap.info.name, storeMap.minecraftVersion)
+			bridge.update.check(bridge.env, storeMap.info.name, storeMap.minecraftVersion)
 				.then((update) => {
 					if (Object.keys(update).length)
 						bridge.ipc.send('update::init', update);

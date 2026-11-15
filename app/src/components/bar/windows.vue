@@ -1,5 +1,5 @@
 <template>
-	<div class="titlebar-title">
+	<div class="titlebar-title" data-tauri-drag-region>
 		<img v-if="store.updateData === undefined" src="imgs/app/icon_small.png" />
 		<span
 			:class="(store.updateData !== undefined) ? 'q-pl-md' : ''"

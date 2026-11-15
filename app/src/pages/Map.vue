@@ -240,8 +240,8 @@ export default defineComponent({
 						? $path(el.icon)
 						: '/imgs/app/default_logo.png');
 					storeMap.setPath(el.path);
-					storeMap.setMapPath(bridge.env.directory.save, bridge.env.directory.resource, name);
-					bridge.mapcraft.engine.newInstance(bridge.env.directory, name);
+					storeMap.setMapPath(bridge.env.save, bridge.env.resource, name);
+					bridge.mapcraft.engine.newInstance(bridge.env, name);
 					bridge.mapcraft.engine.getInfo()
 						.then((d: any) => {
 							storeMap.setName(d.name);
