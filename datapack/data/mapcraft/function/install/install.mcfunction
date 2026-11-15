@@ -90,6 +90,7 @@
 		scoreboard objectives add MC_CopyPointZ dummy
 # Trigger
 	scoreboard objectives add MC_Trigger dummy
+	scoreboard objectives add MC_Gui trigger
 	scoreboard objectives add MC_LastTrigger dummy
 	scoreboard objectives add MC_SaveTrigger dummy
 # Music

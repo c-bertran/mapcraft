@@ -4,6 +4,9 @@
 	execute as @e[type=player] at @s run function mapcraft:built_in/player/position
 	execute as @e[type=player] at @s unless score @s MC_PlayerID = @s MC_PlayerID run function mapcraft:built_in/player/id_gen
 	execute as @e[type=player] at @s unless score @s MC_Trigger = @s MC_Trigger run function mapcraft:built_in/trigger/player_gen
+# GUI clicks go through the MC_Gui trigger: run_command needing op shows a confirm screen since 1.21.6
+	execute as @a[scores={MC_Gui=1..}] at @s run function mapcraft:built_in/gui/click
+	scoreboard players enable @a MC_Gui
 # Player cursor system
 	execute as @e[type=player,tag=!Cutscene] at @s run function mapcraft:built_in/cursor/main
 	execute as @e[type=player,tag=Cutscene] at @s run function mapcraft:built_in/cursor/cutscene

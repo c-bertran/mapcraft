@@ -79,6 +79,7 @@
 		scoreboard objectives remove MC_CopyPointZ
 # Trigger
 	scoreboard objectives remove MC_Trigger
+	scoreboard objectives remove MC_Gui
 	scoreboard objectives remove MC_LastTrigger
 	scoreboard objectives remove MC_SaveTrigger
 # Music
