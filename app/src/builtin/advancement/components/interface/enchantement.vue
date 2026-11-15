@@ -15,15 +15,15 @@
 			</q-card-section>
 			<q-card-section class="column justify-center align-center no-padding">
 				<q-select
-					v-model="el.enchantment"
-					:options="enchantementList.map((e) => e.id)"
+					v-model="el.enchantments"
+					:options="enchantementList"
 					:label="$capitalize($t('builtin.advancement.interface.common.enchantement'))"
 					class="q-pa-sm"
 				/>
 				<number-range
 					v-model="el.levels"
-					:min="getVal(el.enchantment)"
-					:max="getVal(el.enchantment, false)"
+					:min="1"
+					:max="255"
 					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.level'))"
 					class="q-pa-sm"
 				/>
@@ -42,18 +42,12 @@
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
-import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
-import { mapStore } from '@/store/map';
+import { defineComponent, PropType, ref, watch } from 'vue';
 import { enchantement } from '../../model';
+import { registry } from '../../lib/registry';
 import numberRange from '../type/numberRange.vue';
 
-interface enchants {
-	id: string,
-	description: string,
-	level: [ number, number ]
-}
-
+// Emits the 26.x enchantments predicate list: [{ enchantments: <id>, levels: <int | {min, max}> }]
 export default defineComponent({
 	name: 'InterfaceEnchantement',
 	components: {
@@ -63,60 +57,24 @@ export default defineComponent({
 		modelValue: {
 			type: Array as PropType<enchantement[] | null>,
 			required: false,
-			default: [] as enchantement[]
+			default: () => []
 		}
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const store = mapStore();
-		const selectedEnchantement = ref<string | null>(null);
-		const enchantementList = ref<enchants[]>([]);
+		const enchantementList = registry('enchantment');
 		const enchantementsArray = ref<enchantement[]>(props.modelValue ?? []);
-
-		const addEnchantement = () => {
-			enchantementsArray.value.push({
-				levels: {
-					min: 0,
-					max: 0,
-				},
-				enchantment: ''
-			} as enchantement);
-		};
-
+		const addEnchantement = () => enchantementsArray.value.push({ levels: { min: 1 }, enchantments: '' } as enchantement);
 		const removeEnchantement = (i: number) => enchantementsArray.value.splice(i, 1);
 
-		const getVal = (type: string, min = true) => {
-			for (const i in enchantementList.value) {
-				if (enchantementList.value[i].id === type) {
-					return (min)
-						? enchantementList.value[i].level[0]
-						: enchantementList.value[i].level[1];
-				}
-			}
-			return 1;
-		};
-
-		onBeforeMount(() => {
-			const ret = minecraft.get(store.minecraftVersion, 'enchantement') as enchants[];
-			if (ret)
-				enchantementList.value = ret;
-
-			watch(enchantementsArray, (after) => {
-				if (after)
-					emit('update:modelValue', after);
-			}, { deep: true });
-		});
+		watch(enchantementsArray, (after) => emit('update:modelValue', after), { deep: true });
 
 		return {
-			selectedEnchantement,
 			enchantementList,
 			enchantementsArray,
-
 			addEnchantement,
-			removeEnchantement,
-			getVal
+			removeEnchantement
 		};
 	}
 });
 </script>
-@/app/store/map

@@ -14,9 +14,8 @@
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
-import { mapStore } from '@/store/map';
+import { registry } from '../../lib/registry';
 import { getter, setter } from '../../lib/regMinecraft';
 
 export default defineComponent({
@@ -55,7 +54,6 @@ export default defineComponent({
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const store = mapStore();
 		const select = ref<string | null>(setter(props.modelValue));
 		const elementsList: { label: string, value: string }[] = [];
 		const list = ref<{ label: string, value: string }[]>([]);
@@ -74,16 +72,8 @@ export default defineComponent({
 		};
 
 		onBeforeMount(() => {
-			if (props.block) {
-				(minecraft.get(store.minecraftVersion, 'block') as { name: string }[]).forEach((e) => {
-					elementsList.push({ label: e.name.replaceAll('_', ' '), value: e.name });
-				});
-			}
-			if (props.item) {
-				(minecraft.get(store.minecraftVersion, 'item') as { name: string }[]).forEach((e) => {
-					elementsList.push({ label: e.name.replaceAll('_', ' '), value: e.name });
-				});
-			}
+			registry(...(props.block ? ['block' as const] : []), ...(props.item ? ['item' as const] : []))
+				.forEach((id) => elementsList.push({ label: id.replaceAll('_', ' '), value: id }));
 			list.value = elementsList;
 			watch(select, (after) => {
 				if (after)
@@ -100,4 +90,3 @@ export default defineComponent({
 	}
 });
 </script>
-@/app/store/map

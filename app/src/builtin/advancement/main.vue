@@ -123,6 +123,8 @@ import { useI18n } from 'vue-i18n';
 import { useQuasar, QSpinnerPuff } from 'quasar';
 import { capitalize } from '@/app/plugins/app';
 import { mapStore } from '@/store/map';
+import { loadMapData, saveMapData } from '@/app/mapData';
+import type { MapData } from '@/app/core/mapFile';
 import {
 	adv,
 	getChild,
@@ -159,6 +161,17 @@ export default defineComponent({
 		const idOfRoot = 0;
 		const tab = ref<'root' | 'title' | 'criteria' | 'requirements' | 'rewards'>('root');
 		let autosaveInterval: NodeJS.Timer; // eslint-disable-line no-undef
+		let mapDir = '';
+		let map: MapData | undefined;
+		// the yaml keeps {background, data: <tree>} per advancement; id/name are runtime-only
+		const persist = async () => {
+			if (!map) return;
+			map.advancements = advancementsList.value.map(({ data }) => {
+				const { id: _id, name, telemetry: _t, ...rest } = reduceJson(data) as main;
+				return { name: name || 'advancement', data: rest };
+			});
+			await saveMapData(mapDir, map);
+		};
 
 		const selectAdvancement = (index: number) => {
 			if (indexAdv.value !== -1)
@@ -175,19 +188,10 @@ export default defineComponent({
 			? main.data.children.length
 			: 0;
 		const addAdvancement = () => {
-			bridge.advancement.create()
-				.then((d) => advancementsList.value.push(d))
-				.catch((e) => {
-					console.error(e);
-					$q.notify({
-						group: false,
-						timeout: 2500,
-						icon: 'error',
-						position: 'top-right',
-						color: 'red-7',
-						message: capitalize(t('builtin.advancement.main.fsError'))
-					});
-				});
+			let n = advancementsList.value.length + 1;
+			while (advancementsList.value.some((e) => e.path === `advancement_${n}`)) n++;
+			const name = `advancement_${n}`;
+			advancementsList.value.push({ path: name, data: { id: name, name, background: 'minecraft:textures/gui/advancements/backgrounds/stone.png' } as main });
 		};
 
 		const saveFile = async (autosave = false) => {
@@ -203,12 +207,7 @@ export default defineComponent({
 					? capitalize(t('builtin.advancement.main.autosave.start'))
 					: capitalize(t('builtin.advancement.main.save.start'))
 			});
-			bridge.advancement.save(
-				JSON.stringify({
-					path: advancementsList.value[indexAdv.value].path,
-					data: reduceJson(advancementsList.value[indexAdv.value].data) as main
-				})
-			)
+			persist()
 				.then(() => {
 					notif({
 						color: 'green-7',
@@ -254,10 +253,10 @@ export default defineComponent({
 				color: 'orange-7',
 				message: capitalize(t('builtin.advancement.main.delete.start'))
 			});
-			bridge.advancement.delete(JSON.stringify(advancementsList.value[indexAdv.value]))
+			advancementsList.value.splice(indexAdv.value, 1);
+			indexAdv.value = -1;
+			persist()
 				.then(() => {
-					advancementsList.value.splice(indexAdv.value, 1);
-					indexAdv.value = -1;
 					notif({
 						color: 'green-7',
 						spinner: false,
@@ -314,7 +313,7 @@ export default defineComponent({
 				color: 'teal',
 				message: capitalize(t('builtin.advancement.main.generate.start'))
 			});
-			bridge.advancement.generate(advancementsList.value[indexAdv.value].path)
+			persist()
 				.then(() => {
 					notif({
 						color: 'green-7',
@@ -339,8 +338,14 @@ export default defineComponent({
 
 		onBeforeMount(() => {
 			resetStore(true);
-			bridge.advancement.init(store.getMapPath(), store.minecraftVersion);
-			advancementsList.value = bridge.advancement.gets();
+			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
+			mapDir = store.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
+			loadMapData(mapDir)
+				.then((m) => {
+					map = m;
+					advancementsList.value = m.advancements.map((a) => ({ path: a.name, data: { id: a.name, name: a.name, ...a.data } as main }));
+				})
+				.catch((e) => bridge.log.error(e));
 			autosaveInterval = setInterval(() => saveAll(true), 300000); // 5min
 			watch(selectedNode, (node) => {
 				if (!node)

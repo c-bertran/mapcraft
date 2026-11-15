@@ -1,6 +1,6 @@
 <template>
 	<div class="column q-gutter-sm">
-		<biome v-model="data.biome" />
+		<biome v-model="data.biomes" :label="$capitalize($t('builtin.advancement.interface.biome.biome'))" hint="minecraft:plains or #minecraft:is_forest" />
 		<q-card bordered square flat class="q-pa-sm column align-center">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.common.block')) }}</span>
 			<block v-model="data.block" />
@@ -10,7 +10,7 @@
 			<fluid v-model="data.fluid" />
 		</q-card>
 		<dimension v-model="data.dimension" />
-		<structure v-model="data.feature" :label="$capitalize($t('builtin.advancement.interface.biome.feature'))" />
+		<structure v-model="data.structures" :label="$capitalize($t('builtin.advancement.interface.biome.feature'))" />
 		<q-toggle v-model="data.smokey" color="primary" :label="$capitalize($t('builtin.advancement.interface.biome.smokey'))" />
 		<q-card bordered square flat class="q-pa-sm q-gutter-sm column align-center">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.biome.position')) }}</span>
@@ -60,11 +60,11 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<biomeInterface>({
-			biome: props.modelValue?.biome ?? null,
+			biomes: props.modelValue?.biomes ?? null,
 			block: props.modelValue?.block ?? null,
 			fluid: props.modelValue?.fluid ?? null,
 			dimension: props.modelValue?.dimension ?? null,
-			feature: props.modelValue?.feature ?? null,
+			structures: props.modelValue?.structures ?? null,
 			smokey: props.modelValue?.smokey ?? null,
 			position: {
 				x: props.modelValue?.position?.x ?? null,

@@ -56,12 +56,13 @@ export interface stats {
 //#endregion Type
 
 //#region Interface
+// 26.x location predicate. Every predicate below is the game's own JSON, so the editor stores exactly what the generator emits.
 export interface biome {
-	biome: string,
+	biomes: string | null,
 	block: block | null,
 	fluid: fluid | null,
 	dimension: dimensionType | null,
-	feature: string | null,
+	structures: string | null,
 	smokey: boolean | null,
 	position: {
 		x: number | numberRange | null,
@@ -72,8 +73,7 @@ export interface biome {
 }
 
 export interface block {
-	block: string,
-	tag: string | null,
+	blocks: string | null, // id or #tag
 	nbt: string | null,
 	state: state | null
 }
@@ -96,33 +96,38 @@ export interface distance {
 
 export interface effect {
 	[name: string]: {
-		amplifier: number | numberRange,
-		duration: number | numberRange
+		amplifier: number | numberRange | null,
+		duration: number | numberRange | null
 	}
 }
 
 export interface enchantement {
 	levels: number | numberRange,
-	enchantment: string,
+	enchantments: string,
 }
 
+// 26.x entity predicate: keys are the namespaced predicate types (minecraft:entity_type, minecraft:flags, ...)
 export interface entity {
-	type: string,
-	nbt: string | null,
-	distance: distance | null,
-	effects: effect | null,
-	location: biome | null,
-	equipement: equipement | null,
-	passenger: entity | null,
-	player: player | null,
-	flags: {
-		is_baby: boolean,
-		is_on_fire: boolean,
-		is_sneaking: boolean,
-		is_sprinting: boolean,
-		is_swimming: boolean
+	'minecraft:entity_type': string | null,
+	'minecraft:nbt': string | null,
+	'minecraft:team': string | null,
+	'minecraft:flags': {
+		is_baby: boolean | null,
+		is_on_fire: boolean | null,
+		is_sneaking: boolean | null,
+		is_sprinting: boolean | null,
+		is_swimming: boolean | null
 	},
-	lightning_bolt: {
+	'minecraft:distance': distance | null,
+	'minecraft:effects': effect | null,
+	'minecraft:location': biome | null,
+	'minecraft:equipment': equipement | null,
+	'minecraft:passenger': entity | null,
+	'minecraft:vehicle': entity | null,
+	'minecraft:targeted_entity': entity | null,
+	'minecraft:stepping_on': biome | null,
+	'minecraft:type_specific/player': player | null,
+	'minecraft:type_specific/lightning': {
 		blocks_set_on_fire: number | null,
 		entity_struck: entity | null
 	}
@@ -138,9 +143,8 @@ export interface equipement {
 }
 
 export interface fluid {
-	id: string,
-	state: state | null,
-	tag: string | null
+	fluids: string | null, // id or #tag
+	state: state | null
 }
 
 export interface ingredient {
@@ -154,14 +158,15 @@ export interface ingredient {
 }
 
 export interface item {
-	item: string,
+	items: string | null, // id or #tag
 	count: number | numberRange | null,
-	durability: number | numberRange | null,
-	nbt: string | null,
-	tag: string | null,
-	potion: potionType | null,
-	enchantements: enchantement[],
-	stored_enchantements: enchantement[],
+	predicates: {
+		'minecraft:damage'?: { durability: number | numberRange | null },
+		'minecraft:custom_data'?: string | null,
+		'minecraft:potion_contents'?: string | null,
+		'minecraft:enchantments'?: enchantement[],
+		'minecraft:stored_enchantments'?: enchantement[]
+	}
 }
 
 export interface light {
@@ -169,16 +174,12 @@ export interface light {
 }
 
 export interface player {
-	gamemode: gamemodeType,
-	team: string | null,
+	gamemode: gamemodeType[] | null,
 	level: number | numberRange | null,
 	recipes: recipe | null,
 	advancements: state | null,
 	stats: stats[],
-	targeted_entity: entity | null,
-	looking_at: entity | null,
-	vehicle: entity | null,
-	stepping_on: biome | null
+	looking_at: entity | null
 }
 
 export interface slot {
@@ -195,14 +196,7 @@ export interface tags {
 export interface type {
 	direct_entity: entity | null,
 	source_entity: entity | null,
-	bypasses_armor: boolean | null,
-	bypasses_invulnerability: boolean | null,
-	is_explosion: boolean | null,
-	bypasses_magic: boolean | null,
-	is_fire: boolean | null,
-	is_magic: boolean | null,
-	is_projectile: boolean | null,
-	is_lightning: boolean | null
+	tags: { id: string, expected: boolean }[]
 }
 //#endregion Interface
 

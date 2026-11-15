@@ -1,71 +1,29 @@
 <template>
-	<q-select
-		v-model="biome"
-		use-input
-		input-debounce="250"
+	<q-input
+		v-model="value"
 		:dense="$props.dense"
-		:options="optionsList"
-		:label="$capitalize($t('builtin.advancement.interface.biome.biome'))"
-		emit-value
-		map-options
-		@filter="filter"
+		:label="label ?? undefined"
+		:hint="hint"
 	/>
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
-import { defineComponent, PropType, ref, onBeforeMount, watch } from 'vue';
-import { mapStore } from '@/store/map';
-import { getter, setter } from '../../lib/regMinecraft';
+import { defineComponent, PropType, ref, watch } from 'vue';
 
+// No registry list in registries.json for this kind: a plain id input (a #tag where the predicate takes one).
 export default defineComponent({
 	name: 'SelectBiome',
 	props: {
-		modelValue: {
-			type: String as PropType<string | null>,
-			required: false,
-			default: null
-		},
-		dense: {
-			type: Boolean,
-			required: false,
-			default: false
-		}
+		modelValue: { type: String as PropType<string | null>, required: false, default: null },
+		label: { type: String, required: false, default: undefined },
+		hint: { type: String, required: false, default: undefined },
+		dense: { type: Boolean, required: false, default: false }
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const store = mapStore();
-
-		const options: { label: string, value: string }[] = (minecraft.get(store.minecraftVersion, 'biome') as { id: string, type: string }[]).map((e) => ({ label: e.id.replaceAll('_', ' '), value: e.id }));
-		const optionsList = ref<{ label: string, value: string }[]>(options);
-		const biome = ref<string | null>(setter(props.modelValue));
-
-		const filter = (val: string, update: any) => {
-			if (val === '') {
-				update(() => {
-					optionsList.value = options;
-				});
-			} else {
-				update(() => {
-					const needle = val.toLowerCase();
-					optionsList.value = options.filter((v) => v.label.toLowerCase().indexOf(needle) > -1);
-				});
-			}
-		};
-
-		onBeforeMount(() => {
-			watch(biome, (after) => {
-				if (after)
-					emit('update:modelValue', getter(after));
-			});
-		});
-
-		return {
-			optionsList,
-			biome,
-			filter
-		};
+		const value = ref<string | null>(props.modelValue);
+		watch(value, (after) => emit('update:modelValue', after || null));
+		return { value };
 	}
 });
 </script>
-@/app/store/map

@@ -1,0 +1,8 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`advancement generator > matches snapshot 1`] = `
+{
+  "data/mapcraft-data/advancement/my_quest/1.json": "{"parent":"mapcraft-data:my_quest/root","display":{"icon":{"id":"minecraft:stone"},"title":{"text":"kill","color":"gold"},"description":{"text":"d"},"frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false},"criteria":{"c":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:entity_type":"minecraft:creeper"}}}}},"requirements":[["c"]]}",
+  "data/mapcraft-data/advancement/my_quest/root.json": "{"display":{"icon":{"id":"minecraft:stone"},"title":{"text":"root","color":"gold"},"description":{"text":"d"},"frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false,"background":"minecraft:gui/advancements/backgrounds/stone"},"criteria":{"c":{"trigger":"minecraft:tick"}},"requirements":[["c"]]}",
+}
+`;

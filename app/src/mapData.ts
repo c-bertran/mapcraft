@@ -1,6 +1,10 @@
 import { exists, mkdir, readDir, readTextFile, remove, rename, writeFile, writeTextFile } from '@tauri-apps/plugin-fs';
 import { loadMap, saveMap, type MapData } from './core/mapFile';
 import { generate as trigger } from './core/gen/trigger';
+import { generate as recipe } from './core/gen/recipe';
+import { generate as cutscene } from './core/gen/cutscene';
+import { generate as advancement } from './core/gen/advancement';
+import { generate as music } from './core/gen/music';
 import reg from './core/data/registries.json';
 import { env } from './env';
 
@@ -9,10 +13,10 @@ type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files };
 
 // Each generator owns one folder of the data pack: it is wiped before every write.
 // To add an editor: import its generate here and add `[generate, 'data/mapcraft-data/function/<editor>']`.
-const generators: [Generator, string][] = [[trigger, 'data/mapcraft-data/function/trigger']];
+const generators: [Generator, string][] = [[trigger, 'data/mapcraft-data/function/trigger'], [recipe, 'data/mapcraft-data/recipe'], [cutscene, 'data/mapcraft-data/function/cutscene'], [advancement, 'data/mapcraft-data/advancement'], [music, 'data/mapcraft-data/function/music']];
 
 // Files the user edits by hand inside an owned folder: kept on wipe, never overwritten.
-const userFile = (path: string) => /\/function\/trigger\/\d+\/execute\.mcfunction$/.test(path);
+const userFile = (path: string) => /\/function\/(trigger\/\d+\/execute|cutscene\/\d+\/(start|during|end))\.mcfunction$/.test(path);
 
 export async function loadMapData(mapDir: string): Promise<MapData> {
 	try {

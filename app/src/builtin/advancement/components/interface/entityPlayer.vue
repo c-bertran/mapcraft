@@ -1,36 +1,19 @@
-<!-- This component is complex because of the concept of infinite objects related to the advancement format -->
+<!-- v-model = a 26.x entity predicate (keys like "minecraft:flags"); with is-player it is the "minecraft:type_specific/player" object -->
 <template>
 	<template v-if="!isPlayer">
-		<select-entity v-model="data.type" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.type'))" />
-		<q-input v-model="data.nbt" :label="$capitalize($t('builtin.advancement.interface.common.nbt'))" />
+		<select-entity v-model="data['minecraft:entity_type']" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.type'))" />
+		<q-input v-model="data['minecraft:nbt']" :label="$capitalize($t('builtin.advancement.interface.common.nbt'))" />
+		<q-input v-model="data['minecraft:team']" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.team'))" />
 		<q-card bordered square flat class="q-pa-sm column align-center q-mt-sm q-mb-sm">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.fluid.flags')) }}</span>
 			<div class="row justify-evenly">
 				<q-checkbox
-					v-model="data.flags.is_baby"
+					v-for="f of flags"
+					:key="f.key"
+					v-model="data['minecraft:flags'][f.key]"
+					toggle-indeterminate
 					left-label
-					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.isBaby'))"
-				/>
-				<q-separator horizontal />
-				<q-checkbox
-					v-model="data.flags.is_on_fire"
-					left-label
-					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.isFire'))"
-				/>
-				<q-checkbox
-					v-model="data.flags.is_sneaking"
-					left-label
-					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.isSneaking'))"
-				/>
-				<q-checkbox
-					v-model="data.flags.is_sprinting"
-					left-label
-					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.isSprinting'))"
-				/>
-				<q-checkbox
-					v-model="data.flags.is_swimming"
-					left-label
-					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.isSwimming'))"
+					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.' + f.label))"
 				/>
 			</div>
 		</q-card>
@@ -40,7 +23,7 @@
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
 			>
 				<div class="column items-center q-pa-sm">
-					<interface-distance v-model="data.distance" />
+					<interface-distance v-model="data['minecraft:distance']" />
 				</div>
 			</q-expansion-item>
 			<q-expansion-item
@@ -48,7 +31,7 @@
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.effect'))"
 			>
 				<div class="column q-pa-sm">
-					<interface-effect v-model="data.effects" />
+					<interface-effect v-model="data['minecraft:effects']" />
 				</div>
 			</q-expansion-item>
 			<q-expansion-item
@@ -56,7 +39,15 @@
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.location'))"
 			>
 				<div class="column q-pa-sm">
-					<interface-biome v-model="data.location" />
+					<interface-biome v-model="data['minecraft:location']" />
+				</div>
+			</q-expansion-item>
+			<q-expansion-item
+				expand-separator
+				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.steppingOn'))"
+			>
+				<div class="column q-pa-sm">
+					<interface-biome v-model="data['minecraft:stepping_on']" />
 				</div>
 			</q-expansion-item>
 			<q-expansion-item
@@ -64,30 +55,32 @@
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.equipement'))"
 			>
 				<div class="column q-pa-sm">
-					<interface-equipement v-model="data.equipement" />
+					<interface-equipement v-model="data['minecraft:equipment']" />
 				</div>
 			</q-expansion-item>
 			<q-expansion-item
+				v-for="n of nested"
+				:key="n.key"
 				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.passenger'))"
-				@click="createEntity('passenger')"
+				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.' + n.label))"
+				@click="create(n.key)"
 			>
 				<div class="q-pa-sm">
 					<interface-entity
-						v-if="data.passenger !== null"
-						v-model="data.passenger"
+						v-if="data[n.key] !== null"
+						v-model="data[n.key]"
 					/>
 				</div>
 			</q-expansion-item>
 			<q-expansion-item
 				expand-separator
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
-				@click="createPlayer()"
+				@click="create('minecraft:type_specific/player')"
 			>
 				<div class="q-pa-sm">
 					<interface-entity
-						v-if="data.player !== null"
-						v-model="data.player"
+						v-if="data['minecraft:type_specific/player'] !== null"
+						v-model="data['minecraft:type_specific/player']"
 						:is-player="true"
 					/>
 				</div>
@@ -96,19 +89,19 @@
 		<q-card bordered square flat class="q-pa-sm column align-center q-mt-sm">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.lightningBolt')) }}</span>
 			<q-input
-				v-model.number="data.lightning_bolt.blocks_set_on_fire"
+				v-model.number="data['minecraft:type_specific/lightning'].blocks_set_on_fire"
 				type="number"
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.blocksSetOnFire'))"
 			/>
 			<q-list class="q-mt-sm">
 				<q-expansion-item
 					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.entityStruck'))"
-					@click="createEntity('struck')"
+					@click="createStruck()"
 				>
 					<div class="q-pa-sm">
 						<interface-entity
-							v-if="data.lightning_bolt.entity_struck !== null"
-							v-model="data.lightning_bolt.entity_struck"
+							v-if="data['minecraft:type_specific/lightning'].entity_struck !== null"
+							v-model="data['minecraft:type_specific/lightning'].entity_struck"
 						/>
 					</div>
 				</q-expansion-item>
@@ -116,8 +109,7 @@
 		</q-card>
 	</template>
 	<template v-else>
-		<select-gamemode v-model="data.gamemode" />
-		<q-input v-model="data.team" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.team'))" />
+		<select-gamemode v-model="gamemode" />
 		<type-number-range v-model="data.level" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.level'))" />
 		<q-card bordered square flat class="q-pa-sm column justify-center items-center q-mt-sm q-mb-sm">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.recipes')) }}</span>
@@ -134,34 +126,10 @@
 		<q-list bordered class="q-mt-sm">
 			<q-expansion-item
 				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.targetedEntity'))"
-			>
-				<div class="column q-pa-sm">
-					<interface-entity v-model="data.targeted_entity" />
-				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.lookingAt'))"
 			>
 				<div class="column q-pa-sm">
 					<interface-entity v-model="data.looking_at" />
-				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.vehicle'))"
-			>
-				<div class="column q-pa-sm">
-					<interface-entity v-model="data.vehicle" />
-				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.steppingOn'))"
-			>
-				<div class="column q-pa-sm">
-					<interface-biome v-model="data.stepping_on" />
 				</div>
 			</q-expansion-item>
 		</q-list>
@@ -169,7 +137,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
+import { defineComponent, PropType, ref, watch } from 'vue';
 import SelectEntity from '../select/entity.vue';
 import InterfaceBiome from './biome.vue';
 import InterfaceDistance from './distance.vue';
@@ -180,7 +148,20 @@ import TypeNumberRange from '../type/numberRange.vue';
 import TypeRecipe from '../type/recipe.vue';
 import TypeState from '../type/state.vue';
 import TypeStats from '../type/stats.vue';
-import { entity, player } from '../../model';
+import { entity, gamemodeType, player } from '../../model';
+
+const flags = [
+	{ key: 'is_baby', label: 'isBaby' },
+	{ key: 'is_on_fire', label: 'isFire' },
+	{ key: 'is_sneaking', label: 'isSneaking' },
+	{ key: 'is_sprinting', label: 'isSprinting' },
+	{ key: 'is_swimming', label: 'isSwimming' }
+];
+const nested = [
+	{ key: 'minecraft:passenger', label: 'passenger' },
+	{ key: 'minecraft:vehicle', label: 'vehicle' },
+	{ key: 'minecraft:targeted_entity', label: 'targetedEntity' }
+] as const;
 
 export default defineComponent({
 	name: 'InterfaceEntity',
@@ -198,9 +179,9 @@ export default defineComponent({
 	},
 	props: {
 		modelValue: {
-			type: Object as PropType<entity | player | any>,
+			type: Object as PropType<entity | player | null>,
 			required: false,
-			default: {} as unknown
+			default: () => ({})
 		},
 		isPlayer: {
 			type: Boolean as PropType<boolean>,
@@ -209,84 +190,65 @@ export default defineComponent({
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		let data = ref<any>();
-
-		if (!props.isPlayer) {
-			data.value = {
-				type: props.modelValue?.type ?? null,
-				nbt: props.modelValue?.nbt ?? null,
-				distance: props.modelValue?.distance ?? null,
-				effects: props.modelValue?.effects ?? null,
-				location: props.modelValue?.location ?? null,
-				equipement: props.modelValue?.equipement ?? null,
-				passenger: props.modelValue?.passenger ?? null,
-				player: props.modelValue?.player ?? null,
-				flags: {
-					is_baby: (props.modelValue?.flags)
-						? props.modelValue?.flags.is_baby
-						: false,
-					is_on_fire: (props.modelValue?.flags)
-						? props.modelValue?.flags.is_on_fire
-						: false,
-					is_sneaking: (props.modelValue?.flags)
-						? props.modelValue?.flags.is_sneaking
-						: false,
-					is_sprinting: (props.modelValue?.flags)
-						? props.modelValue?.flags.is_sprinting
-						: false,
-					is_swimming:( props.modelValue?.flags)
-						? props.modelValue?.flags.is_swimming
-						: false,
-				},
-				lightning_bolt: {
-					blocks_set_on_fire: (props.modelValue?.lightning_bolt)
-						? props.modelValue?.lightning_bolt.blocks_set_on_fire
-						: null,
-					entity_struck: (props.modelValue?.lightning_bolt)
-						? props.modelValue?.lightning_bolt.entity_struck
-						: null,
-				}
-			} as entity;
-		} else {
-			data.value = {
-				gamemode: props.modelValue?.gamemode ?? null,
-				team: props.modelValue?.team ?? null,
-				level: props.modelValue?.level ?? null,
-				recipes: props.modelValue?.recipes ?? null,
-				advancements: props.modelValue?.advancements ?? null,
-				stats: props.modelValue?.stats ?? [],
-				targeted_entity: props.modelValue?.targeted_entity ?? null,
-				looking_at: props.modelValue?.looking_at ?? null,
-				vehicle: props.modelValue?.vehicle ?? null,
-				stepping_on: props.modelValue?.stepping_on ?? null
-			} as player;
-		}
-
-		const createEntity = (d: 'passenger' | 'struck') => {
-			if (d === 'passenger') {
-				if (data.value.passenger === null)
-					data.value.passenger = {} as entity;
-			} else {
-				if (data.value.lightning_bolt.entity_struck === null)
-					data.value.lightning_bolt.entity_struck = {} as entity;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const m = (props.modelValue ?? {}) as any;
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const data = ref<any>(props.isPlayer
+			? {
+				level: m.level ?? null,
+				recipes: m.recipes ?? null,
+				advancements: m.advancements ?? null,
+				stats: m.stats ?? [],
+				looking_at: m.looking_at ?? null
 			}
+			: {
+				'minecraft:entity_type': m['minecraft:entity_type'] ?? null,
+				'minecraft:nbt': m['minecraft:nbt'] ?? null,
+				'minecraft:team': m['minecraft:team'] ?? null,
+				'minecraft:flags': {
+					is_baby: m['minecraft:flags']?.is_baby ?? null,
+					is_on_fire: m['minecraft:flags']?.is_on_fire ?? null,
+					is_sneaking: m['minecraft:flags']?.is_sneaking ?? null,
+					is_sprinting: m['minecraft:flags']?.is_sprinting ?? null,
+					is_swimming: m['minecraft:flags']?.is_swimming ?? null
+				},
+				'minecraft:distance': m['minecraft:distance'] ?? null,
+				'minecraft:effects': m['minecraft:effects'] ?? null,
+				'minecraft:location': m['minecraft:location'] ?? null,
+				'minecraft:stepping_on': m['minecraft:stepping_on'] ?? null,
+				'minecraft:equipment': m['minecraft:equipment'] ?? null,
+				'minecraft:passenger': m['minecraft:passenger'] ?? null,
+				'minecraft:vehicle': m['minecraft:vehicle'] ?? null,
+				'minecraft:targeted_entity': m['minecraft:targeted_entity'] ?? null,
+				'minecraft:type_specific/player': m['minecraft:type_specific/player'] ?? null,
+				'minecraft:type_specific/lightning': {
+					blocks_set_on_fire: m['minecraft:type_specific/lightning']?.blocks_set_on_fire ?? null,
+					entity_struck: m['minecraft:type_specific/lightning']?.entity_struck ?? null
+				}
+			});
+		const gamemode = ref<gamemodeType | null>(m.gamemode?.[0] ?? null); // the game takes a list, the select picks one
+
+		const create = (key: string) => {
+			if (data.value[key] === null)
+				data.value[key] = {};
+		};
+		const createStruck = () => {
+			const l = data.value['minecraft:type_specific/lightning'];
+			if (l.entity_struck === null)
+				l.entity_struck = {};
 		};
 
-		const createPlayer = () => {
-			data.value.player = {} as player;
-		};
-
-		onBeforeMount(() => {
-			watch(data, (after) => {
-				if (after)
-					emit('update:modelValue', after);
-			}, { deep: true });
-		});
+		watch([data, gamemode], () => emit('update:modelValue', props.isPlayer
+			? { ...data.value, gamemode: gamemode.value ? [gamemode.value] : null }
+			: data.value), { deep: true });
 
 		return {
 			data,
-			createEntity,
-			createPlayer
+			gamemode,
+			flags,
+			nested,
+			create,
+			createStruck
 		};
 	}
 });

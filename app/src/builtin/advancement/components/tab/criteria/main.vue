@@ -174,7 +174,7 @@
 				v-model="selectedAdvancement.child.data.criteria[i].conditions"
 			/>
 			<recipe-crafted
-				v-else-if="is_1_20 && criteria.trigger === 'recipe_crafted'"
+				v-else-if="criteria.trigger === 'recipe_crafted'"
 				v-model="selectedAdvancement.child.data.criteria[i].conditions"
 			/>
 			<recipe-unlocked
@@ -252,11 +252,10 @@
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
-import { computed, defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { defineComponent, onBeforeMount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { capitalize } from '@/app/plugins/app';
-import { mapStore } from '@/store/map';
+import registries from '@/app/core/data/registries.json';
 
 import { selectedAdvancement } from '../../../lib/handleAdv';
 import { criteria } from '../../../interfaces/1.20';
@@ -368,65 +367,16 @@ export default defineComponent({
 		VoluntaryExile
 	},
 	setup () {
-		const store = mapStore();
-		const { t, locale } = useI18n();
+		const { t, te, locale } = useI18n();
 		const criterias = ref<{ value: string, label: string }[]>([]);
 
 		const generateCriteriaList = () => {
-			criterias.value = [
-				{ value: 'allay_drop_item_on_block', label: capitalize(t('builtin.advancement.trigger.allayDropItemOnBlock')) },
-				{ value: 'avoid_vibration', label: capitalize(t('builtin.advancement.trigger.avoidVibration')) },
-				{ value: 'bee_nest_destroyed', label: capitalize(t('builtin.advancement.trigger.beeNestDestroyed')) },
-				{ value: 'bred_animals', label: capitalize(t('builtin.advancement.trigger.bredAnimals')) },
-				{ value: 'brewed_potion', label: capitalize(t('builtin.advancement.trigger.brewedPotion')) },
-				{ value: 'changed_dimension', label: capitalize(t('builtin.advancement.trigger.changedDimension')) },
-				{ value: 'channeled_lightning', label: capitalize(t('builtin.advancement.trigger.channeledLightning')) },
-				{ value: 'construct_beacon', label: capitalize(t('builtin.advancement.trigger.constructBeacon')) },
-				{ value: 'consume_item', label: capitalize(t('builtin.advancement.trigger.consumeItem')) },
-				{ value: 'cured_zombie_villager', label: capitalize(t('builtin.advancement.trigger.curedZombieVillager')) },
-				{ value: 'effects_changed', label: capitalize(t('builtin.advancement.trigger.effectsChanged')) },
-				{ value: 'enchanted_item', label: capitalize(t('builtin.advancement.trigger.enchantedItem')) },
-				{ value: 'enter_block', label: capitalize(t('builtin.advancement.trigger.enterBlock')) },
-				{ value: 'entity_hurt_player', label: capitalize(t('builtin.advancement.trigger.entityHurtPlayer')) },
-				{ value: 'entity_killed_player', label: capitalize(t('builtin.advancement.trigger.entityKilledPlayer')) },
-				{ value: 'fall_from_height', label: capitalize(t('builtin.advancement.trigger.fallFromHeight')) },
-				{ value: 'filled_bucket', label: capitalize(t('builtin.advancement.trigger.filledBucket')) },
-				{ value: 'fishing_rod_hooked', label: capitalize(t('builtin.advancement.trigger.fishingRodHooked')) },
-				{ value: 'hero_of_the_village', label: capitalize(t('builtin.advancement.trigger.heroOfTheVillage')) },
-				{ value: 'impossible', label: capitalize(t('builtin.advancement.trigger.impossible')) },
-				{ value: 'inventory_changed', label: capitalize(t('builtin.advancement.trigger.inventoryChanged')) },
-				{ value: 'item_durability_changed', label: capitalize(t('builtin.advancement.trigger.itemDurabilityChanged')) },
-				{ value: 'item_used_on_block', label: capitalize(t('builtin.advancement.trigger.itemUsedOnBlock')) },
-				{ value: 'kill_mob_near_sculk_catalyst', label: capitalize(t('builtin.advancement.trigger.killMobNearSculkCatalyst')) },
-				{ value: 'killed_by_crossbow', label: capitalize(t('builtin.advancement.trigger.killedByCrossbow')) },
-				{ value: 'levitation', label: capitalize(t('builtin.advancement.trigger.levitation')) },
-				{ value: 'lightning_strike', label: capitalize(t('builtin.advancement.trigger.lightningStrike')) },
-				{ value: 'location', label: capitalize(t('builtin.advancement.trigger.location')) },
-				{ value: 'nether_travel', label: capitalize(t('builtin.advancement.trigger.netherTravel')) },
-				{ value: 'placed_block', label: capitalize(t('builtin.advancement.trigger.placedBlock')) },
-				{ value: 'player_generates_container_loot', label: capitalize(t('builtin.advancement.trigger.playerGeneratesContainerLoot')) },
-				{ value: 'player_hurt_entity', label: capitalize(t('builtin.advancement.trigger.playerHurtEntity')) },
-				{ value: 'player_interacted_with_entity', label: capitalize(t('builtin.advancement.trigger.playerInteractedWithEntity')) },
-				{ value: 'player_killed_entity', label: capitalize(t('builtin.advancement.trigger.playerKilledEntity')) },
-				{ value: 'recipe_crafted', label: capitalize(t('builtin.advancement.trigger.recipeCrafted')) },
-				{ value: 'recipe_unlocked', label: capitalize(t('builtin.advancement.trigger.recipeUnlocked')) },
-				{ value: 'ride_entity_in_lava', label: capitalize(t('builtin.advancement.trigger.rideEntityInLava')) },
-				{ value: 'shot_crossbow', label: capitalize(t('builtin.advancement.trigger.shotCrossbow')) },
-				{ value: 'slept_in_bed', label: capitalize(t('builtin.advancement.trigger.sleptInBed')) },
-				{ value: 'slide_down_block', label: capitalize(t('builtin.advancement.trigger.slideDownBlock')) },
-				{ value: 'started_riding', label: capitalize(t('builtin.advancement.trigger.startedRinding')) },
-				{ value: 'summoned_entity', label: capitalize(t('builtin.advancement.trigger.summonedEntity')) },
-				{ value: 'tame_animal', label: capitalize(t('builtin.advancement.trigger.tameAnimal')) },
-				{ value: 'target_hit', label: capitalize(t('builtin.advancement.trigger.targetHit')) },
-				{ value: 'thrown_item_picked_up_by_entity', label: capitalize(t('builtin.advancement.trigger.thrownItemPickedUpByEntity')) },
-				{ value: 'thrown_item_picked_up_by_player', label: capitalize(t('builtin.advancement.trigger.thrownItemPickedUpByPlayer')) },
-				{ value: 'tick', label: capitalize(t('builtin.advancement.trigger.tick')) },
-				{ value: 'used_ender_eye', label: capitalize(t('builtin.advancement.trigger.usedEnderEye')) },
-				{ value: 'used_totem', label: capitalize(t('builtin.advancement.trigger.usedTotem')) },
-				{ value: 'using_item', label: capitalize(t('builtin.advancement.trigger.usingItem')) },
-				{ value: 'villager_trade', label: capitalize(t('builtin.advancement.trigger.villagerTrade')) },
-				{ value: 'voluntary_exile', label: capitalize(t('builtin.advancement.trigger.voluntaryExile')) }
-			];
+			// the trigger list is the game's own (registries.json); known ids keep their translated label
+			criterias.value = registries.trigger_type.map((id) => {
+				const value = id.replace('minecraft:', '');
+				const key = `builtin.advancement.trigger.${getTrad(value as criteria)}`;
+				return { value, label: capitalize(te(key) ? t(key) : value.replaceAll('_', ' ')) };
+			});
 		};
 
 		const getTrad = (c: criteria) => c.toLowerCase().replace(/([-_][a-z])/g, (group: string) =>
@@ -455,8 +405,6 @@ export default defineComponent({
 			selectedAdvancement.value.child.data.criteria.splice(index, 1);
 		};
 
-		const is_1_20 = computed(() => minecraft.semverCompare(store.minecraftVersion, '1.20') >= 0);
-
 		onBeforeMount(() => {
 			generateCriteriaList();
 			if (!selectedAdvancement.value.child.data.criteria || !selectedAdvancement.value.child.data.criteria.length)
@@ -479,9 +427,7 @@ export default defineComponent({
 
 			addCriteria,
 			changeTrigger,
-			deleteCriteria,
-
-			is_1_20
+			deleteCriteria
 		};
 	}
 });
@@ -495,4 +441,3 @@ export default defineComponent({
 	width: 50%;
 }
 </style>
-@/app/store/map

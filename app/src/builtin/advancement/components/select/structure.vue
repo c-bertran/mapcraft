@@ -1,81 +1,29 @@
 <template>
-	<q-select
-		v-model="structure"
-		use-input
-		input-debounce="250"
+	<q-input
+		v-model="value"
 		:dense="$props.dense"
-		:options="optionsList.map((e) => e.name)"
-		:label="stringLabel"
-		@filter="filter"
+		:label="label ?? undefined"
+		:hint="hint"
 	/>
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
-import { defineComponent, PropType, ref, onBeforeMount, watch } from 'vue';
-import { capitalize } from '@/app/plugins/app';
-import { useI18n } from 'vue-i18n';
-import { mapStore } from '@/store/map';
+import { defineComponent, PropType, ref, watch } from 'vue';
 
-interface structures {
-	name: string;
-}
-
+// No registry list in registries.json for this kind: a plain id input (a #tag where the predicate takes one).
 export default defineComponent({
 	name: 'SelectStructure',
 	props: {
-		modelValue: {
-			type: String as PropType<string | null>,
-			required: false,
-			default: null
-		},
-		label: {
-			type: String,
-			required: false,
-			default: undefined
-		},
-		dense: {
-			type: Boolean,
-			required: false,
-			default: false
-		}
+		modelValue: { type: String as PropType<string | null>, required: false, default: null },
+		label: { type: String, required: false, default: undefined },
+		hint: { type: String, required: false, default: undefined },
+		dense: { type: Boolean, required: false, default: false }
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const { t } = useI18n();
-		const stringLabel = ref<string>(props.label ?? capitalize(t('builtin.advancement.select.structure')));
-		const store = mapStore();
-		const options = minecraft.get(store.minecraftVersion, 'structure') as structures[];
-		const optionsList = ref<structures[]>(options);
-		const structure = ref<string | null>(props.modelValue ?? null);
-
-		const filter = (val: string, update: any) => {
-			if (val === '') {
-				update(() => {
-					optionsList.value = options;
-				});
-			} else {
-				update(() => {
-					const needle = val.toLowerCase();
-					optionsList.value = options.filter((v) => v.name.toLowerCase().indexOf(needle) > -1);
-				});
-			}
-		};
-
-		onBeforeMount(() => {
-			watch(structure, (after) => {
-				if (after)
-					emit('update:modelValue', after);
-			});
-		});
-
-		return {
-			stringLabel,
-			optionsList,
-			structure,
-			filter
-		};
+		const value = ref<string | null>(props.modelValue);
+		watch(value, (after) => emit('update:modelValue', after || null));
+		return { value };
 	}
 });
 </script>
-@/app/store/map

@@ -37,20 +37,15 @@
 </template>
 
 <script lang="ts">
-import { minecraft } from '@/bridge';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
-import { mapStore } from '@/store/map';
+import { registry } from '../../lib/registry';
 import TypeNumberRange from '../type/numberRange.vue';
 import { effect, numberRange } from '../../model';
 
-interface effectMinecraft {
-	name: string;
-}
-
 interface effectElement {
 	id: string, 
-	amplifier: number | numberRange,
-	duration: number | numberRange
+	amplifier: number | numberRange | null,
+	duration: number | numberRange | null
 }
 
 export default defineComponent({
@@ -67,10 +62,9 @@ export default defineComponent({
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const store = mapStore();
 
-		const effects = minecraft.get(store.minecraftVersion, 'effect') as effectMinecraft[];
-		const effectsList = ref<string[]>(effects.map((e) => e.name));
+		const effects = registry('mob_effect');
+		const effectsList = ref<string[]>(effects);
 		
 		const effectArray = ref<effectElement[]>([]);
 		if (props.modelValue) {
@@ -86,8 +80,8 @@ export default defineComponent({
 		const addEffect = () => {
 			effectArray.value.push({
 				id: '',
-				amplifier: 0,
-				duration: 0
+				amplifier: null,
+				duration: null
 			});
 		};
 
@@ -96,12 +90,12 @@ export default defineComponent({
 		const filter = (val: string, update: any) => {
 			if (val === '') {
 				update(() => {
-					effectsList.value = effects.map((e) => e.name);
+					effectsList.value = effects;
 				});
 			} else {
 				update(() => {
 					const needle = val.toLowerCase();
-					effectsList.value = effects.filter((v) => v.name.toLowerCase().indexOf(needle) > -1).map((e) => e.name);
+					effectsList.value = effects.filter((v) => v.includes(needle));
 				});
 			}
 		};
@@ -110,11 +104,11 @@ export default defineComponent({
 			watch(effectArray, (after) => {
 				if (after) {
 					const ret: effect = {};
-					for (const key in after)
-						ret[key] = { amplifier: after[key].amplifier , duration: after[key].duration};
+					for (const e of after) // keyed by effect id (it was keyed by array index)
+						if (e.id) ret[e.id] = { amplifier: e.amplifier, duration: e.duration };
 					emit('update:modelValue', ret);
 				}
-			});
+			}, { deep: true });
 		});
 
 		return {
@@ -128,4 +122,3 @@ export default defineComponent({
 	}
 });
 </script>
-@/app/store/map

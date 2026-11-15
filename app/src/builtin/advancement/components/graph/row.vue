@@ -55,8 +55,8 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { computed, defineComponent, PropType } from 'vue';
+import { computed, defineComponent, PropType, ref, watch } from 'vue';
+import { textureUrl } from '@/app/gameData';
 import { useQuasar } from 'quasar';
 import GraphLine from './line.vue';
 
@@ -119,12 +119,10 @@ export default defineComponent({
 				return 'treeElement dark-mode';
 			return 'treeElement';
 		});
-		const getTexture = computed(() => {
-			if (Object.prototype.hasOwnProperty.call(props.advancement.data.display, 'icon')
-				&& Object.prototype.hasOwnProperty.call(props.advancement.data.display.icon, 'item'))
-				return toPublic(`/imgs/minecraft/block/${bridge.advancement.getTexture(props.advancement.data.display.icon.item).id}.webp`);
-			return toPublic('/imgs/minecraft/no_data.png');
-		});
+		const getTexture = ref(toPublic('/imgs/minecraft/no_data.png'));
+		watch(() => props.advancement.data.display?.icon?.item, (item) => {
+			if (item) textureUrl(item).then((u) => { if (u) getTexture.value = u; });
+		}, { immediate: true });
 
 		return {
 			toggleSelected,
