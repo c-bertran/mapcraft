@@ -7,10 +7,13 @@ import { openUrl, revealItemInDir } from '@tauri-apps/plugin-opener';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { exit } from '@tauri-apps/plugin-process';
-import { exists, readDir, readFile } from '@tauri-apps/plugin-fs';
+import { exists, open as openFile, readDir, readFile, SeekMode, stat } from '@tauri-apps/plugin-fs';
 import { listMaps } from './core/maps';
+import { parseLog, rotate, type LogState } from './core/shell';
 import { env } from './env';
-import type { minecraftVersion } from '@/types';
+import { builtinList } from '@/builtin/front';
+import lang from './i18n';
+import type { ipcCommand, minecraftVersion, shellModel } from '@/types';
 
 export type { minecraftVersion };
 export { env };
@@ -39,6 +42,8 @@ const sends: Record<string, (...a: any[]) => unknown> = {
 	'window::crash': async (error: string) => { await message(error, { title: 'Mapcraft', kind: 'error' }); await exit(1); },
 	'dialog::open-directory': (path: string) => revealItemInDir(path),
 	'dialog::open-external': (url: string) => openUrl(url),
+	// v1 relayed this through the main process back to the renderer as 'shell::command'.
+	'shell::new-command': (command: ipcCommand) => listeners.get('shell::command')?.forEach((fn) => fn(command)),
 	// Desktop notifications have no click event in Tauri, so 'notification::selected' is never emitted.
 	'notification::push': async (e: { text: { title: string, description: string } }) => {
 		if (await isPermissionGranted() || await requestPermission() === 'granted')
@@ -56,6 +61,60 @@ export const ipc: any = {
 	invoke: (channel: string, ...a: any[]) => (invokes[channel] ?? notPorted('invoke', channel))(...a),
 	receiveAll: (channel: string, fn: (...a: any[]) => void) => { listeners.set(channel, (listeners.get(channel) ?? new Set()).add(fn)); },
 	remove: (channel: string, fn: (...a: any[]) => void) => { listeners.get(channel)?.delete(fn); }
+};
+// Log command bridge: Mapcraft functions print `/mapcraft ...` lines into latest.log.
+// A stat poll (not plugin-fs watch): same 2.5 s as v1's retry, and no per-OS watcher quirks.
+const shellCommands: shellModel[] = builtinList.flatMap((b) => b.shell ?? []);
+let logWatched = false;
+let logState: LogState | undefined; // undefined until the first stat: history is not replayed
+const stored = (key: string) => window.localStorage.getItem(key)?.split('|')[1];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const dispatch = (plugin: string, ret: ipcCommand['ret']) => {
+	const user = JSON.parse(stored('user') ?? '{}').minecraftUsername;
+	if (typeof user !== 'string' || ret.player?.toLowerCase() !== user.toLowerCase()) return;
+	const l = lang[stored('lang') ?? 'en-US']?.builtin?.[plugin.toLowerCase()];
+	const command: ipcCommand = { plugin, ret, text: { title: cap(l?.menu?.name ?? plugin), description: cap(l?.notification ?? '') } };
+	if (ret.notification !== false) ipc.send('notification::push', command);
+	ipc.send('shell::new-command', command);
+};
+const readAppended = async (path: string, from: number, size: number) => {
+	const buf = new Uint8Array(size - from);
+	const file = await openFile(path, { read: true });
+	try {
+		await file.seek(from, SeekMode.Start);
+		let n = 0;
+		for (let r = 1; n < buf.length && r > 0; n += r) r = (await file.read(buf.subarray(n))) ?? 0;
+		return buf.subarray(0, n);
+	} finally {
+		await file.close();
+	}
+};
+const pollLog = async () => {
+	const path = `${env.game}/logs/latest.log`;
+	let size: number;
+	try {
+		size = (await stat(path)).size;
+	} catch {
+		logWatched = false; // Minecraft has not created it yet; a later file is read from its start
+		if (logState) logState = { offset: 0, rest: '' };
+		return;
+	}
+	logWatched = true;
+	logState = rotate(logState ?? { offset: size, rest: '' }, size);
+	if (size === logState.offset) return;
+	try {
+		const bytes = await readAppended(path, logState.offset, size);
+		const parsed = parseLog(logState, new TextDecoder().decode(bytes), bytes.length, shellCommands);
+		logState = parsed.state;
+		parsed.commands.forEach((c) => dispatch(c.plugin, c.ret));
+	} catch (e) {
+		console.error('log bridge', e);
+	}
+};
+let logTimer: ReturnType<typeof setInterval> | undefined;
+const logIsWatch = () => {
+	logTimer ??= setInterval(pollLog, 2500); // first call comes from App.vue after initEnv()
+	return logWatched;
 };
 // window.mapcraft: engine.*, getMap, logIsWatch, updateConfig, clipboard.writeText, module.path.resolve/normalize
 const dataUrl = async (file: string) => {
@@ -81,7 +140,7 @@ const getMap = async (dir: string) => {
 };
 // Sync join with '/', which Windows accepts too; enough for the paths the UI builds (all absolute).
 const resolve = (...parts: string[]) => parts.join('/').replace(/[\\/]+/g, '/');
-export const mapcraft: any = stub('mapcraft', { clipboard: { writeText }, getMap, module: { path: { resolve } } });
+export const mapcraft: any = stub('mapcraft', { clipboard: { writeText }, getMap, logIsWatch, module: { path: { resolve } } });
 // window.log: info, error
 // Console only for now; the log file comes with the engine/log task.
 export const log: any = { info: console.info, error: console.error };
