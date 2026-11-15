@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       { "label": "main", "title": "Mapcraft", "width": 1280, "height": 800, "decorations": false, "visible": false },
-      { "label": "splash", "url": "splash.html", "width": 400, "height": 300, "decorations": false, "resizable": false, "center": true }
+      { "label": "splash", "url": "splash.html", "width": 300, "height": 300, "decorations": false, "resizable": false, "center": true }
     ],
     "security": { "csp": null }
   },
