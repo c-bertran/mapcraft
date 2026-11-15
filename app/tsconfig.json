@@ -7,8 +7,63 @@
     "noEmit": true,
     "skipLibCheck": true,
     "isolatedModules": true,
-    "lib": ["ES2022", "DOM"],
-    "types": ["vite/client", "node"]
+    "lib": [
+      "ES2022",
+      "DOM"
+    ],
+    "types": [
+      "vite/client",
+      "node"
+    ],
+    "resolveJsonModule": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "paths": {
+      "@/main/*": [
+        "./*"
+      ],
+      "@/api/*": [
+        "./src/api/*"
+      ],
+      "@/app/*": [
+        "./src/*"
+      ],
+      "@/bridge": [
+        "./src/bridge.ts"
+      ],
+      "@/builtin/*": [
+        "./src/builtin/*"
+      ],
+      "@/components/*": [
+        "./src/components/*"
+      ],
+      "@/i18n/*": [
+        "./src/i18n/*"
+      ],
+      "@/layouts/*": [
+        "./src/layouts/*"
+      ],
+      "@/pages/*": [
+        "./src/pages/*"
+      ],
+      "@/meta": [
+        "./src/meta.ts"
+      ],
+      "@/router/*": [
+        "./src/router/*"
+      ],
+      "@/store/*": [
+        "./src/store/*"
+      ],
+      "@/types": [
+        "./src/types.ts"
+      ]
+    },
+    "noImplicitAny": false
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "vite.config.ts"]
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.vue",
+    "vite.config.ts"
+  ]
 }
