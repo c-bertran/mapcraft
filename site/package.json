@@ -1,0 +1,16 @@
+{
+  "name": "mapcraft-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.1",
+    "@astrojs/vue": "^7.1.6",
+    "astro": "^7.4.12",
+    "vue": "^3.5.45"
+  }
+}

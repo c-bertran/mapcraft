@@ -1,0 +1,43 @@
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+import vue from '@astrojs/vue';
+import { readFileSync } from 'node:fs';
+
+// No mcfunction grammar exists on npm: small hand-made one, committed next to this file.
+const mcfunction = JSON.parse(readFileSync(new URL('./mcfunction.tmLanguage.json', import.meta.url), 'utf8'));
+
+const t = (en, fr) => ({ label: en, translations: { fr } });
+
+export default defineConfig({
+  integrations: [
+    vue(),
+    starlight({
+      title: 'Mapcraft',
+      favicon: '/favicon.ico',
+      social: [
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/mapcraft-app/mapcraft' },
+        { icon: 'discord', label: 'Discord', href: 'https://discord.gg/PMEFsW3ac9' },
+      ],
+      defaultLocale: 'root',
+      locales: {
+        root: { label: 'English', lang: 'en' },
+        fr: { label: 'Français', lang: 'fr' },
+      },
+      expressiveCode: { shiki: { langs: [mcfunction] } },
+      sidebar: [
+        { ...t('Download', 'Télécharger'), slug: 'download' },
+        { ...t('Welcome', 'Bienvenue'), slug: 'about' },
+        { ...t('Getting started', 'Démarrage'), slug: 'startup' },
+        { ...t('Build', 'Construction'), slug: 'build' },
+        {
+          ...t('Editors', 'Outils'),
+          items: ['trigger', 'music', 'cutscene', 'recipe', 'utility', 'advancement'].map((s) => ({ slug: `editors/${s}` })),
+        },
+        {
+          ...t('Datapack commands', 'Commandes du pack de données'),
+          items: ['datapack', 'datapack/instant-teleportation', 'datapack/mathematics', 'datapack/player', 'datapack/target-block'].map((s) => ({ slug: s })),
+        },
+      ],
+    }),
+  ],
+});

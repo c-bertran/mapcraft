@@ -1,0 +1,16 @@
+---
+title: Download Mapcraft
+description: Get Mapcraft for Windows, macOS and Linux and start creating your universe
+---
+
+import Download from '../../components/Download.vue';
+
+<Download client:load fallback="Could not load the latest release. Get it from the releases page:" none="No file for this system in the latest release." />
+
+## macOS
+
+Mapcraft is not signed on macOS. If macOS refuses to open it, right-click the app and choose **Open**, then confirm. Or remove the quarantine flag in a terminal:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Mapcraft.app
+```

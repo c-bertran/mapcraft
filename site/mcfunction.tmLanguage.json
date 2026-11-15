@@ -1,0 +1,16 @@
+{
+  "name": "mcfunction",
+  "scopeName": "source.mcfunction",
+  "patterns": [
+    { "name": "comment.line.number-sign.mcfunction", "match": "^\\s*#.*$" },
+    { "name": "keyword.control.command.mcfunction", "match": "^\\s*/?[a-z_]+" },
+    { "name": "keyword.operator.subcommand.mcfunction", "match": "\\b(run|as|at|if|unless|store|positioned|rotated|facing|align|anchored|in|on|summon|result|success|matches|entity|block|score|data|storage)\\b" },
+    { "name": "variable.other.selector.mcfunction", "match": "@[aeprsn]\\b" },
+    { "name": "string.quoted.double.mcfunction", "begin": "\"", "end": "\"", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.mcfunction" }] },
+    { "name": "string.quoted.single.mcfunction", "begin": "'", "end": "'" },
+    { "name": "constant.language.mcfunction", "match": "\\b(true|false)\\b" },
+    { "name": "constant.numeric.mcfunction", "match": "[~^]?-?\\d+(\\.\\d+)?[bdfsL]?\\b|[~^]" },
+    { "name": "entity.name.resource.mcfunction", "match": "\\b[a-z0-9_.-]+:[a-z0-9_./-]+" },
+    { "name": "variable.parameter.key.mcfunction", "match": "[A-Za-z_][A-Za-z0-9_]*(?=\\s*[=:])" }
+  ]
+}
