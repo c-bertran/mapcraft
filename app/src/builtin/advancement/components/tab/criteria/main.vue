@@ -133,8 +133,8 @@
 				v-else-if="criteria.trigger === 'kill_mob_near_sculk_catalyst'"
 				v-model="selectedAdvancement.child.data.criteria[i].conditions"
 			/>
-			<killed-by-crossbow
-				v-else-if="criteria.trigger === 'killed_by_crossbow'"
+			<killed-by-arrow
+				v-else-if="criteria.trigger === 'killed_by_arrow'"
 				v-model="selectedAdvancement.child.data.criteria[i].conditions"
 			/>
 			<levitation
@@ -244,6 +244,30 @@
 				v-else-if="criteria.trigger === 'voluntary_exile'"
 				v-model="selectedAdvancement.child.data.criteria[i].conditions"
 			/>
+			            <any-block-use
+                v-else-if="criteria.trigger === 'any_block_use'"
+                v-model="selectedAdvancement.child.data.criteria[i].conditions"
+            />
+			            <default-block-use
+                v-else-if="criteria.trigger === 'default_block_use'"
+                v-model="selectedAdvancement.child.data.criteria[i].conditions"
+            />
+			            <crafter-recipe-crafted
+                v-else-if="criteria.trigger === 'crafter_recipe_crafted'"
+                v-model="selectedAdvancement.child.data.criteria[i].conditions"
+            />
+			            <fall-after-explosion
+                v-else-if="criteria.trigger === 'fall_after_explosion'"
+                v-model="selectedAdvancement.child.data.criteria[i].conditions"
+            />
+			            <player-sheared-equipment
+                v-else-if="criteria.trigger === 'player_sheared_equipment'"
+                v-model="selectedAdvancement.child.data.criteria[i].conditions"
+            />
+			            <spear-mobs
+                v-else-if="criteria.trigger === 'spear_mobs'"
+                v-model="selectedAdvancement.child.data.criteria[i].conditions"
+            />
 			<template v-else>
 				{{ $t('builtin.advancement.trigger.notFound') }}
 			</template>
@@ -261,6 +285,12 @@ import { selectedAdvancement } from '../../../lib/handleAdv';
 import { criteria } from '../../../interfaces/1.20';
 import { triggers } from '../../../model';
 
+import AnyBlockUse from './any_block_use.vue';
+import DefaultBlockUse from './default_block_use.vue';
+import CrafterRecipeCrafted from './crafter_recipe_crafted.vue';
+import FallAfterExplosion from './fall_after_explosion.vue';
+import PlayerShearedEquipment from './player_sheared_equipment.vue';
+import SpearMobs from './spear_mobs.vue';
 import AllayDropItemOnBlock from './allay_drop_item_on_block.vue';
 import AvoidVibration from './avoid_vibration.vue';
 import BeeNestDestroyed from './bee_nest_destroyed.vue';
@@ -284,7 +314,7 @@ import InventoryChanged from './inventory_changed.vue';
 import ItemDurabilityChanged from './item_durability_changed.vue';
 import ItemUsedOnBlock from './item_used_on_block.vue';
 import KillMobNearSculkCatalyst from './kill_mob_near_sculk_catalyst.vue';
-import KilledByCrossbow from './killed_by_crossbow.vue';
+import KilledByArrow from './killed_by_arrow.vue';
 import Levitation from './levitation.vue';
 import LightningStrike from './lightning_strike.vue';
 import Location from './location.vue';
@@ -315,6 +345,12 @@ import VoluntaryExile from './voluntary_exile.vue';
 export default defineComponent({
 	name: 'TabCriteria',
 	components: {
+		AnyBlockUse,
+		DefaultBlockUse,
+		CrafterRecipeCrafted,
+		FallAfterExplosion,
+		PlayerShearedEquipment,
+		SpearMobs,
 		AllayDropItemOnBlock,
 		AvoidVibration,
 		BeeNestDestroyed,
@@ -338,7 +374,7 @@ export default defineComponent({
 		ItemDurabilityChanged,
 		ItemUsedOnBlock,
 		KillMobNearSculkCatalyst,
-		KilledByCrossbow,
+		KilledByArrow,
 		Levitation,
 		LightningStrike,
 		Location,

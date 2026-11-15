@@ -20,9 +20,27 @@ cutscenes:
     duration: 10
     position: 0
     points:
-      - { x: 100.5, y: 80, z: 100.5, rx: 30, ry: 0, duration: 4, transition: linear }
-      - { x: 120.5, y: 75, z: 110.5, rx: 20, ry: 90, duration: 3, transition: ease_in_out }
-      - { x: 140.5, y: 70, z: 100.5, rx: 10, ry: 180, duration: 3, transition: linear }
+      - x: 100.5
+        y: 80
+        z: 100.5
+        rx: 30
+        ry: 0
+        duration: 4
+        transition: linear
+      - x: 120.5
+        y: 75
+        z: 110.5
+        rx: 20
+        ry: 90
+        duration: 3
+        transition: ease_in_out
+      - x: 140.5
+        y: 70
+        z: 100.5
+        rx: 10
+        ry: 180
+        duration: 3
+        transition: linear
 music:
   - id: 1
     name: village_theme
@@ -31,7 +49,12 @@ music:
     subtitle: Village theme
     duration: 42.5
     sounds:
-      - { name: "mapcraft:music/village", type: file, volume: 0.8, pitch: 1, weight: 1, stream: true }
+      - name: mapcraft:music/village
+        type: file
+        volume: 0.8
+        pitch: 1
+        weight: 1
+        stream: true
 recipes:
   - name: stick_to_diamond
     data:
@@ -45,7 +68,7 @@ recipes:
     data:
       type: minecraft:crafting_shaped
       pattern:
-        - "AAA"
+        - AAA
         - " B "
         - " B "
       key:
@@ -67,12 +90,17 @@ advancements:
     data:
       background: minecraft:textures/gui/advancements/backgrounds/stone.png
       data:
-        id: '0'
+        id: "0"
         data:
           display:
-            title: { text: Welcome, color: white }
-            description: { text: Start here, color: white }
-            icon: { item: minecraft:stone }
+            title:
+              text: Welcome
+              color: white
+            description:
+              text: Start here
+              color: white
+            icon:
+              item: minecraft:stone
             frame: task
             show_toast: false
             announce_to_chat: false
@@ -80,15 +108,22 @@ advancements:
           criteria:
             - name: tick
               trigger: tick
-          requirements: [[tick]]
-          rewards: { experience: 5 }
+          requirements:
+            - - tick
+          rewards:
+            experience: 5
         children:
-          - id: '1'
+          - id: "1"
             data:
               display:
-                title: { text: Crafter, color: gold }
-                description: { text: Hold a crafting table, color: white }
-                icon: { item: minecraft:crafting_table }
+                title:
+                  text: Crafter
+                  color: gold
+                description:
+                  text: Hold a crafting table
+                  color: white
+                icon:
+                  item: minecraft:crafting_table
                 frame: goal
                 show_toast: true
                 announce_to_chat: true
@@ -99,15 +134,22 @@ advancements:
                   conditions:
                     items:
                       - items: minecraft:crafting_table
-                        count: { min: 1 }
-              requirements: [[table]]
+                        count:
+                          min: 1
+              requirements:
+                - - table
               rewards: {}
-          - id: '2'
+          - id: "2"
             data:
               display:
-                title: { text: Hunter, color: red }
-                description: { text: Kill a creeper with a bow, color: white }
-                icon: { item: minecraft:bow }
+                title:
+                  text: Hunter
+                  color: red
+                description:
+                  text: Kill a creeper with a bow
+                  color: white
+                icon:
+                  item: minecraft:bow
                 frame: challenge
                 show_toast: true
                 announce_to_chat: true
@@ -118,14 +160,387 @@ advancements:
                   conditions:
                     entity:
                       minecraft:entity_type: minecraft:creeper
-                      minecraft:flags: { is_on_fire: false }
-                      minecraft:location: { dimension: minecraft:overworld, position: { y: { min: 60 } } }
+                      minecraft:flags:
+                        is_on_fire: false
+                      minecraft:location:
+                        dimension: minecraft:overworld
+                        position:
+                          y:
+                            min: 60
                     killing_blow:
-                      tags: [{ id: '#minecraft:is_projectile', expected: true }]
+                      tags:
+                        - id: "#minecraft:is_projectile"
+                          expected: true
                       direct_entity:
                         minecraft:equipment:
                           mainhand:
                             items: minecraft:bow
-                            predicates: { minecraft:enchantments: [{ enchantments: minecraft:power, levels: { min: 1 } }] }
-              requirements: [[creeper]]
-              rewards: { loot: [minecraft:chests/simple_dungeon] }
+                            predicates:
+                              minecraft:enchantments:
+                                - enchantments: minecraft:power
+                                  levels:
+                                    min: 1
+              requirements:
+                - - creeper
+              rewards:
+                loot:
+                  - minecraft:chests/simple_dungeon
+          - id: check_allay_drop_item_on_block
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: allay_drop_item_on_block
+                  conditions:
+                    location: &a1
+                      type: minecraft:all_of
+                      terms:
+                        - type: minecraft:location_check
+                          predicate:
+                            block:
+                              blocks: minecraft:stone
+                        - type: minecraft:match_tool
+                          predicate: &a2
+                            items: minecraft:stone
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_any_block_use
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: any_block_use
+                  conditions:
+                    location: *a1
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_default_block_use
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: default_block_use
+                  conditions:
+                    location: *a1
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_item_used_on_block
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: item_used_on_block
+                  conditions:
+                    location: *a1
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_placed_block
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: placed_block
+                  conditions:
+                    location: *a1
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_hero_of_the_village
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: hero_of_the_village
+                  conditions:
+                    player:
+                      minecraft:location:
+                        dimension: minecraft:overworld
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_slept_in_bed
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: slept_in_bed
+                  conditions:
+                    player:
+                      minecraft:location:
+                        dimension: minecraft:overworld
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_voluntary_exile
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: voluntary_exile
+                  conditions:
+                    player:
+                      minecraft:location:
+                        dimension: minecraft:overworld
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_avoid_vibration
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: avoid_vibration
+                  conditions:
+                    player: &a3
+                      minecraft:entity_type: minecraft:pig
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_bee_nest_destroyed
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: bee_nest_destroyed
+                  conditions:
+                    blocks: minecraft:bee_nest
+                    item: *a2
+                    num_bees_inside: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_construct_beacon
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: construct_beacon
+                  conditions:
+                    level: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_effects_changed
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: effects_changed
+                  conditions:
+                    source: *a3
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_enchanted_item
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: enchanted_item
+                  conditions:
+                    item: *a2
+                    levels: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_enter_block
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: enter_block
+                  conditions:
+                    blocks: minecraft:stone
+                    state: {}
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_item_durability_changed
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: item_durability_changed
+                  conditions:
+                    item: *a2
+                    durability: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_killed_by_arrow
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: killed_by_arrow
+                  conditions:
+                    fired_from_weapon:
+                      items: minecraft:bow
+                    unique_entity_types: 1
+                    victims:
+                      - *a3
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_levitation
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: levitation
+                  conditions:
+                    duration: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_nether_travel
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: nether_travel
+                  conditions:
+                    start_position:
+                      dimension: minecraft:overworld
+                    distance:
+                      absolute: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_player_generates_container_loot
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: player_generates_container_loot
+                  conditions:
+                    loot_tables: minecraft:chests/simple_dungeon
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_recipe_crafted
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: recipe_crafted
+                  conditions:
+                    recipes: minecraft:stick
+                    ingredients:
+                      - *a2
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_recipe_unlocked
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: recipe_unlocked
+                  conditions:
+                    recipes: minecraft:stick
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_slide_down_block
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: slide_down_block
+                  conditions:
+                    blocks: minecraft:honey_block
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_started_riding
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: started_riding
+                  conditions:
+                    player: *a3
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_target_hit
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: target_hit
+                  conditions:
+                    signal_strength: 0
+                    projectile:
+                      minecraft:entity_type: minecraft:arrow
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_used_ender_eye
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: used_ender_eye
+                  conditions:
+                    distance: 0
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_crafter_recipe_crafted
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: crafter_recipe_crafted
+                  conditions:
+                    recipes: minecraft:stick
+                    ingredients:
+                      - *a2
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_fall_after_explosion
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: fall_after_explosion
+                  conditions:
+                    start_position:
+                      dimension: minecraft:overworld
+                    distance:
+                      absolute: 0
+                    source: *a3
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_player_sheared_equipment
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: player_sheared_equipment
+                  conditions:
+                    entity: *a3
+                    item:
+                      items: minecraft:shears
+              requirements:
+                - - check
+              rewards: {}
+          - id: check_spear_mobs
+            data:
+              utility: true
+              criteria:
+                - name: check
+                  trigger: spear_mobs
+                  conditions:
+                    count: 1
+              requirements:
+                - - check
+              rewards: {}

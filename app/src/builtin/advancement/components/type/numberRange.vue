@@ -32,10 +32,10 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onMounted, PropType, ref, watch } from 'vue';
+import { defineComponent, PropType, ref, watch } from 'vue';
 
 interface range {
-	min: number,
+	min?: number,
 	max?: number
 }
 
@@ -45,7 +45,7 @@ export default defineComponent({
 		modelValue: {
 			type: [Object, Number] as PropType<range | number | null>,
 			required: false,
-			default: 0
+			default: null
 		},
 		min: {
 			type: Number,
@@ -70,46 +70,25 @@ export default defineComponent({
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const toggle = ref<boolean>(false);
+		const toggle = ref(typeof props.modelValue === 'object' && props.modelValue !== null);
 		const getData = (el: range | number | null, min = true) => {
 			if (el === null)
-				return 0;
+				return null;
 			if (typeof el === 'number')
-				return el ?? 0;
+				return el;
 			return (min)
-				? el.min
-				: el.max ?? 0;
+				? el.min ?? null
+				: el.max ?? null;
 		};
-		const minVal = ref<number>(getData(props.modelValue, true));
-		const maxVal = ref<number>(getData(props.modelValue, false));
+		const minVal = ref<number | '' | null>(getData(props.modelValue, true));
+		const maxVal = ref<number | '' | null>(getData(props.modelValue, false));
 		
-		onMounted(() => {
-			watch(toggle, (after, before) => {
-				if (!after && before)
-					maxVal.value = minVal.value ?? props.min;
-			});
-
-			watch(minVal, (after) => {
-				if (after) {
-					emit('update:modelValue', {
-						min: minVal.value,
-						max: (!toggle.value)
-							? undefined
-							: maxVal.value
-					});
-				}
-			});
-
-			watch(maxVal, (after) => {
-				if (after) {
-					emit('update:modelValue', {
-						min: minVal.value,
-						max: (!toggle.value)
-							? undefined
-							: maxVal.value
-					});
-				}
-			});
+		watch([minVal, maxVal, toggle], () => {
+			const min = minVal.value === '' ? null : minVal.value;
+			const max = maxVal.value === '' ? null : maxVal.value;
+			emit('update:modelValue', toggle.value
+				? min === null && max === null ? null : { ...(min === null ? {} : { min }), ...(max === null ? {} : { max }) }
+				: min);
 		});
 
 		return {
