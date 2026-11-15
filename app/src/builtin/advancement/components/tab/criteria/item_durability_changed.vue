@@ -1,6 +1,5 @@
 <template>
 	<div class="row justify-around">
-		<number-range v-model="data.delta" :label="$capitalize($t('builtin.advancement.interface.item.delta'))" />
 		<number-range v-model="data.durability" :label="$capitalize($t('builtin.advancement.interface.item.durability'))" />
 	</div>
 	<q-separator class="q-mt-sm q-mb-sm" />
@@ -14,8 +13,9 @@
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import NumberRange from '../../type/numberRange.vue';
 import InterfaceItem from '../../interface/item.vue';
-import { item_durability_changed } from '../../../interfaces/1.17_1.19';
-import { item } from '../../../model';
+import { item, numberRange } from '../../../model';
+
+interface item_durability_changed { durability: number | numberRange | null; item: item }
 
 export default defineComponent({
 	name: 'TabItemDurabilityChanged',
@@ -32,8 +32,7 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<item_durability_changed>({
-			delta: props.modelValue.delta ?? 0,
-			durability: props.modelValue.durability ?? 0,
+			durability: props.modelValue.durability ?? null,
 			item: props.modelValue.item ?? {} as item
 		} as item_durability_changed);
 

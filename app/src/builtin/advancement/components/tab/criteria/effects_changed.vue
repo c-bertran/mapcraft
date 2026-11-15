@@ -1,17 +1,21 @@
 <template>
 	<interface-effect v-model="data.effects" />
+	<interface-entity v-model="data.source" />
 </template>
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceEffect from '../../interface/effect.vue';
-import { effects_changed } from '../../../interfaces/1.17_1.19';
-import { effect } from '../../../model';
+import InterfaceEntity from '../../interface/entityPlayer.vue';
+import { effect, entity } from '../../../model';
+
+interface effects_changed { effects: effect; source: entity | null }
 
 export default defineComponent({
 	name: 'TabEffectsChanged',
 	components: {
-		InterfaceEffect
+		InterfaceEffect,
+		InterfaceEntity
 	},
 	props: {
 		modelValue: {
@@ -22,7 +26,8 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<effects_changed>({
-			effects: props.modelValue.effects ?? {} as effect
+			effects: props.modelValue.effects ?? {} as effect,
+			source: props.modelValue.source ?? null
 		} as effects_changed);
 
 		onBeforeMount(() => {

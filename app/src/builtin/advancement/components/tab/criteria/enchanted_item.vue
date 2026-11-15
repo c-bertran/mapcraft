@@ -7,8 +7,9 @@
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceItem from '../../interface/item.vue';
 import TypeNumberRange from '../../type/numberRange.vue';
-import { enchanted_item } from '../../../interfaces/1.17_1.19';
-import { item } from '../../../model';
+import { item, numberRange } from '../../../model';
+
+interface enchanted_item { item: item; levels: number | numberRange | null }
 
 export default defineComponent({
 	name: 'TabEnchantedItem',
@@ -26,7 +27,7 @@ export default defineComponent({
 	setup (props, { emit }) {
 		const data = ref<enchanted_item>({
 			item: props.modelValue.item ?? {} as item,
-			levels: props.modelValue.levels ?? 0
+			levels: props.modelValue.levels ?? null
 		} as enchanted_item);
 
 		onBeforeMount(() => {

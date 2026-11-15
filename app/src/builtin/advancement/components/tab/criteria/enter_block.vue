@@ -1,6 +1,6 @@
 <template>
 	<select-block-item
-		v-model="data.block"
+		v-model="data.blocks"
 		:block="true" :item="false"
 		:label="$capitalize($t('builtin.advancement.interface.common.block'))"
 		class="q-mb-sm"
@@ -15,8 +15,9 @@
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import SelectBlockItem from '../../select/blockItem.vue';
 import StateType from '../../type/state.vue';
-import { enter_block } from '../../../interfaces/1.17_1.19';
 import { state } from '../../../model';
+
+interface enter_block { state: state; blocks: string | null }
 
 export default defineComponent({
 	name: 'TabEnterBlock',
@@ -34,7 +35,7 @@ export default defineComponent({
 	setup (props, { emit }) {
 		const data = ref<enter_block>({
 			state: props.modelValue.state ?? {} as state,
-			block: props.modelValue.block ?? null
+			blocks: props.modelValue.blocks ?? null
 		} as enter_block);
 
 		onBeforeMount(() => {

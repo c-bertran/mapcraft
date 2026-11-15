@@ -5,7 +5,9 @@
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import NumberRange from '../../type/numberRange.vue';
-import { construct_beacon } from '../../../interfaces/1.17_1.19';
+import { numberRange } from '../../../model';
+
+interface construct_beacon { level: number | numberRange | null }
 
 export default defineComponent({
 	name: 'TabConstructBeacon',
@@ -21,7 +23,7 @@ export default defineComponent({
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
 		const data = ref<construct_beacon>({
-			level: props.modelValue.level ?? 0
+			level: props.modelValue.level ?? null
 		} as construct_beacon);
 
 		onBeforeMount(() => {
