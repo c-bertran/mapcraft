@@ -65,6 +65,7 @@
 								</q-item-section>
 							</template>
 							<sound-vue
+									:map-dir="mapDir"
 								:id="soundList[selectedSoundKey].id"
 								:category="soundList[selectedSoundKey].category"
 								:index="key"
@@ -73,6 +74,7 @@
 								@change-audio="(d: string) => changeAudio(key, d)"
 								@delete-sound="() => deleteSound(key)"
 								@set-stream="() => sound.stream = true"
+								@set-duration="(d: number) => { const m = soundList[selectedSoundKey!]; m.duration = Math.max(m.duration ?? 0, d); }"
 							/>
 						</q-expansion-item>
 					</q-list>
@@ -81,6 +83,7 @@
 		</template>
 	</q-splitter>
 	<create-vue
+		:existing="soundList"
 		:dialog="createDialog"
 		@create="createNewMusic"
 		@close="createDialog = false"
@@ -88,18 +91,22 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
 import { useQuasar, QSpinnerPuff } from 'quasar';
 import { defineComponent, onBeforeMount, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mapStore } from '@/store/map';
-import { capitalize, path } from '@/app/plugins/app';
+import { capitalize } from '@/app/plugins/app';
+import { loadMapData, saveMapData } from '@/app/mapData';
+import type { MapData } from '@/app/core/mapFile';
 import { category, sound, sounds } from './interface';
+import { removeMusicDir, renameMusicDir } from './lib/files';
 
 import createVue from './components/create.vue';
 import generalVue from './components/general.vue';
 import listVue from './components/list.vue';
 import soundVue from './components/sound.vue';
+
+const validName = /^[a-z0-9._-]+$/;
 
 export default defineComponent({
 	name: 'Music',
@@ -114,18 +121,21 @@ export default defineComponent({
 		const { t } = useI18n();
 		const store = mapStore();
 		const category: category[] = ['none', 'ambient', 'block', 'hostile', 'master', 'music', 'neutral', 'player', 'record', 'voice', 'weather'];
-		let autosaveInterval: NodeJS.Timer; // eslint-disable-line no-undef
+		let autosaveInterval: ReturnType<typeof setInterval>;
+		let data: MapData | null = null;
 
+		const mapDir = ref<string>('');
 		const splitter = ref<number>(25);
 		const tab = ref<'general' | 'sounds'>('general');
 		const createDialog = ref<boolean>(false);
 		const soundList = ref<Record<string, sound>>({});
 		const selectedSoundKey = ref<string | null>(null);
-		
+
 		//#region Music
-		const createNewMusic = (d: sound) => {
+		const createNewMusic = (d: Omit<sound, 'id'>) => {
+			const id = Math.max(0, ...Object.values(soundList.value).map((e) => e.id)) + 1;
 			selectedSoundKey.value = d.name;
-			soundList.value[d.name] = d;
+			soundList.value[d.name] = { ...d, id };
 			createDialog.value = false;
 		};
 
@@ -143,22 +153,32 @@ export default defineComponent({
 			})) ?? [];
 		};
 
-		const changeMusicName = (newName: string, oldName: string) => {
-			bridge.music.music.changeName(newName, oldName)
-				.then((newSound) => {
-					delete soundList.value[oldName];
-					soundList.value[newName] = newSound;
-					selectedSoundKey.value = newName;
-				})
-				.catch((e) => {
-					console.error(e);
-				});
+		// general.vue already wrote newName into soundList[oldName].name through v-model
+		const changeMusicName = async (newName: string, oldName: string) => {
+			const entry = soundList.value[oldName];
+			if (!entry || newName === oldName)
+				return;
+			if (!validName.test(newName) || soundList.value[newName]) {
+				entry.name = oldName;
+				return;
+			}
+			try {
+				await renameMusicDir(mapDir.value, oldName, newName);
+			} catch (e) {
+				console.error(e);
+				entry.name = oldName;
+				return;
+			}
+			entry.sounds = entry.sounds.map((e) => ({ ...e, name: e.name.replace(`mapcraft:${oldName}/`, `mapcraft:${newName}/`) }));
+			delete soundList.value[oldName];
+			soundList.value[newName] = entry;
+			selectedSoundKey.value = newName;
 		};
 
 		const deleteMusic = () => {
 			if (selectedSoundKey.value) {
 				const name = soundList.value[selectedSoundKey.value].name;
-				bridge.music.music.remove(name)
+				removeMusicDir(mapDir.value, name)
 					.then(() => {
 						if (selectedSoundKey.value)
 							delete soundList.value[selectedSoundKey.value];
@@ -182,7 +202,6 @@ export default defineComponent({
 					volume: 1,
 					weight: 1
 				} as sounds);
-				bridge.music.sound.add(selectedSoundKey.value, { name: '' });
 			}
 		};
 
@@ -197,8 +216,11 @@ export default defineComponent({
 		};
 		//#endregion Sound
 
-		//#endregion Autosave
+		//#region Save
+		// Defaults are dropped so the map file only keeps what the user changed.
 		const save = async (autosave: boolean) => {
+			if (!data)
+				return;
 			const notif = $q.notify({
 				group: false,
 				timeout: 0,
@@ -209,94 +231,63 @@ export default defineComponent({
 					? capitalize(t('builtin.music.autosave.start'))
 					: capitalize(t('builtin.music.save.start'))
 			});
-			const retData: Record<string, sound> = {};
-			for (const key in soundList.value) {
-				retData[key] = {
-					category: soundList.value[key].category,
-					id: soundList.value[key].id,
-					name: soundList.value[key].name,
-					replace: (!soundList.value[key].replace || soundList.value[key].replace && !soundList.value[key].replace)
-						? undefined
-						: soundList.value[key].replace,
-					subtitle: soundList.value[key].subtitle ?? undefined,
-					sounds: soundList.value[key].sounds.map((e) => ({
+			try {
+				data.music = Object.values(soundList.value).map((m) => ({
+					id: m.id,
+					name: m.name,
+					category: m.category,
+					replace: m.replace || undefined,
+					subtitle: m.subtitle || undefined,
+					sounds: m.sounds.filter((e) => e.name).map((e) => ({
 						name: e.name,
-						attenuation_distance: (!e.attenuation_distance || e.attenuation_distance && e.attenuation_distance === 16)
-							? undefined
-							: e.attenuation_distance,
-						pitch: (!e.pitch || e.pitch && e.pitch === 1)
-							? undefined
-							: e.pitch,
-						preload: (!e.preload)
-							? undefined
-							: e.preload,
-						stream: (!e.stream)
-							? undefined
-							: e.stream,
-						type: e.type ?? 'file',
-						volume: (!e.volume || e.volume && e.volume === 1)
-							? undefined
-							: e.volume,
-						weight: (!e.weight || e.weight && e.weight === 1)
-							? undefined
-							: e.weight
+						type: e.type === 'event' ? 'event' as const : undefined,
+						attenuation_distance: e.attenuation_distance === 16 ? undefined : e.attenuation_distance || undefined,
+						pitch: e.pitch === 1 ? undefined : e.pitch || undefined,
+						preload: e.preload || undefined,
+						stream: e.stream || undefined,
+						volume: e.volume === 1 ? undefined : e.volume || undefined,
+						weight: e.weight === 1 ? undefined : e.weight || undefined
 					}))
-				} as sound;
-				const maxDurationSounds: number[] = [];
-				for (const sound of soundList.value[key].sounds) {
-					maxDurationSounds.push(
-						await bridge.music.analyze(
-							path(bridge.music.sound.get(sound.name))
-						)
-					);
-				}
-				const maxDurationSoundIndex = maxDurationSounds.indexOf(Math.max(...maxDurationSounds));
-
-				bridge.music.datapack.create({
-					id: soundList.value[key].id,
-					name: soundList.value[key].sounds[maxDurationSoundIndex].name.slice(0, soundList.value[key].sounds[maxDurationSoundIndex].name.lastIndexOf('/')),
-					category: soundList.value[key].category,
-					duration: maxDurationSounds[maxDurationSoundIndex] * 20
+				}));
+				await saveMapData(mapDir.value, data);
+				notif({
+					color: 'green-7',
+					spinner: false,
+					icon: 'task_alt',
+					timeout: 2500,
+					message: autosave
+						? capitalize(t('builtin.music.autosave.end'))
+						: capitalize(t('builtin.music.save.end'))
+				});
+			} catch (e) {
+				console.error(e);
+				notif({
+					color: 'red-7',
+					spinner: false,
+					icon: 'error',
+					timeout: 2500,
+					message: autosave
+						? capitalize(t('builtin.music.autosave.fail'))
+						: capitalize(t('builtin.music.save.fail'))
 				});
 			}
-			bridge.music.save(retData)
-				.then(() => {
-					notif({
-						color: 'green-7',
-						spinner: false,
-						icon: 'task_alt',
-						timeout: 2500,
-						message: autosave
-							? capitalize(t('builtin.music.autosave.end'))
-							: capitalize(t('builtin.music.save.end'))
-					});
-				})
-				.catch(() => {
-					notif({
-						color: 'red-7',
-						spinner: false,
-						icon: 'error',
-						timeout: 2500,
-						message: autosave
-							? capitalize(t('builtin.music.autosave.fail'))
-							: capitalize(t('builtin.music.save.fail'))
-					});
-				});
 		};
-		//#endregion Autosave
+		//#endregion Save
 
-		onBeforeMount(() => {
-			bridge.music.init(store.getMapPath());
-			soundList.value = bridge.music.get();
+		onBeforeMount(async () => {
+			mapDir.value = store.getMapPath().datapack.base.replace(/[\/]datapacks[\/]mapcraft-data.*$/, '');
+			data = await loadMapData(mapDir.value);
+			soundList.value = Object.fromEntries(data.music.map((m) => [m.name, { ...m, sounds: [...m.sounds] } as sound]));
 			autosaveInterval = setInterval(() => save(true), 300000 /* 5min */);
 		});
 
 		onBeforeUnmount(() => {
-			clearInterval(autosaveInterval as any);
+			clearInterval(autosaveInterval);
 			save(true);
 		});
 
 		return {
+			mapDir,
 			splitter,
 			category,
 			tab,

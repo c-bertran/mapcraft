@@ -33,8 +33,7 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { defineComponent, ref, toRaw } from 'vue';
+import { defineComponent, PropType, ref, toRaw } from 'vue';
 import { category, sound } from '../interface';
 
 export default defineComponent({
@@ -44,20 +43,27 @@ export default defineComponent({
 			type: Boolean,
 			required: true,
 			default: true,
+		},
+		existing: {
+			type: Object as PropType<Record<string, sound>>,
+			required: true
 		}
 	},
 	emits: ['create', 'close'],
-	setup (_props, { emit }) {
+	setup (props, { emit }) {
 		const category: category[] = ['none', 'ambient', 'block', 'hostile', 'master', 'music', 'neutral', 'player', 'record', 'voice', 'weather'];
 		const options = ref<sound>({ category: 'none' } as sound);
 		const error = ref<boolean>(false);
 
 		const create = () => {
-			bridge.music.music.add(toRaw(options.value))
-				.then((d) => {
-					emit('create', d);
-				})
-				.catch(() => error.value = true);
+			const name = options.value.name ?? '';
+			// the name is also a folder and a sounds.json key: Minecraft allows [a-z0-9._-]
+			if (!/^[a-z0-9._-]+$/.test(name) || props.existing[name]) {
+				error.value = true;
+				return;
+			}
+			error.value = false;
+			emit('create', { ...toRaw(options.value), sounds: [] });
 		};
 
 		return {

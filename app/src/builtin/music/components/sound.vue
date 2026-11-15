@@ -22,9 +22,7 @@
 				class="audio-player"
 				controls
 				preload="auto"
-				:src="(sound.name.length > 0) ? getSound(sound.name) : undefined"
-				@durationchange="changeDuration"
-				@change="() => console.log('change')"
+				:src="src"
 			>
 			</audio>
 		</q-card-section>
@@ -86,13 +84,17 @@
 </template>
 
 <script lang="ts">
-import * as bridge from '@/bridge';
-import { defineComponent, PropType, ref } from 'vue';
+import { defineComponent, onBeforeUnmount, PropType, ref, watch } from 'vue';
 import { sounds } from '../interface';
+import { addSoundFile, removeSoundFile, soundUrl } from '../lib/files';
 
 export default defineComponent({
 	name: 'Sound',
 	props: {
+		mapDir: {
+			type: String,
+			required: true
+		},
 		category: {
 			type: String,
 			required: true
@@ -114,78 +116,50 @@ export default defineComponent({
 			required: true
 		}
 	},
-	emits: ['change-audio', 'delete-sound', 'set-stream'],
+	emits: ['change-audio', 'delete-sound', 'set-stream', 'set-duration'],
 	setup (props, { emit }) {
-		const isSoundUpdate = ref<boolean>(!!props.sound.name.length);
-		const isEvent = ref<boolean>(false);
 		const audioPlayer = ref<HTMLAudioElement | null>(null);
+		const src = ref<string | undefined>(undefined);
 
-		const getSound = (name: string) => bridge.music.sound.get(name);
+		const revoke = () => src.value && URL.revokeObjectURL(src.value);
+		watch(() => props.sound.name, async (name) => {
+			revoke();
+			src.value = await soundUrl(props.mapDir, name);
+		}, { immediate: true });
+		onBeforeUnmount(revoke);
 
-		const copySound = (files: FileList) => {
-			if (props.selectedSound) {
-				bridge.music.sound.upload({
-					index: props.index,
-					name: props.selectedSound,
-					file: files[0]
-				})
-					.then((d) => {
-						if (props.selectedSound && d && audioPlayer.value) {
-							isSoundUpdate.value = true;
-							emit('change-audio', d);
-						}
-						isEvent.value = false;
-					})
-					.catch((e) => console.error(e));
+		const copySound = async (files?: FileList | null) => {
+			if (!files?.length) return;
+			try {
+				const old = props.sound.name;
+				const { name, duration } = await addSoundFile(props.mapDir, props.selectedSound, files[0]);
+				if (old && old !== name) await removeSoundFile(props.mapDir, old);
+				emit('change-audio', name);
+				emit('set-duration', duration);
+				if (duration > 4.0)
+					emit('set-stream');
+			} catch (e) {
+				console.error(e);
 			}
 		};
 
-		const uploadNewSound = (e: Event) => {
-			if (isEvent.value)
-				return;
-			if (e.target) {
-				const target = e.target as HTMLInputElement;
-				if (target.files)
-					copySound(target.files);
-			}
-		};
+		const uploadNewSound = (e: Event) => copySound((e.target as HTMLInputElement).files);
 
-		const dropNewSound = (e: DragEvent) => {
-			if (isEvent.value)
-				return;
-			if (e.dataTransfer)
-				copySound(e.dataTransfer.files);
-		};
+		const dropNewSound = (e: DragEvent) => copySound(e.dataTransfer?.files);
 
 		const deleteSound = () => {
-			bridge.music.sound.remove(
-				props.selectedSound,
-				props.sound.name
-			)
-				.then(() => {
-					emit('delete-sound');
-					bridge.music.datapack.delete(props.id);
-				})
+			removeSoundFile(props.mapDir, props.sound.name)
+				.then(() => emit('delete-sound'))
 				.catch((e) => console.error(e));
-		};
-
-		const changeDuration = (e: Event) => {
-			if (!isSoundUpdate.value)
-				return;
-			const el = e.target as HTMLAudioElement;
-			if (el.duration > 4.0)
-				emit('set-stream');
-			isSoundUpdate.value = false;
 		};
 
 		return {
 			audioPlayer,
+			src,
 
-			getSound,
 			uploadNewSound,
 			dropNewSound,
-			deleteSound,
-			changeDuration
+			deleteSound
 		};
 	}
 });

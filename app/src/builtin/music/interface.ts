@@ -20,6 +20,7 @@ export interface sound {
 	id: number,
 	name: string,
 	replace?: boolean,
+	duration?: number,
 	sounds: sounds[],
 	subtitle?: string
 }

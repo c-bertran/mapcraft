@@ -44,6 +44,7 @@ const MapSchema = v.strictObject({
 			'neutral', 'player', 'record', 'voice', 'weather']),
 		replace: v.optional(v.boolean()),
 		subtitle: v.optional(v.string()),
+		duration: v.optional(num), // seconds, longest sound file; set on upload
 		sounds: list(sound),
 	})),
 	recipes: list(named),

@@ -29,6 +29,7 @@ music:
     category: music
     replace: false
     subtitle: Village theme
+    duration: 42.5
     sounds:
       - { name: "mapcraft:music/village", type: file, volume: 0.8, pitch: 1, weight: 1, stream: true }
 recipes:
@@ -101,3 +102,30 @@ advancements:
                         count: { min: 1 }
               requirements: [[table]]
               rewards: {}
+          - id: '2'
+            data:
+              display:
+                title: { text: Hunter, color: red }
+                description: { text: Kill a creeper with a bow, color: white }
+                icon: { item: minecraft:bow }
+                frame: challenge
+                show_toast: true
+                announce_to_chat: true
+                hidden: false
+              criteria:
+                - name: creeper
+                  trigger: player_killed_entity
+                  conditions:
+                    entity:
+                      minecraft:entity_type: minecraft:creeper
+                      minecraft:flags: { is_on_fire: false }
+                      minecraft:location: { dimension: minecraft:overworld, position: { y: { min: 60 } } }
+                    killing_blow:
+                      tags: [{ id: '#minecraft:is_projectile', expected: true }]
+                      direct_entity:
+                        minecraft:equipment:
+                          mainhand:
+                            items: minecraft:bow
+                            predicates: { minecraft:enchantments: [{ enchantments: minecraft:power, levels: { min: 1 } }] }
+              requirements: [[creeper]]
+              rewards: { loot: [minecraft:chests/simple_dungeon] }
