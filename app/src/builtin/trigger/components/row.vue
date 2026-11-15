@@ -54,8 +54,6 @@
 	<div class="col-1 row justify-center items-center">
 		<q-toggle
 			v-model="trigger.onlyOnce"
-			:false-value="0"
-			:true-value="1"
 		/>
 	</div>
 	<div class="end row justify-center items-center">

@@ -11,7 +11,7 @@
 					color="green-7"
 					class="q-ma-md"
 					:label="$capitalize($t('builtin.trigger.main.create'))"
-					@click="createTrigger(undefined)"
+					@click="createTrigger()"
 				/>
 			</div>
 			<div class="row no-wrap text-center">
@@ -46,6 +46,8 @@ import * as bridge from '@/bridge';
 import { useQuasar } from 'quasar';
 import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw } from 'vue';
 import { mapStore } from '@/store/map';
+import { loadMapData, saveMapData } from '@/app/mapData';
+import type { MapData } from '@/app/core/mapFile';
 import { createTrigger, triggerInterface } from './interface';
 import shell from './shell';
 import type { ipcCommand } from '@/types';
@@ -80,53 +82,42 @@ export default defineComponent({
 			bridge.log.error('trigger', e);
 		};
 
-		const editFile = (id: number) => bridge.trigger.editFile(id);
+		let mapDir = '';
+		let data: MapData;
+		const save = () => saveMapData(mapDir, data).catch(errorNotif);
 
-		const createTrigger = (d: createTrigger | undefined = undefined) => {
-			const data: createTrigger = (d)
-				? {
-						name: d.name ?? random(),
-						onlyOnce: d.onlyOnce ?? 0,
-						x1: d.x1 ?? 0,
-						y1: d.y1 ?? 0,
-						z1: d.z1 ?? 0,
-						x2: d.x2 ?? 0,
-						y2: d.y2 ?? 0,
-						z2: d.z2 ?? 0
-					}
-				: {
-						name: random(),
-						onlyOnce: 0,
-						x1: 0,
-						y1: 0,
-						z1: 0,
-						x2: 0,
-						y2: 0,
-						z2: 0
-					};
-			bridge.trigger.create(data)
-				.then((ret) => {
-					triggers.value.push(ret);
-				})
-				.catch((e) => errorNotif(e));
+		const editFile = (id: number) => bridge.ipc.send(
+			'editor::open-editor', `${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/${id}/execute.mcfunction`
+		);
+
+		const createTrigger = (d: Partial<createTrigger> = {}) => {
+			const t: triggerInterface = {
+				id: Math.max(0, ...data.triggers.map((e) => e.id)) + 1,
+				name: d.name ?? random(),
+				onlyOnce: d.onlyOnce ?? false,
+				x1: d.x1 ?? 0, y1: d.y1 ?? 0, z1: d.z1 ?? 0,
+				x2: d.x2 ?? 0, y2: d.y2 ?? 0, z2: d.z2 ?? 0
+			};
+			data.triggers.push(t);
+			triggers.value.push({ ...t });
+			save();
 		};
 
-		const editTrigger = (data: triggerInterface) => bridge.trigger.edit(toRaw(data));
+		const editTrigger = (t: triggerInterface) => {
+			Object.assign(data.triggers.find((e) => e.id === t.id) ?? {}, toRaw(t));
+			save();
+		};
 
 		const deleteTrigger = (id: number) => {
-			bridge.trigger.delete(id)
-				.then(() => {
-					const x = triggers.value.findIndex((e) => e.id === id);
-					if (x !== -1)
-						triggers.value.splice(x, 1);
-				})
-				.catch((e) => errorNotif(e));
+			data.triggers = data.triggers.filter((e) => e.id !== id);
+			triggers.value = triggers.value.filter((e) => e.id !== id);
+			save();
 		};
 
 		const newCommand = (d: ipcCommand) => {
 			if (d.ret.command === shell.name && d.ret.data) {
 				createTrigger({
-					onlyOnce: 0,
+					onlyOnce: false,
 					x1: d.ret.data.coordinates.p1[0],
 					y1: d.ret.data.coordinates.p1[1],
 					z1: d.ret.data.coordinates.p1[2],
@@ -145,28 +136,14 @@ export default defineComponent({
 		};
 
 		onBeforeMount(() => {
-			bridge.trigger.init(storeMap.getMapPath());
-			bridge.trigger.get()
-				.then((els) => {
-					if (Array.isArray(els)) {
-						triggers.value = els.map((e) => ({
-							id: e.id,
-							name: e.name,
-							onlyOnce: e.onlyOnce,
-							x1: e.x1, y1: e.y1, z1: e.z1,
-							x2: e.x2, y2: e.y2, z2: e.z2
-						}));
-					} else {
-						triggers.value = [{
-							id: els.id,
-							name: els.name,
-							onlyOnce: els.onlyOnce,
-							x1: els.x1, y1: els.y1, z1: els.z1,
-							x2: els.x2, y2: els.y2, z2: els.z2
-						}];
-					}
+			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
+			mapDir = storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
+			loadMapData(mapDir)
+				.then((m) => {
+					data = m;
+					triggers.value = m.triggers.map((e) => ({ ...e }));
 				})
-				.catch((e) => errorNotif(e));
+				.catch(errorNotif);
 			bridge.ipc.receiveAll('shell::command', newCommand);
 		});
 

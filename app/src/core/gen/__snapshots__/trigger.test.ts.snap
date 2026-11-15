@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`trigger generator > matches snapshot 1`] = `
+{
+  "data/mapcraft-data/function/trigger/1/detect.mcfunction": "execute if entity @s[x=100,y=64,z=100,dx=4,dy=3,dz=2] run scoreboard players set @s MC_Trigger 1
+",
+  "data/mapcraft-data/function/trigger/1/execute.mcfunction": "# Trigger 1
+",
+  "data/mapcraft-data/function/trigger/1/execute_only_once.mcfunction": "tag @s add Trigger1
+function mapcraft-data:trigger/1/execute
+",
+  "data/mapcraft-data/function/trigger/1/reset.mcfunction": "tag @s remove Trigger1
+",
+  "data/mapcraft-data/function/trigger/2/detect.mcfunction": "execute if entity @s[x=0,y=0,z=0,dx=1,dy=1,dz=1] run scoreboard players set @s MC_Trigger 2
+",
+  "data/mapcraft-data/function/trigger/2/execute.mcfunction": "# Trigger 2
+",
+  "data/mapcraft-data/function/trigger/detect.mcfunction": "function mapcraft-data:trigger/1/detect
+function mapcraft-data:trigger/2/detect
+",
+  "data/mapcraft-data/function/trigger/execute.mcfunction": "execute if score @s MC_Trigger matches 1 unless entity @s[tag=Trigger1] run function mapcraft-data:trigger/1/execute_only_once
+execute if score @s MC_Trigger matches 2 run function mapcraft-data:trigger/2/execute
+",
+}
+`;
