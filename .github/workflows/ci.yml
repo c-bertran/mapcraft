@@ -1,0 +1,19 @@
+name: ci
+on:
+  push:
+    paths: ['app/**', '.github/workflows/ci.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/ci.yml']
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm --prefix app ci
+      - run: npm --prefix app test -- --run
+      - run: npm --prefix app run build
