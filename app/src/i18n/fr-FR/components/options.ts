@@ -29,10 +29,8 @@ export default {
 		temp: 'Temporaire'
 	},
 	minecraftVersion: {
-		title: 'Vous venez de changer de version',
-		version: '{from} vers {to}',
-		text: 'Changer de version n\'est pas anodin. Beaucoup de choses peuvent changer entre les différentes versions de Minecraft, et donc sur les données générées par Mapcraft. Celui-ci essaiera d\'adapter les données dans la mesure du possible, mais des erreurs peuvent se produire. N\'oubliez pas de vérifier vos données.',
-		ok: 'J\'ai compris'
+		supported: 'Version de Minecraft prise en charge',
+		help: 'Mapcraft génère les packs pour cette version. Les autres versions ne sont pas prises en charge par cette édition.'
 	},
 	minecraftUser: {
 		title: 'Nom d\'utilisateur Minecraft',
