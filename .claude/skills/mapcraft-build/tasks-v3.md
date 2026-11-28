@@ -19,6 +19,8 @@ Shorthands used in the accept lines (run from the repo root, `2>&1 | tail -40`):
 
 Every UI or in-game behavior that no check can prove goes to *User TODOs* with the `TESTING.md` step that T7.1 writes.
 Every user-facing string goes in both `en-US` and `fr-FR`.
+Where `project.md` still describes Quasar (*UI conventions*, `$q` usage, "keep the Quasar style"), `PLAN-v3.md` D15–D17 win.
+From Phase 6 on, no task adds a new Quasar usage.
 
 ---
 
@@ -103,10 +105,10 @@ Same pattern under `overlay/cutscene/` (its own `tick.mcfunction`): for each cut
 ## Phase 5: Game ↔ app loop
 
 **T5.1 Reload sync**: sonnet · TS · scope: `datapack-editor/data/mapcraft_editor/function/load.mcfunction app/src/shellWatch.ts app/src/core/shell.ts app/src/core/shell.test.ts app/src/store/global.ts` · deps: T4.2
-Editor load prints, to every player, the bridge line `/mapcraft editor <player> reloaded <generation>` (same `tellraw` + translate-fallback format as the existing commands). `shellWatch.ts` handles the core command `editor` (not a builtin) and sets `globalStore().lastReload = Date.now()`. Also add `lastSave` to the global store; T6.2 sets it.
+Editor load prints, to every player, the bridge line `/mapcraft editor <player> reloaded <generation>` (same `tellraw` + translate-fallback format as the existing commands). `shellWatch.ts` handles the core command `editor` (not a builtin) and sets `globalStore().lastReload = Date.now()`. Also add `lastSave` to the global store; T7.1 sets it.
 **Accept:** TEST (a parser case for `reloaded`); FUNC.
 
-**T5.2 Click a label to open in the app**: sonnet · TS · scope: `datapack-editor/ app/src/core/gen/trigger.ts app/src/core/gen/cutscene.ts app/src/core/gen/trigger.test.ts app/src/core/gen/cutscene.test.ts app/src/core/gen/__snapshots__/ app/src/builtin/trigger/shell.ts app/src/builtin/trigger/shell.test.ts app/src/builtin/cutscene/shell.ts app/src/builtin/trigger/main.vue app/src/builtin/cutscene/main.vue` · deps: T4.4, T5.1, T3.2, T6.3
+**T5.2 Click a label to open in the app**: sonnet · TS · scope: `datapack-editor/ app/src/core/gen/trigger.ts app/src/core/gen/cutscene.ts app/src/core/gen/trigger.test.ts app/src/core/gen/cutscene.test.ts app/src/core/gen/__snapshots__/ app/src/builtin/trigger/shell.ts app/src/builtin/trigger/shell.test.ts app/src/builtin/cutscene/shell.ts app/src/builtin/trigger/main.vue app/src/builtin/cutscene/main.vue` · deps: T4.4, T5.1, T3.2, T7.2
 Each overlay label gets an `interaction` (tags `mapcraft.editor`, `mapcraft.overlay`, kind + id in its tags). Left click (the T3.2 advancement, branching on the clicked entity's tags) prints `/mapcraft <trigger|cutscene> <player> open <id>`. The shells route to the editor with `?id=<id>`, and both editors select that element when the query is present.
 **Accept:** TEST; LINT; SAMPLE; FUNC. *User TODO:* click a trigger label in game → the app shows it.
 
@@ -120,44 +122,90 @@ Only if V1.1 d says a player can spectate a display entity and follows its inter
 
 ---
 
-## Phase 6: App shell and navigation
+## Phase 6: Mapcraft UI kit
+Source of truth for every visual decision: `docs/design/mapcraft-ui.html` (paste the relevant CSS and markup into the prompt).
 
-**T6.1 Brand palette**: haiku · GP · scope: `app/src/sass/theme.sass app/src/sass/css.sass app/src/layouts/Main.vue` · deps: none
-`theme.sass`: `$primary: #0a7fd6`, `$positive: #00a34a`, `$accent: #e8a400` (gold, used only for *Generate*), keep the others. Replace hard-coded `#e8e8e8` / `#2a2a2a` / `#383838` in these files with Quasar variables or `var(--q-dark)`-based values. No layout change.
-**Accept:** LINT; BUILD.
+**T6.0 Verify the kit stack**: haiku · RS · scope: none · deps: none
+From reka-ui.com, npmjs.com and fontsource.org (exact names + source URL each):
+a. The latest stable `reka-ui` version **published at least 14 days ago**, and its Vue peer range.
+b. Exact component and part names for: Collapsible, Tabs, Select, Combobox (and its virtualization part), Switch, Checkbox, ToggleGroup, Slider, Splitter, Dialog, Tooltip, Toast, ContextMenu, DropdownMenu, Listbox, Tree.
+c. Package names and CSS import paths for IBM Plex Sans (400/500/600) and JetBrains Mono (400/500) on Fontsource, and for a self-hosted **Material Symbols Outlined** variable font (e.g. the `material-symbols` package: how to import only the outlined set).
+**Accept:** every item answered or "not found". The advisor writes the answers to *Verified facts*, then installs the packages itself (`pnpm --filter @mapcraft/app add …` with exact versions) and commits `chore(deps): add reka-ui and self-hosted fonts`.
 
-**T6.2 Shell: rail, status bar, one Settings page**: sonnet · VUE · scope: `app/src/layouts/ app/src/components/menu/ app/src/components/status/ app/src/pages/Options.vue app/src/mapData.ts app/src/i18n/` · deps: T6.1, T5.1, T4.1
-Replace the overlay drawer with a persistent left rail (icon + label per builtin from `builtinList`, Settings at the bottom). Title bar shows `map › editor`. New `components/status/StatusBar.vue`: bridge state (`logWatched`), player name, Minecraft version, "saved N s ago" (`saveMapData` sets `globalStore().lastSave`), and "N changes not in game yet, `/reload`" when `lastSave > lastReload`, with a gold *Generate*-style hint. Settings live only in `pages/Options.vue` (move MapInfo, DarkMode, Lang there; remove them from the drawer and from the `layouts/Map.vue` dialog).
-**Accept:** LINT; BUILD. *User TODO:* `pnpm dev:app` → open a map → rail always visible, status bar updates after a save and after `/reload`.
+**T6.1 Tokens, fonts, layout utilities**: sonnet · VUE · scope: `app/src/ui/tokens.css app/src/ui/base.css app/src/ui/layout.css app/src/main.ts` · deps: T6.0
+`tokens.css`: every custom property of the page, with the same names and values: light on `:root`, dark under `@media (prefers-color-scheme: dark)`, plus the `.t-light` / `.t-dark` classes (used only by the gallery). `base.css`: the font imports from T6.0, body font and size (13 px), the focus ring, themed scrollbars, `prefers-reduced-motion`. `layout.css`: the few flex/spacing utilities the migration needs (`row column wrap items-center justify-between justify-end grow gap-1…6 p-1…6 px-* py-*` on the 4/8/12/16/24/32 scale); list the Quasar classes really used (`grep -rhoE 'class="[^"]*"' app/src --include=*.vue`) and map each one in a comment at the top. Import the three files in `main.ts` **after** Quasar's CSS.
+**Accept:** BUILD; `diff <(grep -oE -- '--[a-z0-9-]+:' docs/design/mapcraft-ui.html | sort -u) <(grep -oE -- '--[a-z0-9-]+:' app/src/ui/tokens.css | sort -u)` prints nothing.
 
-**T6.3 Notification diet**: haiku · GP · scope: `app/src/builtin/*/main.vue app/src/builtin/*/lang/` · deps: none
-In each editor, remove the notifications for the `start` and `end` (success) messages of save, autosave, generate and delete; keep every `fail` / error notification. Delete the now-unused lang keys in both `en-US` and `fr-FR`. Give the worker the list from `grep -rn "\.start\|\.end'" app/src/builtin/*/main.vue`.
+**T6.2 Form controls**: sonnet · VUE · scope: `app/src/ui/form/` · deps: T6.1
+`McButton` (primary, secondary, ghost, danger, generate; sizes 32/24; icon-only needs `aria-label`; loading; disabled), `McIcon`, `McField` (label, help, error), `McInput` (text/number, mono, prefix, suffix, `v-model`), `McCoords` (x/y/z `v-model`), `McSelect` (Reka Select), `McItemPicker` (Reka Combobox, virtualized, over `gameList()` with `textureUrl()`, id shown in mono), `McSwitch`, `McCheckbox`, `McSegmented` (ToggleGroup), `McSlider`. Each reproduces the page's markup classes and states. Props: what the page needs plus the subset of Quasar props the code uses (`grep -rhoE '<q-(btn|input|select|toggle|slider)[^>]*' app/src`); list the supported props in the report. Pure logic (coordinate parsing, picker filtering) in `.ts` files with Vitest tests.
+**Accept:** TEST; LINT.
+
+**T6.3 Structure, overlays and gallery**: sonnet · VUE · scope: `app/src/ui/` except `app/src/ui/form/`, plus `app/src/pages/DevUi.vue app/src/router/routes.ts` · deps: T6.2
+`McTabs`, `McSection` (collapsed summary), `McList`/`McRow` (28 px, kind icon, dirty dot), `McTree` (Reka Tree), `McTable`, `McMenu` (context + dropdown, shortcut slot, danger item), `McTooltip`, `McDialog`, `McToast` + `useToast()` (queue; info with an optional action such as *Undo*; errors stay until closed), `McCallout`, `McEmpty`, `McSplitter`. `app/src/ui/index.ts` exports the whole kit (form controls included). Dev-only route `/dev/ui` (registered only when `import.meta.env.DEV`) renders every component of the page in `.t-light` and `.t-dark` side by side. Vitest for the toast queue.
+**Accept:** TEST; LINT; BUILD. *User TODO:* `pnpm dev:app` → `/dev/ui`, compare with `docs/design/mapcraft-ui.html`.
+
+---
+
+## Phase 7: App shell and navigation
+Every task here builds with the kit (`@/app/ui`) and adds **no** new Quasar usage; files it rewrites end with no `<q-`.
+
+**T7.1 Shell: rail, status bar, one Settings page**: sonnet · VUE · scope: `app/src/layouts/ app/src/components/menu/ app/src/components/bar/ app/src/components/status/ app/src/pages/Options.vue app/src/store/global.ts app/src/mapData.ts app/src/i18n/` · deps: T6.3, T5.1, T4.1
+Replace the overlay drawer with a persistent left rail (icon + label per builtin from `builtinList`, Settings at the bottom). Title bar: `map › editor › element` plus the Ctrl K hint. New `components/status/StatusBar.vue` as on the page: bridge state (`logWatched`), player, Minecraft version, "saved N s ago" (`saveMapData` sets `globalStore().lastSave`), "N changes not in game yet" when `lastSave > lastReload`, and the gold *Generate the datapack* button. Settings live only in `pages/Options.vue` (move MapInfo and Lang there; remove them from the drawer and from the `layouts/Map.vue` dialog). D16: delete `DarkMode.vue`, its store field and every `$q.dark` call; the theme follows the OS.
+**Accept:** LINT; BUILD; `! grep -rn "dark" app/src/store/global.ts`. *User TODO:* open a map → the rail stays visible; the status bar updates after a save and after `/reload`; switching the OS theme switches the app.
+
+**T7.2 Notification diet**: haiku · GP · scope: `app/src/builtin/*/main.vue app/src/builtin/*/lang/` · deps: T6.3
+In each editor, remove the notifications for the `start` and `end` (success) messages of save, autosave, generate and delete. Keep every failure, sent through `useToast().error(…)` instead of `$q.notify`. Delete the now-unused lang keys in both `en-US` and `fr-FR`. Give the worker the list from `grep -rn "\.start\|\.end'" app/src/builtin/*/main.vue`.
 **Accept:** LINT; `! grep -rnE "(save|autosave|generate|delete)\.(start|end)" app/src/builtin/*/main.vue`.
 
-**T6.4 Map home page**: sonnet · VUE · scope: `app/src/pages/Main.vue app/src/i18n/` · deps: T6.2
-When a map is open, `/` shows: map icon and name, one card per editor with its element count (`loadMapData`), the status-bar state in full sentences, and a button per editor. No new data.
+**T7.3 Map home page**: sonnet · VUE · scope: `app/src/pages/Main.vue app/src/i18n/` · deps: T7.1
+When a map is open, `/` shows the map icon and name (hero type), one card per editor with its element count (`loadMapData`) and kind icon, the status-bar state in full sentences, and a button per editor. No new data.
 **Accept:** LINT; BUILD.
 
-**T6.5 Command palette and shortcuts**: sonnet · VUE · scope: `app/src/palette.ts app/src/palette.test.ts app/src/components/palette/ app/src/layouts/Main.vue app/src/builtin/music/main.vue app/src/builtin/recipe/main.vue app/src/builtin/advancement/main.vue app/src/i18n/` · deps: T6.2, T6.3, T5.2
-`palette.ts` (pure, tested): build entries from builtins, `MapData` elements (triggers, cutscenes, music, recipes, advancements by name) and actions (create in an editor, undo, open settings); rank by prefix, then substring. `Palette.vue`: Ctrl K, ↑↓ ↵, Esc, shows each action's shortcut. `G` then a letter goes to an editor (`G T` triggers, `G C` cutscenes, `G S` music, `G R` recipes, `G P` advancements, `G U` utility, `G ,` settings). `?` opens a cheat sheet. Music, recipe and advancement editors select the element from `?id=` / `?name=` like T5.2.
+**T7.4 Command palette and shortcuts**: sonnet · VUE · scope: `app/src/palette.ts app/src/palette.test.ts app/src/components/palette/ app/src/layouts/Main.vue app/src/builtin/music/main.vue app/src/builtin/recipe/main.vue app/src/builtin/advancement/main.vue app/src/i18n/` · deps: T7.1, T7.2, T5.2
+`palette.ts` (pure, tested): entries from builtins, `MapData` elements (triggers, cutscenes, music, recipes, advancements by name) and actions (create in an editor, undo, open settings); rank by prefix, then substring. `Palette.vue` as on the page: Ctrl K, ↑↓ ↵, Esc, shortcut shown per action. `G` then a letter goes to an editor (`G T` triggers, `G C` cutscenes, `G S` music, `G R` recipes, `G P` advancements, `G U` utility, `G ,` settings). `?` opens a cheat sheet. Music, recipe and advancement editors select the element from `?id=` / `?name=` like T5.2.
 **Accept:** TEST; LINT; BUILD.
 
-**T6.6 App undo/redo**: sonnet · TS · scope: `app/src/history.ts app/src/history.test.ts app/src/mapData.ts app/src/layouts/Main.vue app/src/builtin/*/main.vue app/src/i18n/` · deps: T6.5, T6.4
-D13. `history.ts`: a bounded stack (50) of `MapData` snapshots pushed by `saveMapData` before writing, `undo()` / `redo()` restoring through `saveMapData` (without pushing again), and an event editors listen to in order to reload their data. Ctrl Z / Ctrl Shift Z in the layout, toast "Undone" / "Redone". The trigger delete loses its confirmation and shows "<name> deleted · Undo". Music delete keeps its confirmation (sound files are not in the snapshot).
+**T7.5 App undo/redo**: sonnet · TS · scope: `app/src/history.ts app/src/history.test.ts app/src/mapData.ts app/src/layouts/Main.vue app/src/builtin/*/main.vue app/src/i18n/` · deps: T7.4, T7.3
+D13. `history.ts`: a bounded stack (50) of `MapData` snapshots pushed by `saveMapData` before writing, `undo()` / `redo()` restoring through `saveMapData` (without pushing again), and an event editors listen to in order to reload their data. Ctrl Z / Ctrl Shift Z in the layout, toast "Undone" / "Redone". The trigger delete loses its confirmation and shows the toast "<name> deleted · Undo". Music delete keeps its confirmation (sound files are not in the snapshot).
 **Accept:** TEST (stack bound, undo/redo order, no push on restore); LINT; BUILD.
 
-**T6.7 Recipe: station chosen at creation**: sonnet · VUE · scope: `app/src/builtin/recipe/` · deps: T6.5
-Replace the 8 tabs: *New recipe* asks for the station (crafting: player 2×2 / table 3×3; cooking: furnace, blast, smoker, campfire; stonecutter; smithing). The list shows every recipe with its station icon; the editor shows only that station's view and options. The generated output is unchanged.
-**Accept:** LINT; BUILD; TEST; SAMPLE.
+**T7.6 Recipe: station chosen at creation**: sonnet · VUE · scope: `app/src/builtin/recipe/` · deps: T7.5
+Replace the 8 tabs: *New recipe* is the page's dialog (station cards: crafting 2×2 / 3×3, cooking, stonecutter, smithing). The list shows every recipe with its station icon; the editor shows only that station's view and options. The generated output is unchanged. The whole recipe editor is converted to the kit in this task.
+**Accept:** LINT; BUILD; TEST; SAMPLE; `! grep -rn "<q-" app/src/builtin/recipe`.
 
-**T6.8 Companion window**: sonnet · VUE · scope: `app/src/layouts/Companion.vue app/src/pages/Companion.vue app/src/router/routes.ts app/src/components/status/ app/src-tauri/capabilities/default.json app/src/i18n/` · deps: T6.2, T5.1
+**T7.7 Companion window**: sonnet · VUE · scope: `app/src/layouts/Companion.vue app/src/pages/Companion.vue app/src/router/routes.ts app/src/components/status/ app/src-tauri/capabilities/default.json app/src/i18n/` · deps: T7.1, T5.1, T6.3
 A status-bar button switches the main window to 380 × 720, always on top, route `/companion`: bridge state, the reload gap with *Generate*, and the live list of the last captured cutscene points / trigger corners (from `onShellCommand`). A button goes back to the normal size and route. Add only the window permissions this needs.
 **Accept:** LINT; CARGO; BUILD. *User TODO:* companion next to the game, add a cutscene point in game, it appears.
 
 ---
 
-## Phase 7: Docs
+## Phase 8: Leave Quasar
 
-**T7.1 TESTING.md v3 steps**: haiku · GP · scope: `TESTING.md` · deps: every Phase 5 and 6 task
+**T8.1 Conversion rule + references**: sonnet · VUE · scope: `app/src/ui/MIGRATION.md app/src/ui/layout.css app/src/components/options/ app/src/components/editor/ app/src/components/Updater.vue app/src/pages/Map.vue app/src/pages/Error.vue` + 3 criteria files the worker names first (one with `q-select`, one with nested `q-expansion-item`, one with toggles and number inputs) · deps: T7.6, T7.7, T5.3, T5.4
+Write `MIGRATION.md`: each `q-*` tag and prop used in the code → its `Mc*` equivalent (from the page's mapping table), each Quasar utility class → `layout.css`, `$q.notify` → `useToast()`, `$q.loading` → the status bar, `$q.localStorage` → `localStorage`. Convert the listed files as references. End the file with the remaining files of `app/src/builtin/advancement/components/interface/` split into 4 batches of about 15.
+**Accept:** LINT; BUILD; `! grep -n "<q-\|\$q\." <every converted file>`.
+
+**T8.2a–d Criteria fan-out**: haiku · VUE · scope: the batch's file list from `MIGRATION.md` · deps: T8.1
+4 parallel workers. Each gets `MIGRATION.md` and the 3 converted reference files pasted, numbered steps, and one before/after example per rule.
+**Accept:** LINT; TEST; `! grep -ln "<q-\|\$q\." <batch files>`.
+
+**T8.3a Editors: music, cutscene, trigger**: sonnet · VUE · scope: `app/src/builtin/music/ app/src/builtin/cutscene/ app/src/builtin/trigger/` · deps: T8.1
+Convert with the rule. Keep behavior.
+**Accept:** LINT; BUILD; `! grep -rn "<q-\|\$q\." app/src/builtin/{music,cutscene,trigger}`.
+
+**T8.3b Editors: utility, advancement shell**: sonnet · VUE · scope: `app/src/builtin/utility/ app/src/builtin/advancement/main.vue app/src/builtin/advancement/components/` except `components/interface/` · deps: T8.1
+Convert with the rule. Utility's block/item list reuses `McItemPicker`'s list rendering.
+**Accept:** LINT; BUILD; `! grep -rn "<q-\|\$q\." app/src/builtin/utility app/src/builtin/advancement/main.vue`.
+
+**T8.4 Remove Quasar**: sonnet · GP · scope: `app/package.json pnpm-lock.yaml app/vite.config.ts app/src/main.ts app/src/sass/ app/src/plugins/ app/src/` (leftovers only) · deps: T8.2a, T8.2b, T8.2c, T8.2d, T8.3a, T8.3b
+Uninstall `quasar`, `@quasar/extras` and `@quasar/vite-plugin` (the advisor runs the `pnpm remove` itself). Remove the Quasar plugin setup, lang packs and the sass theme; drop `sass-embedded` only if no `.sass`/`.scss` file is left. Fix every leftover the grep finds.
+**Accept:** `! grep -rnE "quasar|<q-|\$q\." app/src app/package.json app/vite.config.ts`; `pnpm install --frozen-lockfile`; TEST; BUILD; CARGO.
+
+---
+
+## Phase 9: Docs
+
+**T9.1 TESTING.md v3 steps**: haiku · GP · scope: `TESTING.md` · deps: every Phase 5, 7 and 8 task
 One numbered step per *User TODO* collected in the state file, in the existing `TESTING.md` style (what to do → what to expect).
 **Accept:** the advisor reads the diff: every User TODO has a step.
+

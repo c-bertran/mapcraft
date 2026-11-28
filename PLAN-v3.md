@@ -4,8 +4,9 @@ Target: **Minecraft Java 26.3**, the same Tauri 2 app. v3 makes the game itself 
 live in the world, clicks and forms in game), modernizes the building tools, and gives the app one coherent shell.
 Rule for the whole plan: every phase ends with a check that proves it works. **No `mapcraft.yaml` schema change.**
 
-Sources: `docs/design/directions.html` (tab *Cinq propositions*: research, audit, P2/P3/P4 mockups) and the design
-discussion of 2026-11-28. Estimated effort: **~30 working days** for one developer.
+Sources: `docs/design/directions.html` (tab *Cinq propositions*: research, audit, P2/P3/P4 mockups),
+`docs/design/mapcraft-ui.html` (the design system: tokens, components, composition, Quasar mapping) and the design
+discussion of 2026-11-28. Estimated effort: **~42 working days** for one developer.
 
 ---
 
@@ -24,8 +25,11 @@ discussion of 2026-11-28. Estimated effort: **~30 working days** for one develop
 | D9 | Export | Exclude `datapacks/mapcraft-editor/` and `datapacks/mapcraft-editor-data/` from `map.zip`. | Published maps carry the runtime only (D1, D7). |
 | D10 | In-game forms | **`/dialog`** for editing a trigger in game. Buttons go through `trigger MC_Gui` (existing convention), never an op `run_command`. Removes "`/dialog` menus" from the out-of-scope list. | Edit without alt-tab; `trigger` needs no permission. |
 | D11 | Game ↔ app | Game → app stays the `latest.log` bridge, with new commands (`reloaded`, `open`, `set-once`). App → game stays *generate + `/reload` by the player*; the app shows the gap instead of pretending it is synced. | The app cannot reload the game; honest state beats fake sync. |
-| D12 | App shell | **P2 + P3 + P4** from the design page: persistent left rail, bottom status bar, one Settings page, Ctrl K palette with `G <letter>` shortcuts, app-level undo, companion window. Brand palette from the logo (cube blue, grass green, gold for *Generate*). | The research and audit in `docs/design/directions.html`. |
+| D12 | App shell | **P2 + P3 + P4** from the design page: persistent left rail, bottom status bar, one Settings page, Ctrl K palette with `G <letter>` shortcuts, app-level undo, companion window, built with the D15 kit. | The research and audit in `docs/design/directions.html`. |
 | D13 | Undo scope | App undo = a bounded stack (50) of `MapData` snapshots restored through `saveMapData`. Covers everything in `mapcraft.yaml`. **Not** sound files on disk: music deletion keeps its confirmation. | One mechanism for all editors; no data loss on files the snapshot can't restore. |
+| D15 | UI stack | Keep **Vue 3 + Pinia + vue-router + vue-i18n**. **Remove Quasar** (and `@quasar/extras`, `@quasar/vite-plugin`, the sass theme). New kit `app/src/ui/` (`Mc*` components) on **Reka UI** (headless: behavior, keyboard, a11y) styled only with the CSS variables of `docs/design/mapcraft-ui.html`. No Tailwind. | Quasar's Material defaults fight the identity the redesign needs (see the `!important` patches in `css.sass`). Astro and React add nothing to a Tauri SPA. |
+| D16 | Look and feel | Exactly `docs/design/mapcraft-ui.html`: theme **follows the OS** (`prefers-color-scheme`; the dark-mode setting is removed), sober chrome (Minecraft styling only inside a builtin's canvas), engine density (rows 28 px, controls 32 px, UI text 13 px, inputs 14 px), IBM Plex Sans + JetBrains Mono, Material Symbols Outlined. Fonts and icons are **self-hosted** packages (no network at runtime). | Agreed with the user on 2026-11-28 ("a calm engine": Godot density, Notion calm). |
+| D17 | Migration | The kit mirrors the subset of Quasar props the code really uses; conversion follows one written rule (`app/src/ui/MIGRATION.md`) and 3 reference files, then batches (the 63 advancement criteria files go to haiku in parallel, as in v2). Quasar is uninstalled only when `grep` finds no use left. | Mechanical, verifiable, and the same fan-out that worked for these files in v2. |
 | D14 | Building-tool undo | **One level per player**, through a void buffer dimension `mapcraft_editor:buffer` (one slot per `MC_PlayerID`). Above the verified clone limit: no undo, with a warning. | Per-player undo is something a global-state editor cannot do. |
 
 ---
@@ -85,9 +89,20 @@ spawns a trigger overlay near a test player and checks the entity count; manual 
 
 ---
 
-## Phase 6: App shell and navigation (≈8 days)
+## Phase 6: Mapcraft UI kit (≈5 days)
 
-Brand palette; persistent rail; one Settings page (no more theme/lang in three places); status bar (bridge, player,
+Verify the Reka UI facts (version, component names, virtualized Combobox). Install Reka UI, the self-hosted fonts and
+icons. `app/src/ui/tokens.css` reproduces the page's tokens exactly; the `Mc*` components reproduce its markup and states.
+A dev-only gallery route (`/dev/ui`) renders every component in both themes, so the user can compare it with the page.
+
+**Done when:** `pnpm test` and the app build pass; the gallery shows every component of the page; tokens match the page
+(advisor diff of the variable lists).
+
+---
+
+## Phase 7: App shell and navigation (≈8 days)
+
+Built with the kit. Persistent rail; one Settings page (no more theme/lang in three places); status bar (bridge, player,
 version, saved N s ago, "N changes since `/reload`"); no more start/success toasts, failures only; map home page
 (counts per editor, status, shortcuts); Ctrl K palette over editors, elements and actions with `G <letter>` and `?`;
 app-level undo/redo (D13) replacing the trigger delete confirmation; recipe editor with the station chosen at creation
@@ -98,7 +113,16 @@ step in `TESTING.md`.
 
 ---
 
-## Phase 7: Docs (≈0.5 day)
+## Phase 8: Leave Quasar (≈6 days)
+
+Write the conversion rule and convert 3 reference criteria files; fan out the remaining criteria files to haiku batches;
+convert the other editors and components; then uninstall Quasar and delete its theme, plugin setup and `$q` leftovers.
+
+**Done when:** `! grep -rnE "quasar|<q-|\$q\." app/src app/package.json app/vite.config.*` and the full app checks pass.
+
+---
+
+## Phase 9: Docs (≈0.5 day)
 
 Add the v3 manual steps to `TESTING.md`. List the durable facts for `.claude/skills/mapcraft-dev/project.md` in the
 build report (the advisor must not write `.claude/`).
@@ -116,6 +140,7 @@ bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests    
 bash scripts/boot-test.sh datapack tests/boot/runtime-tests                       # cleanup guard
 node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack
 node scripts/build-packs.ts                                                       # 3 zips
+! grep -rnE "quasar|<q-|\$q\." app/src app/package.json                           # Quasar fully gone
 ```
 
 ## Not in v3 (on purpose)

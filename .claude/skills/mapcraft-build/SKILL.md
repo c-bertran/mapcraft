@@ -15,11 +15,11 @@ You run unattended: **never ask the user anything, never wait for approval.** Wh
 unclear, take the smallest option that matches `PLAN-v3.md`, record it under *Decisions* in the
 state file, and keep going.
 
-## Standing authorization (from the user, 2026-11-15)
+## Standing authorization (from the user, 2026-11-15; renewed for v3 by invoking this skill on branch `v3`)
 
 The user asked for the app to be rebuilt "from the start to the end with no stop or approval from
 my part". That authorization covers, for the whole run: editing files inside task scopes, editing the
-state file, local `git add`/`git commit` on `v3-build`, npm/cargo installs, the server.jar download,
+state file, local `git add`/`git commit` on `v3`, pnpm/npm/cargo installs, the server.jar download,
 and running the boot test. It does **not** cover anything in *Hard rules* below.
 
 So:
@@ -38,7 +38,7 @@ Files of this skill:
 - `worker-prompt.md`: the template every worker prompt is built from.
 
 Project files:
-- `PLAN-v3.md`: the source of truth for every decision (D1–D6, phases).
+- `PLAN-v3.md`: the source of truth for every decision (D1–D17, phases).
 - `old/`: the v1 code. **Read-only source material.** Nothing may edit, move or delete anything in `old/`.
 - `.cache/build/state-v3.md`: your memory. Create it at the first run, update it after every task.
 
@@ -54,13 +54,13 @@ Project files:
 Run these checks. If one fails, write the reason to the state file, tell the user the exact fix, and stop:
 - `node -v` ≥ 26, `pnpm -v` ≥ 12, `java -version` = 25, `cargo --version` and `rustc --version` exist, `git --version`.
 - The working tree has no uncommitted changes outside `.claude/`, `PLAN-v3.md` and `docs/design/`. If `PLAN-v3.md` or `docs/design/` is uncommitted, commit them first (`docs(plan): add v3 plan`).
-- Branch: if not on `v3-build`, create it from the current HEAD (`git switch -c v3-build`, or `git switch v3-build` if it exists). Never work on the default branch.
+- Branch: work on `v3` (the user created it). If on another branch, `git switch v3`. Never work on the default branch.
 - If `.cache/build/old.stamp` is missing, create it with `touch .cache/build/old.stamp`. Never touch it again: it marks the moment `old/` was last known intact.
 
 Then create `.cache/build/state-v3.md` if it is missing:
 ```
 # Build state
-Branch: v3-build
+Branch: v3
 ## Tasks
 | ID | Status | Model used | Attempts | Commit | Note |
 ## Decisions
@@ -128,7 +128,7 @@ A small fix (under ~20 lines, cause obvious from the error) you may make yoursel
 - **Never** `git reset --hard`, `git clean`, force anything, or delete files outside the task scope.
 - **Never** generate or store signing keys or secrets. Phase 6 keys go to *User TODOs*.
 - Network use is allowed only for: npm/cargo installs, `piston-meta.mojang.com` / `piston-data.mojang.com`
-  (server.jar), and reading docs (minecraft.wiki, misode.github.io, tauri.app, docs.astro.build).
+  (server.jar), and reading docs (minecraft.wiki, misode.github.io, tauri.app, docs.astro.build, reka-ui.com, npmjs.com, fontsource.org, vuejs.org).
 - The boot test writes `eula=true` for a local test server: allowed, the user owns Minecraft.
 - Cached downloads go in `.cache/` (already gitignored). **Never delete `.cache/build/`**: it holds the state file and the `old/` stamp. Only `.cache/run/` and `.cache/sample/` may be wiped.
 - Never write to `.claude/`: edits there always need the user's approval, which would stop the run.
