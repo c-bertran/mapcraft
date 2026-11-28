@@ -48,6 +48,7 @@
 		scoreboard objectives remove MC_FillShape
 	# Copy
 		scoreboard objectives remove MC_CopySTAngle
+		scoreboard objectives remove MC_EditorSlot
 		scoreboard objectives remove MC_CopyCPAngle
 		scoreboard objectives remove MC_CopyTheta
 		scoreboard objectives remove MC_CopyX1

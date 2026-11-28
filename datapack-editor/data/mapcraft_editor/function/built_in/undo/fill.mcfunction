@@ -2,6 +2,7 @@
 data modify storage mapcraft_editor:undo new set value {k:"job"}
 data modify storage mapcraft_editor:undo new.dim set from entity @s Dimension
 data modify storage mapcraft_editor:undo new.id set from storage mapcraft_editor:job new.id
+execute store result storage mapcraft_editor:undo new.slot int 1 run scoreboard players get @s MC_EditorSlot
 data modify storage mapcraft_editor:undo new.x1 set from storage mapcraft_editor:job new.x1
 data modify storage mapcraft_editor:undo new.y1 set from storage mapcraft_editor:job new.y1
 data modify storage mapcraft_editor:undo new.z1 set from storage mapcraft_editor:job new.z1

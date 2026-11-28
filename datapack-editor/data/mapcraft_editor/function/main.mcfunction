@@ -4,6 +4,8 @@ execute store result score #editor_tick mapcraft.state run time query gametime
 # GUI clicks go through the MC_Gui trigger: run_command needing op shows a confirm screen since 1.21.6
 	execute as @a[scores={MC_Gui=1..}] at @s run function mapcraft_editor:built_in/gui/click
 	scoreboard players enable @a MC_Gui
+# Buffer area number of each editor
+	execute as @a unless score @s MC_EditorSlot matches 1.. run function mapcraft_editor:built_in/player/slot
 # Sliced fill jobs (queue in storage)
 	function mapcraft_editor:built_in/fill/tick
 	function mapcraft_editor:built_in/copy/tick

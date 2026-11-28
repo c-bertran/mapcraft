@@ -13,6 +13,7 @@ execute if score @s MC_CursorClick matches 3.. run scoreboard players set @s MC_
 
 # Undo: back up the region of the next dab (the cursor moved) before any brush paints
 scoreboard players operation #bw MC_Calc = @s MC_BrushWidth
+scoreboard players operation #slot MC_Calc = @s MC_EditorSlot
 execute if entity @s[tag=Is_Drawing_Cursor] as @e[tag=Cursor,tag=One] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if score @s MC_IsMove matches 1 at @s run function mapcraft_editor:built_in/undo/brush
 
 # Sphere=0;Cube=1;Diamond=2

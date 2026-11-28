@@ -3,6 +3,7 @@
 data modify storage mapcraft_editor:copy new set value {}
 data modify storage mapcraft_editor:copy new merge from storage mapcraft_editor:job new
 data modify storage mapcraft_editor:copy new.dim set from entity @s Dimension
+execute store result storage mapcraft_editor:copy new.slot int 1 run scoreboard players get @s MC_EditorSlot
 execute store result storage mapcraft_editor:copy new.ax int 1 run scoreboard players get @s MC_CursorX1
 execute store result storage mapcraft_editor:copy new.ay int 1 run scoreboard players get @s MC_CursorY1
 execute store result storage mapcraft_editor:copy new.az int 1 run scoreboard players get @s MC_CursorZ1

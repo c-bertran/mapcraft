@@ -3,6 +3,7 @@
 data modify storage mapcraft_editor:undo new set value {k:"copy"}
 data modify storage mapcraft_editor:undo new.dim set from storage mapcraft_editor:copy new.dim
 data modify storage mapcraft_editor:undo new.id set from storage mapcraft_editor:copy new.id
+data modify storage mapcraft_editor:undo new.slot set from storage mapcraft_editor:copy new.slot
 data modify storage mapcraft_editor:undo new.p set from storage mapcraft_editor:copy new
 execute store result score #r MC_Calc run data get storage mapcraft_editor:copy new.rot
 execute store result score #ax MC_Calc run data get storage mapcraft_editor:copy new.ax

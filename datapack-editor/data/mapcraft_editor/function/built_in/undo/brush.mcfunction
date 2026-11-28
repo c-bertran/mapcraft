@@ -2,6 +2,7 @@
 # The undo chunk is forceloaded while the player draws (switch_allowed_tag), so this clone is immediate. One level = the last dab.
 data modify storage mapcraft_editor:undo new set value {}
 execute store result storage mapcraft_editor:undo new.id int 1 run scoreboard players get @s MC_CursorTemp
+execute store result storage mapcraft_editor:undo new.slot int 1 run scoreboard players get #slot MC_Calc
 data modify storage mapcraft_editor:undo new.dim set from entity @s Dimension
 scoreboard players remove #bw MC_Calc 1
 scoreboard players set #c2 MC_Calc 2
