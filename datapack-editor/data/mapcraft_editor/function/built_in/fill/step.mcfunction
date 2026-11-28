@@ -26,7 +26,7 @@ execute if score #n MC_Calc matches 1.. run function mapcraft_editor:built_in/fi
 execute if score #n MC_Calc matches ..0 run function mapcraft_editor:built_in/fill/slice_x
 scoreboard players add #done MC_Calc 1
 
-# Slice bounds, clone destination and kill extents for the slice macro
+# Slice bounds and kill extents for the slice macro
 execute store result storage mapcraft_editor:job cur.sx1 int 1 run scoreboard players get #sx1 MC_Calc
 execute store result storage mapcraft_editor:job cur.sx2 int 1 run scoreboard players get #sx2 MC_Calc
 execute store result storage mapcraft_editor:job cur.sy1 int 1 run scoreboard players get #sy1 MC_Calc
@@ -34,15 +34,6 @@ execute store result storage mapcraft_editor:job cur.sy2 int 1 run scoreboard pl
 execute store result storage mapcraft_editor:job cur.cx int 1 run scoreboard players get #cx MC_Calc
 execute store result storage mapcraft_editor:job cur.cy int 1 run scoreboard players get #cy MC_Calc
 execute store result storage mapcraft_editor:job cur.done int 1 run scoreboard players get #done MC_Calc
-execute store result score #a MC_Calc run data get storage mapcraft_editor:job cur.tx
-scoreboard players operation #a MC_Calc += #sx1 MC_Calc
-execute store result storage mapcraft_editor:job cur.dx int 1 run scoreboard players get #a MC_Calc
-execute store result score #a MC_Calc run data get storage mapcraft_editor:job cur.ty
-scoreboard players operation #a MC_Calc += #sy1 MC_Calc
-execute store result storage mapcraft_editor:job cur.dy int 1 run scoreboard players get #a MC_Calc
-execute store result score #a MC_Calc run data get storage mapcraft_editor:job cur.tz
-scoreboard players operation #a MC_Calc += #z1 MC_Calc
-execute store result storage mapcraft_editor:job cur.dz int 1 run scoreboard players get #a MC_Calc
 scoreboard players operation #a MC_Calc = #sx2 MC_Calc
 scoreboard players operation #a MC_Calc -= #sx1 MC_Calc
 execute store result storage mapcraft_editor:job cur.ex int 1 run scoreboard players get #a MC_Calc

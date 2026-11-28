@@ -6,6 +6,7 @@ execute store result score #editor_tick mapcraft.state run time query gametime
 	scoreboard players enable @a MC_Gui
 # Sliced fill jobs (queue in storage)
 	function mapcraft_editor:built_in/fill/tick
+	function mapcraft_editor:built_in/copy/tick
 # Player cursor system
 	execute as @e[type=player,tag=!Cutscene,tag=MC_Edit] at @s run function mapcraft_editor:built_in/cursor/main
 	execute as @e[type=player,tag=!Cutscene,tag=!MC_Edit] at @s if items entity @s weapon.mainhand *[custom_data~{mapcraft:{tool:"cursor"}}] run function mapcraft_editor:built_in/cursor/main

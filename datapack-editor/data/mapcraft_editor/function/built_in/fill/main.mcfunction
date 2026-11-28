@@ -36,23 +36,13 @@ execute if score @s MC_FillType matches 0..2 if score @s MC_FillBlock matches 1 
 execute if score @s MC_FillType matches 0..2 if score @s MC_FillBlock matches 2 run data modify storage mapcraft_editor:job new.tail set value " replace #mapcraft_editor:not_air"
 execute if score @s MC_FillType matches 1 run data modify storage mapcraft_editor:job new.filter set from storage mapcraft_editor:brush s8
 execute if score @s MC_FillType matches 1 run function mapcraft_editor:built_in/fill/set_filter with storage mapcraft_editor:job new
-execute if score @s MC_FillType matches 3 run data modify storage mapcraft_editor:job new.kind set value "clone"
-execute if score @s MC_FillType matches 3 if entity @s[tag=Cut] run data modify storage mapcraft_editor:job new.cm set value "move"
-execute if score @s MC_FillType matches 3 run scoreboard players operation #a MC_Calc = @s MC_CopyX1
-execute if score @s MC_FillType matches 3 run scoreboard players operation #a MC_Calc -= @s MC_CursorX1
-execute if score @s MC_FillType matches 3 store result storage mapcraft_editor:job new.tx int 1 run scoreboard players get #a MC_Calc
-execute if score @s MC_FillType matches 3 run scoreboard players operation #a MC_Calc = @s MC_CopyY1
-execute if score @s MC_FillType matches 3 run scoreboard players operation #a MC_Calc -= @s MC_CursorY1
-execute if score @s MC_FillType matches 3 store result storage mapcraft_editor:job new.ty int 1 run scoreboard players get #a MC_Calc
-execute if score @s MC_FillType matches 3 run scoreboard players operation #a MC_Calc = @s MC_CopyZ1
-execute if score @s MC_FillType matches 3 run scoreboard players operation #a MC_Calc -= @s MC_CursorZ1
-execute if score @s MC_FillType matches 3 store result storage mapcraft_editor:job new.tz int 1 run scoreboard players get #a MC_Calc
 execute if score @s MC_FillType matches 2 unless score @s MC_FillShape matches 1..2 run function mapcraft_editor:built_in/fill/shape_curb with storage mapcraft_editor:job new
 execute if score @s MC_FillType matches 2 if score @s MC_FillShape matches 1 run function mapcraft_editor:built_in/fill/shape_wall with storage mapcraft_editor:job new
 execute if score @s MC_FillType matches 2 if score @s MC_FillShape matches 2 run function mapcraft_editor:built_in/fill/shape_wire with storage mapcraft_editor:job new
 execute if score @s MC_FillType matches 4 run data modify storage mapcraft_editor:job new.kind set value "kill"
 
-function mapcraft_editor:built_in/fill/enqueue
+execute if score @s MC_FillType matches 3 run function mapcraft_editor:built_in/copy/start
+execute unless score @s MC_FillType matches 3 run function mapcraft_editor:built_in/fill/enqueue
 
 tag @s remove Cut
 tag @s remove Fill
