@@ -1,5 +1,8 @@
 ## /!\ Do not made any change of this file /!\
 
+# State
+	scoreboard objectives remove mapcraft.state
+	schedule clear mapcraft:built_in/editor_guard
 # Calc
 	scoreboard objectives remove MC_Calc
 # Player

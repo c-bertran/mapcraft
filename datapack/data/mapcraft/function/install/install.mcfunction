@@ -10,6 +10,9 @@
 ##		MC_[White,Green,Blue,Yellow,Purple,Red,NoClip]
 ##
 
+# State (editor heartbeat, read by built_in/editor_guard)
+	scoreboard objectives add mapcraft.state dummy
+	schedule function mapcraft:built_in/editor_guard 40t
 # Calc
 	scoreboard objectives add MC_Calc dummy
 	function mapcraft:built_in/math/reset
