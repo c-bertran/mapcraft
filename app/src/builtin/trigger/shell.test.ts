@@ -10,6 +10,13 @@ it('rejects missing and invalid coordinates before changing a map', () => {
 	expect(() => shell.fn(['trigger', 'Steve', '1', '2', 'bad', '4', '5', '6'])).toThrow('Invalid trigger coordinates');
 });
 
+it('parses `set-once <id> <true|false>` from the in-game dialog', () => {
+	expect(shell.fn(['trigger', 'Steve', 'set-once', '12', 'true']).data).toEqual({ type: 'set-once', id: 12, onlyOnce: true });
+	expect(shell.fn(['trigger', 'Steve', 'set-once', '3', 'false']).data).toEqual({ type: 'set-once', id: 3, onlyOnce: false });
+	expect(() => shell.fn(['trigger', 'Steve', 'set-once', '3', 'maybe'])).toThrow('Invalid trigger set-once');
+	expect(() => shell.fn(['trigger', 'Steve', 'set-once', 'x', 'true'])).toThrow('Invalid trigger set-once');
+});
+
 it('parses `open <id>` from an overlay label click, for triggers and cutscenes', async () => {
 	const cutscene = (await import('../cutscene/shell')).default;
 	expect(shell.fn(['trigger', 'Steve', 'open', '12']).data).toEqual({ type: 'open', id: 12 });

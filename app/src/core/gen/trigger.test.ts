@@ -25,6 +25,11 @@ describe('trigger generator', () => {
 		const label = generate(m).editor[`${ov}/1.mcfunction`].trim().split('\n')[12];
 		expect(label).toContain('text:"a b c · #1');
 	});
+	it('generates the dialog call and teleport per trigger', () => {
+		expect(editor[`${ov}/1_dialog.mcfunction`]).toBe('function mapcraft_editor:overlay/dialog/trigger {id:1,name:"gate",once:"on",c1:100011,c2:100012,c3:100013,c4:100014}\n');
+		expect(editor[`${ov}/2_dialog.mcfunction`]).toContain('once:"off",c1:100021');
+		expect(editor[`${ov}/1_tp.mcfunction`]).toBe('tp @s 102.5 64 101.5\n');
+	});
 	it('dispatches onlyOnce triggers behind a tag check', () => {
 		expect(datapack['data/mapcraft-data/function/trigger/execute.mcfunction'].split('\n')[0])
 			.toBe('execute if score @s MC_Trigger matches 1 unless entity @s[tag=Trigger1] run function mapcraft-data:trigger/1/execute_only_once');

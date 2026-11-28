@@ -129,6 +129,13 @@ export default defineComponent({
 			}
 			await ready;
 			if (!data) return;
+			if (d.ret.command === shell.name && d.ret.data?.type === 'set-once') {
+				const { id, onlyOnce } = d.ret.data;
+				const t = triggers.value.find((e) => e.id === id);
+				if (t) editTrigger({ ...t, onlyOnce });
+				if (t) t.onlyOnce = onlyOnce;
+				return;
+			}
 			if (d.ret.command === shell.name && d.ret.data) {
 				createTrigger({
 					onlyOnce: false,
