@@ -132,8 +132,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeMount, ref } from 'vue';
+import { defineComponent, onBeforeMount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
 import { useToast } from '@/app/ui';
@@ -169,6 +170,7 @@ export default defineComponent({
 		const toast = useToast();
 		const { t } = useI18n();
 		const storeMap = mapStore();
+		const route = useRoute();
 
 		const splitter = ref<number>(30);
 		const openSelectionModal = ref<boolean>(false);
@@ -225,7 +227,17 @@ export default defineComponent({
 		};
 
 		// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
-		onBeforeMount(() => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e)));
+		let ready: Promise<void> = Promise.resolve();
+		// ?name=<recipe> (palette): select that recipe once the list is loaded
+		const selectFromQuery = async () => {
+			await ready;
+			if (typeof route.query.name === 'string') handleListSelection({ name: route.query.name });
+		};
+		watch(() => route.query.name, selectFromQuery);
+		onBeforeMount(() => {
+			ready = initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e));
+			void selectFromQuery();
+		});
 
 		return {
 			selectedRecipeType,

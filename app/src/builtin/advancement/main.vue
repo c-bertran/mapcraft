@@ -119,6 +119,7 @@
 <script lang="ts">
 import { computed, defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { capitalize } from '@/app/plugins/app';
 import { useToast } from '@/app/ui';
 import { mapStore } from '@/store/map';
@@ -157,6 +158,7 @@ export default defineComponent({
 		const toast = useToast();
 		const { t } = useI18n();
 		const store = mapStore();
+		const route = useRoute();
 		const idOfRoot = 0;
 		const tab = ref<'root' | 'title' | 'criteria' | 'requirements' | 'rewards'>('root');
 		let autosaveInterval: NodeJS.Timer; // eslint-disable-line no-undef
@@ -245,16 +247,26 @@ export default defineComponent({
 
 		const isEdit = computed(() => advancementsList.value.length > 0 && indexAdv.value >= 0 && Object.keys(selectedAdvancement.value).length > 0);
 
+		// ?name=<advancement> (palette): select it once the list is loaded
+		let ready: Promise<void> = Promise.resolve();
+		const selectFromQuery = async () => {
+			await ready;
+			const i = advancementsList.value.findIndex((a) => a.data.name === route.query.name);
+			if (i !== -1 && i !== indexAdv.value) selectAdvancement(i);
+		};
+		watch(() => route.query.name, selectFromQuery);
+
 		onBeforeMount(() => {
 			resetStore(true);
 			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
 			mapDir = store.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-			loadMapData(mapDir)
+			ready = loadMapData(mapDir)
 				.then((m) => {
 					map = m;
 					advancementsList.value = m.advancements.map((a) => ({ path: a.name, data: { id: a.name, name: a.name, ...a.data } as main }));
 				})
 				.catch((e) => console.error(e));
+			void selectFromQuery();
 			autosaveInterval = setInterval(() => saveAll(true), 300000); // 5min
 			watch(selectedNode, (node) => {
 				if (!node)

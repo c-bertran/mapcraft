@@ -91,8 +91,9 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeMount, onBeforeUnmount, ref } from 'vue';
+import { defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
 import { useToast } from '@/app/ui';
@@ -120,6 +121,7 @@ export default defineComponent({
 		const toast = useToast();
 		const { t } = useI18n();
 		const store = mapStore();
+		const route = useRoute();
 		const category: category[] = ['none', 'ambient', 'block', 'hostile', 'master', 'music', 'neutral', 'player', 'record', 'voice', 'weather'];
 		let autosaveInterval: ReturnType<typeof setInterval>;
 		let data: MapData | null = null;
@@ -249,10 +251,22 @@ export default defineComponent({
 		};
 		//#endregion Save
 
-		onBeforeMount(async () => {
+		// ?id=<n> (palette, clicked label): select that music once the list is loaded
+		let ready = Promise.resolve();
+		const selectFromQuery = async () => {
+			await ready;
+			const m = Object.values(soundList.value).find((e) => String(e.id) === route.query.id);
+			if (m) selectMusic(m.name);
+		};
+		watch(() => route.query.id, selectFromQuery);
+
+		onBeforeMount(() => {
 			mapDir.value = store.getMapPath().datapack.base.replace(/[\/]datapacks[\/]mapcraft-data.*$/, '');
-			data = await loadMapData(mapDir.value);
-			soundList.value = Object.fromEntries(data.music.map((m) => [m.name, { ...m, sounds: [...m.sounds] } as sound]));
+			ready = loadMapData(mapDir.value).then((d) => {
+				data = d;
+				soundList.value = Object.fromEntries(d.music.map((m) => [m.name, { ...m, sounds: [...m.sounds] } as sound]));
+			});
+			void selectFromQuery();
 			autosaveInterval = setInterval(() => save(true), 300000 /* 5min */);
 		});
 
