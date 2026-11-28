@@ -1,38 +1,38 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			:label="$capitalize($t('builtin.advancement.interface.type.directEntity'))"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.type.directEntity'))"
 		>
-			<div class="q-pa-sm">
+			<div class="p-2">
 				<interface-entity-player v-model="data.direct_entity" />
 			</div>
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			:label="$capitalize($t('builtin.advancement.interface.type.sourceEntity'))"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.type.sourceEntity'))"
 		>
-			<div class="q-pa-sm">
+			<div class="p-2">
 				<interface-entity-player v-model="data.source_entity" />
 			</div>
-		</q-expansion-item>
-	</q-list>
-	<q-card bordered square flat class="q-pa-sm column align-center q-mt-sm q-mb-sm">
+		</McSection>
+	</div>
+	<div class="panel p-2 column items-center mt-2 mb-2">
 		<div class="text-center">{{ $capitalize($t('builtin.advancement.interface.fluid.flags')) }}</div>
 		<div class="row justify-evenly">
-			<q-checkbox
+			<McCheckbox
 				v-for="f of flags"
 				:key="f.tag"
-				v-model="checked[f.tag]"
+				:model-value="checked[f.tag]"
+				@update:model-value="v => checked[f.tag] = v === true"
 				left-label
 				:label="$capitalize($t('builtin.advancement.interface.type.' + f.label))"
 			/>
 		</div>
-	</q-card>
+	</div>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, reactive, ref, watch } from 'vue';
+import { McCheckbox, McSection } from '@/app/ui';
 import InterfaceEntityPlayer from './entityPlayer.vue';
 import { type } from '../../model';
 
@@ -43,6 +43,7 @@ const flags = [{"tag":"bypasses_armor","label":"bypassArmor"},{"tag":"bypasses_i
 export default defineComponent({
 	name: 'InterfaceType',
 	components: {
+		McCheckbox, McSection,
 		InterfaceEntityPlayer
 	},
 	props: {
