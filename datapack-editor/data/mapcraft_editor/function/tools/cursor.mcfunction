@@ -1,1 +1,1 @@
-give @s diamond_sword[custom_name={"fallback":"Cursor","translate":"MC.tool.cursor"},unbreakable={},item_model="mapcraft:pointer",custom_data={type:cursor},attribute_modifiers=[{id:"attack_damage",type:"attack_damage",amount:0,operation:"add_value"}]] 1
+give @s diamond_sword[custom_name={"fallback":"Cursor","translate":"MC.tool.cursor"},unbreakable={},item_model="mapcraft:pointer",custom_data={mapcraft:{tool:"cursor"}},attribute_modifiers=[{id:"attack_damage",type:"attack_damage",amount:0,operation:"add_value"}]] 1
