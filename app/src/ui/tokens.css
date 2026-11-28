@@ -1,4 +1,4 @@
-/* Mapcraft UI tokens, copied from docs/design/mapcraft-ui.html. Theme follows the OS; .t-light/.t-dark force a set (dev gallery only). */
+/* Mapcraft UI tokens. Theme follows the OS unless .t-light or .t-dark is set. */
 :root{
   --bg-app:#eef1f4; --bg-panel:#ffffff; --bg-input:#fbfcfd; --bg-sunken:#f3f5f8; --bg-hover:#e9eef3; --bg-selected:#dbeafa; --bg-elevated:#ffffff;
   --border:#e0e5eb; --border-strong:#c9d1da;

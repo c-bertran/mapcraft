@@ -9,10 +9,13 @@ import { createI18n } from 'vue-i18n';
 import { createPinia } from 'pinia';
 import appPlugin from './plugins/app';
 import { initEnv } from './env';
+import { applyTheme, readTheme } from './ui/theme';
 
 import App from './App.vue';
 import router from '@/router/index';
 import messages from '@/i18n/index';
+
+applyTheme(readTheme());
 
 // Tauri path/os APIs are async: fill env before anything reads it. Skipped in a plain browser.
 if ('__TAURI_INTERNALS__' in window)
