@@ -3,7 +3,7 @@ import { defineStore } from 'pinia';
 import { ref, reactive, watch } from 'vue';
 
 // Quasar LocalStorage format: '__q_bool|1', '__q_strn|fr-FR'
-const stored = (key: string): string | undefined => window.localStorage.getItem(key)?.split('|')[1];
+const stored = (key: string): string | undefined => { const value = window.localStorage.getItem(key); return value?.startsWith('__q_strn|') ? value.slice(9) : value ?? undefined; };
 
 export const globalStore = defineStore('global', () => {
 	const directory = reactive({

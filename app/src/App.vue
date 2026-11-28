@@ -13,7 +13,7 @@
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
-import { QSpinnerPuff, useMeta, useQuasar } from 'quasar';
+import { useToast } from '@/app/ui';
 import { useI18n } from 'vue-i18n';
 import { open } from '@tauri-apps/plugin-dialog';
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
@@ -32,7 +32,7 @@ export default defineComponent({
  name: 'App',
  components: { BarWindows, BarMac },
  setup () {
-  const $q = useQuasar();
+  const toast = useToast();
   const { t } = useI18n();
   const storeMap = mapStore();
   // Freeze the editor route while the companion is visible so its shell listeners stay mounted.
@@ -40,7 +40,8 @@ export default defineComponent({
   watch(router.currentRoute, (route) => {
    if (route.path !== '/companion') editorRoute.value = route;
   }, { flush: 'sync' });
-  useMeta(generateMeta());
+  const meta = generateMeta();
+  document.title = meta.titleTemplate(meta.title);
   const build = ref(false);
   const buildStatus = ref(0);
   const buildPath = ref<string | null>(null);
@@ -56,19 +57,17 @@ export default defineComponent({
     await exportWorld(storeMap.info.path, output);
     buildPath.value = output;
     buildStatus.value = 8;
-    $q.notify({ color: 'positive', message: t('components.options.build.8'), actions: [
-     { label: t('components.options.build.download'), handler: () => { void revealItemInDir(output).catch(console.error); } }
-    ] });
+    toast.info(t('components.options.build.8'), { action: { label: t('components.options.build.download'), run: () => { void revealItemInDir(output).catch((e) => toast.error(String(e))); } } });
    } catch (error) {
     buildStatus.value = 0;
-    $q.notify({ color: 'negative', message: String(error) });
+    toast.error(String(error));
    } finally { build.value = false; }
   };
   provide('build', { build, buildStatus, buildPath, buildStart });
   let stopWatch = () => {};
   let unsubscribe = () => {};
   let interval: ReturnType<typeof setInterval>;
-  let dismiss: (() => void) | undefined;
+  let logWarning: number | undefined;
   onBeforeMount(() => {
    void router.push('/map');
    stopWatch = startLogWatch();
@@ -85,11 +84,11 @@ export default defineComponent({
     }
    });
    if ('__TAURI_INTERNALS__' in window) interval = setInterval(() => {
-    if (!logWatched.value && !dismiss) dismiss = $q.notify({ group: false, timeout: 0, color: 'orange-7', spinner: QSpinnerPuff, position: 'bottom-right', message: t('app.logError') });
-    if (logWatched.value && dismiss) { dismiss(); dismiss = undefined; }
+    if (!logWatched.value && logWarning === undefined) logWarning = toast.error(t('app.logError'));
+    if (logWatched.value && logWarning !== undefined) { toast.dismiss(logWarning); logWarning = undefined; }
    }, 2500);
   });
-  onBeforeUnmount(() => { clearInterval(interval); stopWatch(); unsubscribe(); dismiss?.(); });
+  onBeforeUnmount(() => { clearInterval(interval); stopWatch(); unsubscribe(); if (logWarning !== undefined) toast.dismiss(logWarning); });
   return { os: env.os, editorRoute };
  }
 });

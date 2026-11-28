@@ -1,114 +1,48 @@
-<template>
-	<q-page>
-		<q-splitter v-model="splitter" class="page">
-			<template v-slot:before>
-				<q-tabs
-					v-model="tab"
-					vertical
-					class="text-teal"
-				>
-					<q-tab name="general" icon="settings" :label="$t('pages.options.general')" />
-					<q-tab name="account" icon="account_circle" :label="$t('pages.options.user')" />
-					<q-tab name="build" icon="build" :label="$t('pages.options.build')" />
-					<q-tab name="info" icon="info" :label="$t('pages.options.info')" />
-				</q-tabs>
-			</template>
-			<template v-slot:after>
-				<q-tab-panels
-					v-model="tab"
-					animated
-					swipeable
-					vertical
-					style="background-color: transparent;"
-					transition-prev="jump-up"
-					transition-next="jump-down"
-				>
-					<q-tab-panel name="general">
-						<div class="flex justify-center">
-							<span class="text-h4">{{ $t('pages.options.general') }}</span>
-						</div>
-						<div class="column justify-around">
-							<div><map-info /></div>
-							<div>
-								<span class="text-h6">{{ $t('pages.options.lang') }}</span>
-								<lang :is-large="true" />
-							</div>
-							<div class="q-mt-md">
-								<span class="text-h6">{{ $t('pages.options.minecraftVersion') }}</span>
-								<options-minecraft-version />
-							</div>
-							<div class="q-mt-md">
-								<options-directory/>
-							</div>
-						</div>
-					</q-tab-panel>
-					<q-tab-panel name="account">
-						<div class="flex justify-center">
-							<span class="text-h4">{{ $t('pages.options.user') }}</span>
-						</div>
-						<options-minecraft-user />
-					</q-tab-panel>
-					<q-tab-panel name="build">
-						<div class="flex justify-center">
-							<span class="text-h4">{{ $t('pages.options.build') }}</span>
-						</div>
-						<options-build />
-					</q-tab-panel>
-					<q-tab-panel name="info">
-						<div class="flex justify-center">
-							<span class="text-h4">{{ $t('pages.options.info') }}</span>
-						</div>
-						<options-info />
-					</q-tab-panel>
-				</q-tab-panels>
-			</template>
-		</q-splitter>
-	</q-page>
+﻿<template>
+ <div class="options-page">
+  <nav class="options-nav" :aria-label="$t('pages.options.general')">
+   <McButton v-for="item in tabs" :key="item.value" :variant="tab === item.value ? 'primary' : 'ghost'" :icon="item.icon" :label="$t(item.label)" @click="tab = item.value" />
+  </nav>
+  <main class="options-content">
+   <template v-if="tab === 'general'">
+    <h1>{{ $t('pages.options.general') }}</h1>
+    <MapInfo />
+    <Lang :is-large="true" />
+    <OptionsMinecraftVersion />
+    <OptionsDirectory />
+   </template>
+   <template v-else-if="tab === 'account'"><h1>{{ $t('pages.options.user') }}</h1><OptionsMinecraftUser /></template>
+   <template v-else-if="tab === 'build'"><h1>{{ $t('pages.options.build') }}</h1><OptionsBuild /></template>
+   <template v-else><h1>{{ $t('pages.options.info') }}</h1><OptionsInfo /></template>
+  </main>
+ </div>
 </template>
-
-<script lang="ts">
-import { defineComponent, onMounted, ref } from 'vue';
+<script setup lang="ts">
+import { onMounted, ref } from 'vue';
 import { onBeforeRouteUpdate, useRoute } from 'vue-router';
-import optionsBuild from '@/components/options/Build.vue';
-import optionsDirectory from '@/components/options/Directory.vue';
-import optionsInfo from '@/components/options/Info.vue';
-import optionsMinecraftUser from '@/components/options/MinecraftUser.vue';
-import optionsMinecraftVersion from '@/components/options/MinecraftVersion.vue';
+import { McButton } from '@/app/ui';
+import OptionsBuild from '@/components/options/Build.vue';
+import OptionsDirectory from '@/components/options/Directory.vue';
+import OptionsInfo from '@/components/options/Info.vue';
+import OptionsMinecraftUser from '@/components/options/MinecraftUser.vue';
+import OptionsMinecraftVersion from '@/components/options/MinecraftVersion.vue';
 import Lang from '@/components/menu/Lang.vue';
 import MapInfo from '@/components/menu/MapInfo.vue';
-
-export default defineComponent({
-	components: {
-		optionsBuild,
-		optionsDirectory,
-		optionsInfo,
-		optionsMinecraftUser,
-		optionsMinecraftVersion,
-		Lang,
-		MapInfo
-	},
-	setup () {
-		const splitter = ref<number>(15);
-		const tab = ref<'general' | 'account' | 'build' | 'info'>('general');
-		const route = useRoute();
-		const toUser = (hash?: string) => {
-			if (hash && hash.localeCompare('#user') === 0)
-				tab.value = 'account';
-		};
-
-		onMounted(() => toUser(route.hash));
-		onBeforeRouteUpdate((r) => toUser(r.hash));
-
-		return {
-			splitter,
-			tab
-		};
-	}
-});
+const tab = ref('general');
+const tabs = [
+ { value: 'general', icon: 'settings', label: 'pages.options.general' },
+ { value: 'account', icon: 'account_circle', label: 'pages.options.user' },
+ { value: 'build', icon: 'build', label: 'pages.options.build' },
+ { value: 'info', icon: 'info', label: 'pages.options.info' }
+];
+const route = useRoute();
+const toUser = (hash?: string) => { if (hash === '#user') tab.value = 'account'; };
+onMounted(() => toUser(route.hash));
+onBeforeRouteUpdate((r) => toUser(r.hash));
 </script>
-
 <style scoped>
-.page {
-	min-height: inherit;
-}
+.options-page { display:flex; height:100%; min-height:0; }
+.options-nav { display:flex; flex-direction:column; gap:4px; padding:12px; border-right:1px solid var(--border); }
+.options-content { flex:1; overflow:auto; padding:20px; display:flex; flex-direction:column; gap:16px; }
+h1 { font-size:1.5rem; margin:0; }
 </style>

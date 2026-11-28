@@ -5,7 +5,7 @@ import './form.css';
 import McField from './McField.vue';
 import McIcon from './McIcon.vue';
 
-// Quasar mapping: emit-value + map-options are always on. Values must not be '' (Reka limitation).
+// Selection behavior: emit-value + map-options are always on. Values must not be '' (Reka limitation).
 // multiple: the model is an array. use-input / use-chips / new-value-mode (tag entry) are NOT covered.
 type Opt = V | { label: string, value: V, disable?: boolean };
 const props = defineProps<{

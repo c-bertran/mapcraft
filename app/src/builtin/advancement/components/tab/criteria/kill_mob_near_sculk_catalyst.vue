@@ -16,7 +16,7 @@
 			:title="$capitalize($t('builtin.advancement.tab.killingBlow'))"
 			class="m-1"
 		>
-			<div class="column full-width items-center q-pb-sm">
+			<div class="column full-width items-center pb-2">
 				<span class="text-h6">{{ $capitalize($t('builtin.advancement.tab.tags.title')) }}</span>
 				<type-tags v-model="data.killing_blow.tags" />
 			</div>

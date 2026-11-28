@@ -6,10 +6,8 @@
 </template>
 
 <script setup lang="ts">
-import { Dark } from 'quasar';
 import { McToastHost } from '@/app/ui';
 
-Dark.set('auto');
 </script>
 
 <style scoped>

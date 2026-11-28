@@ -1,26 +1,4 @@
 import { Window } from '@tauri-apps/api/window';
-import {
-	Quasar,
-	AppFullscreen,
-	Dialog,
-	Loading,
-	LocalStorage,
-	SessionStorage,
-	Meta,
-	Notify,
-	QSpinnerCube
-} from 'quasar';
-import '@quasar/extras/roboto-font/roboto-font.css'
-import '@quasar/extras/material-icons/material-icons.css';
-import '@quasar/extras/material-icons-outlined/material-icons-outlined.css';
-import '@quasar/extras/material-icons-round/material-icons-round.css';
-import '@quasar/extras/material-icons-sharp/material-icons-sharp.css';
-import '@quasar/extras/material-symbols-outlined/material-symbols-outlined.css';
-import '@quasar/extras/material-symbols-rounded/material-symbols-rounded.css';
-import '@quasar/extras/material-symbols-sharp/material-symbols-sharp.css';
-import '@quasar/extras/animate/fadeIn.css';
-import '@quasar/extras/animate/fadeOut.css';
-import 'quasar/src/css/index.sass';
 import './sass/css.sass';
 import './ui/tokens.css';
 import './ui/base.css';
@@ -44,36 +22,12 @@ const i18n = createI18n({
 	fallbackLocale: 'en-US',
 	globalInjection: true,
 	legacy: false,
-	locale: 'en-US',
+	locale: (() => { const saved = localStorage.getItem('lang'); const value = saved?.startsWith('__q_strn|') ? saved.slice(9) : saved; return value === 'fr-FR' ? value : 'en-US'; })(),
 	messages
 });
 const pinia = createPinia();
 const app = createApp(App);
 
-app.use(Quasar, {
-	plugins: {
-		AppFullscreen,
-		Dialog,
-		Loading,
-		LocalStorage,
-		SessionStorage,
-		Meta,
-		Notify
-	},
-	config: {
-		loading: {
-			delay: 400,
-			spinner: QSpinnerCube,
-			spinnerSize: 80,
-			spinnerColor: 'cyan-7'
-		},
-		notify: {
-			color: 'light-blue-7',
-			position: 'bottom',
-			timeout: 3000
-		}
-	}
-});
 app.use(i18n);
 app.use(pinia);
 app.use(router);

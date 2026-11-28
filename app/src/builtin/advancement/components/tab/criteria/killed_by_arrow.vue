@@ -4,7 +4,7 @@
 		v-model="data.unique_entity_types"
 		:label="$capitalize($t('builtin.advancement.tab.killedBy.unique'))"
 	/>
-	<div class="full-width text-center q-pt-sm">
+	<div class="full-width text-center pt-2">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.tab.killedBy.victims')) }}</span>
 	</div>
 	<div class="mt-2">

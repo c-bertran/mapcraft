@@ -14,7 +14,7 @@
 			<div class="column items-start">
 				<div class="full-width mt-1 mb-1">
 					<div v-if="isError.length > 0 && isError.length < 3 && isError.includes('title')">
-						<div role="alert" class="text-white bg-red">
+						<div role="alert" class="validation-error">
 							{{ $capitalize($t('builtin.advancement.tab.display.errors[0]')) }}
 						</div>
 					</div>
@@ -28,7 +28,7 @@
 				</div>
 				<div class="full-width mt-1 mb-1">
 					<div v-if="isError.length > 0 && isError.length < 3 && isError.includes('description')">
-						<div role="alert" class="text-white bg-red">
+						<div role="alert" class="validation-error">
 							{{ $capitalize($t('builtin.advancement.tab.display.errors[1]')) }}
 						</div>
 					</div>
@@ -121,3 +121,7 @@ export default defineComponent({
 	}
 });
 </script>
+
+<style scoped>
+.validation-error { color: var(--text); background: var(--danger-soft); border: 1px solid var(--danger); padding: 4px 8px; }
+</style>

@@ -12,7 +12,6 @@
 import { McSection } from '@/app/ui';
 import { version } from '../../../src-tauri/tauri.conf.json';
 import vueLicense from '../../../node_modules/vue/LICENSE?raw';
-import quasarLicense from '../../../node_modules/quasar/LICENSE?raw';
 import Updater from '../Updater.vue';
-const licenses = [{ name: 'Vue', text: vueLicense }, { name: 'Quasar', text: quasarLicense }];
+const licenses = [{ name: 'Vue', text: vueLicense }];
 </script>

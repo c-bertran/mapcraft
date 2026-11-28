@@ -1,6 +1,6 @@
 <template>
 	<div class="titlebar-title" data-tauri-drag-region>
-		<img src="imgs/app/icon_small.png" />
+		<img src="/imgs/app/icon_small.png" alt="" />
 		<span>
 			{{ $t('app.title') }}
 		</span>
@@ -11,21 +11,21 @@
 			:title="$t('app.fullscreen')"
 			@click="() => click('fullscreen')"
 		>
-			<span class="material-icons" aria-hidden="true">
+			<span class="ms" aria-hidden="true">
 				{{ (!isFullscreen) ? 'fullscreen' : 'fullscreen_exit' }}
 			</span>
 		</div>
 		<i></i>
 		<div :title="$t('app.minimize')" @click="() => click('minimize')">
-				<span class="material-icons" aria-hidden="true">remove</span>
+				<span class="ms" aria-hidden="true">remove</span>
 			</div>
 			<div :title="$t('app.maximize')" @click="() => click('maximize')">
-				<span class="material-icons min-max" aria-hidden="true">
+				<span class="ms min-max" aria-hidden="true">
 					{{ (!isMaximize) ? 'filter_none' : 'check_box_outline_blank' }}
 				</span>
 			</div>
 		<div class="close-button" :title="$t('app.close')" @click="() => click('close')">
-			<span class="material-icons" aria-hidden="true">close</span>
+			<span class="ms" aria-hidden="true">close</span>
 		</div>
 	</div>
 </template>

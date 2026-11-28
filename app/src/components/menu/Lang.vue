@@ -1,66 +1,18 @@
-<template>
-	<q-select
-		v-model="locale"
-		:options="localeOptions"
-		square
-		emit-value
-		map-options
-		icon="lang"
-		:class="(!isLarge) ? 'lang-input' : ''"
-	>
-		<template v-slot:append>
-			<q-icon name="translate" />
-		</template>
-	</q-select>
+﻿<template>
+ <McSelect v-model="locale" :options="localeOptions" :label="$t('pages.options.lang')" :class="{ 'lang-input': !isLarge }" />
 </template>
-
-<script lang="ts">
-import { useQuasar } from 'quasar';
-import { defineComponent, onBeforeMount, onMounted, watch } from 'vue';
+<script setup lang="ts">
+import { watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { McSelect } from '@/app/ui';
 import { globalStore } from '@/store/global';
 import localeOptions from '@/i18n/options';
-
-export default defineComponent({
-	name: 'SelectLang',
-	props: {
-		isLarge: Boolean
-	},
-	setup() {
-		const store = globalStore();
-		const $q = useQuasar();
-		const { locale } = useI18n({ useScope: 'global' });
-		
-		onBeforeMount(() => {
-			watch(locale, (ret) => {
-				for (const lang of localeOptions) {
-					if (lang.value === ret as string) {
-						$q.lang.set(lang.quasar);
-						$q.localStorage.set('lang', ret);
-						store.setLang(String(ret));
-						break;
-					}
-				}
-			});
-		});
-
-		onMounted(() => {
-			const ret = $q.localStorage.getItem('lang');
-			if (ret)
-				locale.value = ret as string;
-		});
-
-		return {
-			locale,
-			localeOptions
-		};
-	}
-});
+defineProps<{ isLarge?: boolean }>();
+const { locale } = useI18n({ useScope: 'global' });
+const store = globalStore();
+const stored = localStorage.getItem('lang');
+const saved = stored?.startsWith('__q_strn|') ? stored.slice(9) : stored;
+if (saved && localeOptions.some((o) => o.value === saved)) locale.value = saved;
+watch(locale, (value) => { localStorage.setItem('lang', value); store.setLang(value); }, { immediate: true });
 </script>
-
-<style scoped>
-.lang-input {
-	width: 180px;
-}
-</style>
-@/app/store/global
+<style scoped>.lang-input { width: 180px; }</style>

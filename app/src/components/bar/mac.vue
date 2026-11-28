@@ -1,17 +1,17 @@
 <template>
 	<div class="titlebar-buttons titlebar-mac">
 		<div :title="$t('app.close')" @click="() => click('close')">
-			<span class="material-icons text-red" aria-hidden="true">lens</span>
+			<span class="ms text-red" aria-hidden="true">lens</span>
 		</div>
 		<div :title="$t('app.minimize')" @click="() => click('minimize')">
-				<span class="material-icons text-yellow" aria-hidden="true">lens</span>
+				<span class="ms text-yellow" aria-hidden="true">lens</span>
 			</div>
 			<div :title="$t('app.maximize')" @click="() => click('maximize')">
-				<span class="material-icons text-green" aria-hidden="true">lens</span>
+				<span class="ms text-green" aria-hidden="true">lens</span>
 			</div>
 	</div>
 	<div class="titlebar-title">
-		<img src="imgs/app/icon_small.png" />
+		<img src="/imgs/app/icon_small.png" alt="" />
 		<span>{{ $t('app.title') }}</span>
 	</div>
 	<bar-crumb />
@@ -20,7 +20,7 @@
 			:title="$t('app.fullscreen')"
 			@click="() => click('fullscreen')"
 		>
-			<span class="material-icons" aria-hidden="true">{{ (!isFullscreen) ? 'open_in_full' : 'close_fullscreen' }}</span>
+			<span class="ms" aria-hidden="true">{{ (!isFullscreen) ? 'open_in_full' : 'close_fullscreen' }}</span>
 		</div>
 	</div>
 </template>

@@ -3,16 +3,14 @@
 		<div class="main-body">
 			<menu-list />
 			<div class="main-content">
-				<quasar-page-host>
 					<router-view v-slot="{ Component }">
 						<transition name="fade">
-							<div>
+							<div class="page-view">
 								<!-- DIV is present for transition -->
 								<component :is="Component" />
 							</div>
 						</transition>
 					</router-view>
-				</quasar-page-host>
 			</div>
 		</div>
 		<status-bar />
@@ -25,7 +23,6 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { Dark } from 'quasar';
 import { McToastHost, useToast } from '@/app/ui';
 import { undo, redo, clearHistory } from '@/app/history';
 import { useI18n } from 'vue-i18n';
@@ -40,10 +37,7 @@ import Cheat from '@/components/palette/Cheat.vue';
 import { goTo } from '@/components/palette/go';
 import { GO_KEYS } from '@/app/palette';
 import { builtinList } from '@/builtin/front';
-import QuasarPageHost from './QuasarPageHost.vue';
 
-// The theme follows the OS (tokens.css); Quasar components still rendered elsewhere follow it too.
-Dark.set('auto');
 
 const store = globalStore();
 watch(() => mapStore().info.path, clearHistory, { flush: 'sync' });
@@ -97,5 +91,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 <style scoped>
 .main-layout { display: flex; flex-direction: column; height: calc(100% - 0px); }
 .main-body { flex: 1; display: flex; min-height: 0; }
+.page-view { height: 100%; }
 .main-content { flex: 1; min-width: 0; position: relative; background: var(--bg-panel); }
 </style>

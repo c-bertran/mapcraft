@@ -2,7 +2,7 @@
 	<div class="row justify-around">
 		<number-range v-model="data.duration" :label="$capitalize($t('builtin.advancement.interface.effect.duration'))" />
 	</div>
-	<div class="full-width text-center q-pt-sm">
+	<div class="full-width text-center pt-2">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.distance')) }}</span>
 	</div>
 	<interface-distance v-model="data.distance" />

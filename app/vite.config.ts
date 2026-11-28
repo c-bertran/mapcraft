@@ -1,15 +1,11 @@
 import { defineConfig } from 'vitest/config';
 import { fileURLToPath } from 'node:url';
 import vue from '@vitejs/plugin-vue';
-import { quasar, transformAssetUrls } from '@quasar/vite-plugin';
 
 const src = (p: string) => fileURLToPath(new URL(`./src/${p}`, import.meta.url));
 
 export default defineConfig({
-  plugins: [
-    vue({ template: { transformAssetUrls } }),
-    quasar({ sassVariables: src('sass/theme.sass') }),
-  ],
+  plugins: [vue()],
   // Keep in sync with "paths" in tsconfig.json.
   resolve: {
     alias: {

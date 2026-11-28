@@ -2,7 +2,6 @@ import { effectScope, nextTick, type Ref } from 'vue';
 import { describe, expect, it, vi } from 'vitest';
 import NumberRange from './numberRange.vue';
 
-vi.mock('quasar', () => ({ QInput: {}, QToggle: {} }));
 vi.mock('vue', async (original) => ({
 	...await original<typeof import('vue')>(), useSSRContext: () => ({ modules: new Set() }),
 }));

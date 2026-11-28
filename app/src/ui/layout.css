@@ -1,18 +1,4 @@
-/* Quasar layout/spacing classes used in app/src (*.vue) -> new utility.
-   Kept as the same name, same effect as Quasar (Quasar is still loaded):
-     row, column, wrap, items-center, justify-between, justify-end   -> same name
-   New names (no Quasar equivalent):
-     grow (flex-grow:1), gap-1..6, p-1..6, px-1..6, py-1..6          (1..6 = 4/8/12/16/24/32 px)
-   Padding (q-pa-/q-pt-/q-pb-/q-pl-/q-pr-): xs -> p-1, sm -> p-2, md -> p-4, none -> drop;
-     side variants -> px-* or py-* when symmetric, else -> component (no per-side utility)
-   q-gutter-sm / q-gutter-md -> gap-2 / gap-4 on the flex parent
-   q-ma-*, q-mt-*, q-mb-*, q-mr-*, q-ml-* (xs/sm/md/xl)             -> component (parent gap-* / padding), no margin utility
-   col, col-1, col-2                                                -> grow (col) or -> component (fixed 12-col width)
-   no-wrap, flex, inline, full-width, full-height                   -> keep Quasar until the migration of that component
-   justify-center, justify-around, justify-evenly, items-start, align-center -> keep Quasar (not in the new set)
-   no-padding                                                        -> drop
-   text-h4/h5/h6, text-body1/2, text-center, text-weight-*, text-white/teal/grey, bg-*  -> component (typography/colour)
-   material-icons                                                    -> .ms (base.css) */
+/* Shared layout and spacing utilities. */
 
 .row,.column{display:flex;flex-wrap:wrap}
 .column{flex-direction:column}
@@ -31,6 +17,10 @@
 .justify-center{justify-content:center}.justify-around{justify-content:space-around}.justify-evenly{justify-content:space-evenly}
 .items-start{align-items:flex-start}.items-end{align-items:flex-end}.no-wrap{flex-wrap:nowrap}
 .full-width{width:100%}.full-height{height:100%}.text-center{text-align:center}.p-0{padding:0}
+.inline{display:inline-flex}
+.text-h5{font-size:1.5rem;line-height:1.35}.text-h6{font-size:1.15rem;line-height:1.4}
+.text-body1{font-size:1rem;line-height:1.5}.text-body2{font-size:.9rem;line-height:1.4}
+.text-weight-light{font-weight:300}.text-weight-regular{font-weight:400}
 .panel{border:1px solid var(--border);background:var(--bg-panel)}
 .m-1{margin:var(--s1)}.m-2{margin:var(--s2)}.m-4{margin:var(--s4)}
 .mt-1{margin-top:var(--s1)}.mt-2{margin-top:var(--s2)}.mt-4{margin-top:var(--s4)}.mt-6{margin-top:var(--s6)}
