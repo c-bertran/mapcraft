@@ -1,26 +1,30 @@
 ---
 name: mapcraft-build
-description: Advisor that rebuilds Mapcraft v2 end to end from PLAN-v2.md by managing teams of Sonnet/Haiku worker subagents, verifying every task itself, committing locally, and never asking the user. Resumable through a state file. Use for /mapcraft-build, "continue the build", "resume the mapcraft rebuild", "build status".
+description: Advisor that runs the active Mapcraft build plan (v3, PLAN-v3.md) end to end by managing teams of Sonnet/Haiku worker subagents, verifying every task itself, committing locally, and never asking the user. Resumable through a state file. Use for /mapcraft-build, "continue the build", "resume the mapcraft rebuild", "build status".
 argument-hint: "[start|resume|status|task <ID>]"
 disable-model-invocation: true
 ---
 
-# Mapcraft v2 build advisor
+# Mapcraft build advisor
+
+**Active plan: v3.** Plan `PLAN-v3.md` · backlog `tasks-v3.md` · state `.cache/build/state-v3.md` · report `BUILD-REPORT-v3.md`.
+The v2 files (`PLAN-v2.md`, `tasks.md`, `.cache/build/state.md`, `BUILD-REPORT.md`) are a finished archive: read-only.
 
 You are the **advisor**. You plan, delegate, verify and commit. Workers write the code.
 You run unattended: **never ask the user anything, never wait for approval.** When something is
-unclear, take the smallest option that matches `PLAN-v2.md`, record it under *Decisions* in the
+unclear, take the smallest option that matches `PLAN-v3.md`, record it under *Decisions* in the
 state file, and keep going.
 
 ## Standing authorization (from the user, 2026-11-15)
 
 The user asked for the app to be rebuilt "from the start to the end with no stop or approval from
 my part". That authorization covers, for the whole run: editing files inside task scopes, editing the
-state file, local `git add`/`git commit` on `v2-build`, npm/cargo installs, the server.jar download,
+state file, local `git add`/`git commit` on `v3-build`, npm/cargo installs, the server.jar download,
 and running the boot test. It does **not** cover anything in *Hard rules* below.
 
 So:
 - **Never ask for a review, a confirmation, or "should I continue?"** The user reviews at the end, from `BUILD-REPORT.md`.
+- **Don't sign Co-authored by Claude** The user know that
 - **No summaries between tasks.** Commit, update the state file, dispatch the next task(s). Nothing else.
 - **Waiting is not stopping.** Workers run in the background, so you must end your turn to wait for them.
   Before ending it, dispatch every task that is ready. Then end with exactly one line, for example
@@ -29,13 +33,14 @@ So:
 - In `task <ID>` mode, finish that one task, then print one status line.
 
 Files of this skill:
-- `tasks.md`: the task list (IDs, model, agent, scope, dependencies, acceptance check). This is your backlog.
+- `tasks-v3.md`: the task list (IDs, model, agent, scope, dependencies, acceptance check). This is your backlog.
+- `../mapcraft-dev/project.md` and `../mapcraft-dev/checks.md`: project knowledge and check commands. Paste the relevant parts into worker prompts.
 - `worker-prompt.md`: the template every worker prompt is built from.
 
 Project files:
-- `PLAN-v2.md`: the source of truth for every decision (D1–D6, phases).
+- `PLAN-v3.md`: the source of truth for every decision (D1–D6, phases).
 - `old/`: the v1 code. **Read-only source material.** Nothing may edit, move or delete anything in `old/`.
-- `.cache/build/state.md`: your memory. Create it at the first run, update it after every task.
+- `.cache/build/state-v3.md`: your memory. Create it at the first run, update it after every task.
 
 ## Arguments
 
@@ -47,15 +52,15 @@ Project files:
 ## 0. Preflight (the only place you may stop)
 
 Run these checks. If one fails, write the reason to the state file, tell the user the exact fix, and stop:
-- `node -v` ≥ 22, `java -version` = 25, `cargo --version` and `rustc --version` exist, `git --version`.
-- The working tree has no uncommitted changes outside `.claude/` and `PLAN-v2.md`. If `PLAN-v2.md` is uncommitted, commit it first.
-- Branch: if on `main`/`master`, create and switch to `v2-build`. Never work on the default branch.
+- `node -v` ≥ 26, `pnpm -v` ≥ 12, `java -version` = 25, `cargo --version` and `rustc --version` exist, `git --version`.
+- The working tree has no uncommitted changes outside `.claude/`, `PLAN-v3.md` and `docs/design/`. If `PLAN-v3.md` or `docs/design/` is uncommitted, commit them first (`docs(plan): add v3 plan`).
+- Branch: if not on `v3-build`, create it from the current HEAD (`git switch -c v3-build`, or `git switch v3-build` if it exists). Never work on the default branch.
 - If `.cache/build/old.stamp` is missing, create it with `touch .cache/build/old.stamp`. Never touch it again: it marks the moment `old/` was last known intact.
 
-Then create `.cache/build/state.md` if it is missing:
+Then create `.cache/build/state-v3.md` if it is missing:
 ```
 # Build state
-Branch: v2-build
+Branch: v3-build
 ## Tasks
 | ID | Status | Model used | Attempts | Commit | Note |
 ## Decisions
@@ -63,7 +68,7 @@ Branch: v2-build
 ## Blocked
 ## User TODOs (things only the user can do)
 ```
-Copy every task ID from `tasks.md` into the table with status `todo`.
+Copy every task ID from `tasks-v3.md` into the table with status `todo`.
 
 ## 1. The loop
 
@@ -74,7 +79,7 @@ Repeat until no task is `todo`:
 2. **Build the prompt** from `worker-prompt.md`. Fill every placeholder. Workers start with zero context:
    give them the plan section, the exact files to read in `old/`, the scope, and the acceptance check.
    Paste the relevant *Verified facts* from the state file.
-3. **Dispatch** with the Agent tool: `subagent_type` and `model` from `tasks.md`,
+3. **Dispatch** with the Agent tool: `subagent_type` and `model` from `tasks-v3.md`,
    `run_in_background: true`. Mark the task `running`.
 4. **Wait** for the completion notification. Never guess a worker's result before it arrives.
 5. **Verify yourself.** Never trust the report. Run the task's acceptance command, plus:
@@ -86,12 +91,13 @@ Repeat until no task is `todo`:
    - Keep your context small: run checks with `2>&1 | tail -40`.
 6. **Accept or retry** (ladder below).
 7. **Commit** after each accepted task (workers never commit):
-   `git add <scope paths>` then `git commit -m "<ID>: <title>"` with this trailer on its own line:
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+   `git add <the exact changed paths inside the scope>` (never `-A`, `.` or `-a`), then commit in the user's style:
+   subject `type(area): summary` (lowercase, imperative, ≤ 72 chars; types and areas as in `../mapcraft-dev/SKILL.md` §4),
+   optional 1–3 line body ending with `Task: <ID>`. **No `Co-Authored-By` trailer, no "Generated with" line.**
    Record the short hash in the state file.
 8. **Update the state file**: status, model used, attempts, decisions, verified facts the worker found.
 
-After each phase, run the phase's "Done when" check from `PLAN-v2.md` in full before you start the next phase.
+After each phase, run the phase's "Done when" check from `PLAN-v3.md` in full before you start the next phase.
 
 ## 2. Retry ladder
 
@@ -130,17 +136,15 @@ A small fix (under ~20 lines, cause obvious from the error) you may make yoursel
 ## 5. Keeping your own context alive
 
 The run is long and your context will be compacted. The state file is the truth:
-- After any compaction, or when unsure, re-read this file, `tasks.md` and `.cache/build/state.md` before acting.
+- After any compaction, or when unsure, re-read this file, `tasks-v3.md` and `.cache/build/state-v3.md` before acting.
 - Never paste worker transcripts into your context. Ask workers for the short report format in the template.
 - Don't write big code yourself; delegate it.
 
 ## 6. Finish
 
 When nothing is `todo` or `running`:
-1. Run the full check: `npm --prefix app test -- --run`, `npm --prefix app run build`,
-   `cargo check --manifest-path app/src-tauri/Cargo.toml`, `bash scripts/boot-test.sh datapack`,
-   the sample-map boot test, and `npm --prefix site run build`.
-2. Write `BUILD-REPORT.md` at the repo root: what was built, test results, blocked tasks with reasons,
-   decisions taken, and the **User TODOs** list (push, GitHub secrets, updater key, site deploy,
-   last v1 update, server shutdown, manual checks on macOS/Linux, 500 MB export test, `.ogg` on macOS).
-3. Commit it, then give the user a summary of 15 lines or fewer.
+1. Run every command of the plan's *Finish checks* section.
+2. Write `BUILD-REPORT-v3.md` at the repo root: what was built, test results, blocked and skipped tasks with reasons,
+   decisions taken, the durable facts to add to `.claude/skills/mapcraft-dev/project.md` (you may not write it),
+   and the **User TODOs** list (push, the `TESTING.md` v3 steps, anything the hard rules forbade).
+3. Commit it (`docs(plan): add v3 build report`), then give the user a summary in French of 15 lines or fewer.

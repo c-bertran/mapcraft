@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Refonte Mapcraft</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Pixelify+Sans:wght@500;700&family=Material+Symbols+Outlined:opsz,wght,FILL@20..24,400,0..1&display=swap">
+<style>
+/* Layout: one reading column for the argument, full-width "screens" for each mockup, comparison table at the end. Colors come from the Mapcraft logo: cube blue, grass green, gold hex frame. */
+:root{
+  --bg:#f3f6f9; --surface:#ffffff; --ink:#132231; --muted:#566676; --line:#d8e0e8;
+  --cube:#0a7fd6; --grass:#00a34a; --gold:#e8a400; --gold-ink:#7a5600;
+  --display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0e151c; --surface:#151f29; --ink:#e3ebf2; --muted:#94a5b5; --line:#263544;
+    --cube:#46a8f2; --grass:#2fd277; --gold:#f5bd2a; --gold-ink:#f5bd2a;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e151c; --surface:#151f29; --ink:#e3ebf2; --muted:#94a5b5; --line:#263544;
+  --cube:#46a8f2; --grass:#2fd277; --gold:#f5bd2a; --gold-ink:#f5bd2a;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 4rem}
+.col{max-width:68ch;margin-inline:auto}
+.wide{max-width:1120px;margin-inline:auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(2.2rem,5vw,3.4rem);font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(1.6rem,3.2vw,2.2rem);font-weight:700;letter-spacing:-.01em}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+.eyebrow{font:600 .75rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ms{font-family:"Material Symbols Outlined";font-weight:400;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;-webkit-font-feature-settings:"liga";font-feature-settings:"liga";-webkit-font-smoothing:antialiased;user-select:none}
+
+header.top{padding-block:3.5rem 2rem;display:grid;gap:1.25rem}
+.lede{font-size:1.15rem;color:var(--muted)}
+.hexmark{width:44px;height:50px}
+
+section{padding-block:2.5rem}
+.stack{display:grid;gap:1rem}
+.diag{display:grid;gap:.75rem;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:1.25rem}
+.diag div{border-top:2px solid var(--line);padding-top:.75rem}
+.diag b{display:block;font-family:var(--display);font-size:1.02rem;margin-bottom:.25rem}
+.diag p{color:var(--muted);font-size:.95rem}
+
+.base{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:1.25rem;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.base div{background:var(--surface);padding:1rem 1.1rem}
+.base b{display:block;margin-bottom:.2rem}
+.base p{color:var(--muted);font-size:.93rem}
+
+.dir-head{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;margin-bottom:.5rem}
+.dir-tag{font:700 .8rem/1 var(--mono);padding:.35rem .55rem;border-radius:4px;background:var(--ink);color:var(--bg)}
+.dir-pitch{font-size:1.1rem;color:var(--muted);max-width:68ch;margin-bottom:1.25rem}
+
+.screen-wrap{overflow-x:auto;border-radius:12px;box-shadow:0 1px 0 var(--line),0 20px 50px -24px rgba(10,30,50,.45)}
+.screen{width:1080px;height:600px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;font-family:var(--body);font-size:13px;line-height:1.4}
+.caption{font-size:.85rem;color:var(--muted);margin-top:.6rem}
+
+.facts{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:1.75rem}
+.facts h3{margin-bottom:.5rem}
+.facts ul{margin:0;padding-left:1.1rem;display:grid;gap:.35rem}
+.facts li{font-size:.95rem}
+.map-tbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.map-tbl td{padding:.4rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+.map-tbl td:first-child{font:600 .82rem/1.6 var(--mono);color:var(--muted);width:7.5rem;padding-right:.75rem}
+.pro li::marker{content:"+  ";color:var(--grass);font-weight:700}
+.con li::marker{content:"–  ";color:#d6293d;font-weight:700}
+
+/* comparison */
+.tbl-wrap{overflow-x:auto;margin-top:1.25rem;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table.cmp{border-collapse:collapse;width:100%;min-width:720px;font-size:.93rem}
+.cmp th,.cmp td{padding:.7rem .9rem;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-family:var(--display);font-size:1rem}
+.cmp tbody th{font-weight:500;color:var(--muted);width:24%}
+.cmp tr:last-child td,.cmp tr:last-child th{border-bottom:0}
+.dots{font-family:var(--mono);letter-spacing:.15em;color:var(--cube);font-variant-numeric:tabular-nums}
+.dots i{font-style:normal;color:var(--line)}
+
+.verdict{border-left:4px solid var(--gold);padding:1rem 1.25rem;background:var(--surface);border-radius:0 10px 10px 0;margin-top:1.25rem;display:grid;gap:.6rem}
+.qs{counter-reset:q;list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.75rem}
+.qs li{counter-increment:q;display:grid;grid-template-columns:2rem 1fr;gap:.5rem}
+.qs li::before{content:counter(q);font:700 .85rem/1.9 var(--mono);color:var(--gold-ink);border:1.5px solid var(--gold);border-radius:50%;width:1.7rem;height:1.7rem;text-align:center}
+
+/* ========== shared mock bits (fixed palettes: these depict the app, not the page) ========== */
+.slot{width:40px;height:40px;display:grid;place-items:center;position:relative}
+.it{width:24px;height:24px;image-rendering:pixelated;border-radius:1px}
+.it-iron{background:linear-gradient(135deg,#f2f2f2 0 30%,#c9c9c9 30% 65%,#8d8d8d 65%)}
+.it-blaze{width:8px;height:26px;background:linear-gradient(#ffe066,#f59f00 60%,#b35c00)}
+.it-stick{width:6px;height:26px;transform:rotate(45deg);background:#8a5a2b}
+.it-ember{width:26px;height:26px;background:conic-gradient(from 45deg,#ff6b3d,#ffd43b,#ff6b3d,#c92a2a,#ff6b3d);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.it-gold{background:linear-gradient(135deg,#fff3a8 0 30%,#f5c518 30% 65%,#b8860b 65%)}
+.it-map{background:repeating-linear-gradient(90deg,#e9d8a6 0 6px,#d4bf86 6px 12px);border:2px solid #9c7b3c}
+.it-chest{background:linear-gradient(#a0682e 0 40%,#3b2410 40% 46%,#8b5a26 46%);border:2px solid #4a2c10}
+.it-grass{background:linear-gradient(#5fbf3a 0 30%,#8b5a2b 30%)}
+
+/* ========== A · Atelier ========== */
+.A{background:#11171d;color:#d5dee6}
+.A .tb{height:30px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;background:#0b1015;color:#8fa1b2;font-size:12px}
+.A .tb .crumb b{color:#e6edf3;font-weight:500}
+.A .tb .win{margin-left:auto;display:flex;gap:14px}
+.A .body{flex:1;display:flex;min-height:0}
+.A .rail{width:52px;background:#0b1015;display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;border-right:1px solid #1d2731}
+.A .rail a{width:38px;height:38px;display:grid;place-items:center;border-radius:8px;color:#6f8294;position:relative}
+.A .rail a.on{color:#fff;background:#1a2632}
+.A .rail a.on::before{content:"";position:absolute;left:-7px;top:9px;bottom:9px;width:3px;border-radius:2px;background:#29a3f5}
+.A .rail .sp{flex:1}
+.A .explorer{width:230px;background:#141c24;border-right:1px solid #1d2731;display:flex;flex-direction:column}
+.A .ex-h{padding:12px 12px 8px;display:flex;align-items:center;justify-content:space-between}
+.A .ex-h span{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8fa1b2}
+.A .search{margin:0 10px 8px;padding:6px 8px;border-radius:6px;background:#0e141a;border:1px solid #223040;color:#6f8294;display:flex;gap:6px;align-items:center}
+.A .grp{font:600 11px/1 var(--mono);color:#6f8294;padding:10px 12px 4px;display:flex;justify-content:space-between}
+.A .row{display:flex;align-items:center;gap:8px;padding:5px 12px;color:#c3ced8}
+.A .row.on{background:#1c3550;color:#fff}
+.A .row .dot{margin-left:auto;width:6px;height:6px;border-radius:50%;background:#f5bd2a}
+.A .row .mini{width:16px;height:16px;transform:scale(.66);transform-origin:left center}
+.A .main{flex:1;display:flex;flex-direction:column;min-width:0}
+.A .tabs{display:flex;background:#141c24;border-bottom:1px solid #1d2731;height:34px}
+.A .tab{padding:0 14px;display:flex;align-items:center;gap:6px;color:#8fa1b2;border-right:1px solid #1d2731}
+.A .tab.on{background:#11171d;color:#e6edf3;box-shadow:inset 0 2px 0 #29a3f5}
+.A .canvas{flex:1;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#16202a,#11171d 70%)}
+.A .craft{display:flex;align-items:center;gap:26px}
+.A .grid3{display:grid;grid-template-columns:repeat(3,52px);gap:4px}
+.A .grid3 .slot{width:52px;height:52px;background:#0c1116;border:1px solid #26333f;border-radius:6px}
+.A .grid3 .slot.hov{border-color:#29a3f5;box-shadow:0 0 0 3px rgba(41,163,245,.2)}
+.A .arrow{color:#4c6072}
+.A .out{width:76px;height:76px;border-radius:10px;border:1.5px solid #f5bd2a;background:#18140a;display:grid;place-items:center;position:relative}
+.A .out .it{transform:scale(1.6)}
+.A .out .n{position:absolute;right:6px;bottom:4px;font:600 12px var(--mono);color:#fff}
+.A .canvas-note{margin-top:22px;text-align:center;color:#6f8294;font-size:12px}
+.A .canvas-note kbd{font-family:var(--mono);border:1px solid #2a3846;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#aebccb}
+.A .inspector{width:250px;background:#141c24;border-left:1px solid #1d2731;padding:12px;display:flex;flex-direction:column;gap:12px}
+.A .fld{display:grid;gap:4px}
+.A .fld label{font:600 11px/1 var(--mono);color:#8fa1b2;letter-spacing:.04em}
+.A .inp{background:#0e141a;border:1px solid #223040;border-radius:6px;padding:6px 8px;color:#e6edf3;font-family:var(--mono);font-size:12px}
+.A .seg{display:flex;background:#0e141a;border:1px solid #223040;border-radius:6px;padding:2px}
+.A .seg span{flex:1;text-align:center;padding:4px 0;border-radius:4px;color:#8fa1b2}
+.A .seg span.on{background:#1c3550;color:#fff}
+.A .sw{display:flex;justify-content:space-between;align-items:center}
+.A .toggle{width:30px;height:16px;border-radius:9px;background:#29a3f5;position:relative}
+.A .toggle::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.A .file{margin-top:auto;font:12px var(--mono);color:#6f8294;border-top:1px solid #1d2731;padding-top:10px}
+.A .status{height:28px;flex:none;display:flex;align-items:center;gap:16px;padding:0 0 0 12px;background:#0b1015;border-top:1px solid #1d2731;color:#8fa1b2;font-size:12px}
+.A .status .live{color:#3ddc84;display:flex;align-items:center;gap:6px}
+.A .status .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+.A .status .gen{margin-left:auto;height:100%;display:flex;align-items:center;gap:6px;padding:0 16px;background:#f5bd2a;color:#1d1400;font-weight:600}
+
+/* ========== B · Établi ========== */
+.B{background:#2b2f33;color:#ecebe6;font-family:var(--body);
+  background-image:linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25% 75%,rgba(255,255,255,.025) 75%),linear-gradient(45deg,rgba(255,255,255,.025) 25%,transparent 25% 75%,rgba(255,255,255,.025) 75%);
+  background-size:16px 16px;background-position:0 0,8px 8px}
+.B .px{font-family:"Pixelify Sans", var(--mono)}
+.B .tb{height:30px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;background:#1d2023;border-bottom:2px solid #121416}
+.B .tb .world{display:flex;align-items:center;gap:8px}
+.B .tb .world .it{width:16px;height:16px}
+.B .tb .live{margin-left:auto;color:#7be07b;font-size:12px}
+.B .body{flex:1;display:flex;gap:14px;padding:14px 14px 0;min-height:0}
+.B .panel{background:#c6c6c6;color:#1e1e1e;border:3px solid;border-color:#fdfdfd #555 #555 #fdfdfd;box-shadow:0 0 0 2px #1a1a1a}
+.B .list{width:240px;display:flex;flex-direction:column;padding:10px;gap:6px}
+.B .list h4{margin:0 0 4px;font:700 17px/1 "Pixelify Sans",var(--mono);color:#3f3f3f}
+.B .card{display:flex;align-items:center;gap:10px;padding:6px 8px;background:#b0b0b0;border:2px solid;border-color:#8b8b8b #fff #fff #8b8b8b}
+.B .card.on{background:#e6c04a;border-color:#8a6a00 #fff1b8 #fff1b8 #8a6a00}
+.B .card small{display:block;font:11px var(--mono);color:#444}
+.B .card .sw{width:14px;height:14px;border:2px solid #333}
+.B .add{margin-top:auto;text-align:center;padding:7px;background:#5d9e3a;color:#fff;font:700 14px/1 "Pixelify Sans",var(--mono);border:2px solid;border-color:#8fd16a #2f5a1b #2f5a1b #8fd16a}
+.B .stage{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.B .stage-h{display:flex;align-items:center;justify-content:space-between}
+.B .stage-h h3{font:700 24px/1 "Pixelify Sans",var(--mono);color:#fff;text-shadow:2px 2px 0 #111}
+.B .chip{font:12px var(--mono);background:#1d2023;padding:4px 8px;color:#cfcfcf;border:1px solid #444}
+.B .split{flex:1;display:flex;gap:12px;min-height:0}
+.B .mapv{flex:1;position:relative;background:#6aa84f;overflow:hidden;
+  background-image:linear-gradient(rgba(0,0,0,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.12) 1px,transparent 1px);background-size:20px 20px}
+.B .mapv .water{position:absolute;left:0;top:250px;width:100%;height:60px;background:#3f76e4;opacity:.85}
+.B .mapv .path{position:absolute;left:300px;top:0;width:20px;height:100%;background:#b59a62}
+.B .zone{position:absolute;border:2px dashed #fff;background:rgba(245,189,42,.28)}
+.B .zone.sel{border:3px solid #f5bd2a;background:rgba(245,189,42,.42)}
+.B .zone em{position:absolute;left:4px;top:2px;font:700 12px/1 "Pixelify Sans",var(--mono);font-style:normal;color:#fff;text-shadow:1px 1px 0 #000}
+.B .handle{position:absolute;width:10px;height:10px;background:#fff;border:2px solid #000}
+.B .compass{position:absolute;right:10px;bottom:10px;font:12px var(--mono);background:rgba(0,0,0,.55);color:#fff;padding:4px 6px}
+.B .props{width:230px;padding:10px;display:flex;flex-direction:column;gap:9px}
+.B .props label{font:11px var(--mono);color:#3f3f3f;display:block;margin-bottom:2px}
+.B .coords{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.B .num{background:#000;color:#fff;font:12px var(--mono);padding:4px 5px;border:2px solid;border-color:#3a3a3a #a0a0a0 #a0a0a0 #3a3a3a}
+.B .check{display:flex;align-items:center;gap:6px;font-size:12px}
+.B .check i{width:14px;height:14px;background:#000;border:2px solid #a0a0a0;position:relative}
+.B .check i::after{content:"";position:absolute;inset:2px;background:#7be07b}
+.B .tp{margin-top:auto;font:12px var(--mono);background:#000;color:#7be07b;padding:6px}
+.B .hotbar-row{flex:none;display:flex;justify-content:center;padding:12px 0 12px}
+.B .hotbar{display:flex;gap:0;background:#1a1a1a;padding:3px;border:3px solid #000;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+.B .hs{width:58px;height:58px;display:grid;place-items:center;position:relative;background:#8b8b8b;border:3px solid;border-color:#373737 #fff #fff #373737;margin:2px;color:#2a2a2a}
+.B .hs .ms{font-size:26px}
+.B .hs b{position:absolute;left:4px;top:2px;font:700 12px "Pixelify Sans",var(--mono);color:#fff;text-shadow:1px 1px 0 #000}
+.B .hs.on{outline:4px solid #f5bd2a;outline-offset:1px;z-index:1;background:#a9a9a9}
+.B .hs-name{position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 13px "Pixelify Sans",var(--mono);color:#fff;text-shadow:2px 2px 0 #000}
+.B .hotbar .gap{width:14px}
+.B .hs.gen{background:#5d9e3a;border-color:#2f5a1b #8fd16a #8fd16a #2f5a1b;color:#fff}
+
+/* ========== C · Carnet ========== */
+.C{background:#f6f8fb;color:#16212c;position:relative}
+.C .tb{height:30px;flex:none;display:flex;align-items:center;padding:0 12px;gap:10px;color:#5b6b7b;font-size:12px;background:#f6f8fb;border-bottom:1px solid #e1e7ee}
+.C .tb .k{margin-left:auto;display:flex;align-items:center;gap:6px;border:1px solid #d6dee7;border-radius:6px;padding:2px 8px;background:#fff}
+.C .body{flex:1;display:flex;min-height:0}
+.C .side{width:200px;padding:14px 10px;display:flex;flex-direction:column;gap:2px;border-right:1px solid #e1e7ee}
+.C .side .lab{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8495a6;padding:10px 8px 6px}
+.C .side a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;color:#2a3947}
+.C .side a.on{background:#e3eefa;color:#0a6fbf;font-weight:600}
+.C .side a .c{margin-left:auto;font:12px var(--mono);color:#8495a6}
+.C .side .foot{margin-top:auto;font-size:12px;color:#5b6b7b;padding:8px;border-top:1px solid #e1e7ee}
+.C .home{flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:20px;min-width:0;filter:blur(1.5px);opacity:.55}
+.C .hero{display:flex;gap:16px;align-items:center}
+.C .hero .ico{width:58px;height:58px;border-radius:10px;background:linear-gradient(#5fbf3a 0 34%,#8b5a2b 34%);box-shadow:inset 0 0 0 3px rgba(0,0,0,.15)}
+.C .hero h3{font:700 26px/1.1 var(--display)}
+.C .hero p{color:#5b6b7b}
+.C .hero .gen{margin-left:auto;background:#16212c;color:#fff;padding:9px 14px;border-radius:8px;font-weight:600;display:flex;gap:6px;align-items:center}
+.C .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.C .tile{background:#fff;border:1px solid #e1e7ee;border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.C .tile .n{font:700 26px/1 var(--display)}
+.C .tile .t{display:flex;align-items:center;gap:6px;color:#5b6b7b}
+.C .recent{display:grid;gap:6px}
+.C .recent div{display:flex;gap:10px;align-items:center;padding:8px 12px;background:#fff;border:1px solid #e1e7ee;border-radius:8px}
+.C .recent small{margin-left:auto;color:#8495a6}
+.C .scrim{position:absolute;inset:30px 0 0 0;background:rgba(22,33,44,.22)}
+.C .palette{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:560px;background:#fff;border-radius:12px;box-shadow:0 30px 70px -20px rgba(10,30,50,.55),0 0 0 1px #d6dee7;overflow:hidden}
+.C .pin{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #e1e7ee;font-size:16px}
+.C .pin .cur{width:2px;height:20px;background:#0a7fd6;margin-left:-8px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.C .pin .esc{margin-left:auto;font:11px var(--mono);color:#8495a6;border:1px solid #d6dee7;border-radius:4px;padding:1px 5px}
+.C .sec{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8495a6;padding:10px 16px 4px}
+.C .res{display:flex;align-items:center;gap:12px;padding:8px 16px}
+.C .res.on{background:#eaf3fc}
+.C .res .ms{color:#0a7fd6}
+.C .res mark{background:#ffe9a6;color:inherit;border-radius:2px;padding:0 1px}
+.C .res small{margin-left:auto;font:11px var(--mono);color:#8495a6}
+.C .res.act .ms{color:#b07d00}
+.C .pal-foot{display:flex;gap:16px;padding:8px 16px;border-top:1px solid #e1e7ee;font:11px var(--mono);color:#8495a6;background:#fafbfd}
+
+/* ========== tabs ========== */
+.tabs-bar{display:flex;flex-wrap:wrap;gap:.25rem;border-bottom:1px solid var(--line);margin-bottom:.5rem}
+.tabbtn{appearance:none;border:0;background:none;color:var(--muted);font:600 1rem/1.2 var(--display);padding:.8rem 1rem .7rem;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;display:flex;gap:.5rem;align-items:baseline}
+.tabbtn small{font:500 .72rem var(--mono);letter-spacing:.04em}
+.tabbtn:hover{color:var(--ink)}
+.tabbtn[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.tabbtn:focus-visible{outline:2px solid var(--cube);outline-offset:-2px}
+
+/* ========== v2 ========== */
+.lawgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:1.25rem}
+.law{background:var(--surface);padding:1rem 1.1rem;display:grid;gap:.35rem;align-content:start}
+.law .who{font:600 .7rem/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.law b{font-family:var(--display);font-size:1.05rem;line-height:1.25}
+.law p{font-size:.92rem;color:var(--muted)}
+.law p.for{color:var(--ink)}
+.law p.for::before{content:"Pour Mapcraft · ";font:600 .72rem var(--mono);color:var(--cube);letter-spacing:.03em}
+.law a{color:inherit}
+.applies{display:flex;flex-wrap:wrap;gap:.4rem;margin:-.5rem 0 1.25rem}
+.applies span{font:500 .76rem/1 var(--mono);border:1px solid var(--line);border-radius:999px;padding:.35rem .65rem;color:var(--muted);background:var(--surface)}
+.cmp td.k{font-size:0;line-height:0;vertical-align:middle}
+.cmp td.k:not(:empty)::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--cube)}
+.cmp td.k.o::before{background:none;box-shadow:inset 0 0 0 2px var(--muted)}
+.steps{list-style:none;padding:0;margin:1rem 0 0;display:grid;gap:.9rem;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2rem 1fr;gap:.6rem;align-items:start}
+.steps li::before{content:counter(s);font:700 .9rem/2rem var(--mono);text-align:center;width:2rem;height:2rem;border-radius:6px;background:var(--ink);color:var(--bg)}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:.95rem}
+.src{columns:2 280px;gap:2rem;padding-left:1.1rem;font-size:.9rem;color:var(--muted)}
+.src li{margin-bottom:.35rem;break-inside:avoid}
+.src a{color:var(--cube)}
+
+/* shared mock frame */
+.mk .tb{height:30px;flex:none;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:12px}
+.mk .body{flex:1;display:flex;min-height:0}
+.mk .status{height:28px;flex:none;display:flex;align-items:center;gap:16px;padding:0 0 0 12px;font-size:12px}
+.mk .status .gen{margin-left:auto;height:100%;display:flex;align-items:center;gap:6px;padding:0 16px;background:#f5bd2a;color:#1d1400;font-weight:600}
+.mk .live{display:flex;align-items:center;gap:6px;color:#3ddc84}
+.mk .live::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mk kbd{font:500 10.5px/1 var(--mono);border:1px solid currentColor;border-bottom-width:2px;border-radius:4px;padding:2px 5px;opacity:.75}
+
+/* P1 · carte des liens */
+.P1{background:#0f1620;color:#d7e1ea}
+.P1 .tb,.P1 .status{background:#0a1018;color:#8ea0b2}
+.P1 .tb b{color:#e8eef4;font-weight:500}
+.P1 .filters{width:210px;background:#121b26;border-right:1px solid #1e2a38;padding:12px;display:flex;flex-direction:column;gap:6px}
+.P1 .h{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8ea0b2;padding:4px 0 6px}
+.P1 .srch{padding:6px 8px;border-radius:6px;background:#0c131b;border:1px solid #223244;color:#6c8095;display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.P1 .f{display:flex;align-items:center;gap:8px;padding:4px 2px}
+.P1 .f i{width:14px;height:14px;border-radius:3px;border:2px solid currentColor;display:grid;place-items:center;font-style:normal;font-size:10px}
+.P1 .f .c{margin-left:auto;font:12px var(--mono);color:#6c8095}
+.P1 .radio{display:flex;align-items:center;gap:8px;padding:3px 2px;color:#b5c3d0}
+.P1 .radio::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #4b6074}
+.P1 .radio.on::before{border-color:#29a3f5;background:radial-gradient(#29a3f5 40%,transparent 45%)}
+.P1 .canvas{flex:1;position:relative;background-color:#0f1620;background-image:radial-gradient(#1c2836 1px,transparent 1px);background-size:18px 18px;overflow:hidden}
+.P1 .node{position:absolute;width:150px;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:#162130;border:1px solid #2a3a4c;font-size:12px;white-space:nowrap}
+.P1 .node .ms{font-size:17px}
+.P1 .node small{display:block;font:10px var(--mono);color:#7d90a3}
+.P1 .node.sel{border-color:#29a3f5;box-shadow:0 0 0 3px rgba(41,163,245,.25)}
+.P1 .node .pend{position:absolute;right:7px;top:7px;width:6px;height:6px;border-radius:50%;background:#f5bd2a}
+.P1 .t-adv{color:#c4a3ff}.P1 .t-cut{color:#ff9a76}.P1 .t-mus{color:#5fd6e6}.P1 .t-rec{color:#8fd694}.P1 .t-trg{color:#74b9ff}
+.P1 svg.edges{position:absolute;inset:0;width:100%;height:100%}
+.P1 svg text{font:10px "JetBrains Mono",monospace;fill:#6c8095}
+.P1 .orph{position:absolute;left:20px;top:440px;right:20px;border:1px dashed #33465a;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;color:#8ea0b2}
+.P1 .orph span.ch{border:1px solid #2a3a4c;background:#141e2a;border-radius:6px;padding:3px 8px;color:#c8d4de;display:flex;gap:6px;align-items:center}
+.P1 .zoom{position:absolute;left:14px;top:12px;display:flex;gap:6px}
+.P1 .zoom span{background:#141e2a;border:1px solid #2a3a4c;border-radius:6px;padding:3px 8px;color:#a9b8c6}
+.P1 .detail{width:260px;background:#121b26;border-left:1px solid #1e2a38;padding:14px;display:flex;flex-direction:column;gap:10px}
+.P1 .detail h4{margin:0;font:700 18px/1.2 var(--display);color:#fff}
+.P1 .kv{display:grid;grid-template-columns:88px 1fr;gap:6px 8px;font-size:12px}
+.P1 .kv dt{color:#7d90a3}.P1 .kv dd{margin:0;color:#dfe7ee}
+.P1 .open{margin-top:auto;background:#1d6fb8;color:#fff;border-radius:8px;padding:9px;text-align:center;font-weight:600}
+
+/* P2 · studio docké */
+.P2{background:#17191c;color:#d9dde2}
+.P2 .tb,.P2 .status{background:#101214;color:#8b939c}
+.P2 .tools{height:40px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;background:#1c1f23;border-bottom:1px solid #2a2e34}
+.P2 .btn{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;color:#c9cfd6}
+.P2 .btn .ms{font-size:17px}
+.P2 .btn.pri{background:#1f6fd1;color:#fff}
+.P2 .sep{width:1px;height:20px;background:#2f343b;margin:0 4px}
+.P2 .tools .right{margin-left:auto;color:#8b939c;display:flex;gap:6px;align-items:center}
+.P2 .dock{background:#1c1f23;display:flex;flex-direction:column}
+.P2 .grip{width:5px;background:#141619;cursor:col-resize;display:grid;place-items:center}
+.P2 .grip::after{content:"";width:1px;height:28px;border-left:1px dotted #4a525c;border-right:1px dotted #4a525c;padding:0 1px}
+.P2 .dh{font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8b939c;padding:12px 12px 8px}
+.P2 .tree div{padding:5px 12px;display:flex;gap:6px;align-items:center;color:#c3c9d0}
+.P2 .tree .l2{padding-left:30px}.P2 .tree .l3{padding-left:48px}
+.P2 .tree .on{background:#243a57;color:#fff}
+.P2 .cv{flex:1;position:relative;background:#141619;background-image:linear-gradient(#1a1d21 1px,transparent 1px),linear-gradient(90deg,#1a1d21 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
+.P2 .an{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;width:120px;margin-left:-60px}
+.P2 .fr{width:52px;height:52px;display:grid;place-items:center;background:#2a2f36;border:2px solid #59626e}
+.P2 .fr.goal{border-radius:14px}
+.P2 .fr.chal{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);background:#4a3a12;border:0}
+.P2 .an.sel .fr{outline:2px solid #4aa3ff;outline-offset:3px}
+.P2 .an.sel .fr.chal{outline:0;filter:drop-shadow(0 0 0 #4aa3ff) drop-shadow(0 0 6px #4aa3ff)}
+.P2 .an span{font-size:11.5px;color:#c9cfd6;text-align:center}
+.P2 svg.links{position:absolute;inset:0;width:100%;height:100%}
+.P2 .focus-hint{position:absolute;right:12px;bottom:12px;background:#1c1f23;border:1px solid #2f343b;border-radius:8px;padding:6px 10px;color:#8b939c;font-size:12px}
+.P2 .props{width:290px;padding-bottom:10px;overflow:hidden}
+.P2 .sec-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 6px;font-weight:600;color:#e6e9ed;border-top:1px solid #2a2e34}
+.P2 .sec-h:first-of-type{border-top:0}
+.P2 .pf{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;padding:3px 12px}
+.P2 .pf label{color:#9aa3ad;font-size:12px}
+.P2 .in{background:#141619;border:1px solid #2f343b;border-radius:5px;padding:5px 7px;color:#e6e9ed;font-size:12px}
+.P2 .in.mono{font-family:var(--mono)}
+.P2 .seg{display:flex;border:1px solid #2f343b;border-radius:5px;overflow:hidden}
+.P2 .seg span{flex:1;text-align:center;padding:4px 0;font-size:12px;color:#9aa3ad}
+.P2 .seg span.on{background:#243a57;color:#fff}
+.P2 .disc{display:flex;align-items:center;gap:6px;padding:7px 12px;color:#9aa3ad;font-size:12px}
+.P2 .disc b{color:#c9cfd6;font-weight:500}
+.P2 .note{margin:8px 12px 0;font-size:11px;color:#6f7882}
+
+/* P3 · clavier d'abord */
+.P3{background:#fbfbfc;color:#1b1f24}
+.P3 .tb{background:#f3f4f6;color:#626b75;border-bottom:1px solid #e4e7eb}
+.P3 .nav{width:200px;border-right:1px solid #e9ecef;padding:12px 8px;display:flex;flex-direction:column;gap:1px;background:#f7f8f9}
+.P3 .nav a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;color:#3a434d}
+.P3 .nav a .ms{font-size:18px;color:#7b8590}
+.P3 .nav a.on{background:#e8eaee;color:#111;font-weight:600}
+.P3 .nav a kbd{margin-left:auto;color:#8a939d}
+.P3 .main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.P3 .head{display:flex;align-items:center;gap:10px;padding:14px 18px 10px}
+.P3 .head h4{margin:0;font:700 17px var(--display)}
+.P3 .head .n{font:12px var(--mono);color:#8a939d}
+.P3 .head .pill{border:1px solid #e1e4e8;border-radius:6px;padding:3px 8px;color:#57606a;display:flex;gap:6px;align-items:center}
+.P3 .head .new{margin-left:auto;display:flex;gap:8px;align-items:center;background:#1b1f24;color:#fff;border-radius:6px;padding:5px 10px}
+.P3 .head .new kbd{color:#fff}
+.P3 table{border-collapse:collapse;width:100%;font-size:12.5px}
+.P3 th{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8a939d;text-align:left;padding:6px 18px;border-bottom:1px solid #eceef1}
+.P3 td{padding:9px 18px;border-bottom:1px solid #f0f1f3;white-space:nowrap}
+.P3 td.mono{font-family:var(--mono);color:#57606a;font-variant-numeric:tabular-nums}
+.P3 tr.foc td{background:#eef4fd}
+.P3 tr.foc td:first-child{box-shadow:inset 2px 0 0 #1a73e8}
+.P3 .tag{border-radius:4px;padding:2px 6px;font-size:11px;background:#eef0f3;color:#57606a}
+.P3 .tag.once{background:#fff3cd;color:#7a5600}
+.P3 .ctx{position:absolute;left:250px;top:118px;width:330px;background:#fff;border:1px solid #dfe3e8;border-radius:10px;box-shadow:0 18px 40px -12px rgba(20,30,40,.35);overflow:hidden}
+.P3 .ctx .q{padding:10px 12px;border-bottom:1px solid #eceef1;color:#8a939d;display:flex;gap:8px;align-items:center}
+.P3 .ctx .q b{color:#1b1f24;font-weight:500}
+.P3 .ctx .it2{display:flex;align-items:center;gap:10px;padding:7px 12px;color:#2a3138}
+.P3 .ctx .it2 .ms{font-size:17px;color:#7b8590}
+.P3 .ctx .it2 kbd{margin-left:auto;color:#6b747e}
+.P3 .ctx .it2.on{background:#eef4fd}
+.P3 .ctx .it2.danger{color:#b3261e}
+.P3 .ctx .it2.danger .ms{color:#b3261e}
+.P3 .ctx hr{border:0;border-top:1px solid #eceef1;margin:4px 0}
+.P3 .toast{position:absolute;left:18px;bottom:46px;background:#1b1f24;color:#fff;border-radius:8px;padding:9px 12px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 24px -8px rgba(0,0,0,.4)}
+.P3 .toast u{text-decoration:none;color:#8ec5ff;font-weight:600}
+.P3 .keys{margin-top:auto;display:flex;gap:18px;padding:8px 18px;border-top:1px solid #eceef1;color:#7b8590;font-size:11.5px;background:#f7f8f9}
+
+/* P4 · compagnon */
+.P4{background:#0d1117;color:#dfe6ee;flex-direction:row !important;gap:10px;padding:10px}
+.P4 .win{border-radius:8px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 0 0 1px #2a3340}
+.P4 .wt{height:26px;flex:none;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:11.5px;background:#1a2028;color:#9fb0c0}
+.P4 .game{flex:1;position:relative;overflow:hidden;background:linear-gradient(#7fb6ff 0 46%,#a9d1ff 46% 52%,#6aa84f 52% 58%,#7a5434 58%)}
+.P4 .blk{position:absolute;background:#b9b3a3;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.P4 .xh{position:absolute;left:50%;top:44%;width:18px;height:18px;margin:-9px;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;mix-blend-mode:difference}
+.P4 .chat{position:absolute;left:10px;bottom:12px;display:grid;gap:2px;font:12px var(--mono);max-width:470px}
+.P4 .chat div{background:rgba(0,0,0,.55);color:#fff;padding:2px 6px}
+.P4 .chat .mc{color:#7be07b}
+.P4 .comp{width:370px;background:#141a22}
+.P4 .c-h{padding:12px 14px 8px;display:grid;gap:4px}
+.P4 .c-h .ty{font:600 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#ff9a76}
+.P4 .c-h h4{margin:0;font:700 18px var(--display);color:#fff}
+.P4 .c-h .live{font-size:12px}
+.P4 .path{margin:4px 14px 8px;height:120px;border-radius:8px;background:#0f141b;border:1px solid #243041;position:relative}
+.P4 .path svg{position:absolute;inset:0;width:100%;height:100%}
+.P4 .path svg text{font:10px "JetBrains Mono",monospace;fill:#7d90a3}
+.P4 .pts{display:grid;gap:4px;padding:0 14px}
+.P4 .pt{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;background:#18202a;font:11.5px var(--mono);color:#c3cfdb}
+.P4 .pt b{font-family:var(--body);color:#7d90a3;font-weight:600}
+.P4 .pt small{color:#7d90a3}
+.P4 .pt.new{background:#16301f;box-shadow:inset 0 0 0 1px #2f8f55}
+.P4 .pt.new small{color:#6fe39b}
+.P4 .reload{margin:10px 14px 0;border-radius:8px;background:#2a2210;border:1px solid #6b5313;padding:9px 10px;display:flex;gap:10px;align-items:center;font-size:12px;color:#f3d98c}
+.P4 .reload .g{margin-left:auto;background:#f5bd2a;color:#1d1400;font-weight:600;border-radius:6px;padding:5px 10px;white-space:nowrap}
+.P4 .ring{animation:ring 1.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+
+/* P5 · phrases */
+.P5{background:#f4f7fa;color:#17222d}
+.P5 .tb{background:#eaf0f5;color:#5d6d7d}
+.P5 .intents{width:250px;padding:16px 12px;display:flex;flex-direction:column;gap:8px;border-right:1px solid #dfe6ed}
+.P5 .intents .h{font:700 15px var(--display);padding:0 4px 4px}
+.P5 .int{display:grid;grid-template-columns:30px 1fr;gap:2px 10px;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid #e0e7ee}
+.P5 .int .ms{grid-row:span 2;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#e9f2fb;color:#0a6fbf;font-size:18px}
+.P5 .int b{font-size:12.5px;font-weight:600}
+.P5 .int small{font-size:11.5px;color:#6a7a8a}
+.P5 .int.on{border-color:#0a7fd6;box-shadow:0 0 0 3px rgba(10,127,214,.15)}
+.P5 .ed{flex:1;padding:22px 30px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.P5 .ed-h{display:flex;align-items:center;gap:10px}
+.P5 .ed-h h4{margin:0;font:700 22px var(--display)}
+.P5 .ed-h .ty{font:600 11px var(--mono);background:#e3eefa;color:#0a6fbf;border-radius:5px;padding:3px 7px}
+.P5 .ed-h .xp{margin-left:auto;display:flex;align-items:center;gap:8px;color:#5d6d7d;font-size:12.5px}
+.P5 .sw{width:30px;height:16px;border-radius:9px;background:#cdd7e1;position:relative}
+.P5 .sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.P5 .sentence{background:#fff;border:1px solid #e0e7ee;border-radius:12px;padding:18px 20px;font:400 19px/2.1 var(--body);color:#2a3744}
+.P5 .tok{display:inline-flex;align-items:center;gap:5px;line-height:1.3;padding:3px 9px;margin:0 2px;border-radius:7px;font-weight:600;font-size:17px;vertical-align:baseline;border:1px solid}
+.P5 .tok .ms{font-size:16px}
+.P5 .tok::after{content:"▾";font-size:11px;opacity:.6}
+.P5 .k-plr{background:#eef2f6;border-color:#d5dee7;color:#33414f}
+.P5 .k-trg{background:#e6f1fd;border-color:#b9d8f6;color:#0a5fa8}
+.P5 .k-cut{background:#fff0ea;border-color:#ffcdb8;color:#a8431c}
+.P5 .k-adv{background:#f3edff;border-color:#d9c8ff;color:#5b34b3}
+.P5 .k-opt{background:#fff6da;border-color:#f3dc8a;color:#7a5600}
+.P5 .add{display:inline-flex;gap:6px;align-items:center;color:#0a6fbf;font-size:14px;font-weight:600;margin-top:4px}
+.P5 .zone{display:flex;gap:12px;align-items:center;font-size:12.5px;color:#5d6d7d}
+.P5 .zone .box{width:46px;height:34px;border:2px solid #0a7fd6;border-radius:3px;background:rgba(10,127,214,.08);transform:skewX(-18deg)}
+.P5 .zone b{color:#17222d}
+.P5 .zone .cap{margin-left:auto;border:1px solid #cfd9e3;border-radius:7px;padding:5px 10px;background:#fff;color:#17222d;display:flex;gap:6px;align-items:center}
+.P5 details{background:#17222d;color:#c9d6e2;border-radius:10px;font:12px/1.7 var(--mono)}
+.P5 summary{padding:9px 14px;cursor:default;color:#8ea2b5;list-style:none}
+.P5 pre{margin:0;padding:0 14px 12px;white-space:pre-wrap}
+.P5 pre .c{color:#6b8299}
+
+@media (prefers-reduced-motion: reduce){ .C .pin .cur{animation:none} .P4 .ring{animation:none;opacity:0} }
+a:focus-visible{outline:2px solid var(--cube);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="top col">
+  <svg class="hexmark" viewBox="0 0 44 50" aria-hidden="true"><polygon points="22,2 42,13.5 42,36.5 22,48 2,36.5 2,13.5" fill="none" stroke="var(--gold)" stroke-width="3.5"/><polygon points="22,12 33,18 33,31 22,37 11,31 11,18" fill="var(--cube)"/><polygon points="22,12 33,18 22,24 11,18" fill="var(--grass)"/></svg>
+  <p class="eyebrow">Refonte du front · v2-build · base de discussion</p>
+  <h1>Refonte de Mapcraft</h1>
+  <p class="lede">Des façons de repenser l'application en entier, pas seulement l'habillage. Le premier onglet garde les trois directions du 28 novembre. Le second part de ce que font les références du design d'interface, et en tire cinq propositions.</p>
+</header>
+
+<div class="col">
+  <div class="tabs-bar" role="tablist" aria-label="Versions de la proposition">
+    <button class="tabbtn" role="tab" id="tab-v2" aria-controls="panel-v2" aria-selected="true">Cinq propositions <small>méthode des experts</small></button>
+    <button class="tabbtn" role="tab" id="tab-v1" aria-controls="panel-v1" aria-selected="false" tabindex="-1">Trois directions <small>première version</small></button>
+  </div>
+</div>
+
+<div id="panel-v1" role="tabpanel" aria-labelledby="tab-v1" tabindex="0" hidden>
+
+<section class="col">
+  <p class="eyebrow">Ce qui coince aujourd'hui</p>
+  <h2 style="margin-top:.5rem">Le diagnostic</h2>
+  <div class="diag">
+    <div><b>Six builtins, six mises en page</b><p>Recipe passe par des onglets, Cutscene par une sidenav, Trigger par un tableau de X1…Z2, Advancement par un graphe. On réapprend l'outil à chaque module.</p></div>
+    <div><b>Navigation cachée</b><p>Les outils vivent dans un drawer en overlay derrière un bouton menu. On ne voit jamais où on est ni ce que contient la map.</p></div>
+    <div><b>Réglages éparpillés</b><p>Thème et langue sont à trois endroits : le drawer, la page Options et la boîte de dialogue de l'écran Map.</p></div>
+    <div><b>Retour d'état bruyant</b><p>« save », « autosave », « generate » envoient chacun une notification de début, de succès et d'échec. L'état réel (enregistré, en jeu, datapack à jour) n'est affiché nulle part.</p></div>
+  </div>
+</section>
+
+<section class="col">
+  <p class="eyebrow">Commun aux trois directions</p>
+  <h2 style="margin-top:.5rem">Le socle</h2>
+  <div class="base">
+    <div><b>Un contrat de builtin</b><p>Chaque builtin fournit une liste d'éléments, un éditeur et des propriétés. Le shell gère la navigation, la recherche, l'enregistrement et la génération.</p></div>
+    <div><b>Enregistrement silencieux</b><p>L'autosave reste, mais son état devient un indicateur fixe (« Enregistré il y a 3 s »). Une notification n'apparaît qu'en cas d'échec.</p></div>
+    <div><b>Une seule action principale</b><p>« Générer le datapack » est toujours au même endroit, toujours en or, la couleur du cadre du logo.</p></div>
+    <div><b>Le jeu toujours visible</b><p>Version Minecraft, pont de log (<code>latest.log</code>) et pseudo du joueur sont affichés en permanence, plus seulement demandés à l'ouverture.</p></div>
+    <div><b>Réglages au même endroit</b><p>Une seule page Réglages (dossiers, version, joueur, thème, langue), ouverte depuis le même endroit sur tous les écrans.</p></div>
+    <div><b>Les couleurs du logo</b><p>Bleu cube pour l'interaction, vert herbe pour « en jeu / connecté », or pour générer. Fini le #1e87f0 générique de Quasar.</p></div>
+  </div>
+</section>
+
+<!-- ================= A ================= -->
+<section class="wide" id="atelier">
+  <div class="col" style="max-width:none">
+    <div class="dir-head"><span class="dir-tag">A</span><h2>Atelier</h2></div>
+    <p class="dir-pitch">L'approche d'un IDE pour mapmakers. Une barre d'outils fixe à gauche, un explorateur des éléments de la map, l'éditeur au centre et un inspecteur à droite. Tous les builtins rentrent dans ce même moule.</p>
+  </div>
+  <div class="screen-wrap">
+    <div class="screen A" role="img" aria-label="Maquette Atelier : éditeur de recette avec explorateur à gauche et inspecteur à droite">
+      <div class="tb"><span class="crumb">Le Temple Oublié › Recettes › <b>epee_de_braise</b></span><span class="win"><span>—</span><span>▢</span><span>✕</span></span></div>
+      <div class="body">
+        <nav class="rail">
+          <a title="Progrès"><span class="ms">dataset</span></a>
+          <a title="Cinématiques"><span class="ms">videocam</span></a>
+          <a title="Musiques"><span class="ms">music_note</span></a>
+          <a class="on" title="Recettes"><span class="ms">grid_on</span></a>
+          <a title="Déclencheurs"><span class="ms">select_all</span></a>
+          <a title="Utilitaires"><span class="ms">token</span></a>
+          <span class="sp"></span>
+          <a title="Réglages"><span class="ms">settings</span></a>
+        </nav>
+        <aside class="explorer">
+          <div class="ex-h"><span>Recettes</span><span class="ms" style="font-size:18px;color:#8fa1b2">add</span></div>
+          <div class="search"><span class="ms" style="font-size:16px">search</span>Filtrer…</div>
+          <div class="grp"><span>▾ ÉTABLI</span><span>4</span></div>
+          <div class="row on"><span class="mini it it-ember"></span>epee_de_braise<span class="dot" title="non généré"></span></div>
+          <div class="row"><span class="mini it it-gold"></span>cle_du_temple</div>
+          <div class="row"><span class="mini it it-map"></span>carte_au_tresor<span class="dot"></span></div>
+          <div class="row"><span class="mini it it-chest"></span>coffre_scelle</div>
+          <div class="grp"><span>▾ FOURNEAU</span><span>2</span></div>
+          <div class="row"><span class="mini it it-iron"></span>lingot_ancien</div>
+          <div class="row"><span class="mini it it-gold"></span>pepite_maudite</div>
+          <div class="grp"><span>▸ TAILLE-PIERRE</span><span>3</span></div>
+          <div class="grp"><span>▸ FORGERONNERIE</span><span>1</span></div>
+        </aside>
+        <div class="main">
+          <div class="tabs">
+            <div class="tab on"><span class="ms" style="font-size:16px">grid_on</span>epee_de_braise</div>
+            <div class="tab"><span class="ms" style="font-size:16px">dataset</span>trouver_le_tresor</div>
+            <div class="tab"><span class="ms" style="font-size:16px">videocam</span>intro_temple</div>
+          </div>
+          <div class="canvas">
+            <div>
+              <div class="craft">
+                <div class="grid3">
+                  <div class="slot"></div><div class="slot"><span class="it it-iron"></span></div><div class="slot"></div>
+                  <div class="slot"></div><div class="slot"><span class="it it-iron"></span></div><div class="slot hov"></div>
+                  <div class="slot"></div><div class="slot"><span class="it it-blaze"></span></div><div class="slot"></div>
+                </div>
+                <span class="ms arrow" style="font-size:34px">arrow_forward</span>
+                <div class="out"><span class="it it-ember"></span><span class="n">1</span></div>
+              </div>
+              <p class="canvas-note">Glisse un item depuis <kbd>Utilitaires</kbd> ou clique une case · <kbd>Ctrl</kbd>+<kbd>P</kbd> pour tout chercher</p>
+            </div>
+          </div>
+        </div>
+        <aside class="inspector">
+          <div class="fld"><label>TYPE</label><div class="seg"><span class="on">Établi</span><span>Joueur 2×2</span></div></div>
+          <div class="fld"><label>RÉSULTAT</label><div class="inp">mapcraft:epee_de_braise</div></div>
+          <div class="fld"><label>QUANTITÉ</label><div class="inp">1</div></div>
+          <div class="fld"><label>GROUPE</label><div class="inp">armes_du_temple</div></div>
+          <div class="sw"><span>Position exacte</span><span class="toggle"></span></div>
+          <div class="sw" style="color:#8fa1b2"><span>Sans forme</span><span class="toggle" style="background:#2a3846"></span></div>
+          <div class="file">data/temple/recipe/<br>epee_de_braise.json</div>
+        </aside>
+      </div>
+      <div class="status">
+        <span class="live">Minecraft 26.3 · en jeu</span>
+        <span>Joueur : Steve</span>
+        <span>Enregistré il y a 3 s</span>
+        <span>2 éléments non générés</span>
+        <span class="gen"><span class="ms" style="font-size:16px">deployed_code</span>Générer le datapack</span>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Les points or dans l'explorateur signalent les éléments modifiés depuis la dernière génération. Les onglets permettent de garder ouvert un progrès et une cinématique pendant qu'on édite une recette.</p>
+
+  <div class="facts">
+    <div>
+      <h3>Chaque builtin dans le moule</h3>
+      <table class="map-tbl">
+        <tr><td>Progrès</td><td>Explorateur = onglets d'arbres. Centre = le graphe actuel, en plein écran. Inspecteur = critères du nœud.</td></tr>
+        <tr><td>Cinématiques</td><td>Centre = timeline des points (x, y, z, rx, ry, durée). Inspecteur = options de fin. Les 3 mcfunction s'ouvrent en onglets.</td></tr>
+        <tr><td>Musiques</td><td>Centre = forme d'onde et variantes. Inspecteur = catégorie, volume, pitch, stream.</td></tr>
+        <tr><td>Déclencheurs</td><td>Centre = tableau éditable. Inspecteur = zone et « une seule fois ».</td></tr>
+        <tr><td>Utilitaires</td><td>Devient un panneau de recherche d'items, blocs, entités et tags, utilisable depuis tous les éditeurs.</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div><h3>Pour</h3><ul class="pro"><li>Le contrat de builtin est explicite et facile à respecter pour un plugin tiers.</li><li>Le multi-onglets correspond au vrai travail : une recette donne un progrès qui déclenche une cinématique.</li><li>Dense et rapide une fois pris en main.</li></ul></div>
+      <div><h3>Contre</h3><ul class="con"><li>Intimidant pour un mapmaker qui n'a jamais ouvert VS Code.</li><li>Trois colonnes fixes : il faut une fenêtre d'au moins ~1100 px.</li><li>Le look « outil pro » efface un peu le côté Minecraft.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= B ================= -->
+<section class="wide" id="etabli">
+  <div class="dir-head"><span class="dir-tag">B</span><h2>Établi</h2></div>
+  <p class="dir-pitch">L'application parle Minecraft. Les builtins sont des slots d'une hotbar (touches 1 à 6), les panneaux reprennent le relief des inventaires, et chaque donnée est montrée sous sa forme dans le jeu : un déclencheur devient une zone sur une carte, plus une ligne X1…Z2.</p>
+  <div class="screen-wrap">
+    <div class="screen B" role="img" aria-label="Maquette Établi : déclencheurs dessinés comme zones sur une carte vue du dessus, hotbar en bas">
+      <div class="tb"><span class="world"><span class="it it-grass"></span><b class="px">Le Temple Oublié</b></span><span class="chip">26.3</span><span class="live">● pont de log actif · Steve</span></div>
+      <div class="body">
+        <div class="panel list">
+          <h4>Déclencheurs</h4>
+          <div class="card on"><span class="sw" style="background:#f5bd2a"></span><div>entree_temple<small>une seule fois</small></div></div>
+          <div class="card"><span class="sw" style="background:#fff"></span><div>salle_du_tresor<small>répétable</small></div></div>
+          <div class="card"><span class="sw" style="background:#fff"></span><div>piege_fleches<small>répétable</small></div></div>
+          <div class="card"><span class="sw" style="background:#fff"></span><div>sortie_secrete<small>une seule fois</small></div></div>
+          <div class="add">+ Nouveau</div>
+        </div>
+        <div class="stage">
+          <div class="stage-h"><h3>entree_temple</h3><span class="chip">vue du dessus · Y 62 → 71</span></div>
+          <div class="split">
+            <div class="mapv">
+              <div class="water"></div><div class="path"></div>
+              <div class="zone sel" style="left:240px;top:60px;width:140px;height:100px"><em>entree_temple</em>
+                <span class="handle" style="left:-7px;top:-7px"></span><span class="handle" style="right:-7px;bottom:-7px"></span></div>
+              <div class="zone" style="left:440px;top:330px;width:120px;height:80px"><em>salle_du_tresor</em></div>
+              <div class="zone" style="left:90px;top:340px;width:80px;height:60px"><em>piege_fleches</em></div>
+              <span class="compass">N ↑ · 1 case = 2 blocs</span>
+            </div>
+            <div class="panel props">
+              <div><label>COIN 1 (x, y, z)</label><div class="coords"><span class="num">-142</span><span class="num">62</span><span class="num">318</span></div></div>
+              <div><label>COIN 2 (x, y, z)</label><div class="coords"><span class="num">-128</span><span class="num">71</span><span class="num">328</span></div></div>
+              <div class="check"><i></i>Une seule fois</div>
+              <div><label>QUAND UN JOUEUR ENTRE</label><div class="num" style="font-size:11px">function temple:intro</div></div>
+              <div class="tp">&gt; Copier /tp vers la zone</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hotbar-row">
+        <div class="hotbar">
+          <div class="hs"><b>1</b><span class="ms">dataset</span></div>
+          <div class="hs"><b>2</b><span class="ms">videocam</span></div>
+          <div class="hs"><b>3</b><span class="ms">music_note</span></div>
+          <div class="hs"><b>4</b><span class="ms">grid_on</span></div>
+          <div class="hs on"><b>5</b><span class="ms">select_all</span><span class="hs-name">Déclencheurs</span></div>
+          <div class="hs"><b>6</b><span class="ms">token</span></div>
+          <div class="gap"></div>
+          <div class="hs gen" title="Générer le datapack"><span class="ms">deployed_code</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Le nom du slot s'affiche au-dessus de la hotbar, comme le nom d'un item en jeu. Le 7e slot, séparé, génère le datapack.</p>
+
+  <div class="facts">
+    <div>
+      <h3>Chaque builtin dans le moule</h3>
+      <table class="map-tbl">
+        <tr><td>Progrès</td><td>L'arbre est rendu comme l'écran de progrès du jeu : cadres tâche, objectif, défi, et fond en bloc répété.</td></tr>
+        <tr><td>Cinématiques</td><td>Les points sont posés sur la même carte vue du dessus, reliés par la trajectoire de caméra.</td></tr>
+        <tr><td>Musiques</td><td>Un jukebox par son, avec la catégorie en bas (master, music, record, ambient…).</td></tr>
+        <tr><td>Recettes</td><td>La vraie grille d'établi, de fourneau ou de taille-pierre, avec un inventaire créatif pour piocher les items.</td></tr>
+        <tr><td>Utilitaires</td><td>L'inventaire créatif lui-même, avec ses onglets blocs, items, entités et tags.</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div><h3>Pour</h3><ul class="pro"><li>Zéro apprentissage pour un joueur : chaque écran ressemble à ce qu'il produit en jeu.</li><li>La carte des zones règle le vrai défaut des déclencheurs : on voit enfin où ils sont.</li><li>L'identité la plus forte et la plus mémorable des trois.</li></ul></div>
+      <div><h3>Contre</h3><ul class="con"><li>Le plus coûteux : beaucoup de composants sur mesure, Quasar sert peu.</li><li>Le style inventaire fatigue sur les longs formulaires (critères de progrès).</li><li>Risque de faire « jouet », et de sembler non officiel face à Mojang.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= C ================= -->
+<section class="wide" id="carnet">
+  <div class="dir-head"><span class="dir-tag">C</span><h2>Carnet</h2></div>
+  <p class="dir-pitch">La map d'abord. On arrive sur la page de la map ouverte : ce qu'elle contient, ce qu'on a touché récemment, ce qui reste à générer. On navigue au clavier avec une palette de commandes qui cherche dans tous les builtins à la fois. Les éditeurs s'ouvrent en pleine page, un seul à la fois.</p>
+  <div class="screen-wrap">
+    <div class="screen C" role="img" aria-label="Maquette Carnet : accueil de la map avec palette de commandes ouverte cherchant « tresor » dans tous les builtins">
+      <div class="tb"><b style="color:#16212c">Mapcraft</b><span>Le Temple Oublié</span><span class="k"><span class="ms" style="font-size:15px">search</span>Rechercher ou agir <b style="font-family:var(--mono);font-size:11px">Ctrl K</b></span></div>
+      <div class="body">
+        <nav class="side">
+          <a class="on"><span class="ms">home</span>La map</a>
+          <span class="lab">Contenu</span>
+          <a><span class="ms">dataset</span>Progrès<span class="c">18</span></a>
+          <a><span class="ms">videocam</span>Cinématiques<span class="c">4</span></a>
+          <a><span class="ms">music_note</span>Musiques<span class="c">7</span></a>
+          <a><span class="ms">grid_on</span>Recettes<span class="c">10</span></a>
+          <a><span class="ms">select_all</span>Déclencheurs<span class="c">4</span></a>
+          <span class="lab">Outils</span>
+          <a><span class="ms">token</span>Utilitaires</a>
+          <a><span class="ms">settings</span>Réglages</a>
+          <div class="foot"><span style="color:#00a34a">●</span> En jeu · Steve<br>Minecraft 26.3</div>
+        </nav>
+        <div class="home">
+          <div class="hero"><div class="ico"></div><div><h3>Le Temple Oublié</h3><p>Datapack « temple » · 43 éléments · généré hier à 22:14</p></div><span class="gen"><span class="ms" style="font-size:18px">deployed_code</span>Générer</span></div>
+          <div class="tiles">
+            <div class="tile"><span class="t"><span class="ms">dataset</span>Progrès</span><span class="n">18</span></div>
+            <div class="tile"><span class="t"><span class="ms">grid_on</span>Recettes</span><span class="n">10</span></div>
+            <div class="tile"><span class="t"><span class="ms">music_note</span>Musiques</span><span class="n">7</span></div>
+          </div>
+          <div class="recent">
+            <div><span class="ms">grid_on</span>epee_de_braise<small>il y a 4 min</small></div>
+            <div><span class="ms">videocam</span>intro_temple<small>il y a 1 h</small></div>
+            <div><span class="ms">dataset</span>trouver_le_tresor<small>hier</small></div>
+          </div>
+        </div>
+      </div>
+      <div class="scrim"></div>
+      <div class="palette">
+        <div class="pin"><span class="ms" style="color:#8495a6">search</span>tresor<span class="cur"></span><span class="esc">Échap</span></div>
+        <div class="sec">Éléments</div>
+        <div class="res on"><span class="ms">dataset</span>Trouver le <mark>trésor</mark><small>Progrès · défi</small></div>
+        <div class="res"><span class="ms">select_all</span>salle_du_<mark>tresor</mark><small>Déclencheur</small></div>
+        <div class="res"><span class="ms">grid_on</span>carte_au_<mark>tresor</mark><small>Recette · établi</small></div>
+        <div class="res"><span class="ms">videocam</span>revelation_<mark>tresor</mark><small>Cinématique · 6 points</small></div>
+        <div class="sec">Actions</div>
+        <div class="res act"><span class="ms">add_circle</span>Créer un déclencheur « <mark>tresor</mark> »<small>Déclencheur</small></div>
+        <div class="res act"><span class="ms">deployed_code</span>Générer le datapack<small>Ctrl ⇧ G</small></div>
+        <div class="pal-foot"><span>↑↓ naviguer</span><span>↵ ouvrir</span><span>Ctrl ↵ ouvrir à côté</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">La palette mélange éléments et actions. Taper un nom qui n'existe pas propose de le créer dans le bon builtin.</p>
+
+  <div class="facts">
+    <div>
+      <h3>Chaque builtin dans le moule</h3>
+      <table class="map-tbl">
+        <tr><td>Progrès</td><td>Pleine page, graphe au centre, panneau du nœud qui glisse depuis la droite.</td></tr>
+        <tr><td>Cinématiques</td><td>Pleine page en deux temps : liste des points, puis éditeur du point sélectionné.</td></tr>
+        <tr><td>Musiques</td><td>Liste des sons avec lecteur intégré, formulaire en dessous.</td></tr>
+        <tr><td>Recettes</td><td>Grille et options côte à côte, le type se choisit à la création.</td></tr>
+        <tr><td>Utilitaires</td><td>Fondu dans la palette : taper « minecraft:diamond » copie l'identifiant.</td></tr>
+      </table>
+    </div>
+    <div class="stack">
+      <div><h3>Pour</h3><ul class="pro"><li>Le plus simple à comprendre : on voit d'emblée ce que contient la map.</li><li>La recherche transversale relie enfin les builtins entre eux.</li><li>Fonctionne dans une petite fenêtre, et le plus léger à construire avec Quasar.</li></ul></div>
+      <div><h3>Contre</h3><ul class="con"><li>Un seul éditeur à la fois : les allers-retours entre recette et progrès coûtent un clic de plus.</li><li>La palette n'est utile qu'à ceux qui pensent à l'ouvrir.</li><li>Identité visuelle plus sage, moins propre à Minecraft.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="wide">
+  <p class="eyebrow">Côte à côte</p>
+  <h2 style="margin-top:.5rem">Comparaison</h2>
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <thead><tr><th></th><th>A · Atelier</th><th>B · Établi</th><th>C · Carnet</th></tr></thead>
+      <tbody>
+        <tr><th>Navigation</th><td>Barre d'outils + explorateur + onglets</td><td>Hotbar, touches 1 à 6</td><td>Accueil de la map + palette Ctrl K</td></tr>
+        <tr><th>Prise en main</th><td><span class="dots">●●<i>●●</i></span></td><td><span class="dots">●●●●</span></td><td><span class="dots">●●●<i>●</i></span></td></tr>
+        <tr><th>Vitesse en usage intensif</th><td><span class="dots">●●●●</span></td><td><span class="dots">●●<i>●●</i></span></td><td><span class="dots">●●●<i>●</i></span></td></tr>
+        <tr><th>Identité Minecraft</th><td><span class="dots">●<i>●●●</i></span></td><td><span class="dots">●●●●</span></td><td><span class="dots">●●<i>●●</i></span></td></tr>
+        <tr><th>Coût de construction</th><td>Moyen. Shell sur mesure, éditeurs en Quasar.</td><td>Élevé. Composants presque tous sur mesure.</td><td>Faible. Surtout de la réorganisation.</td></tr>
+        <tr><th>Fenêtre minimale</th><td>~1100 px</td><td>~1000 px</td><td>~800 px</td></tr>
+        <tr><th>Plugins tiers</th><td>Contrat le plus strict, donc le plus cohérent</td><td>Chaque plugin doit fournir son slot et son visuel</td><td>Contrat souple, plugin = une page + des entrées dans la palette</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="col" style="margin-left:0">
+    <div class="verdict">
+      <p class="eyebrow" style="color:var(--gold-ink)">Mon avis</p>
+      <p><b>Partir de C comme ossature, emprunter à A et B.</b> L'accueil de la map et la palette Ctrl K corrigent les deux plus gros défauts actuels : on ne sait pas où on est, et les builtins ne se parlent pas. Pour les gros éditeurs, on garde de A la barre d'état permanente et l'inspecteur à droite. De B, on ne prend que ce qui montre la donnée sous sa forme dans le jeu : les vraies grilles de recette et la carte des zones de déclencheurs. Pas le relief inventaire partout.</p>
+    </div>
+  </div>
+
+  <div class="col" style="margin-left:0;margin-top:2rem">
+    <h3>À trancher ensemble</h3>
+    <ol class="qs">
+      <li><span>Multi-onglets (A) ou un éditeur à la fois (C) ? Ça dépend de combien tu passes d'un builtin à l'autre en session.</span></li>
+      <li><span>Jusqu'où aller dans le look Minecraft : juste les items et les grilles, ou tout l'habillage façon inventaire ?</span></li>
+      <li><span>Utilitaires reste-t-il un écran à part, ou devient-il une recherche disponible partout ?</span></li>
+      <li><span>Thème clair conservé, ou Mapcraft devient sombre par défaut comme la plupart des outils de création ?</span></li>
+    </ol>
+  </div>
+</section>
+</div><!-- /panel-v1 -->
+
+<div id="panel-v2" role="tabpanel" aria-labelledby="tab-v2" tabindex="0">
+
+<section class="col">
+  <p class="eyebrow">Avant de dessiner</p>
+  <h2 style="margin-top:.5rem">Ce que font les références</h2>
+  <p class="lede" style="margin-top:.75rem">Dix techniques, chacune traduite en règle concrète pour Mapcraft. Les cinq propositions plus bas en appliquent chacune une partie, et la matrice en fin d'onglet montre lesquelles.</p>
+</section>
+<section class="wide" style="padding-top:0">
+  <div class="lawgrid">
+    <div class="law"><span class="who">Alan Cooper · About Face</span><b>Posture souveraine</b><p>Une app qu'on utilise des heures d'affilée occupe tout l'écran, mise sur la densité et une saisie riche, et ne garde pas de « petites roues ».</p><p class="for">la navigation reste visible en permanence, plus de drawer en overlay. En jeu, Mapcraft passe en posture auxiliaire : une fenêtre étroite à côté de Minecraft.</p></div>
+    <div class="law"><span class="who">Ben Shneiderman · 1996</span><b>Vue d'ensemble, zoom et filtre, puis détail à la demande</b><p>Montrer d'abord la collection entière, laisser filtrer, et n'afficher le détail d'un élément que quand on le demande.</p><p class="for">la map entière d'abord, avec tous ses éléments et leurs liens. On ne rentre dans un éditeur qu'ensuite.</p></div>
+    <div class="law"><span class="who">Bret Victor · Inventing on Principle</span><b>Lien immédiat avec ce qu'on crée</b><p>« Creators need an immediate connection to what they're creating. » Chaque modification doit montrer son effet, sans délai et sans rien de caché.</p><p class="for">ce qu'on fait en jeu apparaît tout de suite dans l'app, et l'app dit clairement ce qui n'est pas encore arrivé en jeu.</p></div>
+    <div class="law"><span class="who">Don Norman · Design of Everyday Things</span><b>Correspondance, signifiants, modèle mental</b><p>Les commandes doivent ressembler à ce qu'elles contrôlent. Un modèle simple et visible (« map → datapack → éléments ») réduit l'écart entre l'intention et l'action.</p><p class="for">une zone se dessine en blocs au lieu de six champs X1…Z2. Une recette se montre comme une grille.</p></div>
+    <div class="law"><span class="who">Jakob Nielsen · 10 heuristiques</span><b>État visible, reconnaissance plutôt que rappel</b><p>Toujours montrer ce qui se passe. Ne jamais obliger l'utilisateur à retenir une info d'un écran pour l'utiliser dans un autre.</p><p class="for">un indicateur fixe remplace les notifications « save / autosave / generate ». On choisit un item dans un sélecteur au lieu de copier un identifiant depuis Utilitaires.</p></div>
+    <div class="law"><span class="who">Linear · Karri Saarinen</span><b>Clavier d'abord, souris bienvenue</b><p>Le menu de commandes est l'endroit principal pour agir, pas un raccourci caché. Il s'adapte au contexte et affiche le raccourci de chaque action, ce qui l'enseigne.</p><p class="for">Ctrl K partout, un menu d'actions sur chaque élément, des raccourcis mnémotechniques (G puis R pour aller aux Recettes).</p></div>
+    <div class="law"><span class="who">Jef Raskin · The Humane Interface</span><b>Annuler plutôt que confirmer</b><p>Une confirmation qui attend toujours la même réponse devient vite un réflexe, donc inutile. Mieux vaut permettre d'annuler l'erreur après coup.</p><p class="for">fin du « are you sure ? » à la suppression d'un déclencheur. On supprime tout de suite, avec un « Annuler » et Ctrl Z.</p></div>
+    <div class="law"><span class="who">Nielsen Norman Group</span><b>Divulgation progressive</b><p>Dans une application complexe, reporter les options rares à un second niveau réduit l'encombrement sans réduire les capacités.</p><p class="for">les critères de progrès montrent d'abord les deux ou trois champs utiles. NBT, état et enchantements restent derrière « Conditions avancées ».</p></div>
+    <div class="law"><span class="who">Laws of UX · Hick, Fitts, Doherty</span><b>Peu de choix, grandes cibles, moins de 400 ms</b><p>Le temps de décision croît avec le nombre d'options. Une action fréquente doit être grande et proche. Un système qui répond en moins de 400 ms garde l'utilisateur concentré.</p><p class="for">huit onglets de recettes deviennent un choix à la création. « Générer » est une cible large et fixe.</p></div>
+    <div class="law"><span class="who">Refactoring UI · Figma UI3</span><b>Hiérarchie par poids et couleur, libellés explicites</b><p>On fait ressortir l'essentiel en atténuant le reste. Figma est revenu sur ses panneaux flottants : panneaux ancrés et redimensionnables, libellés lisibles plutôt qu'icônes seules, mode « Minimize UI ».</p><p class="for">des panneaux ancrés et redimensionnables, des boutons avec texte, et Ctrl \ pour masquer les panneaux.</p></div>
+  </div>
+</section>
+
+<section class="wide">
+  <p class="eyebrow">L'app actuelle passée au crible</p>
+  <h2 style="margin-top:.5rem">Audit</h2>
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <thead><tr><th>Constat dans le code</th><th>Principe touché</th><th>Correction</th></tr></thead>
+      <tbody>
+        <tr><td>Les builtins sont listés dans un drawer en overlay (<code>layouts/Main.vue</code>)</td><td>Posture souveraine (Cooper)</td><td>Navigation fixe et toujours visible</td></tr>
+        <tr><td>Supprimer un déclencheur demande « are you sure ? »</td><td>Annuler plutôt que confirmer (Raskin)</td><td>Suppression immédiate, puis « Annuler » et Ctrl Z</td></tr>
+        <tr><td>Une zone de déclencheur se saisit en six nombres X1…Z2</td><td>Correspondance (Norman), reconnaissance (Nielsen)</td><td>Capture des coins en jeu, zone dessinée, taille en blocs</td></tr>
+        <tr><td>Save, autosave, generate et delete affichent chacun début, succès et échec</td><td>État visible (Nielsen), hiérarchie (Refactoring UI)</td><td>Un indicateur fixe, une notification seulement en cas d'échec</td></tr>
+        <tr><td>Recettes : huit onglets, de « player » à « smithing »</td><td>Loi de Hick</td><td>Choisir la station à la création, une seule vue d'édition</td></tr>
+        <tr><td>Pour un identifiant, il faut passer par Utilitaires, copier, revenir, coller</td><td>Reconnaissance plutôt que rappel (Nielsen)</td><td>Sélecteur d'items intégré à chaque champ concerné</td></tr>
+        <tr><td>Thème et langue réglables à trois endroits</td><td>Cohérence et standards (Nielsen)</td><td>Une seule page Réglages</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== P1 ===== -->
+<section class="wide">
+  <div class="dir-head"><span class="dir-tag">P1</span><h2>La carte des liens</h2></div>
+  <p class="dir-pitch">L'accueil est une carte de tous les éléments de la map et de leurs liens : quel déclencheur lance quelle cinématique, quel progrès demande quelle recette. On filtre par type ou par état, on sélectionne un élément pour voir son détail, puis on ouvre l'éditeur.</p>
+  <div class="applies"><span>Shneiderman · vue d'ensemble</span><span>Norman · modèle mental</span><span>Nielsen · état visible</span></div>
+  <div class="screen-wrap">
+    <div class="screen mk P1" role="img" aria-label="Maquette P1 : graphe des éléments de la map reliés entre eux, filtres à gauche, détail de l'élément sélectionné à droite">
+      <div class="tb"><b>Le Temple Oublié</b><span>· La map</span><span style="margin-left:auto">Ctrl K</span></div>
+      <div class="body">
+        <aside class="filters">
+          <div class="srch"><span class="ms" style="font-size:16px">search</span>Filtrer la carte…</div>
+          <div class="h">Types</div>
+          <div class="f t-adv"><i>✓</i><span style="color:#d7e1ea">Progrès</span><span class="c">18</span></div>
+          <div class="f t-cut"><i>✓</i><span style="color:#d7e1ea">Cinématiques</span><span class="c">4</span></div>
+          <div class="f t-mus"><i>✓</i><span style="color:#d7e1ea">Musiques</span><span class="c">7</span></div>
+          <div class="f t-rec"><i>✓</i><span style="color:#d7e1ea">Recettes</span><span class="c">10</span></div>
+          <div class="f t-trg"><i>✓</i><span style="color:#d7e1ea">Déclencheurs</span><span class="c">4</span></div>
+          <div class="h" style="margin-top:10px">Afficher</div>
+          <div class="radio on">Tout</div>
+          <div class="radio">Non généré · 2</div>
+          <div class="radio">Sans lien · 3</div>
+        </aside>
+        <div class="canvas">
+          <svg class="edges" aria-hidden="true">
+            <defs><marker id="p1a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#3e5670"/></marker></defs>
+            <g stroke="#3e5670" stroke-width="1.5" fill="none" marker-end="url(#p1a)">
+              <path d="M170 70 L228 52"/><path d="M380 50 L438 50"/><path d="M305 72 L305 148"/>
+              <path d="M305 192 L305 278"/><path d="M170 300 L228 300"/><path d="M445 212 L382 284"/><path d="M515 212 L515 318"/>
+            </g>
+            <text x="180" y="52">lance</text><text x="393" y="42">joue</text><text x="312" y="114">débloque</text>
+            <text x="312" y="240">parent de</text><text x="176" y="292">requise</text><text x="404" y="262">débloque</text><text x="522" y="270">lance</text>
+          </svg>
+          <div class="node" style="left:20px;top:50px"><span class="ms t-trg">select_all</span><div>entree_temple<small>déclencheur</small></div></div>
+          <div class="node" style="left:230px;top:30px"><span class="ms t-cut">videocam</span><div>intro_temple<small>cinématique · 6 pts</small></div></div>
+          <div class="node" style="left:440px;top:30px"><span class="ms t-mus">music_note</span><div>theme_temple<small>musique · music</small></div></div>
+          <div class="node" style="left:230px;top:150px"><span class="ms t-adv">dataset</span><div>Entrer dans le temple<small>progrès · tâche</small></div></div>
+          <div class="node" style="left:20px;top:280px"><span class="ms t-rec">grid_on</span><div>cle_du_temple<small>recette · établi</small></div><span class="pend" title="non généré"></span></div>
+          <div class="node sel" style="left:230px;top:280px"><span class="ms t-adv">dataset</span><div>Trouver le trésor<small>progrès · défi</small></div><span class="pend" title="non généré"></span></div>
+          <div class="node" style="left:440px;top:170px"><span class="ms t-trg">select_all</span><div>salle_du_tresor<small>déclencheur</small></div></div>
+          <div class="node" style="left:440px;top:320px"><span class="ms t-cut">videocam</span><div>revelation_tresor<small>cinématique · 4 pts</small></div></div>
+          <div class="orph"><span>Sans lien</span><span class="ch"><span class="ms t-trg" style="font-size:15px">select_all</span>piege_fleches</span><span class="ch"><span class="ms t-rec" style="font-size:15px">grid_on</span>lingot_ancien</span><span class="ch"><span class="ms t-mus" style="font-size:15px">music_note</span>vent_des_ruines</span></div>
+          <div class="zoom" style="top:500px"><span>− 100 % +</span><span>Ajuster</span><span>Grouper : par type</span></div>
+        </div>
+        <aside class="detail">
+          <span class="t-adv" style="font:600 11px var(--mono);letter-spacing:.08em">PROGRÈS · DÉFI</span>
+          <h4>Trouver le trésor</h4>
+          <p style="color:#9fb0c0;font-size:12.5px">« Ramène la clé du temple jusqu'à la salle scellée. »</p>
+          <dl class="kv">
+            <dt>Parent</dt><dd>Entrer dans le temple</dd>
+            <dt>Critère</dt><dd>possède cle_du_temple</dd>
+            <dt>Débloqué par</dt><dd>salle_du_tresor</dd>
+            <dt>Récompense</dt><dd>50 XP</dd>
+            <dt>État</dt><dd style="color:#f5bd2a">modifié, non généré</dd>
+          </dl>
+          <div class="open">Ouvrir l'éditeur ↵</div>
+        </aside>
+      </div>
+      <div class="status"><span class="live">Pont de log actif · Steve</span><span>Minecraft 26.3</span><span>Enregistré il y a 3 s</span><span class="gen"><span class="ms" style="font-size:16px">deployed_code</span>Générer le datapack</span></div>
+    </div>
+  </div>
+  <p class="caption">Les liens viennent des références trouvées dans les fichiers générés (<code>function</code>, <code>advancement grant</code>, <code>playsound</code>). La section « Sans lien » repère aussi le contenu oublié.</p>
+  <div class="facts">
+    <div class="stack"><div><h3>Pour</h3><ul class="pro"><li>Personne d'autre ne montre les liens d'une map de cette façon. C'est ce qui manque aujourd'hui : les builtins ne se parlent pas.</li><li>Débogage de map : on voit tout de suite ce qui n'est relié à rien.</li><li>Une vraie page d'accueil pour une map ouverte.</li></ul></div></div>
+    <div class="stack"><div><h3>Contre</h3><ul class="con"><li>Il faut écrire un analyseur de références dans les mcfunction, et le placement automatique d'un graphe est délicat.</li><li>Au-delà de 100 éléments, la carte devient illisible sans regroupement.</li><li>Ce n'est qu'un accueil : les éditeurs restent à concevoir.</li></ul></div></div>
+  </div>
+</section>
+
+<!-- ===== P2 ===== -->
+<section class="wide">
+  <div class="dir-head"><span class="dir-tag">P2</span><h2>Studio ancré</h2></div>
+  <p class="dir-pitch">L'Atelier de la première version, revu avec les leçons de Figma UI3 et de Refactoring UI : panneaux ancrés et redimensionnables, boutons libellés, Ctrl \ pour ne garder que le canevas. L'inspecteur applique la divulgation progressive : seuls les champs utiles sont visibles, les options rares sont repliées.</p>
+  <div class="applies"><span>Cooper · posture souveraine</span><span>NN/g · divulgation progressive</span><span>Figma UI3 · panneaux ancrés</span><span>Raskin · annuler</span></div>
+  <div class="screen-wrap">
+    <div class="screen mk P2" role="img" aria-label="Maquette P2 : éditeur de progrès avec arbre à gauche, graphe au centre et inspecteur à droite aux sections repliables">
+      <div class="tb"><span>Le Temple Oublié › Progrès › <b style="color:#e6e9ed;font-weight:500">Trouver le trésor</b></span></div>
+      <div class="tools">
+        <span class="btn pri"><span class="ms">add</span>Nouveau progrès</span>
+        <span class="sep"></span>
+        <span class="btn"><span class="ms">undo</span>Annuler</span>
+        <span class="btn"><span class="ms">redo</span>Rétablir</span>
+        <span class="sep"></span>
+        <span class="btn"><span class="ms">account_tree</span>Réorganiser</span>
+        <span class="right"><span class="ms" style="font-size:17px">left_panel_close</span>Masquer les panneaux <kbd>Ctrl \</kbd></span>
+      </div>
+      <div class="body">
+        <aside class="dock" style="width:220px">
+          <div class="dh">Arbres</div>
+          <div class="tree">
+            <div><span class="ms" style="font-size:16px">expand_more</span>Le Temple Oublié</div>
+            <div class="l2">Entrer dans le temple</div>
+            <div class="l3 on">Trouver le trésor</div>
+            <div class="l3">Forger l'épée de braise</div>
+            <div class="l2">Survivre au piège</div>
+            <div class="l3">Sortie secrète</div>
+            <div><span class="ms" style="font-size:16px">chevron_right</span>Défis bonus</div>
+          </div>
+        </aside>
+        <div class="grip" aria-hidden="true"></div>
+        <div class="cv">
+          <svg class="links" aria-hidden="true"><g stroke="#59626e" stroke-width="2" fill="none">
+            <path d="M96 226 H145 V146 H194"/><path d="M96 226 H145 V316 H194"/>
+            <path d="M246 146 H300 V106 H354"/><path d="M246 146 H300 V226 H354"/><path d="M246 316 H300 V356 H354"/>
+          </g></svg>
+          <div class="an" style="left:70px;top:200px"><div class="fr"><span class="it it-grass"></span></div><span>Le Temple Oublié</span></div>
+          <div class="an" style="left:220px;top:120px"><div class="fr goal"><span class="it it-map"></span></div><span>Entrer dans le temple</span></div>
+          <div class="an" style="left:220px;top:290px"><div class="fr"><span class="it it-iron"></span></div><span>Survivre au piège</span></div>
+          <div class="an sel" style="left:380px;top:80px"><div class="fr chal"><span class="it it-gold"></span></div><span>Trouver le trésor</span></div>
+          <div class="an" style="left:380px;top:200px"><div class="fr"><span class="it it-ember"></span></div><span>Forger l'épée de braise</span></div>
+          <div class="an" style="left:380px;top:330px"><div class="fr goal"><span class="it it-chest"></span></div><span>Sortie secrète</span></div>
+          <div class="focus-hint">Glisser un nœud pour changer son parent</div>
+        </div>
+        <div class="grip" aria-hidden="true"></div>
+        <aside class="dock props">
+          <div class="sec-h">Général</div>
+          <div class="pf"><label>Titre</label><div class="in">Trouver le trésor</div></div>
+          <div class="pf"><label>Icône</label><div class="in" style="display:flex;gap:6px;align-items:center"><span class="it it-gold" style="width:14px;height:14px"></span>gold_ingot</div></div>
+          <div class="pf"><label>Cadre</label><div class="seg"><span>Tâche</span><span>Objectif</span><span class="on">Défi</span></div></div>
+          <div class="sec-h">Critère</div>
+          <div class="pf"><label>Quand</label><div class="in">l'inventaire change ▾</div></div>
+          <div class="pf"><label>Item</label><div class="in mono">temple:cle_du_temple</div></div>
+          <div class="pf"><label>Quantité min.</label><div class="in mono">1</div></div>
+          <div class="disc"><span class="ms" style="font-size:16px">chevron_right</span><b>Conditions avancées</b><span style="margin-left:auto">NBT, état…</span></div>
+          <div class="sec-h" style="font-weight:500;color:#9aa3ad"><span style="display:flex;gap:6px;align-items:center"><span class="ms" style="font-size:16px">chevron_right</span><b style="color:#c9cfd6;font-weight:600">Récompenses</b></span><span style="font-size:12px">50 XP</span></div>
+          <div class="sec-h" style="font-weight:500;color:#9aa3ad"><span style="display:flex;gap:6px;align-items:center"><span class="ms" style="font-size:16px">chevron_right</span><b style="color:#c9cfd6;font-weight:600">Affichage</b></span><span style="font-size:12px">toast, chat</span></div>
+          <p class="note">Une section repliée affiche son résumé : on voit la valeur sans ouvrir.</p>
+        </aside>
+      </div>
+      <div class="status" style="background:#101214;color:#8b939c"><span class="live">Pont de log actif · Steve</span><span>Enregistré il y a 3 s</span><span>2 éléments non générés</span><span class="gen"><span class="ms" style="font-size:16px">deployed_code</span>Générer le datapack</span></div>
+    </div>
+  </div>
+  <p class="caption">Le même modèle sert à tous les builtins : arbre ou liste à gauche, vue du jeu au centre (graphe, grille, timeline, zone), inspecteur à sections repliables à droite.</p>
+  <div class="facts">
+    <div class="stack"><div><h3>Pour</h3><ul class="pro"><li>Le contrat de builtin le plus net : un plugin fournit une liste, une vue centrale et des sections d'inspecteur.</li><li>Les formulaires de critères (le plus lourd de l'app) sont enfin domptés.</li><li>Les choix de structure de Figma, vérifiés à grande échelle, réduisent le risque.</li></ul></div></div>
+    <div class="stack"><div><h3>Contre</h3><ul class="con"><li>Il faut un écran large. En dessous de ~1100 px, les panneaux se replient d'eux-mêmes.</li><li>Seul, ça ne résout ni l'accueil ni les liens entre builtins.</li><li>Moins de caractère que les autres propositions.</li></ul></div></div>
+  </div>
+</section>
+
+<!-- ===== P3 ===== -->
+<section class="wide">
+  <div class="dir-head"><span class="dir-tag">P3</span><h2>Clavier d'abord</h2></div>
+  <p class="dir-pitch">Chaque builtin s'ouvre sur une liste dense, navigable aux flèches. Chaque élément a un menu d'actions (touche <kbd>.</kbd> ou clic droit) qui affiche les raccourcis. Une suppression part tout de suite et s'annule. La souris reste partout bienvenue, mais un habitué ne la touche plus.</p>
+  <div class="applies"><span>Linear · menu de commandes</span><span>Raskin · annuler plutôt que confirmer</span><span>Nielsen · flexibilité et efficacité</span><span>Doherty · moins de 400 ms</span></div>
+  <div class="screen-wrap">
+    <div class="screen mk P3" role="img" aria-label="Maquette P3 : liste des déclencheurs au clavier, menu d'actions contextuel ouvert, notification d'annulation">
+      <div class="tb"><span>Le Temple Oublié</span><span style="margin-left:auto">Ctrl K · rechercher ou agir</span></div>
+      <div class="body">
+        <nav class="nav">
+          <a><span class="ms">home</span>La map<kbd>G M</kbd></a>
+          <a><span class="ms">dataset</span>Progrès<kbd>G P</kbd></a>
+          <a><span class="ms">videocam</span>Cinématiques<kbd>G C</kbd></a>
+          <a><span class="ms">music_note</span>Musiques<kbd>G S</kbd></a>
+          <a><span class="ms">grid_on</span>Recettes<kbd>G R</kbd></a>
+          <a class="on"><span class="ms">select_all</span>Déclencheurs<kbd>G D</kbd></a>
+          <a><span class="ms">token</span>Utilitaires<kbd>G U</kbd></a>
+          <a style="margin-top:auto"><span class="ms">settings</span>Réglages<kbd>G ,</kbd></a>
+        </nav>
+        <div class="main">
+          <div class="head"><h4>Déclencheurs</h4><span class="n">4</span><span class="pill">Mode : tous ▾</span><span class="pill">Trier : modifié ▾</span><span class="new">Nouveau <kbd>N</kbd></span></div>
+          <table>
+            <thead><tr><th>Nom</th><th>Coin d'origine</th><th>Taille</th><th>Mode</th><th>Lance</th><th>Modifié</th></tr></thead>
+            <tbody>
+              <tr class="foc"><td><b>entree_temple</b></td><td class="mono">-142 62 318</td><td class="mono">14×9×10</td><td><span class="tag once">une seule fois</span></td><td class="mono">temple:intro</td><td>il y a 4 min</td></tr>
+              <tr><td>salle_du_tresor</td><td class="mono">-98 41 355</td><td class="mono">8×5×8</td><td><span class="tag">répétable</span></td><td class="mono">temple:tresor</td><td>hier</td></tr>
+              <tr><td>sortie_secrete</td><td class="mono">-60 58 402</td><td class="mono">3×4×3</td><td><span class="tag once">une seule fois</span></td><td class="mono">temple:fin</td><td>hier</td></tr>
+              <tr><td>porte_nord</td><td class="mono">-150 64 290</td><td class="mono">5×6×2</td><td><span class="tag">répétable</span></td><td class="mono">temple:porte</td><td>26 nov.</td></tr>
+            </tbody>
+          </table>
+          <div class="ctx">
+            <div class="q"><span class="ms" style="font-size:16px">bolt</span>Actions pour <b>entree_temple</b>…</div>
+            <div class="it2 on"><span class="ms">open_in_new</span>Ouvrir<kbd>↵</kbd></div>
+            <div class="it2"><span class="ms">edit</span>Renommer<kbd>R</kbd></div>
+            <div class="it2"><span class="ms">my_location</span>Reprendre la zone depuis le jeu<kbd>Z</kbd></div>
+            <div class="it2"><span class="ms">check_box</span>Une seule fois<kbd>U</kbd></div>
+            <div class="it2"><span class="ms">content_copy</span>Dupliquer<kbd>D</kbd></div>
+            <div class="it2"><span class="ms">near_me</span>Copier la commande /tp<kbd>T</kbd></div>
+            <hr>
+            <div class="it2 danger"><span class="ms">delete</span>Supprimer<kbd>Suppr</kbd></div>
+          </div>
+          <div class="toast">piege_fleches supprimé<u>Annuler · Ctrl Z</u></div>
+          <div class="keys"><span>↑↓ se déplacer</span><span>↵ ouvrir</span><span>. actions</span><span>Espace aperçu</span><span>? tous les raccourcis</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Le menu affiche le raccourci de chaque action : on l'apprend en s'en servant. La notification d'annulation remplace le « are you sure ? » actuel.</p>
+  <div class="facts">
+    <div class="stack"><div><h3>Pour</h3><ul class="pro"><li>Le plus rapide en usage intensif, et le menu d'actions rend chaque possibilité découvrable.</li><li>Un seul composant liste et un seul composant menu servent les six builtins : grosse économie de code.</li><li>La pile d'annulation profite à toute l'app.</li></ul></div></div>
+    <div class="stack"><div><h3>Contre</h3><ul class="con"><li>Une liste montre mal ce qui est spatial (zones, trajectoires de caméra, grilles).</li><li>Annuler partout demande un historique de modifications dans les stores : un vrai chantier.</li><li>Austère pour un public de joueurs.</li></ul></div></div>
+  </div>
+</section>
+
+<!-- ===== P4 ===== -->
+<section class="wide">
+  <div class="dir-head"><span class="dir-tag">P4</span><h2>Compagnon de jeu</h2></div>
+  <p class="dir-pitch">Mapcraft a deux postures. Au bureau, c'est l'éditeur complet. En jeu, il se réduit à une fenêtre étroite à côté de Minecraft, qui reçoit en direct ce que le pont de log capte (points de caméra, coins de zone) et dit clairement ce qui n'est pas encore en jeu.</p>
+  <div class="applies"><span>Bret Victor · lien immédiat</span><span>Cooper · posture auxiliaire</span><span>Norman · correspondance</span><span>Nielsen · état visible</span></div>
+  <div class="screen-wrap">
+    <div class="screen mk P4" role="img" aria-label="Maquette P4 : fenêtre de jeu à gauche, Mapcraft en mode compagnon à droite qui reçoit un nouveau point de cinématique">
+      <div class="win" style="flex:1">
+        <div class="wt">Minecraft 26.3 · Le Temple Oublié</div>
+        <div class="game">
+          <div class="blk" style="left:140px;top:236px;width:36px;height:56px;background:#3f7d2b"></div>
+          <div class="blk" style="left:300px;top:130px;width:220px;height:24px;background:#9b9483"></div>
+          <div class="blk" style="left:318px;top:154px;width:26px;height:80px"></div>
+          <div class="blk" style="left:476px;top:154px;width:26px;height:80px"></div>
+          <div class="blk" style="left:300px;top:226px;width:220px;height:66px"></div>
+          <div class="blk" style="left:394px;top:238px;width:32px;height:54px;background:#3a2f22"></div>
+          <div class="xh"></div>
+          <div class="chat">
+            <div>Steve a lancé la capture de point (cutscene add-point)</div>
+            <div class="mc">[Mapcraft] intro_temple · point 4 ajouté</div>
+            <div class="mc">x -131.0  y 68.0  z 322.0 · rx 12.5 ry 4.0</div>
+          </div>
+        </div>
+      </div>
+      <div class="win comp">
+        <div class="wt">Mapcraft · compagnon <span style="margin-left:auto">Ctrl ⇧ M plein écran</span></div>
+        <div class="c-h"><span class="ty">Cinématique</span><h4>intro_temple</h4><span class="live">Pont de log actif · Steve</span></div>
+        <div class="path">
+          <svg viewBox="0 0 342 120" aria-hidden="true">
+            <rect x="150" y="54" width="60" height="40" fill="#2a3340"/><text x="156" y="108">temple</text>
+            <polyline points="40,92 120,72 210,40 290,30" fill="none" stroke="#ff9a76" stroke-width="2" stroke-dasharray="4 4"/>
+            <circle cx="40" cy="92" r="5" fill="#ff9a76"/><circle cx="120" cy="72" r="5" fill="#ff9a76"/><circle cx="210" cy="40" r="5" fill="#ff9a76"/>
+            <circle class="ring" cx="290" cy="30" r="6" fill="none" stroke="#6fe39b" stroke-width="2"/><circle cx="290" cy="30" r="6" fill="#6fe39b"/>
+            <text x="34" y="112">1</text><text x="114" y="62">2</text><text x="204" y="30">3</text><text x="302" y="34" style="fill:#6fe39b">4</text>
+          </svg>
+        </div>
+        <div class="pts">
+          <div class="pt"><b>1</b><span>-142.0 64.0 318.0 · 0/12</span><small>2 s</small></div>
+          <div class="pt"><b>2</b><span>-138.5 66.0 320.0 · 8/10</span><small>3 s</small></div>
+          <div class="pt"><b>3</b><span>-134.0 67.0 321.5 · 10/6</span><small>2 s</small></div>
+          <div class="pt new"><b>4</b><span>-131.0 68.0 322.0 · 12.5/4</span><small>à l'instant</small></div>
+        </div>
+        <div class="reload"><span class="ms" style="font-size:18px">sync_problem</span><span>1 changement pas encore en jeu.<br>Générer, puis <code>/reload</code> en jeu.</span><span class="g">Générer</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Le pont actuel fonctionne du jeu vers l'app (lecture de <code>latest.log</code>). L'app ne peut pas recharger le jeu, donc le compagnon affiche l'écart et l'étape à faire. Il ne prétend pas que c'est déjà synchronisé.</p>
+  <div class="facts">
+    <div class="stack"><div><h3>Pour</h3><ul class="pro"><li>S'appuie sur ce qui existe déjà : le pont de log et les commandes <code>add-point</code> et de zone.</li><li>Placer une caméra ou une zone se fait là où elle sera, dans le monde. C'est la correspondance de Norman au sens propre.</li><li>Le coût le plus faible des cinq propositions, pour un gain quotidien.</li></ul></div></div>
+    <div class="stack"><div><h3>Contre</h3><ul class="con"><li>Ne concerne que les builtins spatiaux (cinématiques, déclencheurs). Recettes et musiques n'y gagnent rien.</li><li>Un deuxième format d'écran à maintenir.</li><li>Le <code>/reload</code> manuel reste une coupure dans le lien immédiat.</li></ul></div></div>
+  </div>
+</section>
+
+<!-- ===== P5 ===== -->
+<section class="wide">
+  <div class="dir-head"><span class="dir-tag">P5</span><h2>Phrases</h2></div>
+  <p class="dir-pitch">On part de l'intention (« créer une zone qui réagit ») plutôt que du builtin. La logique s'écrit comme une phrase dont chaque partie est un menu, et Mapcraft montre en dessous le code qu'il va générer. Un mode expert garde l'accès direct au mcfunction.</p>
+  <div class="applies"><span>Norman · modèle mental</span><span>Nielsen · langage du joueur</span><span>Hick · peu de choix</span><span>NN/g · divulgation progressive</span></div>
+  <div class="screen-wrap">
+    <div class="screen mk P5" role="img" aria-label="Maquette P5 : déclencheur écrit comme une phrase à menus, avec le code généré affiché en dessous">
+      <div class="tb"><span>Le Temple Oublié</span><span style="margin-left:auto">Ctrl K</span></div>
+      <div class="body">
+        <aside class="intents">
+          <div class="h">Que veux-tu faire ?</div>
+          <div class="int on"><span class="ms">select_all</span><b>Créer une zone qui réagit</b><small>Déclencheurs · 4</small></div>
+          <div class="int"><span class="ms">videocam</span><b>Mettre en scène un moment</b><small>Cinématiques · 4</small></div>
+          <div class="int"><span class="ms">dataset</span><b>Récompenser le joueur</b><small>Progrès · 18</small></div>
+          <div class="int"><span class="ms">grid_on</span><b>Ajouter une recette</b><small>Recettes · 10</small></div>
+          <div class="int"><span class="ms">music_note</span><b>Poser une musique</b><small>Musiques · 7</small></div>
+          <div class="int"><span class="ms">token</span><b>Trouver un identifiant</b><small>Utilitaires</small></div>
+        </aside>
+        <div class="ed">
+          <div class="ed-h"><h4>entree_temple</h4><span class="ty">Déclencheur</span><span class="xp">Mode expert<span class="sw"></span></span></div>
+          <div class="sentence">
+            Quand <span class="tok k-plr"><span class="ms">person</span>un joueur</span> entre dans
+            <span class="tok k-trg"><span class="ms">select_all</span>la zone entree_temple</span>
+            <span class="tok k-opt">une seule fois</span>, lancer
+            <span class="tok k-cut"><span class="ms">videocam</span>la cinématique intro_temple</span>
+            puis débloquer <span class="tok k-adv"><span class="ms">dataset</span>le progrès Entrer dans le temple</span>.
+            <div><span class="add"><span class="ms" style="font-size:18px">add_circle</span>Ajouter une action</span></div>
+          </div>
+          <div class="zone"><span class="box"></span><span>Zone de <b>14 × 9 × 10 blocs</b>, de -142 62 318 à -128 71 328</span><span class="cap"><span class="ms" style="font-size:16px">my_location</span>Reprendre les coins en jeu</span></div>
+          <details open>
+            <summary>▾ Ce que Mapcraft écrit · temple/function/trigger/entree_temple.mcfunction</summary>
+<pre><span class="c"># Généré depuis la phrase. Passe en mode expert pour l'écrire à la main.</span>
+execute as @a[x=-142,y=62,z=318,dx=14,dy=9,dz=10,tag=!vu_entree_temple] run function temple:cutscene/intro_temple/start
+advancement grant @a[x=-142,y=62,z=318,dx=14,dy=9,dz=10] only temple:entrer_dans_le_temple
+tag @a[x=-142,y=62,z=318,dx=14,dy=9,dz=10] add vu_entree_temple</pre>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="caption">Chaque morceau coloré est un menu qui ne propose que les éléments existants du bon type : plus d'identifiant à retaper. La couleur du morceau est celle de son builtin.</p>
+  <div class="facts">
+    <div class="stack"><div><h3>Pour</h3><ul class="pro"><li>Le plus accessible : un mapmaker débutant comprend la logique de sa map sans lire de mcfunction.</li><li>Les liens entre builtins deviennent explicites et vérifiés : impossible de lancer une cinématique qui n'existe pas.</li><li>Le code reste visible, ce qui apprend la syntaxe au lieu de la cacher.</li></ul></div></div>
+    <div class="stack"><div><h3>Contre</h3><ul class="con"><li>Un générateur de phrases par builtin : le plus gros travail des cinq.</li><li>Les cas qui ne rentrent pas dans une phrase finissent en mode expert.</li><li>Passer du code écrit à la main vers une phrase n'est pas possible en général.</li></ul></div></div>
+  </div>
+</section>
+
+<section class="wide">
+  <p class="eyebrow">Qui applique quoi</p>
+  <h2 style="margin-top:.5rem">Matrice</h2>
+  <div class="tbl-wrap">
+    <table class="cmp">
+      <thead><tr><th>Principe</th><th>P1 Carte</th><th>P2 Studio</th><th>P3 Clavier</th><th>P4 Compagnon</th><th>P5 Phrases</th></tr></thead>
+      <tbody>
+        <tr><th>Vue d'ensemble, puis détail · Shneiderman</th><td class="k">●</td><td class="k o">○</td><td class="k o">○</td><td class="k"></td><td class="k"></td></tr>
+        <tr><th>Posture souveraine / auxiliaire · Cooper</th><td class="k o">○</td><td class="k">●</td><td class="k">●</td><td class="k">●</td><td class="k"></td></tr>
+        <tr><th>Lien immédiat · Victor</th><td class="k"></td><td class="k o">○</td><td class="k"></td><td class="k">●</td><td class="k o">○</td></tr>
+        <tr><th>Correspondance et modèle mental · Norman</th><td class="k">●</td><td class="k o">○</td><td class="k"></td><td class="k">●</td><td class="k">●</td></tr>
+        <tr><th>État visible · Nielsen</th><td class="k">●</td><td class="k">●</td><td class="k o">○</td><td class="k">●</td><td class="k o">○</td></tr>
+        <tr><th>Reconnaissance plutôt que rappel · Nielsen</th><td class="k">●</td><td class="k o">○</td><td class="k">●</td><td class="k">●</td><td class="k">●</td></tr>
+        <tr><th>Clavier d'abord · Linear</th><td class="k"></td><td class="k o">○</td><td class="k">●</td><td class="k"></td><td class="k"></td></tr>
+        <tr><th>Annuler plutôt que confirmer · Raskin</th><td class="k"></td><td class="k">●</td><td class="k">●</td><td class="k"></td><td class="k"></td></tr>
+        <tr><th>Divulgation progressive · NN/g</th><td class="k o">○</td><td class="k">●</td><td class="k"></td><td class="k"></td><td class="k">●</td></tr>
+        <tr><th>Peu de choix à la fois · Hick</th><td class="k o">○</td><td class="k o">○</td><td class="k"></td><td class="k o">○</td><td class="k">●</td></tr>
+        <tr><th>Coût de construction</th><td>Élevé · analyseur de références et placement du graphe</td><td>Moyen · shell et inspecteur</td><td>Moyen · liste, menu, pile d'annulation</td><td>Faible · le pont existe</td><td>Élevé · un générateur par builtin</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="caption">Rond plein : au cœur de la proposition · rond vide : appliqué en partie</p>
+
+  <div class="col" style="margin-left:0">
+    <div class="verdict">
+      <p class="eyebrow" style="color:var(--gold-ink)">Mon avis</p>
+      <p><b>Aucune des cinq ne suffit seule, mais elles s'emboîtent.</b> P2 donne la structure, P3 la navigation et l'annulation, P4 la deuxième posture, P5 les formulaires difficiles, P1 l'accueil. La matrice le montre : à elles cinq, elles couvrent tous les principes sans se contredire. L'ordre ci-dessous fait passer d'abord ce qui est utile tout de suite et peu cher, et garde pour la fin ce qui demande de nouveaux moteurs.</p>
+    </div>
+    <h3 style="margin-top:2rem">Ordre de construction proposé</h3>
+    <ol class="steps">
+      <li><div><b>Socle · P2 + annulation</b><span>Shell ancré, barre d'état, une page Réglages, suppression annulable. Ça règle quatre lignes de l'audit sur sept.</span></div></li>
+      <li><div><b>Navigation · P3</b><span>Ctrl K, raccourcis G, menu d'actions sur chaque élément. Un composant liste partagé par les six builtins.</span></div></li>
+      <li><div><b>Compagnon · P4</b><span>Peu cher puisque le pont existe. Le plus gros gain au quotidien pour les cinématiques et les déclencheurs.</span></div></li>
+      <li><div><b>Phrases · P5, seulement pour les déclencheurs et les critères de progrès</b><span>Là où le formulaire actuel fait le plus mal. Le mode expert reste disponible.</span></div></li>
+      <li><div><b>Carte · P1 comme accueil</b><span>Quand les phrases rendent les liens explicites, la carte se construit presque toute seule à partir d'eux, sans analyser de mcfunction.</span></div></li>
+    </ol>
+  </div>
+
+  <div class="col" style="margin-left:0;margin-top:2rem">
+    <h3>À trancher ensemble</h3>
+    <ol class="qs">
+      <li><span>Le mode compagnon (P4) correspond-il à ta façon de construire une map, alt-tab entre le jeu et l'app ?</span></li>
+      <li><span>Les phrases (P5) : pour tout le monde par défaut, ou une option pour débutants à côté du mode expert ?</span></li>
+      <li><span>L'annulation globale (P3) demande un historique dans les stores Pinia. On la vise dès le socle ou plus tard ?</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wide">
+  <p class="eyebrow">Sources</p>
+  <ul class="src" style="margin-top:1rem">
+    <li><a href="https://www.nngroup.com/articles/ten-usability-heuristics/">Nielsen · 10 Usability Heuristics (NN/g)</a></li>
+    <li><a href="https://www.nngroup.com/articles/progressive-disclosure/">NN/g · Progressive Disclosure</a></li>
+    <li><a href="https://www.nngroup.com/articles/complex-application-design/">NN/g · 8 Design Guidelines for Complex Applications</a></li>
+    <li><a href="https://www.cs.umd.edu/users/ben/papers/Shneiderman1996eyes.pdf">Shneiderman · The Eyes Have It (1996)</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Application_posture">Cooper · Application posture (About Face)</a></li>
+    <li><a href="https://jamesclear.com/great-speeches/inventing-on-principle-by-bret-victor">Bret Victor · Inventing on Principle (transcription)</a></li>
+    <li><a href="https://jnd.org/books/the-design-of-everyday-things-revised-and-expanded-edition/">Norman · The Design of Everyday Things</a></li>
+    <li><a href="https://interfacelineage.com/undo-absolves-the-warning">Raskin · Undo absolves the warning (Interface Lineage)</a></li>
+    <li><a href="https://interfacelineage.com/linear-keyboard-first-multiplayer">Linear · keyboard-first (Interface Lineage)</a></li>
+    <li><a href="https://lawsofux.com/">Yablonski · Laws of UX</a></li>
+    <li><a href="https://www.figma.com/blog/our-approach-to-designing-ui3/">Figma · Our approach to designing UI3</a></li>
+    <li><a href="https://lcod.uk/books/refactoringui/">Wathan &amp; Schoger · Refactoring UI (notes)</a></li>
+  </ul>
+</section>
+
+</div><!-- /panel-v2 -->
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('[role="tab"]'));
+  function show(t,focus){
+    tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});
+    if(focus)t.focus();
+    try{history.replaceState(null,'','#'+t.getAttribute('aria-controls').replace('panel-',''));}catch(e){}
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){show(t);});
+    t.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();show(tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length],true);}
+    });
+  });
+  var start=document.getElementById('tab-'+location.hash.slice(1));
+  if(start)show(start);
+})();
+</script>
+</body>
+</html>

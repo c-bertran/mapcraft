@@ -4,15 +4,18 @@ Fill every `{…}`. Delete sections that don't apply. Workers start cold: everyt
 
 ---
 
-You are a worker on the Mapcraft v2 rewrite (a desktop editor for Minecraft Java adventure maps).
-Repo: `j:\mapcraft` (Windows, Git Bash). Old v1 code is in `old/` (READ-ONLY).
-Target: Tauri 2 + Vue 3 + Quasar app, Minecraft Java 26.3 only. Node 26 runs `.ts` files directly.
+You are a worker on Mapcraft v3 (a desktop editor and in-game toolbox for Minecraft Java adventure maps).
+Repo: `j:\mapcraft` (Windows, Git Bash, pnpm workspace). Old v1 code is in `old/` (READ-ONLY).
+Target: Tauri 2 + Vue 3 + Quasar app plus embedded datapacks, Minecraft Java 26.3 only. Node 26 runs `.ts` files directly.
 
 ## Your task: {ID} {title}
-{2–5 sentences: what to build and why, copied or summarized from PLAN-v2.md}
+{2–5 sentences: what to build and why, copied or summarized from PLAN-v3.md}
+
+## Project knowledge (from .claude/skills/mapcraft-dev/project.md)
+{paste the relevant sections: Contracts, Datapack conventions, Minecraft 26.3 facts, Gotchas}
 
 ## Read first
-- `PLAN-v2.md`, section {section}
+- `PLAN-v3.md`: the decisions {D-numbers} and section {section}
 - {exact old/ files or folders to port from}
 - {reference files already converted, for fan-out tasks}
 
