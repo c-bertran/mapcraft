@@ -1,16 +1,16 @@
-// Regenerates datapack/.../paintbrush/brush/{cube,sphere,diamond}/** and tags/block/not_air.json.
+// Regenerates datapack-editor/.../paintbrush/brush/{cube,sphere,diamond}/** and tags/block/not_air.json.
 //   node scripts/gen-brush.ts
-// Brush blocks come from storage mapcraft:brush: s7 = block of slot 7 (interior), s8 = slot 8 (shell),
+// Brush blocks come from storage mapcraft_editor:brush: s7 = block of slot 7 (interior), s8 = slot 8 (shell),
 // both written by player/get_block. Sphere/diamond = one `fill` per row; cube = a few `fill`s from r/q.
 import fs from 'node:fs'
 import path from 'node:path'
 
 const ROOT = path.join(import.meta.dirname, '..')
-const DP = path.join(ROOT, 'datapack/data/mapcraft')
+const DP = path.join(ROOT, 'datapack-editor/data/mapcraft_editor')
 const BRUSH = path.join(DP, 'function/built_in/paintbrush/brush')
-const FN = 'mapcraft:built_in/paintbrush/brush'
+const FN = 'mapcraft_editor:built_in/paintbrush/brush'
 const SIZES = [3, 5, 7, 9, 11]
-const MODES = { all: '', air: ' replace #mapcraft:air', block: ' replace #mapcraft:not_air' } // fill has no "unless" filter
+const MODES = { all: '', air: ' replace #mapcraft_editor:air', block: ' replace #mapcraft_editor:not_air' } // fill has no "unless" filter
 const THRESHOLD: Record<number, [number, number]> = { 3: [2, 0], 5: [6, 3], 7: [12, 6], 9: [21, 14], 11: [30, 22] } // sphere: [outer, inner] x2+y2+z2
 
 type P = [number, number, number]
@@ -65,7 +65,7 @@ const main = (dir: string, pre: string[] = []) => [
   ...pre,
   ...Object.keys(MODES).map((m) => {
     const tags = ['DrawAir', 'DrawAll', 'DrawBlock'].map((t) => `tag=${t === 'Draw' + m[0].toUpperCase() + m.slice(1) ? '' : '!'}${t}`)
-    return `execute if entity @s[${tags.join(',')}] run function ${FN}/${dir}/${m} with storage mapcraft:brush`
+    return `execute if entity @s[${tags.join(',')}] run function ${FN}/${dir}/${m} with storage mapcraft_editor:brush`
   }),
 ]
 
@@ -80,7 +80,7 @@ for (const shape of ['sphere', 'diamond'])
 // cube: shell (s8) of radius r around an interior (s7) of radius q = r - 1
 for (const n of SIZES) {
   const r = (n - 1) / 2
-  write(`${BRUSH}/cube/${n}/main.mcfunction`, main('cube', [`data merge storage mapcraft:brush {r:${r},q:${r - 1}}`]))
+  write(`${BRUSH}/cube/${n}/main.mcfunction`, main('cube', [`data merge storage mapcraft_editor:brush {r:${r},q:${r - 1}}`]))
 }
 const R = '$(r)', Q = '$(q)'
 const box = (x1: string, y1: string, z1: string, x2: string, y2: string, z2: string, b: string, f: string) =>
@@ -95,7 +95,7 @@ for (const [m, f] of Object.entries(MODES))
       box(`-${Q}`, `-${Q}`, `-${Q}`, Q, Q, Q, 's7', f),
     ])
 
-// every block except air, for `fill … replace #mapcraft:not_air` (block list from scripts/gen-registries.sh)
+// every block except air, for `fill … replace #mapcraft_editor:not_air` (block list from scripts/gen-registries.sh)
 const air = new Set(['minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'])
 const blocks: string[] = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/src/core/data/registries.json'), 'utf8')).block
 write(`${DP}/tags/block/not_air.json`, [JSON.stringify({ replace: false, values: blocks.filter((b) => !air.has(b)) }, null, '\t')])

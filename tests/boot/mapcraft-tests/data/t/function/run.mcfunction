@@ -1,7 +1,7 @@
 forceload add -16 -16 31 15
 say PASS:trivial
 function t:get_block
-data merge storage mapcraft:brush {s7:"minecraft:dirt",s8:"minecraft:stone"}
+data merge storage mapcraft_editor:brush {s7:"minecraft:dirt",s8:"minecraft:stone"}
 function t:case/brush_cube_3_all
 function t:case/brush_cube_3_air
 function t:case/brush_cube_3_block
