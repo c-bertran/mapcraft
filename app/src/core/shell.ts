@@ -24,12 +24,19 @@ export const parseLine = (line: string, commands: shellModel[]): { plugin: strin
 	}
 };
 
-/** `text` = the `bytes` appended to the log since `state.offset`. Returns the new state and the commands of the complete lines. */
+/** Core command `/mapcraft editor <player> reloaded <generation>`: the editor pack (re)loaded in game. */
+export const parseReload = (line: string): { player: string; generation: number } | null => {
+	const m = /\/mapcraft editor (\S+) reloaded (\d+)\s*$/i.exec(line);
+	return m ? { player: m[1], generation: Number(m[2]) } : null;
+};
+
+/** `text` =the `bytes` appended to the log since `state.offset`. Returns the new state and the commands of the complete lines. */
 export const parseLog = (state: LogState, text: string, bytes: number, commands: shellModel[]) => {
 	const lines = (state.rest + text).split(/\r?\n/);
 	const rest = lines.pop() ?? '';
 	return {
 		state: { offset: state.offset + bytes, rest },
-		commands: lines.flatMap((l) => parseLine(l, commands) ?? [])
+		commands: lines.flatMap((l) => parseLine(l, commands) ?? []),
+		reloads: lines.flatMap((l) => parseReload(l) ?? [])
 	};
 };

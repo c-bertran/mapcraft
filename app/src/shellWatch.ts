@@ -90,6 +90,8 @@ const pollLog = async () => {
    log(`read ${bytes.length} bytes, ${parsed.commands.length} command(s) parsed`);
    logState = parsed.state;
    parsed.commands.forEach((c) => dispatch(c.plugin, c.ret));
+   const user = userStore().minecraftUsername?.trim();
+   if (parsed.reloads.some((r) => !user || r.player.toLowerCase() === user.toLowerCase())) globalStore().lastReload = Date.now();
   }
 	} catch (e) {
 		console.error('log bridge', e);

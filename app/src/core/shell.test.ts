@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { commandFormat, type shellModel } from '../types';
-import { parseLog, rotate, type LogState } from './shell';
+import { parseLog, parseReload, rotate, type LogState } from './shell';
 
 const commands: shellModel[] = [
 	{ plugin: 'Trigger', name: 'Trigger', fn: (a) => commandFormat(a, { x: a[2] }) }
@@ -47,6 +47,14 @@ describe('shell log parser', () => {
 		const [t, c] = parseLog(start, text, 0, real).commands;
 		expect(t).toEqual({ plugin: 'Trigger', ret: { command: 'trigger', player: 'Steve', notification: true, data: { coordinates: { p1: [1, -60, 2], p2: [10, -50, 20] } } } });
 		expect(c.ret.data).toEqual({ type: 'add-point', coordinates: { point: [12.5, -59, 7.5], rotation: [90, 12.3] } });
+	});
+
+	it('parses the editor reloaded line and rejects malformed ones', () => {
+		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft editor Steve reloaded 3';
+		expect(parseReload(l)).toEqual({ player: 'Steve', generation: 3 });
+		expect(parseLog(start, l + '\n', 0, commands).reloads).toEqual([{ player: 'Steve', generation: 3 }]);
+		for (const bad of ['/mapcraft editor Steve reloaded', '/mapcraft editor Steve reloaded x', '/mapcraft editor reloaded 3', '/mapcraft editor Steve loaded 3', 'hello'])
+			expect(parseReload(bad)).toBeNull();
 	});
 
 	it('resets on rotation', () => {

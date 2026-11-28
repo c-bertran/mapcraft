@@ -60,5 +60,13 @@
 	"MC.gui.cutscene.point.remove.button": "[Norrar]",
 	
 	"MC.command.trigger" : "/mapcraft trigger %s",
+	"MC.command.editor" : "/mapcraft editor %s",
+	"MC.gui.undo" : "Undo",
+	"MC.undo.too_large" : "Too large to undo",
+	"MC.undo.none" : "Nothing to undo",
+	"MC.undo.done" : "Undone",
+	"MC.gui.overlay" : "Overlay",
+	"MC.gui.overlay.on" : "On",
+	"MC.gui.overlay.off" : "Off",
 	"MC.command.cutscene" : "/mapcraft cutscene %s"
 }

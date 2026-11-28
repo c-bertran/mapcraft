@@ -18,6 +18,8 @@ export const globalStore = defineStore('global', () => {
 	const darkMode = ref<boolean>(stored('darkMode') === '1');
 	const lang = ref<string>(stored('lang') ?? 'en-US');
 	const plugin = ref<{ name: string, path: string } | null>(null);
+		const lastReload = ref(0); // ms: last editor pack (re)load seen in the game log
+		const lastSave = ref(0); // ms: last time the app saved changes to the pack
 	
 	function setLang(val: string) {
 		lang.value = val;
@@ -42,6 +44,8 @@ export const globalStore = defineStore('global', () => {
 		darkMode,
 		lang,
 		plugin,
+		lastReload,
+		lastSave,
 	
 		setLang,
 		setDarkMode,

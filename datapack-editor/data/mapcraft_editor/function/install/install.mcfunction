@@ -115,3 +115,5 @@
 	scoreboard objectives add mapcraft.overlay dummy
 	scoreboard players add #generation mapcraft.overlay 1
 	schedule function mapcraft_editor:overlay/tick 10t
+# Tell the app (log bridge) the pack reloaded; as @a so each player gets the line with their own name
+	execute as @a run tellraw @s [{"translate":"MC.command.editor","fallback":"/mapcraft editor %s","with":[{"selector":"@s"}]},{"text":" reloaded "},{"score":{"name":"#generation","objective":"mapcraft.overlay"}}]

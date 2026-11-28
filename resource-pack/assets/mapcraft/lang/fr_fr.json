@@ -60,5 +60,13 @@
 	"MC.gui.cutscene.point.remove.button": "[Supprimer]",
 	
 	"MC.command.trigger" : "/mapcraft trigger %s",
+	"MC.command.editor" : "/mapcraft editor %s",
+	"MC.gui.undo" : "Annuler",
+	"MC.undo.too_large" : "Trop grand pour être annulé",
+	"MC.undo.none" : "Rien à annuler",
+	"MC.undo.done" : "Annulé",
+	"MC.gui.overlay" : "Calque",
+	"MC.gui.overlay.on" : "Activé",
+	"MC.gui.overlay.off" : "Désactivé",
 	"MC.command.cutscene" : "/mapcraft cutscene %s"
 }
