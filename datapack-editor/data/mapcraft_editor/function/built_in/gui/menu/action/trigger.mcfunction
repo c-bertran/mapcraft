@@ -5,6 +5,7 @@ tag @s add Trigger
 tag @s remove Cutscene
 # Cursor color
 execute as @e[tag=Cursor,tag=One] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run team join MC_Green @s
-execute as @e[tag=Cursor,tag=One] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,0.5f,0f],scale:[1f,1f,1f]}}
+scoreboard players reset @s MC_CursorShape
+function mapcraft_editor:built_in/cursor/width_draw
 # GUI
 function mapcraft_editor:built_in/gui/tab/trigger/main

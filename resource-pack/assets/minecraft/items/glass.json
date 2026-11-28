@@ -4,8 +4,122 @@
 		"property": "minecraft:custom_model_data",
 		"index": 0,
 		"cases": [
-			{ "when": "mapcraft:cursor", "model": { "type": "minecraft:model", "model": "mapcraft:item/cursor" } }
+			{
+				"when": "mapcraft:cursor",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/cursor"
+				}
+			},
+			{
+				"when": "mapcraft:brush/sphere_3",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/sphere_3"
+				}
+			},
+			{
+				"when": "mapcraft:brush/sphere_5",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/sphere_5"
+				}
+			},
+			{
+				"when": "mapcraft:brush/sphere_7",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/sphere_7"
+				}
+			},
+			{
+				"when": "mapcraft:brush/sphere_9",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/sphere_9"
+				}
+			},
+			{
+				"when": "mapcraft:brush/sphere_11",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/sphere_11"
+				}
+			},
+			{
+				"when": "mapcraft:brush/cube_3",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/cube_3"
+				}
+			},
+			{
+				"when": "mapcraft:brush/cube_5",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/cube_5"
+				}
+			},
+			{
+				"when": "mapcraft:brush/cube_7",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/cube_7"
+				}
+			},
+			{
+				"when": "mapcraft:brush/cube_9",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/cube_9"
+				}
+			},
+			{
+				"when": "mapcraft:brush/cube_11",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/cube_11"
+				}
+			},
+			{
+				"when": "mapcraft:brush/diamond_3",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/diamond_3"
+				}
+			},
+			{
+				"when": "mapcraft:brush/diamond_5",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/diamond_5"
+				}
+			},
+			{
+				"when": "mapcraft:brush/diamond_7",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/diamond_7"
+				}
+			},
+			{
+				"when": "mapcraft:brush/diamond_9",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/diamond_9"
+				}
+			},
+			{
+				"when": "mapcraft:brush/diamond_11",
+				"model": {
+					"type": "minecraft:model",
+					"model": "mapcraft:item/brush/diamond_11"
+				}
+			}
 		],
-		"fallback": { "type": "minecraft:model", "model": "minecraft:block/glass" }
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "minecraft:block/glass"
+		}
 	}
 }

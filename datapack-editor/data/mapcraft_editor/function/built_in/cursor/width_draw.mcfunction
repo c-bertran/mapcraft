@@ -1,7 +1,7 @@
-# Modify cursor width if in Draw mode (display scaled to the brush width; the item model is centred on the entity, so only Y is lifted by half the width)
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches ..1 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,0.5f,0f],scale:[1f,1f,1f]}}
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,1.5f,0f],scale:[3f,3f,3f]}}
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 5 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,2.5f,0f],scale:[5f,5f,5f]}}
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 7 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,3.5f,0f],scale:[7f,7f,7f]}}
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 9 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,4.5f,0f],scale:[9f,9f,9f]}}
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 11.. as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[0f,5.5f,0f],scale:[11f,11f,11f]}}
+# Cursor model and size: the brush shape in Draw mode (MC_BrushType 0 sphere / 1 cube / 2 diamond, MC_BrushWidth 3..11), one block otherwise.
+# Run every tick: cursor/shape only runs when the key changes (MC_CursorShape = last key; replacing the item each tick would resend it).
+scoreboard players set #shape MC_Calc 1
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3.. run scoreboard players operation #shape MC_Calc = @s MC_BrushWidth
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3.. if score @s MC_BrushType matches 1 run scoreboard players add #shape MC_Calc 100
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3.. if score @s MC_BrushType matches 2 run scoreboard players add #shape MC_Calc 200
+execute unless score @s MC_CursorShape = #shape MC_Calc run function mapcraft_editor:built_in/cursor/shape
