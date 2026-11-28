@@ -1,33 +1,34 @@
 <template>
-	<div class="column q-gutter-sm">
+	<div class="column gap-2">
 		<biome v-model="data.biomes" :label="$capitalize($t('builtin.advancement.interface.biome.biome'))" hint="minecraft:plains or #minecraft:is_forest" />
-		<q-card bordered square flat class="q-pa-sm column align-center">
+		<div class="panel p-2 column items-center">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.common.block')) }}</span>
 			<block v-model="data.block" />
-		</q-card>
-		<q-card bordered square flat class="q-pa-sm column align-center">
+		</div>
+		<div class="panel p-2 column items-center">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.biome.fluid')) }}</span>
 			<fluid v-model="data.fluid" />
-		</q-card>
+		</div>
 		<dimension v-model="data.dimension" />
 		<structure v-model="data.structures" :label="$capitalize($t('builtin.advancement.interface.biome.feature'))" />
-		<q-toggle v-model="data.smokey" color="primary" :label="$capitalize($t('builtin.advancement.interface.biome.smokey'))" />
-		<q-card bordered square flat class="q-pa-sm q-gutter-sm column align-center">
+		<McSwitch :model-value="!!data.smokey" @update:model-value="v => data.smokey = v" :label="$capitalize($t('builtin.advancement.interface.biome.smokey'))" />
+		<div class="p-2 gap-2 column items-center">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.biome.position')) }}</span>
 			<number-range v-model="data.position.x" :label="$capitalize($t('builtin.advancement.interface.common.x'))"/>
 			<number-range v-model="data.position.y" :label="$capitalize($t('builtin.advancement.interface.common.y'))"/>
 			<number-range v-model="data.position.z" :label="$capitalize($t('builtin.advancement.interface.common.z'))"/>
-		</q-card>
-		<q-card bordered square flat class="q-pa-sm column align-center">
+		</div>
+		<div class="panel p-2 column items-center">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.biome.light')) }}</span>
-			<div class="row justify-center q-pt-sm">
+			<div class="row justify-center pt-2">
 				<light v-model="data.light" />
 			</div>
-		</q-card>
+		</div>
 	</div>
 </template>
 
 <script lang="ts">
+import { McSwitch } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import { biome as biomeInterface } from '../../model';
 
@@ -42,6 +43,7 @@ import numberRange from '../type/numberRange.vue';
 export default defineComponent({
 	name: 'InterfaceBiome',
 	components: {
+		McSwitch,
 		biome,
 		block,
 		fluid,

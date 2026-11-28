@@ -2,141 +2,134 @@
 <template>
 	<template v-if="!isPlayer">
 		<select-entity v-model="data['minecraft:entity_type']" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.type'))" />
-		<q-input v-model="data['minecraft:nbt']" :label="$capitalize($t('builtin.advancement.interface.common.nbt'))" />
-		<q-input v-model="data['minecraft:team']" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.team'))" />
-		<q-card bordered square flat class="q-pa-sm column align-center q-mt-sm q-mb-sm">
+		<McInput v-model="data['minecraft:nbt']" :label="$capitalize($t('builtin.advancement.interface.common.nbt'))" />
+		<McInput v-model="data['minecraft:team']" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.team'))" />
+		<div class="panel p-2 column items-center mt-2 mb-2">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.fluid.flags')) }}</span>
 			<div class="row justify-evenly">
-				<q-checkbox
+				<McCheckbox
 					v-for="f of flags"
 					:key="f.key"
-					v-model="data['minecraft:flags'][f.key]"
-					toggle-indeterminate
+					:model-value="data['minecraft:flags'][f.key] === null ? 'indeterminate' : data['minecraft:flags'][f.key]"
+					@update:model-value="data['minecraft:flags'][f.key] = data['minecraft:flags'][f.key] === null ? true : data['minecraft:flags'][f.key] ? false : null"
 					left-label
 					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.' + f.label))"
 				/>
 			</div>
-		</q-card>
-		<q-list bordered class="q-mt-sm">
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
+		</div>
+		<div class="mt-2">
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
 			>
-				<div class="column items-center q-pa-sm">
+				<div class="column items-center p-2">
 					<interface-distance v-model="data['minecraft:distance']" />
 				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.effect'))"
+			</McSection>
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.effect'))"
 			>
-				<div class="column q-pa-sm">
+				<div class="column p-2">
 					<interface-effect v-model="data['minecraft:effects']" />
 				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.location'))"
+			</McSection>
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.location'))"
 			>
-				<div class="column q-pa-sm">
+				<div class="column p-2">
 					<interface-biome v-model="data['minecraft:location']" />
 				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.steppingOn'))"
+			</McSection>
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.steppingOn'))"
 			>
-				<div class="column q-pa-sm">
+				<div class="column p-2">
 					<interface-biome v-model="data['minecraft:stepping_on']" />
 				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.equipement'))"
+			</McSection>
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.equipement'))"
 			>
-				<div class="column q-pa-sm">
+				<div class="column p-2">
 					<interface-equipement v-model="data['minecraft:equipment']" />
 				</div>
-			</q-expansion-item>
-			<q-expansion-item
+			</McSection>
+			<McSection
 				v-for="n of nested"
 				:key="n.key"
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.' + n.label))"
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.' + n.label))"
 				@click="create(n.key)"
 			>
-				<div class="q-pa-sm">
+				<div class="p-2">
 					<interface-entity
 						v-if="data[n.key] !== null"
 						v-model="data[n.key]"
 					/>
 				</div>
-			</q-expansion-item>
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
+			</McSection>
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
 				@click="create('minecraft:type_specific/player')"
 			>
-				<div class="q-pa-sm">
+				<div class="p-2">
 					<interface-entity
 						v-if="data['minecraft:type_specific/player'] !== null"
 						v-model="data['minecraft:type_specific/player']"
 						:is-player="true"
 					/>
 				</div>
-			</q-expansion-item>
-		</q-list>
-		<q-card bordered square flat class="q-pa-sm column align-center q-mt-sm">
+			</McSection>
+		</div>
+		<div class="panel p-2 column items-center mt-2">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.lightningBolt')) }}</span>
-			<q-input
-				v-model.number="data['minecraft:type_specific/lightning'].blocks_set_on_fire"
+			<McInput
+				v-model="data['minecraft:type_specific/lightning'].blocks_set_on_fire"
 				type="number"
 				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.blocksSetOnFire'))"
 			/>
-			<q-list class="q-mt-sm">
-				<q-expansion-item
-					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.entityStruck'))"
+			<div class="mt-2">
+				<McSection
+					:title="$capitalize($t('builtin.advancement.interface.entityPlayer.entityStruck'))"
 					@click="createStruck()"
 				>
-					<div class="q-pa-sm">
+					<div class="p-2">
 						<interface-entity
 							v-if="data['minecraft:type_specific/lightning'].entity_struck !== null"
 							v-model="data['minecraft:type_specific/lightning'].entity_struck"
 						/>
 					</div>
-				</q-expansion-item>
-			</q-list>
-		</q-card>
+				</McSection>
+			</div>
+		</div>
 	</template>
 	<template v-else>
 		<select-gamemode v-model="gamemode" />
 		<type-number-range v-model="data.level" :label="$capitalize($t('builtin.advancement.interface.entityPlayer.level'))" />
-		<q-card bordered square flat class="q-pa-sm column justify-center items-center q-mt-sm q-mb-sm">
+		<div class="panel p-2 column justify-center items-center mt-2 mb-2">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.recipes')) }}</span>
 			<type-recipe v-model="data.recipes" />
-		</q-card>
-		<q-card bordered square flat class="q-pa-sm column justify-center items-center q-mt-sm q-mb-sm">
+		</div>
+		<div class="panel p-2 column justify-center items-center mt-2 mb-2">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.advancements')) }}</span>
 			<type-state v-model="data.advancements" />
-		</q-card>
-		<q-card bordered square flat class="q-pa-sm column justify-center items-center q-mt-sm q-mb-sm">
+		</div>
+		<div class="panel p-2 column justify-center items-center mt-2 mb-2">
 			<span class="text-center">{{ $capitalize($t('builtin.advancement.interface.entityPlayer.stats')) }}</span>
 			<type-stats v-model="data.stats" />
-		</q-card>
-		<q-list bordered class="q-mt-sm">
-			<q-expansion-item
-				expand-separator
-				:label="$capitalize($t('builtin.advancement.interface.entityPlayer.lookingAt'))"
+		</div>
+		<div class="mt-2">
+			<McSection
+				:title="$capitalize($t('builtin.advancement.interface.entityPlayer.lookingAt'))"
 			>
-				<div class="column q-pa-sm">
+				<div class="column p-2">
 					<interface-entity v-model="data.looking_at" />
 				</div>
-			</q-expansion-item>
-		</q-list>
+			</McSection>
+		</div>
 	</template>
 </template>
 
 <script lang="ts">
+import { McCheckbox, McInput, McSection } from '@/app/ui';
 import { defineComponent, PropType, ref, watch } from 'vue';
 import SelectEntity from '../select/entity.vue';
 import InterfaceBiome from './biome.vue';
@@ -166,6 +159,7 @@ const nested = [
 export default defineComponent({
 	name: 'InterfaceEntity',
 	components: {
+		McCheckbox, McInput, McSection,
 		SelectEntity,
 		InterfaceBiome,
 		InterfaceDistance,

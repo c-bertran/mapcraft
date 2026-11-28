@@ -1,19 +1,16 @@
 <template>
-	<q-btn label="Check for updates" :loading="busy" @click="checkUpdate" />
-	<q-dialog v-model="visible" :persistent="busy">
-		<q-card style="min-width: 320px; max-width: 80vw">
-			<q-card-section class="text-h6">Mapcraft update {{ update?.version }}</q-card-section>
-			<q-card-section v-if="error" role="alert">{{ error }}</q-card-section>
-			<q-card-section v-else style="white-space: pre-wrap">{{ update?.body ?? 'You are up to date.' }}</q-card-section>
-			<q-card-actions align="right">
-				<q-btn v-close-popup label="Close" :disable="busy" />
-				<q-btn v-if="update" label="Install and restart" color="positive" :loading="busy" @click="install" />
-			</q-card-actions>
-		</q-card>
-	</q-dialog>
+ <McButton label="Check for updates" :loading="busy" @click="checkUpdate" />
+ <McDialog :open="visible" :title="'Mapcraft update ' + (update?.version ?? '')" @update:open="v => { if (!busy) visible = v; }">
+  <p v-if="error" role="alert">{{ error }}</p>
+  <p v-else style="white-space: pre-wrap">{{ update?.body ?? 'You are up to date.' }}</p>
+  <template #footer>
+   <McButton label="Close" :disabled="busy" @click="visible = false" />
+   <McButton v-if="update" label="Install and restart" variant="primary" :loading="busy" @click="install" />
+  </template>
+ </McDialog>
 </template>
-
 <script setup lang="ts">
+import { McButton, McDialog } from '@/app/ui';
 import { ref, shallowRef } from 'vue';
 import { check, type Update } from '@tauri-apps/plugin-updater';
 import { relaunch } from '@tauri-apps/plugin-process';

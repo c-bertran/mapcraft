@@ -10,3 +10,6 @@ export { default as McCheckbox } from './McCheckbox.vue';
 export { default as McSegmented } from './McSegmented.vue';
 export { default as McSlider } from './McSlider.vue';
 export type { Coords } from './coords';
+
+export { default as McCombobox } from './McCombobox.vue';
+export { default as McTags } from './McTags.vue';

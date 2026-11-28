@@ -1,43 +1,44 @@
 <template>
-	<div class="q-pa-md row items-start q-gutter-md">
-		<q-card
+	<div class="p-4 row items-start gap-4">
+		<div
+			class="panel"
 			v-for="(el, i) in effectArray"
 			:key="String(i)"
 			style="width: 100%; max-width: 250px"
 		>
-			<q-card-section class="row reverse no-padding">
-				<q-btn
-					flat round color="red"
-					icon="clear" size="1em"
-					class="q-ma-sm"
+			<div class="row justify-end p-0">
+				<McButton
+					variant="ghost" icon="clear" aria-label="Remove"
+					class="m-2"
 					@click="() => removeEffect(i)"
 				/>
-			</q-card-section>
-			<q-card-section class="column justify-center align-center no-padding">
-				<q-select
-					v-model="el.id"
+			</div>
+			<div class="column justify-center items-center p-0">
+				<McSelect
+					:model-value="el.id || null" @update:model-value="v => el.id = String(v)"
 					:options="effectsList"
 					:label="$capitalize($t('builtin.advancement.interface.common.enchantement'))"
-					class="q-pa-sm"
+					class="p-2"
 				/>
-				<type-number-range v-model="el.amplifier" :label="$capitalize($t('builtin.advancement.interface.effect.amplifier'))" class="q-pa-sm" />
-				<type-number-range v-model="el.duration" :label="$capitalize($t('builtin.advancement.interface.effect.duration'))" class="q-pa-sm" />
-			</q-card-section>
-		</q-card>
-		<q-card style="width: 100%; max-width: 250px">
-			<q-card-section class="row q-pa-sm">
-				<q-btn
-					color="primary" icon="add"
+				<type-number-range v-model="el.amplifier" :label="$capitalize($t('builtin.advancement.interface.effect.amplifier'))" class="p-2" />
+				<type-number-range v-model="el.duration" :label="$capitalize($t('builtin.advancement.interface.effect.duration'))" class="p-2" />
+			</div>
+		</div>
+		<div class="panel" style="width: 100%; max-width: 250px">
+			<div class="row p-2">
+				<McButton
+					variant="primary" icon="add" aria-label="Add"
 					style="width: 100%"
 					@click="addEffect"
 				/>
-			</q-card-section>
-		</q-card>
+			</div>
+		</div>
 	</div>
 </template>
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
+import { McButton, McSelect } from '@/app/ui';
 import { registry } from '../../lib/registry';
 import TypeNumberRange from '../type/numberRange.vue';
 import { effect, numberRange } from '../../model';
@@ -51,7 +52,7 @@ interface effectElement {
 export default defineComponent({
 	name: 'InterfaceEffect',
 	components: {
-		TypeNumberRange
+		McButton, McSelect, TypeNumberRange
 	},
 	props: {
 		modelValue: {

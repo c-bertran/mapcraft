@@ -1,67 +1,31 @@
 <template>
-	<span class="text-h6">{{ $t('components.options.directory.title') }}</span>
-	<q-input
-		v-model="store.directory.game"
-		readonly
-		standard
-		:label="$t('components.options.directory.game')"
-	>
-		<template v-slot:append>
-			<q-btn flat round color="secondary" icon="folder" @click="changeDir(0)" />
-		</template>
-	</q-input>
-		
-	<q-input
-		v-model="store.directory.resource"
-		readonly
-		standard
-		:label="$t('components.options.directory.resource')"
-	>
-		<template v-slot:append>
-			<q-btn flat round color="secondary" icon="folder" @click="changeDir(1)" />
-		</template>
-	</q-input>
-	<q-input
-		v-model="store.directory.save"
-		readonly
-		standard
-		:label="$t('components.options.directory.save')"
-	>
-		<template v-slot:append>
-			<q-btn flat round color="secondary" icon="folder" @click="changeDir(2)" />
-		</template>
-	</q-input>
-	<q-input
-		v-model="store.directory.temp"
-		readonly
-		standard
-		:label="$t('components.options.directory.temp')"
-	>
-		<template v-slot:append>
-			<q-btn flat round color="secondary" icon="folder" @click="changeDir(3)" />
-		</template>
-	</q-input>
+ <span>{{ $t('components.options.directory.title') }}</span>
+ <div v-for="(key, index) in keys" :key="key" class="row items-center gap-2">
+  <McInput :model-value="store.directory[key]" readonly :label="$t('components.options.directory.' + key)" class="grow" />
+  <McButton icon="folder" :aria-label="$t('components.options.directory.' + key)" @click="changeDir(index)" />
+ </div>
 </template>
-
 <script lang="ts">
 import { open } from '@tauri-apps/plugin-dialog';
 import { defineComponent } from 'vue';
-import { useQuasar } from 'quasar';
+import { McInput, McButton, useToast } from '@/app/ui';
 import { globalStore } from '@/store/global';
 
 export default defineComponent({
 	name: 'OptionsDirectory',
+ components: { McInput, McButton },
 	setup() {
-		const store = globalStore(), quasar = useQuasar();
+		const store = globalStore(), toast = useToast();
+		const keys = ['game', 'resource', 'save', 'temp'] as const;
 		const changeDir = async (type: number) => {
 			try {
 				const key = (['game', 'resource', 'save', 'temp'] as const)[type];
 				if (!key) return;
 				const path = await open({ directory: true, recursive: true, defaultPath: store.directory[key] });
 				if (typeof path === 'string') store.directory[key] = path;
-			} catch (cause) { quasar.notify({ color: 'negative', message: String(cause) }); }
+			} catch (cause) { toast.error(String(cause)); }
 		};
-		return { store, changeDir };
+		return { store, changeDir, keys };
 	}
 });
 </script>
