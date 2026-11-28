@@ -35,7 +35,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			`function mapcraft_editor:overlay/spawn/bar {x:${num(pos[0])},y:${num(pos[1])},z:${num(pos[2])},sx:${num(scale[0])},sy:${num(scale[1])},sz:${num(scale[2])},qx:0,qy:0,qz:0,qw:1,color:${color},tag:"${tag}"}`);
 		const name = t.name.replace(/["\\\r\n]/g, ' ').trim();
 		const top = Math.max(t.y1, t.y2) + 1;
-		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(top + 0.5)},z:${num(cz)},text:"${name} · #${t.id} · ${t.onlyOnce ? 'once' : 'repeatable'}",tag:"${tag}"}`);
+		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(top + 0.5)},z:${num(cz)},text:"${name} · #${t.id} · ${t.onlyOnce ? 'once' : 'repeatable'}",tag:"${tag}",kind:"trigger",id:${t.id}}`);
 		editor[`${overlay}/${t.id}.mcfunction`] = lines.join('\n') + '\n';
 		execute.push(`execute if score @s MC_Trigger matches ${t.id}${t.onlyOnce ? ` unless entity @s[tag=Trigger${t.id}]` : ''} run ${call}/${t.onlyOnce ? 'execute_only_once' : 'execute'}`);
 	}

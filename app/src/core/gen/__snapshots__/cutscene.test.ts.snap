@@ -147,16 +147,16 @@ execute if score @s MC_Cutscene matches 40.. run scoreboard players set @s MC_Cu
 exports[`cutscene generator > overlay snapshot 1`] = `
 {
   "data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:0.025,y:63.975,z:0,sx:1,sy:0.05,sz:0.05,qx:0,qy:-0.7071,qz:0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.1"}
-function mapcraft_editor:overlay/spawn/label {x:0,y:64.5,z:0,text:"1 · 1 s",tag:"mapcraft.ov.cutscene.1"}
+function mapcraft_editor:overlay/spawn/label {x:0,y:64.5,z:0,text:"1 · 1 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}
 function mapcraft_editor:overlay/spawn/bar {x:0,y:63.975,z:-0.025,sx:10,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16746496,tag:"mapcraft.ov.cutscene.1"}
 function mapcraft_editor:overlay/spawn/bar {x:10.025,y:63.975,z:0,sx:1,sy:0.05,sz:0.05,qx:0,qy:-0.7071,qz:0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.1"}
-function mapcraft_editor:overlay/spawn/label {x:10,y:64.5,z:0,text:"2 · 1 s",tag:"mapcraft.ov.cutscene.1"}
+function mapcraft_editor:overlay/spawn/label {x:10,y:64.5,z:0,text:"2 · 1 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}
 function mapcraft_editor:overlay/spawn/bar {x:10.0112,y:63.975,z:-0.0224,sx:22.3607,sy:0.05,sz:0.05,qx:0,qy:-0.2298,qz:0,qw:0.9732,color:16746496,tag:"mapcraft.ov.cutscene.1"}
 function mapcraft_editor:overlay/spawn/bar {x:30.025,y:63.975,z:10,sx:1,sy:0.05,sz:0.05,qx:0,qy:-0.7071,qz:0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.1"}
-function mapcraft_editor:overlay/spawn/label {x:30,y:64.5,z:10,text:"3 · 1 s",tag:"mapcraft.ov.cutscene.1"}
+function mapcraft_editor:overlay/spawn/label {x:30,y:64.5,z:10,text:"3 · 1 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}
 ",
   "data/mapcraft_editor_data/function/overlay/cutscene/2.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:0.025,y:-0.025,z:0,sx:1,sy:0.05,sz:0.05,qx:0,qy:-0.7071,qz:0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.2"}
-function mapcraft_editor:overlay/spawn/label {x:0,y:0.5,z:0,text:"1 · 1 s",tag:"mapcraft.ov.cutscene.2"}
+function mapcraft_editor:overlay/spawn/label {x:0,y:0.5,z:0,text:"1 · 1 s",tag:"mapcraft.ov.cutscene.2",kind:"cutscene",id:2}
 ",
   "data/mapcraft_editor_data/function/overlay/cutscene/tick.mcfunction": "execute positioned 0 64 0 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.cutscene.1,distance=..64] run function mapcraft_editor_data:overlay/cutscene/1
 execute positioned 0 0 0 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.cutscene.2,distance=..64] run function mapcraft_editor_data:overlay/cutscene/2

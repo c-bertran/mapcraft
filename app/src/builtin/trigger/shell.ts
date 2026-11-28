@@ -4,6 +4,10 @@ export default {
 	name: 'trigger',
 	builtin: true,
 	fn: (args) => {
+		if (args[2] === 'open') {
+			if (!/^[0-9]+$/.test(args[3] ?? '')) throw new Error('Invalid trigger id');
+			return commandFormat(args, { type: 'open', id: Number(args[3]) }, false);
+		}
   const points = args.slice(2, 8).map(Number);
   if (points.length !== 6 || points.some((value) => !Number.isFinite(value)))
    throw new Error('Invalid trigger coordinates');

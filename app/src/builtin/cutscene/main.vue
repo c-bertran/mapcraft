@@ -43,6 +43,7 @@ import { openFunction } from '@/app/editor';
 import { useToast } from '@/app/ui';
 import { useI18n } from 'vue-i18n';
 import { defineComponent, onBeforeMount, onUnmounted, onMounted, ref, toRaw, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
 import { loadMapData, saveMapData } from '@/app/mapData';
@@ -65,6 +66,8 @@ export default defineComponent({
 	setup () {
 		let unsubscribe = () => {};
 		const toast = useToast();
+		const route = useRoute();
+		const router = useRouter();
 		const { t } = useI18n();
 		const storeMap = mapStore();
 		const splitter = ref<number>(20);
@@ -177,8 +180,21 @@ export default defineComponent({
 			persistOrToast(`builtin.cutscene.content.menu.${auto ? 'autosave' : 'save'}.fail`);
 		};
 
+		// ?id=<n> (from a clicked overlay label): select that cutscene once the data is loaded
+		let loaded: Promise<unknown> = Promise.resolve();
+		const openId = async (id: unknown) => {
+			await loaded;
+			const index = cutsceneList.value.findIndex((e) => e.id === Number(id));
+			if (id !== undefined && index !== -1 && cutsceneSelected.value?.cutscene.id !== Number(id)) selectCutscene(index);
+		};
+		watch(() => route.query.id, openId);
+
 		// Points come from the in-game cursor through the log command bridge.
 		const shellCommand  = (command: ipcCommand) => {
+			if (command.ret.command === shell.name && command.ret.data?.type === 'open') {
+				void router.replace({ query: { id: String(command.ret.data.id) } });
+				return;
+			}
 			if (command.ret.command === shell.name
 				&& command.ret.data
 				&& cutsceneSelected.value
@@ -189,9 +205,11 @@ export default defineComponent({
 		onBeforeMount(() => {
 			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
 			mapDir = storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-			loadMapData(mapDir)
+			loaded = loadMapData(mapDir)
 				.then((m) => { data = m; getCutscenes(); })
-				.catch((e) => console.error('cutscene', e))
+				.catch((e) => console.error('cutscene', e));
+			void loaded.then(() => openId(route.query.id));
+			loaded
 				.finally(() => saveCutscene = setInterval(saveData, 300000 /* 5min */));
 		});
 

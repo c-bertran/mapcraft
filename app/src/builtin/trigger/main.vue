@@ -45,7 +45,8 @@
 import { onShellCommand } from '@/app/shellWatch';
 import { openFunction } from '@/app/editor';
 import { useQuasar } from 'quasar';
-import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw } from 'vue';
+import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { useToast } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
@@ -63,6 +64,8 @@ export default defineComponent({
 		let unsubscribe = () => {};
 		const Quasar = useQuasar();
 		const toast = useToast();
+		const route = useRoute();
+		const router = useRouter();
 		const storeMap = mapStore();
 		const search = ref<string | null>(null);
 		const triggers = ref<triggerInterface[]>([]);
@@ -112,7 +115,18 @@ export default defineComponent({
 			save();
 		};
 
+		// ?id=<n> (from a clicked overlay label): narrow the list to that trigger
+		const openId = async (id: unknown) => {
+			await ready;
+			if (id !== undefined && data?.triggers.some((e) => e.id === Number(id))) search.value = String(id);
+		};
+		watch(() => route.query.id, openId, { immediate: true });
+
 		const newCommand = async (d: ipcCommand) => {
+			if (d.ret.command === shell.name && d.ret.data?.type === 'open') {
+				void router.replace({ query: { id: String(d.ret.data.id) } });
+				return;
+			}
 			await ready;
 			if (!data) return;
 			if (d.ret.command === shell.name && d.ret.data) {

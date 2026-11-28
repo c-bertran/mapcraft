@@ -36,7 +36,7 @@ function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:99.975,sx:0.05,s
 function mapcraft_editor:overlay/spawn/bar {x:99.975,y:67.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
 function mapcraft_editor:overlay/spawn/bar {x:104.975,y:63.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
 function mapcraft_editor:overlay/spawn/bar {x:104.975,y:67.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
-function mapcraft_editor:overlay/spawn/label {x:102.5,y:68.5,z:101.5,text:"gate · #1 · once",tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/label {x:102.5,y:68.5,z:101.5,text:"gate · #1 · once",tag:"mapcraft.ov.trigger.1",kind:"trigger",id:1}
 ",
     "data/mapcraft_editor_data/function/overlay/trigger/2.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:-0.025,sx:2.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
 function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:1.975,sx:2.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
@@ -50,7 +50,7 @@ function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:-0.025,sx:0.05,s
 function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:1.975,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
 function mapcraft_editor:overlay/spawn/bar {x:1.975,y:-0.025,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
 function mapcraft_editor:overlay/spawn/bar {x:1.975,y:1.975,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
-function mapcraft_editor:overlay/spawn/label {x:1,y:2.5,z:1,text:"door · #2 · repeatable",tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/label {x:1,y:2.5,z:1,text:"door · #2 · repeatable",tag:"mapcraft.ov.trigger.2",kind:"trigger",id:2}
 ",
     "data/mapcraft_editor_data/function/overlay/trigger/tick.mcfunction": "execute positioned 102.5 66 101.5 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.trigger.1,distance=..64] run function mapcraft_editor_data:overlay/trigger/1
 execute positioned 1 1 1 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.trigger.2,distance=..64] run function mapcraft_editor_data:overlay/trigger/2

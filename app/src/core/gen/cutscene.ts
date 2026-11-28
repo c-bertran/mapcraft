@@ -187,7 +187,7 @@ function drawOverlay(id: number, pts: MapData['cutscenes'][number]['points'], ed
 		if (i > 0) lines.push(bar([pts[i - 1].x, pts[i - 1].y, pts[i - 1].z], a, COLOR_PATH));
 		const yaw = p.rx * Math.PI / 180, pitch = p.ry * Math.PI / 180; // look dir: yaw 0 = +Z, pitch + = down
 		lines.push(bar(a, [p.x - Math.sin(yaw) * Math.cos(pitch), p.y - Math.sin(pitch), p.z + Math.cos(yaw) * Math.cos(pitch)], COLOR_DIR));
-		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(p.x)},y:${onum(p.y + 0.5)},z:${onum(p.z)},text:"${i + 1} · ${onum(p.duration)} s",tag:"${tag}"}`);
+		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(p.x)},y:${onum(p.y + 0.5)},z:${onum(p.z)},text:"${i + 1} · ${onum(p.duration)} s",tag:"${tag}",kind:"cutscene",id:${id}}`);
 	});
 	editor[`${overlay}/${id}.mcfunction`] = lines.join('\n') + '\n';
 	tick.push(`execute positioned ${onum(pts[0].x)} ${onum(pts[0].y)} ${onum(pts[0].z)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/cutscene/${id}`);
