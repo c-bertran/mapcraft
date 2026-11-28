@@ -40,7 +40,7 @@
 <script lang="ts">
 import { onShellCommand } from '@/app/shellWatch';
 import { openFunction } from '@/app/editor';
-import { useQuasar, QSpinnerPuff } from 'quasar';
+import { useToast } from '@/app/ui';
 import { useI18n } from 'vue-i18n';
 import { defineComponent, onBeforeMount, onUnmounted, onMounted, ref, toRaw, watch } from 'vue';
 import { mapStore } from '@/store/map';
@@ -64,7 +64,7 @@ export default defineComponent({
 	},
 	setup () {
 		let unsubscribe = () => {};
-		const $q = useQuasar();
+		const toast = useToast();
 		const { t } = useI18n();
 		const storeMap = mapStore();
 		const splitter = ref<number>(20);
@@ -95,7 +95,7 @@ export default defineComponent({
 			try {
 			await persist(); // writes the .mcfunction files
 			await openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/${cutsceneSelected.value.cutscene.id}/${type}.mcfunction`);
-			} catch (error) { $q.notify({ color: 'negative', message: String(error) }); }
+			} catch (error) { toast.error(String(error)); }
 		};
 
 		//#region Cutscene
@@ -131,27 +131,16 @@ export default defineComponent({
 			};
 		};
 
-		const notify = (start: string, end: string, fail: string) => {
-			const notif = $q.notify({
-				group: false,
-				timeout: 0,
-				position: 'top-right',
-				spinner: QSpinnerPuff,
-				color: 'orange-7',
-				message: capitalize(t(start))
+		const persistOrToast = (fail: string) => persist()
+			.catch((e) => {
+				console.error('cutscene', e);
+				toast.error(capitalize(t(fail)));
 			});
-			return persist()
-				.then(() => notif({ color: 'green-7', spinner: false, icon: 'task_alt', timeout: 2500, message: capitalize(t(end)) }))
-				.catch((e) => {
-					console.error('cutscene', e);
-					notif({ color: 'red-7', spinner: false, icon: 'error', timeout: 2500, message: capitalize(t(fail)) });
-				});
-		};
 
 		// Saving the map data regenerates the data pack, so generate and save are the same action.
 		const generateCutscene = () => {
 			if (cutsceneSelected.value)
-				notify('builtin.cutscene.content.menu.generate.start', 'builtin.cutscene.content.menu.generate.end', 'builtin.cutscene.content.menu.generate.fail');
+				persistOrToast('builtin.cutscene.content.menu.generate.fail');
 		};
 		//#endregion Cutscene
 
@@ -185,8 +174,7 @@ export default defineComponent({
 		const saveData = (auto = true) => {
 			if (!cutsceneSelected.value)
 				return;
-			const k = auto ? 'autosave' : 'save';
-			notify(`builtin.cutscene.content.menu.${k}.start`, `builtin.cutscene.content.menu.${k}.end`, `builtin.cutscene.content.menu.${k}.fail`);
+			persistOrToast(`builtin.cutscene.content.menu.${auto ? 'autosave' : 'save'}.fail`);
 		};
 
 		// Points come from the in-game cursor through the log command bridge.

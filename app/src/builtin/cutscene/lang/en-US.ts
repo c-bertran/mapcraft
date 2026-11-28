@@ -36,17 +36,13 @@ export default {
 			option: 'edit options',
 			save: {
 				start: 'save cutscene',
-				end: 'save cutscene success',
 				fail: 'save cutscene failed',
 			},
 			autosave: {
-				start: 'autosave cutscene',
-				end: 'autosave cutscene success',
 				fail: 'autosave cutscene failed',
 			},
 			generate: {
 				start: 'generate cutscene',
-				end: 'generate cutscene success',
 				fail: 'generate cutscene failed'
 			}
 		},

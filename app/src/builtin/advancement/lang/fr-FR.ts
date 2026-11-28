@@ -6,23 +6,15 @@ export default {
 	main: {
 		name: 'Nom',
 		save: {
-			start: 'sauvegarde des progrès',
-			end: 'sauvegarde des progrès réussi',
 			fail: 'sauvegarde des progrès échoué',
 		},
 		autosave: {
-			start: 'auto-sauvegarde des progrès',
-			end: 'auto-sauvegarde des progrès réussi',
 			fail: 'auto-sauvegarde des progrès échoué',
 		},
 		delete: {
-			start: 'suppression du progrès',
-			end: 'suppression du progrès réussi',
 			fail: 'suppression du progrès échoué',
 		},
 		generate: {
-			start: 'génération du progrès',
-			end: 'génération du progrès réussi',
 			fail: 'génération du progrès échoué',
 		},
 		fsError: 'une erreur s\'est produite lors de l\'écriture du fichier',

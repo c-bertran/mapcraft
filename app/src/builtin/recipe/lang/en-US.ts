@@ -8,8 +8,6 @@ export default {
 		search: 'search'
 	},
 	notify: {
-		create: 'recipe {name} is created',
-		delete: 'recipe {name} is deleted',
 		createError: 'recipe creation failed | {e}',
 		deleteError: 'recipe deletion failed | {e}',
 	},

@@ -8,8 +8,6 @@ export default {
 		search: 'recherche'
 	},
 	notify: {
-		create: 'la recette {name} est créée',
-		delete: 'la recette {name} est supprimée',
 		createError: 'la création de la recette a échoué | {e}',
 		deleteError: 'la suppression de la recette a échoué | {e}',
 	},

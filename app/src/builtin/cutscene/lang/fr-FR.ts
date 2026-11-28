@@ -36,17 +36,13 @@ export default {
 			option: 'modifier les options',
 			save: {
 				start: 'sauvegarder la cinématique',
-				end: 'succès de la sauvegarde',
 				fail: 'échec de la sauvegarde',
 			},
 			autosave: {
-				start: 'auto-sauvegarde de la cinématique',
-				end: 'succès de l\'auto-sauvegarde',
 				fail: 'échec de l\'auto-sauvegarde',
 			},
 			generate: {
 				start: 'générer la cinémantique',
-				end: 'succès de la génération',
 				fail: 'échec de la génération'
 			}
 		},

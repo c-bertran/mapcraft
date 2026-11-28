@@ -47,6 +47,7 @@ import { openFunction } from '@/app/editor';
 import { useQuasar } from 'quasar';
 import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw } from 'vue';
 import { mapStore } from '@/store/map';
+import { useToast } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import type { MapData } from '@/app/core/mapFile';
 import { createTrigger, triggerInterface } from './interface';
@@ -61,6 +62,7 @@ export default defineComponent({
 	setup () {
 		let unsubscribe = () => {};
 		const Quasar = useQuasar();
+		const toast = useToast();
 		const storeMap = mapStore();
 		const search = ref<string | null>(null);
 		const triggers = ref<triggerInterface[]>([]);
@@ -74,13 +76,7 @@ export default defineComponent({
 		};
 
 		const errorNotif = (e: any) => {
-			Quasar.notify({
-				position: 'top-right',
-				color: 'red-7',
-				icon: 'cancel',
-				message: e,
-				timeout: 2500
-			});
+			toast.error(String(e));
 			console.error('trigger', e);
 		};
 

@@ -51,7 +51,6 @@
 					<craft-player
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -60,7 +59,6 @@
 					<craft-table
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -71,7 +69,6 @@
 						:name="$capitalize($t('builtin.recipe.tabs.furnace'))"
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -82,7 +79,6 @@
 						:name="$capitalize($t('builtin.recipe.tabs.blast'))"
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -93,7 +89,6 @@
 						:name="$capitalize($t('builtin.recipe.tabs.campfire'))"
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -104,7 +99,6 @@
 						:name="$capitalize($t('builtin.recipe.tabs.smoker'))"
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -113,7 +107,6 @@
 					<stonecutter
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -122,7 +115,6 @@
 					<smithing
 						:selection="selectionReturn"
 						@open-dialog="openDialog"
-						@create="creationSuccessNotif"
 						@error="creationErrorNotif"
 						@delete="deletion"
 					/>
@@ -141,10 +133,10 @@
 
 <script lang="ts">
 import { defineComponent, onBeforeMount, ref } from 'vue';
-import { useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
+import { useToast } from '@/app/ui';
 import {
 	selectedRecipeType,
 	selectedRecipeData,
@@ -174,7 +166,7 @@ export default defineComponent({
 		stonecutter
 	},
 	setup () {
-		const $q = useQuasar();
+		const toast = useToast();
 		const { t } = useI18n();
 		const storeMap = mapStore();
 
@@ -219,41 +211,16 @@ export default defineComponent({
 			selectedRecipeData.value = null;
 		};
 
-		const creationSuccessNotif = (name: string) => {
-			$q.notify({
-				position: 'top-right',
-				message: capitalize(t('builtin.recipe.notify.create', { name })),
-				icon: 'check_circle',
-				color: 'green-7'
-			});
-		};
-
 		const creationErrorNotif = (name: string) => {
-			$q.notify({
-				position: 'top-right',
-				message: capitalize(t('builtin.recipe.notify.createError', { name })),
-				icon: 'error',
-				color: 'red-7'
-			});
+			toast.error(capitalize(t('builtin.recipe.notify.createError', { name })));
 		};
 
 		const deletion = (name: string) => {
 			deleteRecipe(name)
-				.then(() => $q.notify({
-					position: 'top-right',
-					message: capitalize(t('builtin.recipe.notify.delete', { name })),
-					icon: 'check_circle',
-					color: 'green-7'
-				}))
 				.then(() => reset())
 				.catch((e) => {
 					console.error('delete', e);
-					$q.notify({
-						position: 'top-right',
-						message: capitalize(t('builtin.recipe.notify.deleteError', { name })),
-						icon: 'error',
-						color: 'red-7'
-					});
+					toast.error(capitalize(t('builtin.recipe.notify.deleteError', { name })));
 				});
 		};
 
@@ -275,7 +242,6 @@ export default defineComponent({
 			handleListSelection,
 			reset,
 
-			creationSuccessNotif,
 			creationErrorNotif,
 			deletion
 		};

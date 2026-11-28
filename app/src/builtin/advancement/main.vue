@@ -119,8 +119,8 @@
 <script lang="ts">
 import { computed, defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useQuasar, QSpinnerPuff } from 'quasar';
 import { capitalize } from '@/app/plugins/app';
+import { useToast } from '@/app/ui';
 import { mapStore } from '@/store/map';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import type { MapData } from '@/app/core/mapFile';
@@ -154,7 +154,7 @@ export default defineComponent({
 		TabRewards
 	},
 	setup () {
-		const $q = useQuasar();
+		const toast = useToast();
 		const { t } = useI18n();
 		const store = mapStore();
 		const idOfRoot = 0;
@@ -196,94 +196,29 @@ export default defineComponent({
 		const saveFile = async (autosave = false) => {
 			if (indexAdv.value === -1)
 				return;
-			const notif = $q.notify({
-				group: false,
-				timeout: 0,
-				position: 'top-right',
-				spinner: QSpinnerPuff,
-				color: 'orange-7',
-				message: autosave
-					? capitalize(t('builtin.advancement.main.autosave.start'))
-					: capitalize(t('builtin.advancement.main.save.start'))
-			});
 			persist()
-				.then(() => {
-					notif({
-						color: 'green-7',
-						spinner: false,
-						icon: 'task_alt',
-						timeout: 2500,
-						message: autosave
-							? capitalize(t('builtin.advancement.main.autosave.end'))
-							: capitalize(t('builtin.advancement.main.save.end'))
-					});
-				})
 				.catch((e) => {
 					console.error(e);
-					if (e.code) {
-						notif({
-							color: 'red-7',
-							spinner: false,
-							icon: 'error',
-							timeout: 2500,
-							message: capitalize(t('builtin.advancement.main.fsError'))
-						});
-					} else {
-						notif({
-							color: 'red-7',
-							spinner: false,
-							icon: 'error',
-							timeout: 2500,
-							message: autosave
-								? capitalize(t('builtin.advancement.main.autosave.fail'))
-								: capitalize(t('builtin.advancement.main.save.fail'))
-						});
-					}
+					if (e.code)
+						toast.error(capitalize(t('builtin.advancement.main.fsError')));
+					else
+						toast.error(autosave
+							? capitalize(t('builtin.advancement.main.autosave.fail'))
+							: capitalize(t('builtin.advancement.main.save.fail')));
 				});
 		};
 		const deleteFile = () => {
 			if (indexAdv.value === -1)
 				return;
-			const notif = $q.notify({
-				group: false,
-				timeout: 0,
-				position: 'top-right',
-				spinner: QSpinnerPuff,
-				color: 'orange-7',
-				message: capitalize(t('builtin.advancement.main.delete.start'))
-			});
 			advancementsList.value.splice(indexAdv.value, 1);
 			indexAdv.value = -1;
 			persist()
-				.then(() => {
-					notif({
-						color: 'green-7',
-						spinner: false,
-						icon: 'task_alt',
-						timeout: 2500,
-						message: capitalize(t('builtin.advancement.main.delete.end'))
-					});
-				})
 				.catch((e) => {
 					console.error(e);
-					console.error(e);
-					if (e.code) {
-						notif({
-							color: 'red-7',
-							spinner: false,
-							icon: 'error',
-							timeout: 2500,
-							message: capitalize(t('builtin.advancement.main.rmError'))
-						});
-					} else {
-						notif({
-							color: 'red-7',
-							spinner: false,
-							icon: 'error',
-							timeout: 2500,
-							message: capitalize(t('builtin.advancement.main.delete.fail'))
-						});
-					}
+					if (e.code)
+						toast.error(capitalize(t('builtin.advancement.main.rmError')));
+					else
+						toast.error(capitalize(t('builtin.advancement.main.delete.fail')));
 				});
 		};
 
@@ -304,33 +239,8 @@ export default defineComponent({
 		const generateAdvancement = () => {
 			if (indexAdv.value < 0)
 				return;
-			const notif = $q.notify({
-				group: false,
-				timeout: 0,
-				position: 'top-right',
-				spinner: QSpinnerPuff,
-				color: 'teal',
-				message: capitalize(t('builtin.advancement.main.generate.start'))
-			});
 			persist()
-				.then(() => {
-					notif({
-						color: 'green-7',
-						spinner: false,
-						icon: 'task_alt',
-						timeout: 2500,
-						message: capitalize(t('builtin.advancement.main.generate.end'))
-					});
-				})
-				.catch(() => {
-					notif({
-						color: 'red-7',
-						spinner: false,
-						icon: 'error',
-						timeout: 2500,
-						message: capitalize(t('builtin.advancement.main.generate.fail'))
-					});
-				});
+				.catch(() => toast.error(capitalize(t('builtin.advancement.main.generate.fail'))));
 		};
 
 		const isEdit = computed(() => advancementsList.value.length > 0 && indexAdv.value >= 0 && Object.keys(selectedAdvancement.value).length > 0);

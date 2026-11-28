@@ -91,11 +91,11 @@
 </template>
 
 <script lang="ts">
-import { useQuasar, QSpinnerPuff } from 'quasar';
 import { defineComponent, onBeforeMount, onBeforeUnmount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
+import { useToast } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import type { MapData } from '@/app/core/mapFile';
 import { category, sound, sounds } from './interface';
@@ -117,7 +117,7 @@ export default defineComponent({
 		soundVue
 	},
 	setup () {
-		const $q = useQuasar();
+		const toast = useToast();
 		const { t } = useI18n();
 		const store = mapStore();
 		const category: category[] = ['none', 'ambient', 'block', 'hostile', 'master', 'music', 'neutral', 'player', 'record', 'voice', 'weather'];
@@ -221,16 +221,6 @@ export default defineComponent({
 		const save = async (autosave: boolean) => {
 			if (!data)
 				return;
-			const notif = $q.notify({
-				group: false,
-				timeout: 0,
-				position: 'top-right',
-				spinner: QSpinnerPuff,
-				color: 'orange-7',
-				message: autosave
-					? capitalize(t('builtin.music.autosave.start'))
-					: capitalize(t('builtin.music.save.start'))
-			});
 			try {
 				data.music = Object.values(soundList.value).map((m) => ({
 					id: m.id,
@@ -250,26 +240,11 @@ export default defineComponent({
 					}))
 				}));
 				await saveMapData(mapDir.value, data);
-				notif({
-					color: 'green-7',
-					spinner: false,
-					icon: 'task_alt',
-					timeout: 2500,
-					message: autosave
-						? capitalize(t('builtin.music.autosave.end'))
-						: capitalize(t('builtin.music.save.end'))
-				});
 			} catch (e) {
 				console.error(e);
-				notif({
-					color: 'red-7',
-					spinner: false,
-					icon: 'error',
-					timeout: 2500,
-					message: autosave
-						? capitalize(t('builtin.music.autosave.fail'))
-						: capitalize(t('builtin.music.save.fail'))
-				});
+				toast.error(autosave
+					? capitalize(t('builtin.music.autosave.fail'))
+					: capitalize(t('builtin.music.save.fail')));
 			}
 		};
 		//#endregion Save

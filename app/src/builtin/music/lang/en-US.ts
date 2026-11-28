@@ -16,13 +16,9 @@ export default {
 		delete: 'delete'
 	},
 	save: {
-		start: 'save sounds',
-		end: 'save sounds success',
 		fail: 'save sounds failed',
 	},
 	autosave: {
-		start: 'autosave sounds',
-		end: 'autosave sounds success',
 		fail: 'autosave sounds failed',
 	},
 	sounds: {

@@ -16,13 +16,9 @@ export default {
 		delete: 'supprimer'
 	},
 	save: {
-		start: 'sauvegarder les musiques',
-		end: 'succès de la sauvegarde des musiques',
 		fail: 'échec de la sauvegarde des musiques',
 	},
 	autosave: {
-		start: 'auto-sauvegarde les musiques',
-		end: 'succès de l\'auto-sauvegarde des musiques',
 		fail: 'échec de l\'auto-sauvegarde des musiques',
 	},
 	sounds: {
