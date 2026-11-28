@@ -24,17 +24,17 @@ scoreboard players operation #a MC_Calc = @s MC_CursorZ1
 scoreboard players operation #a MC_Calc > @s MC_CursorZ2
 execute store result storage mapcraft_editor:job new.z2 int 1 run scoreboard players get #a MC_Calc
 
-# Block ids (slot 7 = block to place, slot 8 = filter of replaced); the blocks written at y -63/-64 are put back to bedrock
+# Block ids (slot 8 = block to place, slot 7 = filter of replaced, as in v1); the blocks written at y -63/-64 are put back to bedrock
 execute positioned 0 -63 0 run function mapcraft_editor:built_in/player/get_block/main {slot:7}
 execute positioned 0 -64 0 run function mapcraft_editor:built_in/player/get_block/main {slot:8}
 execute positioned 0 -63 0 run setblock ~ ~ ~ minecraft:bedrock
 execute positioned 0 -64 0 run setblock ~ ~ ~ minecraft:bedrock
-data modify storage mapcraft_editor:job new.block set from storage mapcraft_editor:brush s7
+data modify storage mapcraft_editor:job new.block set from storage mapcraft_editor:brush s8
 
 # Mode
 execute if score @s MC_FillType matches 0..2 if score @s MC_FillBlock matches 1 run data modify storage mapcraft_editor:job new.tail set value " keep"
 execute if score @s MC_FillType matches 0..2 if score @s MC_FillBlock matches 2 run data modify storage mapcraft_editor:job new.tail set value " replace #mapcraft_editor:not_air"
-execute if score @s MC_FillType matches 1 run data modify storage mapcraft_editor:job new.filter set from storage mapcraft_editor:brush s8
+execute if score @s MC_FillType matches 1 run data modify storage mapcraft_editor:job new.filter set from storage mapcraft_editor:brush s7
 execute if score @s MC_FillType matches 1 run function mapcraft_editor:built_in/fill/set_filter with storage mapcraft_editor:job new
 execute if score @s MC_FillType matches 2 unless score @s MC_FillShape matches 1..2 run function mapcraft_editor:built_in/fill/shape_curb with storage mapcraft_editor:job new
 execute if score @s MC_FillType matches 2 if score @s MC_FillShape matches 1 run function mapcraft_editor:built_in/fill/shape_wall with storage mapcraft_editor:job new
