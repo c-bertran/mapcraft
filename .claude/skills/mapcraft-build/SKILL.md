@@ -40,6 +40,9 @@ Files of this skill:
 Project files:
 - `PLAN-v3.md`: the source of truth for every decision (D1–D17, phases).
 - `old/`: the v1 code. **Read-only source material.** Nothing may edit, move or delete anything in `old/`.
+- `test_datapack/`: the Axis datapack, gitignored, **read-only inspiration** for modern datapack techniques (see
+  *Reference material* in `PLAN-v3.md`). Understand, never copy: no code, names, layouts, texts or assets from it may
+  land in the repo (PolyForm Shield license). Nothing may edit, move or delete it.
 - `.cache/build/state-v3.md`: your memory. Create it at the first run, update it after every task.
 
 ## Arguments
@@ -125,6 +128,7 @@ A small fix (under ~20 lines, cause obvious from the error) you may make yoursel
 - **Never** `git push`, create tags or releases, open PRs, change GitHub settings, deploy the site,
   or send anything outside this machine. Everything stays local. These go to *User TODOs*.
 - **Never** edit, move or delete anything in `old/`. Never copy `old/docker/mapcraft/secrets/` or any file containing `ghp_`.
+- **Never** copy code, function/storage/score names, file layouts, texts or assets from `test_datapack/` (Axis, PolyForm Shield). Workers may read it to learn a technique; you reject any diff that reproduces it.
 - **Never** `git reset --hard`, `git clean`, force anything, or delete files outside the task scope.
 - **Never** generate or store signing keys or secrets. Phase 6 keys go to *User TODOs*.
 - Network use is allowed only for: npm/cargo installs, `piston-meta.mojang.com` / `piston-data.mojang.com`

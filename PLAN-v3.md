@@ -8,6 +8,28 @@ Sources: `docs/design/directions.html` (tab *Cinq propositions*: research, audit
 `docs/design/mapcraft-ui.html` (the design system: tokens, components, composition, Quasar mapping) and the design
 discussion of 2026-11-28. Estimated effort: **~42 working days** for one developer.
 
+## Reference material: `test_datapack/` (inspiration only, never copy)
+
+`test_datapack/` holds **Axis** (a modern world-editor datapack + resource pack, `Axis Datapack/` and
+`Axis Resourcepack/`), kept locally and gitignored. Read it to understand how a current (1.21.11 → 26.x) datapack solves a
+problem before designing Mapcraft's own solution. Useful places:
+
+| Topic | Where in `test_datapack/Axis Datapack/data/xwe/` | Used by |
+|---|---|---|
+| Left/right clicks with an `interaction` entity + advancements | `function/core/main.mcfunction`, `advancement/interaction_check_*.json`, `function/core/uni/click/` | T3.2 |
+| Selection box as one interpolated display entity | `function/sel/regionbox/` | T3.3, T4.2 |
+| Labels spawned only near the editor (24/28-block hysteresis) | `function/markertag/` | T4.2 |
+| `/dialog` menus, buttons through one `trigger` objective | `function/dialog/`, `advancement/unitrigger.json` | T5.3 |
+| Undo through a custom buffer dimension + forceload | `function/history/`, `dimension/`, `dimension_type/` | T3.4 |
+| Tool items with `custom_data`, tick work only while held | `function/core/tick_creative.mcfunction` | T3.1 |
+| Version check that pauses the pack, uninstall | `function/core/load/start.mcfunction`, `function/uninstall/` | (not in v3; read only) |
+
+**Hard rule.** Axis is under the PolyForm Shield 1.0.0 license, which forbids using its code in a competing product.
+Understand the technique, then write Mapcraft's own implementation from the Minecraft docs and our conventions.
+**Never copy, paste or lightly rename Axis code, file layouts, function names, storage names, texts or assets.** Never
+copy anything from `test_datapack/` into the repo. Mapcraft keeps its own model where it is better: per-player state
+(`MC_PlayerID`), not Axis's single global operator token.
+
 ---
 
 ## Decisions (defaults chosen; change them here before starting)
@@ -30,17 +52,20 @@ discussion of 2026-11-28. Estimated effort: **~42 working days** for one develop
 | D15 | UI stack | Keep **Vue 3 + Pinia + vue-router + vue-i18n**. **Remove Quasar** (and `@quasar/extras`, `@quasar/vite-plugin`, the sass theme). New kit `app/src/ui/` (`Mc*` components) on **Reka UI** (headless: behavior, keyboard, a11y) styled only with the CSS variables of `docs/design/mapcraft-ui.html`. No Tailwind. | Quasar's Material defaults fight the identity the redesign needs (see the `!important` patches in `css.sass`). Astro and React add nothing to a Tauri SPA. |
 | D16 | Look and feel | Exactly `docs/design/mapcraft-ui.html`: theme **follows the OS** (`prefers-color-scheme`; the dark-mode setting is removed), sober chrome (Minecraft styling only inside a builtin's canvas), engine density (rows 28 px, controls 32 px, UI text 13 px, inputs 14 px), IBM Plex Sans + JetBrains Mono, Material Symbols Outlined. Fonts and icons are **self-hosted** packages (no network at runtime). | Agreed with the user on 2026-11-28 ("a calm engine": Godot density, Notion calm). |
 | D17 | Migration | The kit mirrors the subset of Quasar props the code really uses; conversion follows one written rule (`app/src/ui/MIGRATION.md`) and 3 reference files, then batches (the 63 advancement criteria files go to haiku in parallel, as in v2). Quasar is uninstalled only when `grep` finds no use left. | Mechanical, verifiable, and the same fan-out that worked for these files in v2. |
+| D18 | Building-tool engine | **No more per-block marker walk.** Coordinates go through **function macros** (`$fill $(x1) $(y1) $(z1) $(x2) $(y2) $(z2) …`, values copied from scores into storage). Fill, replace, air-only, block-only = native `/fill` (`replace <filter>`, `keep`, `replace #mapcraft:not_air`), **sliced** to ≤ `max_block_modifications` blocks and spread over ticks through a per-player job queue, with the existing progress bossbar. Copy = the region is cloned in 32×32×32 tiles (= 32768 blocks, the clone limit) into the buffer dimension, then each tile is saved as a structure template by a structure block placed there. Paste = `place template <tile> <pos> <rotation> <mirror>` per tile at rotated offsets, so block states rotate too (stairs, doors, rails). Cut = copy, then a sliced air fill. | v1 summoned one marker per block and walked them recursively: O(volume) entities and selectors, capped by the command chain limit. Macros remove the "fixed coordinates" limit that forced that design, and templates bring the rotation `/clone` lacks. |
 | D14 | Building-tool undo | **One level per player**, through a void buffer dimension `mapcraft_editor:buffer` (one slot per `MC_PlayerID`). Above the verified clone limit: no undo, with a warning. | Per-player undo is something a global-state editor cannot do. |
 
 ---
 
-## Phase 1: Verify (≈1 day)
+## Phase 1: Verify — **done on 2026-11-28** (planning session)
 
-Answer the 26.3 questions the later phases depend on (display entity fields, `interaction` + advancements,
-`/dialog`, spectating a display entity, particle viewers, custom dimensions + cross-dimension `/clone`, clone volume
-limit). Record the baseline: functional `PASS:` count, sample boot, `pnpm test`.
+Answered from the 26.3 server jar itself (`--server --reports`: `commands.json`, `registries.json`, generated
+`data/`), a throwaway probe datapack booted on a real 26.3 server (`.cache/probe/`), and minecraft.wiki. Results are in
+*Verified facts (Phase 1)* at the end of this plan. Baseline on `v3` @ 698592f: functional boot **24 `PASS:`**, 0 `FAIL:`;
+sample boot green (trigger, music, cutscene, recipe, advancement; utility skipped); `pnpm test` **69 tests in 22 files**.
 
-**Done when:** every question has an answer with a source URL, or "not found"; the baseline is in the state file.
+One gap found: `scripts/boot-test.sh` stops the server as soon as `Done (` appears, so no tick runs after load and a
+test that needs `schedule` (T2.4, T4.2) cannot pass. Task T1.3 adds a wait option before Phase 2.
 
 ---
 
@@ -58,11 +83,13 @@ third pack, exclude the editor packs from export (D9), and add the runtime clean
 ## Phase 3: Toolbox modernization (≈6 days)
 
 Editor tick work runs only for players holding a Mapcraft tool. Clicks move to `interaction` + advancements (D4).
-The selection box becomes 12 `block_display` bars plus a size label, interpolated (D5). Fill, paintbrush and paste get a
-one-level per-player undo (D14).
+The selection box becomes 12 `block_display` bars plus a size label, interpolated (D5). Fill, replace, copy, cut and
+paste are rebuilt on macros, sliced native `/fill` and structure templates with rotation (D18). Fill, paintbrush and
+paste get a one-level per-player undo (D14).
 
-**Done when:** no `HurtTime` and no `magma_cube` left in either pack; functional tests cover the selection box and undo
-(fill → undo → `execute if blocks` equals the original); boot green.
+**Done when:** no `HurtTime`, no `magma_cube` and no per-block marker walk (`fill/summon`, `copy/execution`) left in either
+pack; functional tests cover the selection box, a fill above 32768 blocks, replace, a rotated paste across tile borders
+(block states rotated) and undo (fill → undo → `execute if blocks` equals the original); boot green.
 
 ---
 
@@ -83,7 +110,7 @@ spawns a trigger overlay near a test player and checks the entity count; manual 
 - Editor load prints `reloaded` to the log; the app knows when the game caught up.
 - Clicking an overlay label opens that element in the app (`open`).
 - Right-clicking a trigger label opens a `/dialog` to toggle *only once*, re-capture the corners, or teleport (`set-once` goes back to the app).
-- Cutscene playback moves to a display-entity camera with `teleport_duration`, **only if** Phase 1 confirmed it works; otherwise the task is skipped with the reason.
+- The smooth display-entity cutscene camera is **out of the unattended run**: Phase 1 confirmed `/spectate` accepts any entity, but whether the view follows `teleport_duration` interpolation can only be seen in a client. It becomes a manual spike for the user (see *Not in v3*).
 
 **Done when:** parser tests cover the new commands; functional boot green; manual checks in `TESTING.md`.
 
@@ -145,13 +172,44 @@ node scripts/build-packs.ts                                                     
 
 ## Not in v3 (on purpose)
 
+Smooth cutscene camera (manual spike first: spectate a `block_display` moved with `teleport_duration` ≤ 59 and look) ·
 P1 (graph of links between elements) · P5 (sentence editor) · progressive disclosure in the 55 advancement criteria
 panels · data-driven GameTest migration (the current harness works) · multi-version pack overlays (latest version only,
 as in v2) · music attenuation overlay (music has no position data) · any `mapcraft.yaml` schema change.
 
-## Still to verify (Phase 1 answers them)
+## Verified facts (Phase 1, Minecraft Java 26.3)
 
-- Can a player `/spectate` a display entity, and does the view follow its `teleport_duration` interpolation smoothly?
-- Exact `/dialog` inline syntax on 26.3, and whether a function (permission level 2) may run `dialog show`.
-- Do `player_hurt_entity` / `player_interacted_with_entity` fire on an `interaction` entity in creative mode?
-- Cross-dimension `/clone` syntax and the block-count limit (and its game rule) on 26.3.
+Source tags: **[jar]** = 26.3 server reports, **[probe]** = probe datapack on a real 26.3 server, **[wiki]** = minecraft.wiki, **[axis]** = observed in `test_datapack/` (read only).
+
+**Display entities**
+- `block_display` `block_state` is a **string id** (`block_state:"minecraft:white_concrete"`) or an object keyed by **`id`**. The old `{Name:"…"}` form is **rejected** with a serialization error. [probe]
+- `teleport_duration` is **clamped to 59** ticks (1000 → 59). Split longer moves. [probe]
+- Accepted and read back: `billboard:"center"`, `glow_color_override` (int RGB) with `Glowing:1b`, `line_width`, `see_through`, `background`, `brightness:{sky,block}`, `view_range`, `shadow`, `interpolation_duration`, and a decomposed `transformation:{translation, left_rotation, scale, right_rotation}`. `start_interpolation` < 0 means "now". [probe][wiki]
+- `text_display` `text` is an SNBT text component (`text:{text:"…"}`). [probe]
+- Entities summoned from a `load` function in a forceloaded chunk exist immediately (`@e` finds them in the same function). [probe]
+- A macro line fails silently when a `$(…)` value is a whole compound: read single fields with `data get … <path>` into storage. [probe]
+
+**Interaction entity and clicks**
+- Fields: `width`, `height`, `response` (byte), `attack{player, timestamp}`, `interaction{player, timestamp}`. `execute on attacker` = last left-clicker, `execute on target` = last right-clicker. [wiki][probe]
+- Left click fires `player_hurt_entity`, right click fires `player_interacted_with_entity`. [wiki]
+- Creative mode: not testable headless. A shipped datapack relies on it for creative players (click entity created only for creative players, around them, `response:0b`). Manual check stays in `TESTING.md`. [axis]
+
+**Dialogs**
+- `dialog show <targets> <dialog>` / `dialog clear <targets>`, permission level 2 (`gamemasters`): functions may run it (default `function-permission-level` = 2). Targets must be players. [jar]
+- Inline SNBT dialogs load: `multi_action` with `actions:[{label, action:{type:"run_command", command:"trigger MC_Gui set N"}}]` and `exit_action`; `notice` with `inputs:[{type:"minecraft:boolean", key, label}]` and `action:{type:"dynamic/run_command", template:"trigger MC_Gui set $(key)"}`. [probe]
+- Types: `notice`, `confirmation`, `multi_action`, `server_links`, `dialog_list`. Inputs: `text`, `boolean`, `single_option`, `number_range`. `run_command` closes the dialog and runs as the player (so `trigger`, level 0, needs no op). [wiki][jar]
+
+**Clone, buffer dimension, limits**
+- `clone from <sourceDimension> <begin> <end> to <targetDimension> <destination>` works from a datapack dimension to the overworld. [jar][probe]
+- A void buffer dimension loads with `dimension/<name>.json` = `{"type":"<ns>:<type>","generator":{"type":"minecraft:flat","settings":{"biome":"minecraft:the_void","layers":[],"features":false,"lakes":false}}}` and a `dimension_type` copied from the 26.3 generated `overworld.json` (the 26.3 format uses `attributes`, `timelines`, `default_clock`: never hand-write it). [probe]
+- Game rule **`max_block_modifications`**, default **32768**, limits `clone`/`fill`: a 41×6×201 `fill` **fails** (success 0). Slice. [jar][probe]
+- A structure is saved from a function: `setblock <p> minecraft:structure_block[mode=save]{mode:"SAVE",name:"<ns>:<path>",posX,posY,posZ,sizeX,sizeY,sizeZ,ignoreEntities:1b}` then `setblock <adjacent> minecraft:redstone_block` in the same function. `place template <ns>:<path> <pos> clockwise_90` right after places it **rotated around `<pos>`, block states included** (`oak_stairs[facing=north]` → `facing=east`). [probe]
+- Structure blocks cap each axis at 48 (and `posX/Y/Z` offsets at ±48): tiles of 32×32×32 fit both that cap and the clone limit. Whether `place template` itself is capped by `max_block_modifications` is **unverified**: T3.4b tests a full 32³ tile. [wiki][probe]
+
+**Log bridge lines**
+- Every line the datapack prints for the app is `tellraw @s [{translate:"MC.command.<name>",fallback:"/mapcraft <name> %s",with:[{selector:"@s"}]}, …]`, executed **as the player**, so the line carries that player's name and only that player's client logs it. The app drops lines whose player is not the Minecraft username set in Options (`shellWatch.ts` `dispatch`). A new `<name>` also needs its `MC.command.<name>` key in every `resource-pack/assets/mapcraft/lang/*.json`. [code]
+
+**Other commands**
+- `particle <name> <pos> <delta> <speed> <count> force|normal <viewers>`. [jar]
+- `spectate [<target>] [<player>]` accepts any single entity; the spectator must be in spectator mode. Smoothness with `teleport_duration` is unverified (client only). [jar][wiki]
+- Data-driven GameTests exist (`test_instance`, `test_environment` registries, `/test run …`). Not used in v3: the boot harness plus a wait option is enough. [jar]

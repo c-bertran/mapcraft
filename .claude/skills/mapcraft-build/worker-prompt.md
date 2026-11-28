@@ -16,6 +16,9 @@ Target: Tauri 2 + Vue 3 + Quasar app plus embedded datapacks, Minecraft Java 26.
 
 ## Read first
 - `PLAN-v3.md`: the decisions {D-numbers} and section {section}
+- {datapack tasks: the `test_datapack/` files from the plan's *Reference material* table. Read them to understand the
+  technique only. NEVER copy code, function/storage/score names, file layouts, texts or assets from `test_datapack/`
+  (PolyForm Shield license): write Mapcraft's own implementation from the Minecraft docs and the project conventions.}
 - {exact old/ files or folders to port from}
 - {reference files already converted, for fan-out tasks}
 

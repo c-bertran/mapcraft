@@ -1,6 +1,6 @@
 # Backlog v3 (plan: `PLAN-v3.md`)
 
-Agents: **GP** = `general-purpose` · **VUE** = `voltagent-lang:vue-expert` · **TS** = `voltagent-lang:typescript-pro`
+Agents: **GP** = `general-purpose` · **BE** = `voltagent-dev-exp:build-engineer` · **VUE** = `voltagent-lang:vue-expert` · **TS** = `voltagent-lang:typescript-pro`
 · **RS** = `voltagent-research:search-specialist` (read-only + web; its findings go to *Verified facts*)
 
 Each task: model · agent · scope · deps · **accept** (the advisor runs it).
@@ -8,10 +8,10 @@ Paste into every worker prompt the relevant sections of `.claude/skills/mapcraft
 conventions, Minecraft 26.3 facts, Gotchas) and the *Verified facts* of the state file.
 
 Shorthands used in the accept lines (run from the repo root, `2>&1 | tail -40`):
-- **FUNC** = `bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests` → ends with `boot OK`, and
-  `grep -c 'PASS:' .cache/run/server.log` ≥ the baseline from V1.2 (+ the cases the task adds). Before T2.2 the command is
-  `bash scripts/boot-test.sh datapack tests/boot/mapcraft-tests`.
-- **RUNTIME** = `bash scripts/boot-test.sh datapack tests/boot/runtime-tests` → `boot OK` and only `PASS:` lines.
+- **FUNC** = `BOOT_WAIT='TESTS:DONE' bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests` → ends with `boot OK`,
+  no `FAIL:`, and `grep -c 'PASS:' .cache/run/server.log` ≥ the baseline (**24**, from V1.2) + the cases added since. Before T2.2:
+  `… datapack tests/boot/mapcraft-tests`. Before T1.3 is done: without `BOOT_WAIT`.
+- **RUNTIME** = `BOOT_WAIT='RUNTIME:DONE' bash scripts/boot-test.sh datapack tests/boot/runtime-tests` → `boot OK` and only `PASS:` lines.
 - **SAMPLE** = `node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack`
   (before T4.1: `… datapack .cache/sample/datapack`).
 - **TEST** = `pnpm test` · **LINT** = `pnpm lint` · **BUILD** = `pnpm --filter @mapcraft/app build` (one at a time) · **CARGO** = `cargo check --manifest-path app/src-tauri/Cargo.toml`.
@@ -22,29 +22,38 @@ Every user-facing string goes in both `en-US` and `fr-FR`.
 Where `project.md` still describes Quasar (*UI conventions*, `$q` usage, "keep the Quasar style"), `PLAN-v3.md` D15–D17 win.
 From Phase 6 on, no task adds a new Quasar usage.
 
+**Datapack tasks (Phases 2–5):** paste the *Reference material* section of `PLAN-v3.md` into the prompt and point the
+worker at the matching `test_datapack/` files from its table. Tell the worker: read them to understand the technique,
+**never copy code, names, layouts or texts** (PolyForm Shield license), and report in `FACTS` what it learned. The advisor
+rejects a diff that reproduces Axis code or naming (compare suspicious functions with `test_datapack/` before accepting).
+
 ---
 
 ## Phase 1: Verify
 
-**V1.1 Verify 26.3 facts**: haiku · RS · scope: none · deps: none
-For Minecraft Java 26.3, from minecraft.wiki / misode.github.io (exact field names + source URL each):
-a. Display entities: `transformation` (decomposed fields), `interpolation_duration`, `start_interpolation`, `teleport_duration` (max value), `billboard`, `see_through`, `background`, `text_opacity`, `line_width`, `view_range`, `brightness`, `glow_color_override` (+ `Glowing`); `text_display` `text` as SNBT component.
-b. `interaction` entity: `width`, `height`, `response`, `attack`/`interaction` fields; `execute on attacker` / `on target`; do the advancement triggers `player_hurt_entity` and `player_interacted_with_entity` fire when a **creative** player clicks it?
-c. `/dialog`: `dialog show <targets> <dialog>` with an inline SNBT dialog; types (`notice`, `confirmation`, `multi_action`, `dialog_list`); action types and whether `run_command` asks for confirmation; inputs (`boolean`, `text`) and `dynamic/run_command` templates; may a function (permission level 2) run it?
-d. Can `/spectate` target a display entity (or `marker`/`item_display`)? Does the view follow `teleport_duration` interpolation?
-e. `/particle` viewers syntax (`force|normal <viewers>`).
-f. Datapack custom dimension: minimal `dimension` + `dimension_type` JSON for a void dimension; `execute in` it; cross-dimension `/clone` syntax.
-g. `/clone` and `/fill` block-count limit on 26.3 and the game rule that changes it.
-**Accept:** every item answered or marked "not found". The advisor writes the answers to *Verified facts*.
+**V1.1 Verify 26.3 facts**: **done on 2026-11-28** (planning session) · no worker
+At state creation, mark it `done` (model "planning", commit "-") and copy the whole *Verified facts (Phase 1)* section of
+`PLAN-v3.md` into the state file's *Verified facts*. Paste the relevant lines into every datapack worker prompt.
 
-**V1.2 Baseline (advisor, no worker)**: deps: none
-Run `bash scripts/boot-test.sh datapack tests/boot/mapcraft-tests`, the sample boot and `pnpm test`. Record the `PASS:` count, the test count and any red line under *Verified facts*. If something is already red, record it; it is not this plan's job unless a task touches it.
+**V1.2 Baseline**: **done on 2026-11-28** · no worker
+Mark it `done`. Baseline on `v3` @ 698592f: FUNC **24 `PASS:`**, 0 `FAIL:`; SAMPLE green (utility skipped); TEST **69 tests / 22 files**.
+
+**T1.3 Boot test can wait for ticks**: sonnet · BE · scope: `scripts/boot-test.sh tests/boot/wait/ tests/boot/mapcraft-tests/` · deps: none
+Today the script stops the server as soon as `Done (` appears, so no tick runs after load. Add `BOOT_WAIT=<regex>`
+(environment variable, optional): after `Done (`, keep the server running until `server.log` matches the regex, then
+stop as usual; after 120 s without a match, print `FAIL: timeout waiting for <regex>` and exit 1. Without `BOOT_WAIT`,
+behavior is unchanged. Self-test pack `tests/boot/wait/` (format `[121,0]`): its load function runs
+`schedule function w:done 60t`, and `w:done` says `WAIT:DONE`. In `tests/boot/mapcraft-tests`, end `t:run` with
+`schedule function t:done 100t`, where `t:done` says `TESTS:DONE` (async cases added later print their `PASS:` before it).
+**Accept:** `BOOT_WAIT='WAIT:DONE' bash scripts/boot-test.sh tests/boot/wait` exits 0 and the log contains `WAIT:DONE`;
+`bash scripts/boot-test.sh tests/boot/ok` exits 0 and `bash scripts/boot-test.sh tests/boot/broken` exits 1 (unchanged);
+FUNC (24 `PASS:` and `TESTS:DONE` in the log).
 
 ---
 
 ## Phase 2: Datapack split
 
-**T2.1 Classify runtime vs editor**: sonnet · GP · scope: `docs/design/datapack-split.md` · deps: V1.2
+**T2.1 Classify runtime vs editor**: sonnet · GP · scope: `docs/design/datapack-split.md` · deps: T1.3
 Table of every folder and loose file under `datapack/data/mapcraft/function/` (and `advancement/`, `predicate/`, tags, `install/`): **runtime** (needed by a published map: trigger, music, cutscene playback, player position/id, math…), **editor** (cursor, selection, fill, copy, paintbrush, gui, tools…) or **both**. Evidence column: who calls it (`grep -rn "function mapcraft:<path>"` in `datapack/`, in `app/src/core/gen/*.ts` and in `tests/`). Scoreboards and storages: which side creates them. End with the move list and the calls that cross the boundary.
 **Accept:** the file lists every entry of `ls datapack/data/mapcraft/function/built_in` and `ls datapack/data/mapcraft/function`; no row without evidence.
 
@@ -57,7 +66,7 @@ Create `datapack-editor/` (same `pack.mcmeta` format as `datapack/`, description
 **Accept:** TEST; `node scripts/build-packs.ts && ls app/src-tauri/resources/datapack-editor.zip`; CARGO.
 
 **T2.4 Runtime cleanup guard**: sonnet · GP · scope: `datapack/ datapack-editor/ tests/boot/runtime-tests/ tests/boot/mapcraft-tests/` · deps: T2.2
-D7: the editor tick stores the game time in `#editor_tick mapcraft.state` each tick. A runtime function scheduled every 40 ticks kills `@e[tag=mapcraft.editor]` when the game time minus `#editor_tick` is over 40 (or the score is unset). Every entity the editor pack summons gets tag `mapcraft.editor` (update the existing summons). New harness `tests/boot/runtime-tests/` (same `PASS:`/`FAIL:` style as `mapcraft-tests`, chunks (0,0)/(1,0)): summon a tagged `block_display`, wait > 40 ticks via `schedule`, check it is gone. Add a case to `mapcraft-tests`: with the editor pack loaded, the tagged entity survives.
+D7: the editor tick stores the game time in `#editor_tick mapcraft.state` each tick. A runtime function scheduled every 40 ticks kills `@e[tag=mapcraft.editor]` when the game time minus `#editor_tick` is over 40 (or the score is unset). Every entity the editor pack summons gets tag `mapcraft.editor` (update the existing summons). New harness `tests/boot/runtime-tests/` (same `PASS:`/`FAIL:` style as `mapcraft-tests`, chunks (0,0)/(1,0), forceloaded): summon a tagged `block_display` (`block_state:"minecraft:white_concrete"`), `schedule` a check 60 ticks later that it is gone, then say `RUNTIME:DONE`. Add an async case to `mapcraft-tests` (before `TESTS:DONE`): with the editor pack loaded, the tagged entity survives 60 ticks.
 **Accept:** RUNTIME; FUNC (baseline + 1).
 
 ---
@@ -73,11 +82,19 @@ D4. While a player holds a tool, keep one `interaction` entity (tags `mapcraft.e
 **Accept:** FUNC; `! grep -rqE "HurtTime|magma_cube" datapack/data datapack-editor/data`. *User TODO:* left/right click with each tool in game.
 
 **T3.3 Selection box as display entities**: sonnet · GP · deps: T3.2
-D5. A selection shows 12 `block_display` bars (white concrete, glowing, thickness 0.05, scaled to the edge length via a macro) and one `text_display` "dx × dy × dz" above it, all tagged `mapcraft.editor` + `mapcraft.sel.<MC_PlayerID>`, with `interpolation_duration`/`teleport_duration` 3 when resized. Copy's corner markers use the same helper. Functional case: set pos1/pos2 for a test player through the functions, assert 13 entities with that player's tag, then clear and assert 0.
+D5. A selection shows 12 `block_display` bars (`block_state:"minecraft:white_concrete"` — a string id, `{Name:…}` is rejected on 26.3 —, `Glowing:1b` + `glow_color_override`, thickness 0.05, scaled to the edge length via a macro) and one `text_display` "dx × dy × dz" above it, all tagged `mapcraft.editor` + `mapcraft.sel.<MC_PlayerID>`, with `interpolation_duration`/`teleport_duration` 3 when resized. Copy's corner markers use the same helper. Functional case: set pos1/pos2 for a test player through the functions, assert 13 entities with that player's tag, then clear and assert 0.
 **Accept:** FUNC (+2 cases); `! grep -rq magma_cube datapack-editor/data`.
 
-**T3.4 Per-player undo for building tools**: sonnet · GP · deps: T3.3, V1.1
-D14. Void dimension `mapcraft_editor:buffer` (from V1.1 f). Before fill, paintbrush stroke region and paste: clone the affected region into the player's slot (x = `MC_PlayerID` × 1024, forceload added and removed around the copy). `function mapcraft_editor:undo` (and a GUI button through `MC_Gui`) clones it back once. Above the verified limit (V1.1 g): no buffer, an actionbar warning. Functional case: fill a 4×4×4 area, undo, `execute if blocks` against an untouched copy.
+**T3.4a Fill engine: macros, sliced `/fill`, job queue**: sonnet · GP · deps: T3.3
+D18. Replace the per-block marker walk (`fill/x|y|z`, `fill/summon/*`, `fill/class/*`) with: the player's selection min/max (scores → storage `mapcraft_editor:job` keyed by `MC_PlayerID`) and macro `fill` commands. Modes: *filled* all → `fill … <block>`; air only → `fill … <block> keep`; blocks only → `fill … <block> replace #mapcraft:not_air`; *replaced* → `fill … <block> replace <filter block from slot 8>`; *deleted_entity* keeps its behavior with `kill @e[type=!player,…dx/dy/dz…]`. Block ids come from the existing `get_block` macro (slot 7/8). Slicing: whole Y layers per slice so that a slice is ≤ `max_block_modifications` blocks (read the game rule; if one layer is too big, split it along X); one slice per tick per player, driven by the editor tick from the queue; the existing progress bossbar shows slices done / total. Several players can run jobs at the same time. Async functional cases (before `TESTS:DONE`): a 41×6×201 fill (49 446 blocks) completes and `execute if blocks` matches a reference; replace stone→dirt; air-only keeps existing blocks.
+**Accept:** FUNC (+3 cases); `! test -d datapack-editor/data/mapcraft_editor/function/built_in/fill/summon`.
+
+**T3.4b Copy, cut, paste on structure templates**: sonnet · GP · deps: T3.4a, V1.1
+D18. First create the void dimension `mapcraft_editor:buffer`: `dimension/buffer.json` with a flat generator (`biome:"minecraft:the_void"`, `layers:[]`, `features:false`, `lakes:false`) and a `dimension_type` **copied from the 26.3 generated `overworld.json`** (run the reports generator into `.cache/reports/` as in `project.md` *Gotchas*; never hand-write the 26.3 dimension_type format). Each player gets its own area in it (x = `MC_PlayerID` × 2048; clipboard at z = 0, undo at z = 1024). Copy: split the selection into 32×32×32 tiles; for each tile, `clone from <dim> … to mapcraft_editor:buffer …` into the player's clipboard area, then a structure block placed next to it in the buffer dimension saves it as `mapcraft_editor:clip/p<MC_PlayerID>/<i>_<j>_<k>` (`mode:"SAVE"`, `ignoreEntities:1b`, then a `redstone_block` on an adjacent block; remove both after). Store tile count and size in storage. Paste: for rotation 0/90/180/270 (from the existing angle choice) and an optional mirror, `place template` each tile at its rotated offset (compute offsets with scores; rotation pivots on the given position). Cut = copy, then a sliced air fill through the T3.4a queue. Delete the old `copy/execution/*` and `copy/angle/calc*` math that rotated positions block by block. Functional cases: copy a 40×3×5 shape whose origin holds `oak_stairs[facing=north]`, paste rotated `clockwise_90` → the stair is `facing=east` at the expected position and a block from the second tile is in place; check that one full 32³ tile places (if `place template` hits a block limit, record it in FACTS and shrink tiles to 16³).
+**Accept:** FUNC (+2 cases); `! test -d datapack-editor/data/mapcraft_editor/function/built_in/copy/execution`. *User TODO:* copy/cut/paste with each rotation in game.
+
+**T3.5 Per-player undo for building tools**: sonnet · GP · deps: T3.4b, V1.1
+D14. Reuse the buffer dimension from T3.4b (the player's undo area). Before fill, paintbrush stroke region and paste: `clone from <dim> … to mapcraft_editor:buffer …` (sliced through the T3.4a queue, each clone ≤ the limit) into the player's undo area (forceload added and removed around the copy). `function mapcraft_editor:undo` (and a GUI button through `MC_Gui`) clones it back once with `clone from mapcraft_editor:buffer … to <dim> …`. Above the game rule `max_block_modifications` (default 32768, read it with `execute store result … run gamerule max_block_modifications`): no buffer, an actionbar warning. Functional case: fill a 4×4×4 area, undo, `execute if blocks` against an untouched copy.
 **Accept:** FUNC (+1 case).
 
 ---
@@ -88,8 +105,8 @@ D14. Void dimension `mapcraft_editor:buffer` (from V1.1 f). Before fill, paintbr
 D8. The generator type becomes `{ datapack?, resourcepack?, editor? }`. Each generator owns `data/mapcraft_editor_data/function/overlay/<editor>/` in the editor tree. `saveMapData` validates `editor` paths like the others, wipes each owned folder, and writes `<map>/datapacks/mapcraft-editor-data/` with a `pack.mcmeta` (same formats as `mapcraft-data`). The **writer itself** (never a generator) writes `data/minecraft/tags/function/tick.json` listing every `mapcraft_editor_data:overlay/<editor>/tick` function present in the output. `gen-sample.ts` writes the same tree to `.cache/sample/editor-datapack/`. No generator emits `editor` yet; test the writer with a fake generator.
 **Accept:** TEST; SAMPLE.
 
-**T4.2 Overlay helpers in the editor pack**: sonnet · GP · scope: `datapack-editor/ tests/boot/mapcraft-tests/` · deps: T2.4, T3.3
-D6. Load bumps `#generation mapcraft.overlay`. Macros: `overlay/spawn/bar {x,y,z,sx,sy,sz,qx,qy,qz,qw,color,tag}` (a `block_display` with a decomposed transformation) and `overlay/spawn/label {x,y,z,text,tag}` (`text_display`, `billboard:center`, `see_through:1b`). Every overlay entity gets tags `mapcraft.editor`, `mapcraft.overlay` and the given tag, plus the current generation score. Tick (every 10 ticks): kill overlay entities whose generation differs, or with no player tagged `mapcraft.editing` (creative/spectator, overlay on) within 32 blocks. `overlay/on` and `overlay/off` set or remove the player's `mapcraft.overlay.off` tag, and a GUI button calls them through `MC_Gui`. Functional case: spawn a bar near a test marker, bump the generation, assert it is gone.
+**T4.2 Overlay helpers in the editor pack**: sonnet · GP · scope: `datapack-editor/ tests/boot/mapcraft-tests/` · deps: T2.4, T3.5
+D6. Load bumps `#generation mapcraft.overlay`. Macros: `overlay/spawn/bar {x,y,z,sx,sy,sz,qx,qy,qz,qw,color,tag}` (a `block_display` with a decomposed transformation) and `overlay/spawn/label {x,y,z,text,tag}` (`text_display`, `billboard:center`, `see_through:1b`). Every overlay entity gets tags `mapcraft.editor`, `mapcraft.overlay` and the given tag, plus the current generation score. Tick (every 10 ticks): kill overlay entities whose generation differs, or with no player tagged `mapcraft.editing` (creative/spectator, overlay on) within 32 blocks. `overlay/on` and `overlay/off` set or remove the player's `mapcraft.overlay.off` tag, and a GUI button calls them through `MC_Gui`. Facts: `block_state` is a string id; `teleport_duration` ≤ 59; a macro `$(…)` must never receive a whole compound. Async functional case (before `TESTS:DONE`): spawn a bar near a test marker, bump the generation, 20 ticks later assert it is gone.
 **Accept:** FUNC (+1 case).
 
 **T4.3 Trigger overlay**: sonnet · TS · scope: `app/src/core/gen/trigger.ts app/src/core/gen/trigger.test.ts app/src/core/gen/__snapshots__/trigger.test.ts.snap app/src/core/gen/geometry.ts app/src/core/gen/geometry.test.ts` · deps: T4.1, T4.2
@@ -104,21 +121,20 @@ Same pattern under `overlay/cutscene/` (its own `tick.mcfunction`): for each cut
 
 ## Phase 5: Game ↔ app loop
 
-**T5.1 Reload sync**: sonnet · TS · scope: `datapack-editor/data/mapcraft_editor/function/load.mcfunction app/src/shellWatch.ts app/src/core/shell.ts app/src/core/shell.test.ts app/src/store/global.ts` · deps: T4.2
-Editor load prints, to every player, the bridge line `/mapcraft editor <player> reloaded <generation>` (same `tellraw` + translate-fallback format as the existing commands). `shellWatch.ts` handles the core command `editor` (not a builtin) and sets `globalStore().lastReload = Date.now()`. Also add `lastSave` to the global store; T7.1 sets it.
+**T5.1 Reload sync**: sonnet · TS · scope: `datapack-editor/data/mapcraft_editor/function/load.mcfunction resource-pack/assets/mapcraft/lang/ app/src/shellWatch.ts app/src/core/shell.ts app/src/core/shell.test.ts app/src/store/global.ts` · deps: T4.2
+Editor load runs `execute as @a run tellraw @s [{translate:"MC.command.editor",fallback:"/mapcraft editor %s",with:[{selector:"@s"}]},{text:" reloaded "},{score:{name:"#generation",objective:"mapcraft.overlay"}}]`: `load` runs without a player, so each player must receive the line **with their own name**, otherwise the app's player filter drops it (see *Log bridge lines* in the plan). Add `"MC.command.editor": "/mapcraft editor %s"` to every `resource-pack/assets/mapcraft/lang/*.json`. `shellWatch.ts` handles the core command `editor` (not a builtin) and sets `globalStore().lastReload = Date.now()`. Also add `lastSave` to the global store; T7.1 sets it.
 **Accept:** TEST (a parser case for `reloaded`); FUNC.
 
 **T5.2 Click a label to open in the app**: sonnet · TS · scope: `datapack-editor/ app/src/core/gen/trigger.ts app/src/core/gen/cutscene.ts app/src/core/gen/trigger.test.ts app/src/core/gen/cutscene.test.ts app/src/core/gen/__snapshots__/ app/src/builtin/trigger/shell.ts app/src/builtin/trigger/shell.test.ts app/src/builtin/cutscene/shell.ts app/src/builtin/trigger/main.vue app/src/builtin/cutscene/main.vue` · deps: T4.4, T5.1, T3.2, T7.2
-Each overlay label gets an `interaction` (tags `mapcraft.editor`, `mapcraft.overlay`, kind + id in its tags). Left click (the T3.2 advancement, branching on the clicked entity's tags) prints `/mapcraft <trigger|cutscene> <player> open <id>`. The shells route to the editor with `?id=<id>`, and both editors select that element when the query is present.
+Each overlay label gets an `interaction` (tags `mapcraft.editor`, `mapcraft.overlay`, kind + id in its tags). Left click (the T3.2 advancement, branching on the clicked entity's tags) runs, as the clicking player, `tellraw @s [{translate:"MC.command.<trigger|cutscene>",fallback:"/mapcraft <trigger|cutscene> %s",with:[{selector:"@s"}]},{text:" open <id>"}]` (the existing bridge format: the player's name is in the line, so the app's player filter keeps working). The shells route to the editor with `?id=<id>`, and both editors select that element when the query is present.
 **Accept:** TEST; LINT; SAMPLE; FUNC. *User TODO:* click a trigger label in game → the app shows it.
 
 **T5.3 Trigger dialog in game**: sonnet · GP · scope: `datapack-editor/ app/src/core/gen/trigger.ts app/src/core/gen/trigger.test.ts app/src/core/gen/__snapshots__/trigger.test.ts.snap app/src/builtin/trigger/shell.ts app/src/builtin/trigger/shell.test.ts` · deps: T5.2, V1.1
-D10. Right click on a trigger label shows a `/dialog` (syntax from V1.1 c): title = trigger name, buttons *Only once on/off*, *Re-capture corners* (starts the selection tool), *Teleport inside*. Buttons run `trigger MC_Gui set <code>` (code = 100000 + id × 10 + action) and the GUI dispatcher prints `/mapcraft trigger <player> set-once <id> <true|false>` or starts the action. The trigger shell handles `set-once` through `loadMapData` → mutate → `saveMapData`.
+D10. Right click on a trigger label shows an inline `multi_action` dialog (`dialog show @s {type:"minecraft:multi_action",title:{text:…},actions:[{label:{text:…},action:{type:"run_command",command:"trigger MC_Gui set <code>"}}],exit_action:{label:{text:…}}}` — this exact shape loads on 26.3; build it with a macro, one field per `$(…)`): title = trigger name, buttons *Only once on/off*, *Re-capture corners* (starts the selection tool), *Teleport inside*. Buttons run `trigger MC_Gui set <code>` (code = 100000 + id × 10 + action) and the GUI dispatcher (running as that player) prints `/mapcraft trigger <player> set-once <id> <true|false>` with the same `tellraw @s` + `{selector:"@s"}` format, or starts the action. The trigger shell handles `set-once` through `loadMapData` → mutate → `saveMapData`.
 **Accept:** TEST (a shell case for `set-once`); SAMPLE; FUNC. *User TODO:* toggle *only once* in game, `/reload`, the label color changes.
 
-**T5.4 Smooth cutscene camera (conditional)**: sonnet · GP · scope: `datapack/data/mapcraft/function/built_in/cutscene/ app/src/core/gen/cutscene.ts app/src/core/gen/cutscene.test.ts app/src/core/gen/__snapshots__/cutscene.test.ts.snap tests/boot/mapcraft-tests/` · deps: T5.2, V1.1
-Only if V1.1 d says a player can spectate a display entity and follows its interpolation: the camera becomes a display entity teleported once per point with `teleport_duration` = the segment's ticks (split segments longer than the verified max). Otherwise the advisor marks this task `skipped` with the V1.1 answer as the reason.
-**Accept:** TEST; SAMPLE; FUNC. *User TODO:* play a cutscene, the camera is smooth.
+*(T5.4, the smooth cutscene camera, left the unattended run after Phase 1: its smoothness can only be judged in a client.
+It is a User TODO spike, listed in `PLAN-v3.md` → Not in v3.)*
 
 ---
 
@@ -181,7 +197,7 @@ A status-bar button switches the main window to 380 × 720, always on top, route
 
 ## Phase 8: Leave Quasar
 
-**T8.1 Conversion rule + references**: sonnet · VUE · scope: `app/src/ui/MIGRATION.md app/src/ui/layout.css app/src/components/options/ app/src/components/editor/ app/src/components/Updater.vue app/src/pages/Map.vue app/src/pages/Error.vue` + 3 criteria files the worker names first (one with `q-select`, one with nested `q-expansion-item`, one with toggles and number inputs) · deps: T7.6, T7.7, T5.3, T5.4
+**T8.1 Conversion rule + references**: sonnet · VUE · scope: `app/src/ui/MIGRATION.md app/src/ui/layout.css app/src/components/options/ app/src/components/editor/ app/src/components/Updater.vue app/src/pages/Map.vue app/src/pages/Error.vue` + 3 criteria files the worker names first (one with `q-select`, one with nested `q-expansion-item`, one with toggles and number inputs) · deps: T7.6, T7.7, T5.3
 Write `MIGRATION.md`: each `q-*` tag and prop used in the code → its `Mc*` equivalent (from the page's mapping table), each Quasar utility class → `layout.css`, `$q.notify` → `useToast()`, `$q.loading` → the status bar, `$q.localStorage` → `localStorage`. Convert the listed files as references. End the file with the remaining files of `app/src/builtin/advancement/components/interface/` split into 4 batches of about 15.
 **Accept:** LINT; BUILD; `! grep -n "<q-\|\$q\." <every converted file>`.
 
