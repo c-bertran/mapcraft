@@ -33,6 +33,10 @@ const routes: RouteRecordRaw[] = [
 			}
 		]
 	},
+	// Dev gallery of the UI kit: never registered in a production build.
+	...(import.meta.env.DEV
+		? [{ path: '/dev/ui', component: () => import('@/pages/DevUi.vue') }]
+		: []),
 	{
 		path: '/:catchAll(.*)*',
 		component: () => import('@/layouts/Main.vue'),
