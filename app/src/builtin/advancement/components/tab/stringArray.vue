@@ -1,7 +1,7 @@
 <template>
 	<div class="column items-center width">
-		<q-btn
-			icon="add" color="green-7" outline
+		<McButton
+			icon="add" aria-label="add"
 			class="row"
 			@click="addData"
 		/>
@@ -10,16 +10,18 @@
 			:key="i"
 			class="row no-wrap inline"
 		>
-			<q-input v-model="data[i]" dense :label="$capitalize($t('builtin.advancement.type.value'))" class="q-pr-sm"/>
-			<q-btn flat color="red" icon="delete" @click="() => removeData(i)"/>
+			<McInput :model-value="data[i]" @update:model-value="data[i] = String($event)" :label="$capitalize($t('builtin.advancement.type.value'))" class="pr-2"/>
+			<McButton icon="delete" aria-label="delete" @click="() => removeData(i)"/>
 		</div>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McButton } from '@/app/ui';
 import { defineComponent, PropType, onBeforeMount, ref, watch } from 'vue';
 
 export default defineComponent({
+ components: { McInput, McButton },
 	name: 'StringArray',
 	props: {
 		modelValue: {

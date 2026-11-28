@@ -1,24 +1,26 @@
 <template>
-	<q-select
+	<McCombobox
 		v-model="select"
-		use-input
-		input-debounce="250"
-		:dense="$props.dense"
+
+
+
 		:options="list"
 		:label="label ?? item ? $capitalize($t('builtin.advancement.select.item')) : $capitalize($t('builtin.advancement.select.block'))"
-		emit-value
-		map-options
-		:error="$props.error"
-		@filter="filter"
+
+
+		:error="$props.error ? 'Invalid selection' : undefined"
+
 	/>
 </template>
 
 <script lang="ts">
+import { McCombobox } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import { registry } from '../../lib/registry';
 import { getter, setter } from '../../lib/regMinecraft';
 
 export default defineComponent({
+	components: { McCombobox },
 	name: 'SelectBlockItem',
 	props: {
 		modelValue: {

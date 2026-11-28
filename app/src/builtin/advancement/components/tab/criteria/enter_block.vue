@@ -3,7 +3,7 @@
 		v-model="data.blocks"
 		:block="true" :item="false"
 		:label="$capitalize($t('builtin.advancement.interface.common.block'))"
-		class="q-mb-sm"
+		class="mb-2"
 	/>
 	<div class="full-width column items-center">
 		<span class="text-h6 text-width-medium">{{ $capitalize($t('builtin.advancement.interface.common.state')) }}</span>

@@ -1,29 +1,28 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.player" />
-		</q-expansion-item>
-	</q-list>
-	<q-select use-input use-chips multiple new-value-mode="add-unique"
+		</McSection>
+	</div>
+	<McTags
 		v-model="data.recipes"
 		:label="$capitalize($t('builtin.advancement.tab.recipe_crafted.recipeId'))"
-		class="q-ma-xs"
+		class="m-1"
 	/>
-	<q-list bordered class="q-mt-sm">
-		<q-btn icon="add" class="full-width" unelevated outline color="green" @click="addIngredient" />
-		<q-expansion-item v-for="(_item, index) in data.ingredients" :key="index" :label="String(index + 1)" expand-separator>
-			<q-btn icon="remove" color="red" outline @click="removeIngredient(index)" />
+	<div class="mt-2">
+		<McButton aria-label="Add" variant="primary" icon="add" class="full-width" @click="addIngredient" />
+		<McSection v-for="(_item, index) in data.ingredients" :key="index" :title="String(index + 1)">
+			<McButton aria-label="Remove" variant="danger" icon="remove" @click="removeIngredient(index)" />
 			<interface-item v-model="data.ingredients[index]" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection, McButton, McTags } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceEntity from '../../interface/entityPlayer.vue';
 import InterfaceItem from '../../interface/item.vue';
@@ -34,6 +33,7 @@ interface recipe_crafted { player: entity | null; recipes: string | string[]; in
 export default defineComponent({
 	name: 'TabRecipeCrafted',
 	components: {
+		McSection, McButton, McTags,
 		interfaceEntity,
 		InterfaceItem
 	},

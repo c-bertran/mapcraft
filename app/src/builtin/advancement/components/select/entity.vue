@@ -1,16 +1,17 @@
 <template>
-	<q-select
+	<McCombobox
 		v-model="select"
-		use-input
-		input-debounce="250"
-		:dense="$props.dense"
+
+
+
 		:options="list"
 		:label="stringLabel"
-		@filter="filter"
+
 	/>
 </template>
 
 <script lang="ts">
+import { McCombobox } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import { capitalize } from '@/app/plugins/app';
 import { useI18n } from 'vue-i18n';
@@ -19,6 +20,7 @@ import { getter, setter } from '../../lib/regMinecraft';
 
 
 export default defineComponent({
+	components: { McCombobox },
 	name: 'SelectEntity',
 	props: {
 		modelValue: {

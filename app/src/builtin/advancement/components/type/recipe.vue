@@ -1,7 +1,7 @@
 <template>
 	<div class="column items-start width">
-		<q-btn
-			icon="add" color="green-7" outline
+		<McButton
+			icon="add" aria-label="add"
 			class="max-width"
 			@click="addRecipe"
 		/>
@@ -10,18 +10,18 @@
 			:key="i"
 			class="row no-wrap full-width justify-between"
 		>
-			<q-input
-				v-model="el.key"
-				dense
+			<McInput
+				:model-value="el.key" @update:model-value="el.key = String($event)"
 				:label="$capitalize($t('builtin.advancement.type.recipe'))"
 			/>
-			<q-toggle v-model="el.value" />
-			<q-btn flat color="red" icon="delete" @click="removeRecipe(i)"/>
+			<McSwitch v-model="el.value" />
+			<McButton icon="delete" aria-label="delete" @click="removeRecipe(i)"/>
 		</div>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McSwitch, McButton } from '@/app/ui';
 import { defineComponent, PropType, ref, watch, onBeforeMount } from 'vue';
 import { recipe } from '../../model';
 
@@ -31,6 +31,7 @@ interface recipeInterface {
 }
 
 export default defineComponent({
+ components: { McInput, McSwitch, McButton },
 	name: 'TypeRecipe',
 	props: {
 		modelValue: {

@@ -1,33 +1,28 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.player" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.thrownItemPickedUpByPlayer'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.thrownItemPickedUpByPlayer'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.entity" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="category"
-			:label="$capitalize($t('builtin.advancement.interface.item.item'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.item.item'))"
+			class="m-1"
 		>
 			<interface-item v-model="data.item" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceEntity from '../../interface/entityPlayer.vue';
 import interfaceItem from '../../interface/item.vue';
@@ -36,6 +31,7 @@ import type { thrown_item_picked_up_by_player } from '../../../interfaces/1.20';
 export default defineComponent({
 	name: 'TabThrownItemPickedUpByPlayer',
 	components: {
+		McSection,
 		interfaceEntity,
 		interfaceItem
 	},

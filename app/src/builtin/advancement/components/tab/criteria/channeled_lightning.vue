@@ -1,31 +1,28 @@
 <template>
-	<q-btn
+	<McButton aria-label="Add" variant="primary"
 		icon="add" class="full-width"
-		unelevated outline color="green"
 		@click="() => addVictim()"
 	/>
 	<template v-if="data.victims.length">
-		<q-list bordered class="q-mt-sm">
-			<q-expansion-item
+		<div class="mt-2">
+			<McSection
 				v-for="(_v, index) of data.victims"
 				:key="index"
-				expand-separator
-				icon="man_4"
-				:label="$capitalize($t('builtin.advancement.tab.channeledLightning.victim', { x: index }))"
-				class="q-ma-xs"
+				:title="$capitalize($t('builtin.advancement.tab.channeledLightning.victim', { x: index }))"
+				class="m-1"
 			>
-				<q-btn
-					icon="remove" class="full-width q-ma-md"
-					unelevated outline color="red"
+				<McButton aria-label="Remove" variant="danger"
+					icon="remove" class="full-width m-4"
 					@click="() => removeVictim(index)"
 				/>
 				<interface-entity v-model="data.victims[index]" />
-			</q-expansion-item>
-		</q-list>
+			</McSection>
+		</div>
 	</template>
 </template>
 
 <script lang="ts">
+import { McSection, McButton } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceEntity from '../../interface/entityPlayer.vue';
 import { channeled_lightning } from '../../../interfaces/1.17_1.19';
@@ -34,6 +31,7 @@ import { entity } from '../../../model';
 export default defineComponent({
 	name: 'TabChanneledLightning',
 	components: {
+		McSection, McButton,
 		InterfaceEntity
 	},
 	props: {

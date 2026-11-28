@@ -2,7 +2,7 @@
 	<div class="row justify-around">
 		<number-range v-model="data.durability" :label="$capitalize($t('builtin.advancement.interface.item.durability'))" />
 	</div>
-	<q-separator class="q-mt-sm q-mb-sm" />
+	<hr class="mt-2 mb-2"  />
 	<div class="full-width text-center">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.interface.item.items')) }}</span>
 	</div>

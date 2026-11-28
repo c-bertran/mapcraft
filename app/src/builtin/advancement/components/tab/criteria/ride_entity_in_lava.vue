@@ -1,33 +1,28 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.player" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="location_on"
-			:label="$capitalize($t('builtin.advancement.tab.rideEntityInLava.startPosition'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.rideEntityInLava.startPosition'))"
+			class="m-1"
 		>
 			<interface-biome v-model="data.start_position" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="straighten"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
+			class="m-1"
 		>
 			<interface-distance v-model="data.distance" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceEntity from '../../interface/entityPlayer.vue';
 import interfaceDistance from '../../interface/distance.vue';
@@ -38,6 +33,7 @@ import type { ride_entity_in_lava } from '../../../interfaces/1.20';
 export default defineComponent({
 	name: 'TabRideEntityInLava',
 	components: {
+		McSection,
 		interfaceEntity,
 		interfaceDistance,
 		interfaceBiome,

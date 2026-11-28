@@ -1,24 +1,26 @@
 <template>
-	<q-select
+	<McCombobox
 		v-model="color"
-		use-input
-		input-debounce="250"
-		:dense="$props.dense"
+
+
+
 		:options="optionsList"
 		:label="stringLabel"
-		emit-value
-		map-options
-		@filter="filter"
+
+
+
 	/>
 </template>
 
 <script lang="ts">
+import { McCombobox } from '@/app/ui';
 import { defineComponent, PropType, ref, onBeforeMount, watch } from 'vue';
 import { capitalize } from '@/app/plugins/app';
 import { useI18n } from 'vue-i18n';
 import { textColor } from '../../model';
 
 export default defineComponent({
+	components: { McCombobox },
 	name: 'SelectColor',
 	props: {
 		modelValue: {

@@ -1,43 +1,36 @@
 <template>
-	<q-btn
-		outline color="green"
+	<McButton aria-label="Add" variant="primary"
 		icon="add" class="full-width"
 		@click="addCriteria()"
 	/>
 
-	<q-card
+	<div
 		v-for="(criteria, i) of selectedAdvancement.child.data.criteria"
 		:key="i"
-		class="q-mt-sm"
-		flat bordered square
+		class="panel mt-2"
 	>
 		<div
-			class="row full-width no-wrap justify-between q-pa-xs"
+			class="row full-width no-wrap justify-between p-1"
 			style="background-color: rgba(0, 0, 0, .05);"
 		>
 			<div class="row main-select ">
-				<q-input
+				<McInput
 					v-model="selectedAdvancement.child.data.criteria[i].name"
 					label="Criteria name"
 					class="select"
 				/>
-				<q-select
+				<McSelect
 					v-model="selectedAdvancement.child.data.criteria[i].trigger"
 					:options="criterias"
 					class="select"
-					outlined square
-					emit-value
-					map-options
 					@update:model-value="changeTrigger(i)"
 				/>
 			</div>
-			<q-btn
-				color="red" unelevated square
-				outline icon="delete"
+			<McButton aria-label="Delete" variant="danger" icon="delete"
 				@click="deleteCriteria(i)"
 			/>
 		</div>
-		<div class="q-pa-xs">
+		<div class="p-1">
 			<allay-drop-item-on-block
 				v-if="criteria.trigger === 'allay_drop_item_on_block'"
 				v-model="selectedAdvancement.child.data.criteria[i].conditions"
@@ -272,10 +265,11 @@
 				{{ $t('builtin.advancement.trigger.notFound') }}
 			</template>
 		</div>
-	</q-card>
+	</div>
 </template>
 
 <script lang="ts">
+import { McButton, McInput, McSelect } from '@/app/ui';
 import { defineComponent, onBeforeMount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { capitalize } from '@/app/plugins/app';
@@ -345,6 +339,7 @@ import VoluntaryExile from './voluntary_exile.vue';
 export default defineComponent({
 	name: 'TabCriteria',
 	components: {
+		McButton, McInput, McSelect,
 		AnyBlockUse,
 		DefaultBlockUse,
 		CrafterRecipeCrafted,

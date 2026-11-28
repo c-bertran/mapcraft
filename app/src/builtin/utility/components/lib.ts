@@ -1,10 +1,9 @@
-import { textureUrl } from '@/app/gameData';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { capitalize } from '@/app/plugins/app';
-import type { QVueGlobals } from 'quasar';
+import { useToast } from '@/app/ui';
 import type { ComposerTranslation } from 'vue-i18n';
 
-export type tabsType = 'blocks' | 'items' | 'entity' | 'tags';
+export type tabsType = 'blocks' | 'items' | 'entity' | 'entities' | 'tags';
 export interface list {
 	id: string,
 	name: string,
@@ -25,32 +24,26 @@ export interface tags {
 };
 
 export const copyToClipboard = (
-	$q: QVueGlobals,
 	t: ComposerTranslation,
 	e: string
 ): void => {
-	void writeText(e).catch(console.error);
-	$q.notify({
-		message: capitalize(t('builtin.utility.copy')),
-		icon: 'content_paste',
-		color: 'teal-7',
-		timeout: 1000
-	});
+	void writeText(e).then(() => useToast().info(capitalize(t('builtin.utility.copy'))))
+		.catch((error) => useToast().error(String(error)));
 };
 
 export const repUnderscore = (e: string): string => e.replaceAll('_', ' ');
 
-// v-lazy-texture="id": inflate the texture from the jar only once the <img> scrolls into view.
-const io = new IntersectionObserver((entries) => {
-	for (const e of entries) {
-		if (!e.isIntersecting)
-			continue;
-		io.unobserve(e.target);
-		const img = e.target as HTMLImageElement;
-		textureUrl(img.dataset.tex ?? '').then((u) => { if (u) img.src = u; });
+const visibleCallbacks = new WeakMap<Element, () => void>();
+const visibility = new IntersectionObserver((entries) => {
+	for (const entry of entries) {
+		if (!entry.isIntersecting) continue;
+		visibility.unobserve(entry.target);
+		visibleCallbacks.get(entry.target)?.();
+		visibleCallbacks.delete(entry.target);
 	}
 });
-export const lazyTexture = {
-	mounted: (el: HTMLImageElement, { value }: { value: string }) => { if (value) { el.dataset.tex = value; io.observe(el); } },
-	beforeUnmount: (el: HTMLImageElement) => io.unobserve(el)
-};
+export function observeVisible(el: Element, callback: () => void): () => void {
+	visibleCallbacks.set(el, callback);
+	visibility.observe(el);
+	return () => { visibility.unobserve(el); visibleCallbacks.delete(el); };
+}

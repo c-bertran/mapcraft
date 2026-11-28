@@ -4,34 +4,26 @@
 			v-for="el of $props.list"
 			:key="el.name"
 		>
-			<div
+			<button type="button"
 				v-show="!$props.search || !$props.search.length || el.name.includes($props.search)"
-				@click="copyToClipboard($q, $t, el.id)"
+				:title="repUnderscore(el.name)" :aria-label="repUnderscore(el.name)"
+				@click="copyToClipboard($t, el.id)"
 			>
-				<img
-					:src="genPath(el)"
-					v-lazy-texture="el.id"
-					loading="lazy"
-					:class="$props.item ? 'pixelated' : ''"
-					@error="$imgErr"
-				/>
-				<q-tooltip class="bg-secondary text-body2">
-					{{ repUnderscore(el.name) }}
-				</q-tooltip>
-			</div>
+				<LazyItemTexture :id="el.id" :class="$props.item ? 'pixelated' : ''" />
+			</button>
 		</template>
 	</div>
 </template>
 
 <script lang="ts">
 import { PropType, defineComponent } from 'vue';
-import { toPublic } from '@/app/plugins/app';
-import { copyToClipboard, lazyTexture, repUnderscore } from './lib';
+import { copyToClipboard, repUnderscore } from './lib';
+import LazyItemTexture from './LazyItemTexture.vue';
 import type { list } from './lib';
 
 export default defineComponent({
 	name: 'BlocksItems',
-	directives: { lazyTexture },
+	components: { LazyItemTexture },
 	props: {
 		list: {
 			type: Array as PropType<list[]>,
@@ -49,12 +41,9 @@ export default defineComponent({
 		}
 	},
 	setup () {
-		const genPath = (el: list) => toPublic('/imgs/minecraft/no_data.png');
-
 		return {
 			copyToClipboard,
-			repUnderscore,
-			genPath
+			repUnderscore
 		};
 	}
 });
@@ -69,7 +58,9 @@ export default defineComponent({
 	justify-content: center;
 	align-items: flex-start;
 }
-.grid > div {
+.grid > button {
+	border: 0;
+	background: transparent;
 	height: 3em;
 	max-height: 3em;
 	width: 3em;

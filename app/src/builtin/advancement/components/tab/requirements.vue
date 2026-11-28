@@ -1,8 +1,7 @@
 <template>
 	<div class="column items-center">
 		<template v-if="isCriteria">
-			<q-btn
-				color="green" outline icon="add"
+			<McButton icon="add" aria-label="add"
 				class="full-width"
 				@click="() => addRequirement()"
 			/>
@@ -10,22 +9,16 @@
 				v-for="(_el, i) of selectedAdvancement.child.data.requirements"
 				:key="i"
 			>
-				<div class="line row justify-around q-ma-sm q-pa-md">
-					<q-btn
-						square unelevated color="red"
-						icon="remove" size="1em" padding=".1em"
+				<div class="line row justify-around m-2 p-4">
+					<McButton
+						icon="remove" aria-label="remove"
 						@click="() => removeRequirement(i)"
 					/>
-					<q-option-group
-						v-model="selectedAdvancement.child.data.requirements[i]"
-						:options="options"
-						type="checkbox"
-						inline
-					/>
+					<div><label v-for="option in options" :key="option.value"><input type="checkbox" :value="option.value" v-model="selectedAdvancement.child.data.requirements[i]" /> {{ option.label }}</label></div>
 				</div>
-				<q-badge v-if="selectedAdvancement.child.data.requirements.length - 1 > i" color="purple">
+				<span v-if="selectedAdvancement.child.data.requirements.length - 1 > i">
 					{{ $t('builtin.advancement.tab.requirements.and').toUpperCase() }}
-				</q-badge>
+				</span>
 			</template>
 		</template>
 		<template v-else>
@@ -36,11 +29,13 @@
 </template>
 
 <script lang="ts">
+import { McButton } from '@/app/ui';
 import { computed, defineComponent, onBeforeMount } from 'vue';
 import { selectedAdvancement } from '../../lib/handleAdv';
 
 export default defineComponent({
 	name: 'TabRequirements',
+ components: { McButton },
 	setup () {
 		const options = computed(() => selectedAdvancement.value.child.data.criteria.map((e) => ({ label: e.name, value: e.name })));
 		const isCriteria = computed(() => selectedAdvancement.value.child.data.criteria && selectedAdvancement.value.child.data.criteria.length);

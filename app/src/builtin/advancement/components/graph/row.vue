@@ -17,15 +17,15 @@
 			/>
 		</template>
 		<div
-			:class="treeElement"
-			@click="isSelected"
+			:class="treeElement" role="button" tabindex="0"
+			@click="isSelected" @keydown.enter.prevent="isSelected" @keydown.space.prevent="isSelected"
 		>
 			<div>
-				<span class="q-pl-sm q-pr-sm">
+				<span class="pl-2 pr-2">
 					<template v-if="$props.advancement.data.utility === true">
-						<q-badge color="red text-subtitle2">
+						<span class="utility-badge">
 							{{ $capitalize($t('builtin.advancement.tab.display.utility[0]')) }}
-						</q-badge>
+						</span>
 					</template>
 					<template v-else>
 						{{ $props.advancement.data.display.title.text }}
@@ -36,17 +36,14 @@
 				</div>
 			</div>
 		</div>
-		<div class="column no-wrap justify-evenly q-pl-sm">
-			<q-btn
-				square unelevated
-				color="orange"
-				icon="subdirectory_arrow_right"
+		<div class="column no-wrap justify-evenly pl-2">
+			<McButton
+				icon="subdirectory_arrow_right" aria-label="subdirectory_arrow_right"
 				@click="addChild()"
 			/>
-			<q-btn
-				:disable="root"
-				square unelevated
-				icon="delete" color="red"
+			<McButton
+				:disabled="root"
+				icon="delete" aria-label="delete"
 				@click="deleteChild()"
 			/>
 		</div>
@@ -57,7 +54,7 @@
 <script lang="ts">
 import { computed, defineComponent, PropType, ref, watch } from 'vue';
 import { textureUrl } from '@/app/gameData';
-import { useQuasar } from 'quasar';
+import { McButton } from '@/app/ui';
 import GraphLine from './line.vue';
 
 import { line } from './interface';
@@ -69,7 +66,7 @@ import { toPublic } from '@/app/plugins/app';
 export default defineComponent({
 	name: 'GraphRow',
 	components: {
-		GraphLine
+        McButton, GraphLine
 	},
 	props: {
 		advancement: {
@@ -93,7 +90,6 @@ export default defineComponent({
 	},
 	emits: ['toggle'],
 	setup (props, { emit }) {
-		const $q = useQuasar();
 
 		const toggleSelected = () => emit('toggle');
 		const isSelected = () => selectedNode.value = props.advancement.id;
@@ -106,20 +102,9 @@ export default defineComponent({
 			removeChildren(advancementsList.value[indexAdv.value].data, props.advancement.id);
 		};
 
-		const backgroundSelected = computed(() => {
-			if (selectedNode.value === props.advancement.id) {
-				return `treeRow ${($q.dark.isActive)
-					? 'selected-dark'
-					: 'selected-light'}`;
-			}
-			return 'treeRow';
-		});
-		const treeElement = computed(() => {
-			if ($q.dark.isActive)
-				return 'treeElement dark-mode';
-			return 'treeElement';
-		});
-		const getTexture = ref(toPublic('/imgs/minecraft/no_data.png'));
+		const backgroundSelected = computed(() => selectedNode.value === props.advancement.id ? 'treeRow selected' : 'treeRow');
+        const treeElement = computed(() => 'treeElement');
+        const getTexture = ref(toPublic('/imgs/minecraft/no_data.png'));
 		watch(() => props.advancement.data.display?.icon?.item, (item) => {
 			if (item) textureUrl(item).then((u) => { if (u) getTexture.value = u; });
 		}, { immediate: true });
@@ -146,11 +131,8 @@ export default defineComponent({
 	height: 80px;
 	width: 100%;
 }
-.treeRow.selected-dark {
-	background-color: rgba(255,255,255,.1);
-}
-.treeRow.selected-light {
-	background-color: rgba(0,0,0,.1);
+.treeRow.selected {
+	background-color: var(--bg-selected);
 }
 
 .treeElement {

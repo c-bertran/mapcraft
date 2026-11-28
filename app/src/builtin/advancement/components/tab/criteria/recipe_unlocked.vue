@@ -1,11 +1,12 @@
 <template>
-	<q-select use-input use-chips multiple new-value-mode="add-unique"
+	<McTags
 		v-model="data.recipes"
 		:label="$capitalize($t('builtin.advancement.type.recipe'))"
 	/>
 </template>
 
 <script lang="ts">
+import { McTags } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 
 interface recipe_unlocked { recipes: string | string[] | null }
@@ -13,6 +14,7 @@ interface recipe_unlocked { recipes: string | string[] | null }
 export default defineComponent({
 	name: 'TabRecipeUnlocked',
 	components: {
+		McTags,
 
 	},
 	props: {

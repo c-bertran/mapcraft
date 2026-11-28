@@ -1,55 +1,46 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.player" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="category"
-			:label="$capitalize($t('builtin.advancement.select.entity'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.select.entity'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.entity" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="air"
-			:label="$capitalize($t('builtin.advancement.tab.killingBlow'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.killingBlow'))"
+			class="m-1"
 		>
 			<div class="column full-width items-center q-pb-sm">
 				<span class="text-h6">{{ $capitalize($t('builtin.advancement.tab.tags.title')) }}</span>
 				<type-tags v-model="data.killing_blow.tags" />
 			</div>
-			<q-separator />
-			<q-list bordered class="q-mt-sm">
-				<q-expansion-item
-					expand-separator
-					icon="person"
-					:label="$capitalize($t('builtin.advancement.interface.type.directEntity'))"
-					class="q-ma-xs"
+			<hr  />
+			<div class="mt-2">
+				<McSection
+					:title="$capitalize($t('builtin.advancement.interface.type.directEntity'))"
+					class="m-1"
 				>
 					<interface-entity v-model="data.killing_blow.direct_entity" />
-				</q-expansion-item>
-				<q-expansion-item
-					expand-separator
-					icon="category"
-					:label="$capitalize($t('builtin.advancement.interface.type.sourceEntity'))"
-					class="q-ma-xs"
+				</McSection>
+				<McSection
+					:title="$capitalize($t('builtin.advancement.interface.type.sourceEntity'))"
+					class="m-1"
 				>
 					<interface-entity v-model="data.killing_blow.source_entity" />
-				</q-expansion-item>
-			</q-list>
-		</q-expansion-item>
-	</q-list>
+				</McSection>
+			</div>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceEntity from '../../interface/entityPlayer.vue';
 import typeTags from '../../type/tags.vue';
@@ -58,6 +49,7 @@ import type { kill_mob_near_sculk_catalyst } from '../../../interfaces/1.20';
 export default defineComponent({
 	name: 'TabKillMobNearSculkCatalyst',
 	components: {
+		McSection,
 		interfaceEntity,
 		typeTags
 	},

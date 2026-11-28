@@ -4,19 +4,18 @@
 			v-for="el of $props.list"
 			:key="el.name"
 		>
-			<div
+			<button type="button"
 				v-show="!$props.search || !$props.search.length || el.name.includes($props.search)"
-				@click="copyToClipboard($q, $t, el.id)"
+				:title="repUnderscore(el.name)" :aria-label="repUnderscore(el.name)"
+				@click="copyToClipboard($t, el.id)"
 			>
 				<img
-					:src="genPath(el)"
+					:src="genPath(el)" alt=""
 					loading="lazy"
 					@error="$imgErr"
 				/>
-				<q-tooltip class="bg-secondary text-body2">
-					{{ repUnderscore(el.name) }}
-				</q-tooltip>
-			</div>
+
+			</button>
 		</template>
 	</div>
 </template>
@@ -60,7 +59,9 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.grid > div {
+.grid > button {
+	border: 0;
+	background: transparent;
 	background-color: rgba(0,0,0,0.1);
 	margin: 0.1em;
 	padding: 0.3em;

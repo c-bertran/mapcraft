@@ -1,25 +1,22 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="holiday_village"
-			:label="$capitalize($t('builtin.advancement.tab.villagerTrade.villager'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.villagerTrade.villager'))"
+			class="m-1"
 		>
 			<entity v-model="data.villager" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="category"
-			:label="$capitalize($t('builtin.advancement.select.item'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.select.item'))"
+			class="m-1"
 		>
 			<item v-model="data.item" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import Item from '../../interface/item.vue';
 import Entity from '../../interface/entityPlayer.vue';
@@ -29,6 +26,7 @@ import { entity, item } from '../../../model';
 export default defineComponent({
 	name: 'TabVillagerTrade',
 	components: {
+		McSection,
 		Item,
 		Entity
 	},

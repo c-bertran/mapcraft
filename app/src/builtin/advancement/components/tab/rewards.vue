@@ -1,33 +1,34 @@
 <template>
 	<div class="column">
-		<q-input
-			v-model.number="selectedAdvancement.child.data.rewards.experience"
-			class="q-pa-sm"
+		<McInput
+			:model-value="selectedAdvancement.child.data.rewards.experience" @update:model-value="selectedAdvancement.child.data.rewards.experience = Number($event)"
+			class="p-2"
 			type="number"
-			min="0"
+			:min="0"
 			:label="$capitalize($t('builtin.advancement.tab.rewards.experience'))"
 		/>
-		<q-card square flat bordered class="q-pa-sm q-mb-sm">
-			<div class="row justify-center q-mb-sm">
+		<div class="p-2 mb-2">
+			<div class="row justify-center mb-2">
 				<span class="text-h6 text-weight-regular">{{ $capitalize($t('builtin.advancement.tab.rewards.recipes')) }}</span>
 			</div>
 			<string-array v-model="selectedAdvancement.child.data.rewards.recipes" />
-		</q-card>
-		<q-card square flat bordered class="q-pa-sm">
-			<div class="row justify-center q-mb-sm">
+		</div>
+		<div class="p-2">
+			<div class="row justify-center mb-2">
 				<span class="text-h6 text-weight-regular">{{ $capitalize($t('builtin.advancement.tab.rewards.loot')) }}</span>
 			</div>
 			<string-array v-model="selectedAdvancement.child.data.rewards.loot" />
-		</q-card>
-		<q-input
-			v-model="selectedAdvancement.child.data.rewards.function"
-			class="q-pa-sm"
+		</div>
+		<McInput
+			:model-value="selectedAdvancement.child.data.rewards.function" @update:model-value="selectedAdvancement.child.data.rewards.function = String($event)"
+			class="p-2"
 			:label="$capitalize($t('builtin.advancement.tab.rewards.function'))"
 		/>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput } from '@/app/ui';
 import { defineComponent, onBeforeMount, watch } from 'vue';
 import { selectedAdvancement } from '../../lib/handleAdv';
 import type { rewards } from '../../model';
@@ -35,7 +36,7 @@ import StringArray from './stringArray.vue';
 
 export default defineComponent({
 	name: 'Rewards',
-	components: {
+	components: { McInput,
 		StringArray
 	},
 	setup () {

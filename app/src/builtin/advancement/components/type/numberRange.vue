@@ -1,37 +1,31 @@
-<template>
-	<div class="row inline items-center q-ma-xs">
-		<span v-if="label" class="q-mr-sm">{{ label }}</span>
-		<q-input
-			v-model.number="minVal"
+﻿<template>
+	<div class="row inline items-center m-1">
+		<span v-if="label" class="mr-2">{{ label }}</span>
+		<McInput
+			:model-value="minVal" @update:model-value="minVal = $event as number | ''"
 			type="number"
-			outlined
 			style="max-width: 40%"
-			class="q-pr-md"
-			:bottom-slots="false"
-			:dense="$props.dense"
+			class="pr-4"
 			:min="$props.min"
 			:max="$props.max"
 		/>
-		<q-input
-			v-model.number="maxVal"
+		<McInput
+			:model-value="maxVal" @update:model-value="maxVal = $event as number | ''"
 			type="number"
-			outlined
-			class="q-pr-md"
-			:bottom-slots="false"
-			:disable="!toggle"
-			:dense="$props.dense"
-			:min="minVal ?? $props.min"
+			class="pr-4"
+			:disabled="!toggle"
+			:min="typeof minVal === 'number' ? minVal : $props.min"
 			:max="$props.max"
 		/>
-		<q-toggle
+		<McSwitch
 			v-model="toggle"
 			:label="$capitalize($t('builtin.advancement.type.range'))"
-			:dense="$props.dense"
 		/>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McSwitch } from '@/app/ui';
 import { defineComponent, PropType, ref, watch } from 'vue';
 
 interface range {
@@ -40,6 +34,7 @@ interface range {
 }
 
 export default defineComponent({
+ components: { McInput, McSwitch },
 	name: 'NumberRange',
 	props: {
 		modelValue: {
@@ -82,7 +77,7 @@ export default defineComponent({
 		};
 		const minVal = ref<number | '' | null>(getData(props.modelValue, true));
 		const maxVal = ref<number | '' | null>(getData(props.modelValue, false));
-		
+
 		watch([minVal, maxVal, toggle], () => {
 			const min = minVal.value === '' ? null : minVal.value;
 			const max = maxVal.value === '' ? null : maxVal.value;

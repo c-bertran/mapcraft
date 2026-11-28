@@ -1,33 +1,28 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="supervisor_account"
-			:label="$capitalize($t('builtin.advancement.tab.bredAnimals.child'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.bredAnimals.child'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.child" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.bredAnimals.parent'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.bredAnimals.parent'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.parent" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="group"
-			:label="$capitalize($t('builtin.advancement.tab.bredAnimals.partner'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.bredAnimals.partner'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.partner" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceEntity from '../../interface/entityPlayer.vue';
 import { bred_animals } from '../../../interfaces/1.17_1.19';
@@ -36,6 +31,7 @@ import { entity } from '../../../model';
 export default defineComponent({
 	name: 'TabBredAnimals',
 	components: {
+		McSection,
 		InterfaceEntity
 	},
 	props: {

@@ -1,25 +1,22 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.select.entity'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.select.entity'))"
+			class="m-1"
 		>
 			<entity v-model="data.entity" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="electric_bolt"
-			:label="$capitalize($t('builtin.advancement.select.killingBlow'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.select.killingBlow'))"
+			class="m-1"
 		>
 			<type v-model="data.killing_blow" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import Entity from '../../interface/entityPlayer.vue';
 import Type from '../../interface/type.vue';
@@ -29,6 +26,7 @@ import { entity, type } from '../../../model';
 export default defineComponent({
 	name: 'TabPlayerKilledEntity',
 	components: {
+		McSection,
 		Entity,
 		Type
 	},

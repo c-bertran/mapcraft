@@ -2,29 +2,25 @@
 	<div class="full-width text-center">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.interface.item.items')) }}</span>
 	</div>
-	<q-list bordered class="q-mt-sm">
-		<q-btn
+	<div class="mt-2">
+		<McButton aria-label="Add" variant="primary"
 			icon="add" class="full-width"
-			unelevated outline color="green"
 			@click="() => addItem()"
 		/>
-		<q-expansion-item
+		<McSection
 			v-for="(_i, index) of data.items"
 			:key="index"
-			expand-separator
-			icon="category"
-			:label="$capitalize($t('builtin.advancement.tab.inventoryChanged.item', { x: index + 1 }))"
-			class="q-ma-xs"
+			:title="$capitalize($t('builtin.advancement.tab.inventoryChanged.item', { x: index + 1 }))"
+			class="m-1"
 		>
-			<q-btn
-				icon="remove" class="full-width q-ma-md"
-				unelevated outline color="red"
+			<McButton aria-label="Remove" variant="danger"
+				icon="remove" class="full-width m-4"
 				@click="() => removeItem(index)"
 			/>
 			<interface-item v-model="data.items[index]" />
-		</q-expansion-item>
-	</q-list>
-	<q-separator class="q-mt-sm q-mb-sm" />
+		</McSection>
+	</div>
+	<hr class="mt-2 mb-2"  />
 	<div class="full-width text-center">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.interface.slot.slot')) }}</span>
 	</div>
@@ -32,6 +28,7 @@
 </template>
 
 <script lang="ts">
+import { McSection, McButton } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceSlot from '../../interface/slot.vue';
 import InterfaceItem from '../../interface/item.vue';
@@ -41,6 +38,7 @@ import { item, slot } from '../../../model';
 export default defineComponent({
 	name: 'TabInventoryChanged',
 	components: {
+		McSection, McButton,
 		InterfaceSlot,
 		InterfaceItem
 	},

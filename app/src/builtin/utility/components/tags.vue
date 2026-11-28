@@ -9,38 +9,29 @@
 				:id="el.id"
 				class="row"
 			>
-				<span class="id text-body2">
+				<span class="id">
 					{{ el.tag }}
 				</span>
 				<div class="row elements">
-					<div
-						v-for="item in el.els"
-						:key="item.name"
-						:class="{
-							element: true,
-							tag: item.type === 'tags'
-						}"
-						@click="copyToClipboard($q, $t, item.name)"
-					>
+					<template v-for="item in el.els" :key="item.name">
 						<a
 							v-if="item.type === 'tags'"
+							class="element tag"
 							:href="item.tag"
 							@click="toTag"
 						>
 							{{ item.name }}
 						</a>
-						<img
-							v-else
-							:src="genPath(item, item.type)"
-							v-lazy-texture="item.type === 'entity' ? '' : item.name"
-							:class="item.type === 'items' ? 'pixelated' : ''"
+						<button v-else type="button" class="element" :title="repUnderscore(item.name)"
+							:aria-label="repUnderscore(item.name)" @click="copyToClipboard($t, item.name)">
+						<img v-if="item.type === 'entity'"
+							:src="genPath(item, item.type)" alt=""
 							loading="lazy"
 							@error="$imgErr"
 						/>
-						<q-tooltip class="bg-secondary text-body2">
-							{{ repUnderscore(item.name) }}
-						</q-tooltip>
-					</div>
+						<LazyItemTexture v-else :id="item.name" :class="item.type === 'items' ? 'pixelated' : ''" />
+						</button>
+					</template>
 				</div>
 				<hr />
 			</div>
@@ -51,12 +42,13 @@
 <script lang="ts">
 import { defineComponent, PropType, ref } from 'vue';
 import { toPublic } from '@/app/plugins/app';
-import { copyToClipboard, lazyTexture, repUnderscore } from './lib';
+import { copyToClipboard, repUnderscore } from './lib';
+import LazyItemTexture from './LazyItemTexture.vue';
 import type { tabsType, tags, tagEl } from './lib';
 
 export default defineComponent({
 	name: 'Tags',
-	directives: { lazyTexture },
+	components: { LazyItemTexture },
 	props: {
 		list: {
 			type: Array as PropType<tags[]>,
@@ -112,6 +104,7 @@ export default defineComponent({
 	width: 75%;
 }
 .tags .element {
+	border: 0;
 	background-color: rgba(0,0,0,0.1);
 	margin: .1em;
 	width: 4em;

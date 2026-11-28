@@ -7,31 +7,28 @@
 	<div class="full-width text-center q-pt-sm">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.tab.killedBy.victims')) }}</span>
 	</div>
-	<q-list bordered class="q-mt-sm">
-		<q-btn
+	<div class="mt-2">
+		<McButton aria-label="Add" variant="primary"
 			icon="add" class="full-width"
-			unelevated outline color="green"
 			@click="() => addVictim()"
 		/>
-		<q-expansion-item
+		<McSection
 			v-for="(_i, index) of data.victims"
 			:key="index"
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.channeledLightning.victim', { x: index }))"
-			class="q-ma-xs"
+			:title="$capitalize($t('builtin.advancement.tab.channeledLightning.victim', { x: index }))"
+			class="m-1"
 		>
-			<q-btn
-				icon="remove" class="full-width q-ma-md"
-				unelevated outline color="red"
+			<McButton aria-label="Remove" variant="danger"
+				icon="remove" class="full-width m-4"
 				@click="() => removeVictim(index)"
 			/>
 			<entity-player v-model="data.victims[index]" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection, McButton } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import NumberRange from '../../type/numberRange.vue';
 import EntityPlayer from '../../interface/entityPlayer.vue';
@@ -43,6 +40,7 @@ interface killed_by_arrow { fired_from_weapon: item | null; unique_entity_types:
 export default defineComponent({
 	name: 'TabKilledByArrow',
 	components: {
+		McSection, McButton,
 		NumberRange,
 		InterfaceItem,
 		EntityPlayer

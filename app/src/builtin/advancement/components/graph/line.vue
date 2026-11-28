@@ -15,12 +15,7 @@
 			<line x1="25" y1="0" x2="25" y2="94" class="line-style"></line>
 		</svg>
 		<template v-else-if="type !== 'empty'">
-			<q-icon
-				tag="span"
-				:class="isDarkMode"
-				:name="isExpanded"
-				@click="expandToggle"
-			/>
+			<button type="button" class="line-toggle" :aria-label="expanded ? 'Collapse' : 'Expand'" @click="expandToggle"><McIcon :name="isExpanded" /></button>
 			<svg v-if="type === 'collapse'" viewBox="0 0 50 94">
 				<line x1="25" y1="47" x2="50" y2="47" class="line-style"></line>
 				<line x1="25" y1="0" x2="25" y2="94" class="line-style"></line>
@@ -38,11 +33,12 @@
 
 <script lang="ts">
 import { computed, defineComponent, PropType } from 'vue';
-import { useQuasar } from 'quasar';
+import { McIcon } from '@/app/ui';
 import { line } from './interface';
 
 export default defineComponent({
 	name: 'GraphLine',
+ components: { McIcon },
 	props: {
 		type: {
 			type: String as PropType<line>,
@@ -56,14 +52,8 @@ export default defineComponent({
 	},
 	emits: ['selected'],
 	setup (props, { emit }) {
-		const $q = useQuasar();
 		
 		const expandToggle = () => emit('selected');
-		const isDarkMode = computed(() => {
-			if ($q.dark.isActive)
-				return 'dark-mode';
-			return '';
-		});
 		const isExpanded = computed(() => {
 			if (!props.expanded)
 				return 'expand_less';
@@ -72,7 +62,6 @@ export default defineComponent({
 
 		return {
 			expandToggle,
-			isDarkMode,
 			isExpanded
 		};
 	}
@@ -86,7 +75,7 @@ export default defineComponent({
 	justify-content: center;
 	width: 43px;
 }
-.line-block > span {
+.line-block > .line-toggle {
 	position: absolute;
 	top: 25px;
 	height: 2em;

@@ -1,36 +1,31 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.select.entity'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.select.entity'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.player" />
-		</q-expansion-item>
-		<q-expansion-item label="Source" expand-separator>
+		</McSection>
+		<McSection title="Source">
 			<interface-entity v-model="data.source" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="straighten"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.distance'))"
+			class="m-1"
 		>
 			<interface-distance v-model="data.distance" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="location_on"
-			:label="$capitalize($t('builtin.advancement.trigger.location'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.trigger.location'))"
+			class="m-1"
 		>
 			<interface-biome v-model="data.start_position" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceBiome from '../../interface/biome.vue';
 import interfaceDistance from '../../interface/distance.vue';
@@ -43,6 +38,7 @@ interface fall_after_explosion { player: entity | null; start_position: biome | 
 export default defineComponent({
 	name: 'TabFallAfterExplosion',
 	components: {
+		McSection,
 		interfaceBiome,
 		interfaceDistance,
 		interfaceEntity

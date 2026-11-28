@@ -1,33 +1,28 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
-			class="q-ma-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.interface.entityPlayer.player'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.player" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.lightningStrike.lightning'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.lightningStrike.lightning'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.lightning" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.lightningStrike.bystander'))"
-			class="q-ma-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.lightningStrike.bystander'))"
+			class="m-1"
 		>
 			<interface-entity v-model="data.bystander" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import interfaceEntity from '../../interface/entityPlayer.vue';
 import type { lightning_strike } from '../../../interfaces/1.20';
@@ -35,6 +30,7 @@ import type { lightning_strike } from '../../../interfaces/1.20';
 export default defineComponent({
 	name: 'TabLightningStrike',
 	components: {
+		McSection,
 		interfaceEntity
 	},
 	props: {

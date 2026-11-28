@@ -5,53 +5,37 @@
 		</span>
 	</div>
 	<div
-		class="row justify-center q-mb-xs"
+		class="row justify-center mb-1"
 		:class="darkTitle"
 	>
 		<span class="text-h6 text-weight-light" :style="textFormat">
 			{{ innerText }}
 		</span>
 	</div>
-	<q-input
-		v-model="data.text"
-		class="q-pr-sm"
-		dense
+	<McInput
+		:model-value="data.text" @update:model-value="data.text = String($event)"
+		class="pr-2"
 		:label="$capitalize($t('builtin.advancement.tab.display.text'))"
 	/>
-	<q-select
-		v-model="selectedColor"
-		use-input
-		input-debounce="0"
-		:label="$capitalize($t('builtin.advancement.tab.display.color'))"
-		:options="colorsOptions"
-		@filter="filterFn"
-	>
-		<template v-slot:no-option>
-			<q-item>
-				<q-item-section class="text-grey">
-					{{ $capitalize($t('builtin.advancement.tab.display.noResult')) }}
-				</q-item-section>
-			</q-item>
-		</template>
-	</q-select>
+	<McCombobox :model-value="selectedColor.value" :options="colorsOptions" :label="$capitalize($t('builtin.advancement.tab.display.color'))" @update:model-value="value => selectedColor = colorsOptions.find(c => c.value === value) ?? selectedColor" />
 	<div class="row justify-center">
-		<q-toggle
+		<McSwitch
 			v-model="data.bold"
 			:label="$capitalize($t('builtin.advancement.tab.display.bold'))"
 		/>
-		<q-toggle
+		<McSwitch
 			v-model="data.italic"
 			:label="$capitalize($t('builtin.advancement.tab.display.italic'))"
 		/>
-		<q-toggle
+		<McSwitch
 			v-model="data.obfuscated"
 			:label="$capitalize($t('builtin.advancement.tab.display.obfuscated'))"
 		/>
-		<q-toggle
+		<McSwitch
 			v-model="data.strikethrough"
 			:label="$capitalize($t('builtin.advancement.tab.display.strikethrough'))"
 		/>
-		<q-toggle
+		<McSwitch
 			v-model="data.underlined"
 			:label="$capitalize($t('builtin.advancement.tab.display.underlined'))"
 		/>
@@ -59,8 +43,9 @@
 </template>
 
 <script lang="ts">
+import { McCombobox, McInput, McSwitch } from '@/app/ui';
 import { computed, defineComponent, PropType, onBeforeMount, onUnmounted, reactive, ref, watch } from 'vue';
-import { useQuasar } from 'quasar';
+
 import { textColor, titleModel } from '../../../model';
 import { capitalize } from '@/app/plugins/app';
 import { useI18n } from 'vue-i18n';
@@ -72,6 +57,7 @@ interface color {
 }
 
 export default defineComponent({
+ components: { McCombobox, McInput, McSwitch },
 	name: 'DisplayTitle',
 	props: {
 		modelValue: {
@@ -85,7 +71,6 @@ export default defineComponent({
 	},
 	emits: ['update:modelValue'],
 	setup (props, { emit }) {
-		const $q = useQuasar();
 		const { t } = useI18n();
 		
 		const data = ref<titleModel>({
@@ -160,11 +145,7 @@ export default defineComponent({
 				colorsOptions.value = hexaColors.filter(v => v.label.toLowerCase().indexOf(needle) > -1);
 			});
 		};
-		const darkTitle = computed(() => {
-			if ($q.dark.isActive)
-				return 'dark';
-			return 'white';
-		});
+		const darkTitle = 'white';
 
 		onBeforeMount(() => {
 			watch(selectedColor, (val) => {

@@ -1,22 +1,24 @@
 <template>
-	<q-select
+	<McCombobox
 		v-model="stats"
-		use-input
-		input-debounce="250"
-		:dense="$props.dense"
+
+
+
 		:options="optionsList"
 		:label="stringLabel"
-		@filter="filter"
+
 	/>
 </template>
 
 <script lang="ts">
+import { McCombobox } from '@/app/ui';
 import { defineComponent, PropType, ref, onBeforeMount, watch } from 'vue';
 import { capitalize } from '@/app/plugins/app';
 import { useI18n } from 'vue-i18n';
 import { statsType } from '../../model';
 
 export default defineComponent({
+	components: { McCombobox },
 	name: 'SelectStats',
 	props: {
 		modelValue: {

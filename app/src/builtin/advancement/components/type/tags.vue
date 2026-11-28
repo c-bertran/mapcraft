@@ -1,7 +1,7 @@
 <template>
 	<div class="column items-start width">
-		<q-btn
-			icon="add" color="green-7" outline
+		<McButton
+			icon="add" aria-label="add"
 			class="max-width"
 			@click="addTag"
 		/>
@@ -10,25 +10,26 @@
 			:key="i"
 			class="row no-wrap full-width justify-between"
 		>
-			<q-input
-				v-model.number="tags[i].id"
-				dense
+			<McInput
+				:model-value="tags[i].id" @update:model-value="tags[i].id = String($event)"
 				:label="$capitalize($t('builtin.advancement.tab.tags.id'))"
 			/>
-			<q-toggle
+			<McSwitch
 				v-model="tags[i].expected"
 				:label="$capitalize($t('builtin.advancement.tab.tags.expected'))"
 			/>
-			<q-btn flat color="red" icon="delete" @click="removeTag(i)"/>
+			<McButton icon="delete" aria-label="delete" @click="removeTag(i)"/>
 		</div>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McSwitch, McButton } from '@/app/ui';
 import { defineComponent, PropType, ref, watch, onBeforeMount } from 'vue';
 import { tags } from '../../model';
 
 export default defineComponent({
+ components: { McInput, McSwitch, McButton },
 	name: 'TypeTags',
 	props: {
 		modelValue: {

@@ -1,25 +1,22 @@
 <template>
-	<q-list bordered class="q-mt-sm">
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.villagerTrade.villager'))"
-			class="q-pa-xs"
+	<div class="mt-2">
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.villagerTrade.villager'))"
+			class="p-1"
 		>
 			<interface-entity v-model="data.villager" />
-		</q-expansion-item>
-		<q-expansion-item
-			expand-separator
-			icon="person"
-			:label="$capitalize($t('builtin.advancement.tab.curedZombieVillager.zombie'))"
-			class="q-pa-xs"
+		</McSection>
+		<McSection
+			:title="$capitalize($t('builtin.advancement.tab.curedZombieVillager.zombie'))"
+			class="p-1"
 		>
 			<interface-entity v-model="data.zombie" />
-		</q-expansion-item>
-	</q-list>
+		</McSection>
+	</div>
 </template>
 
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import InterfaceEntity from '../../interface/entityPlayer.vue';
 import { cured_zombie_villager } from '../../../interfaces/1.17_1.19';
@@ -28,6 +25,7 @@ import { entity } from '../../../model';
 export default defineComponent({
 	name: 'TabCuredZombieVillager',
 	components: {
+		McSection,
 		InterfaceEntity
 	},
 	props: {

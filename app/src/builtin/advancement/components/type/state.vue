@@ -1,7 +1,7 @@
 <template>
 	<div class="column items-start width">
-		<q-btn
-			icon="add" color="green-7" outline
+		<McButton
+			icon="add" aria-label="add"
 			class="max-width"
 			@click="addState"
 		/>
@@ -10,14 +10,15 @@
 			:key="i"
 			class="row no-wrap full-width justify-between"
 		>
-			<q-input v-model="el.key" dense :label="$capitalize($t('builtin.advancement.type.key'))" />
-			<q-input v-model="el.value" dense :label="$capitalize($t('builtin.advancement.type.value'))" />
-			<q-btn flat color="red" icon="delete" @click="removeState(i)"/>
+			<McInput :model-value="el.key" @update:model-value="el.key = String($event)" :label="$capitalize($t('builtin.advancement.type.key'))" />
+			<McInput :model-value="el.value" @update:model-value="el.value = String($event)" :label="$capitalize($t('builtin.advancement.type.value'))" />
+			<McButton icon="delete" aria-label="delete" @click="removeState(i)"/>
 		</div>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McButton } from '@/app/ui';
 import { defineComponent, PropType, ref, watch, onBeforeMount } from 'vue';
 import { state } from '../../model';
 
@@ -27,6 +28,7 @@ interface stateInterface {
 }
 
 export default defineComponent({
+ components: { McInput, McButton },
 	name: 'TypeState',
 	props: {
 		modelValue: {

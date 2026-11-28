@@ -4,7 +4,7 @@
 		:label="$capitalize($t('builtin.advancement.tab.targetHit.strength'))"
 		:min="0" :max="15"
 	/>
-	<q-separator class="q-mt-md"/>
+	<hr class="mt-4" />
 	<div class="full-width text-center">
 		<span class="text-h6 text-weight-light">{{ $capitalize($t('builtin.advancement.select.entity')) }}</span>
 	</div>

@@ -1,119 +1,31 @@
 <template>
-	<q-splitter
-		v-model="splitter"
-		horizontal
-		style="height: 100%"
-		:limits="[20, 90]"
-	>
-		<template v-slot:before>
-			<q-splitter
-				v-model="splitterTree"
-				:limits="[25, 45]"
-			>
-				<template v-slot:before>
-					<q-btn
-						color="green" outline
-						square icon="add"
-						class="button-add-adv"
-						@click="addAdvancement()"
-					/>
-					<q-list separator>
-						<q-item
-							v-for="(adv, index) of advancementsList"
-							:key="adv.data.id"
-							v-ripple
-							clickable
-							:class="(index === indexAdv) ? 'select-adv': ''"
-							@click="selectAdvancement(index)"
-						>
-							<q-item-section>{{ adv.data.name }}</q-item-section>
-						</q-item>
-					</q-list>
-				</template>
-				<template v-slot:after>
-					<template v-if="indexAdv >= 0">
-						<div class="top">
-							<q-input v-model="advancementsList[indexAdv].data.name" label="Name" class="input" />
-							<div>
-								<q-btn
-									square color="green"
-									icon="save" unelevated
-									@click="saveAll()"
-								/>
-								<q-btn
-									square color="teal"
-									icon="construction" unelevated
-									@click="generateAdvancement()"
-								/>
-								<q-btn
-									square color="red"
-									icon="delete" unelevated
-									@click="deleteFile()"
-								/>
-							</div>
-						</div>
-						<div v-if="advancementsList[indexAdv].data" class="bottom column">
-							<graph-tree
-								:key="calcChildNumber(advancementsList[indexAdv].data)"
-								:advancement="advancementsList[indexAdv].data.data"
-								:last-line="['root']"
-								:root="true"
-							/>
-						</div>
-					</template>
-				</template>
-			</q-splitter>
-			
-		</template>
-		<template v-slot:after>
-			<div v-if="selectedAdvancement" class="edit">
-				<div class="left-menu">
-					<q-tabs
-						v-model="tab"
-						vertical
-						class="text-teal q-pa-sm"
-					>
-						<q-tab
-							v-if="selectedAdvancement.isRoot"
-							name="root"
-							icon="tag"
-							label="Root"
-						/>
-						<q-tab name="title" icon="title" label="Display" />
-						<q-tab name="criteria" icon="list" label="Criteria" />
-						<q-tab name="requirements" icon="checklist" label="Requirements" />
-						<q-tab name="rewards" icon="star" label="Rewards" />
-					</q-tabs>
-				</div>
-				<div v-if="isEdit" class="def">
-					<q-tab-panels
-						:key="selectedAdvancement.child.id"
-						v-model="tab"
-						animated
-						transition-prev="fade"
-						transition-next="fade"
-						class="invisible-back"
-					>
-						<q-tab-panel v-if="selectedAdvancement.isRoot" name="root">
-							<tab-root v-model="advancementsList[indexAdv].data" />
-						</q-tab-panel>
-						<q-tab-panel name="title">
-							<tab-display @update="saveAdvancement()" />
-						</q-tab-panel>
-						<q-tab-panel name="criteria">
-							<tab-criteria />
-						</q-tab-panel>
-						<q-tab-panel name="requirements">
-							<tab-requirements />
-						</q-tab-panel>
-						<q-tab-panel name="rewards">
-							<tab-rewards />
-						</q-tab-panel>
-					</q-tab-panels>
-				</div>
-			</div>
-		</template>
-	</q-splitter>
+ <McSplitter direction="vertical" class="adv-layout">
+  <McSplitterPanel :default-size="50" :min-size="20"><McSplitter direction="horizontal" class="adv-workspace">
+   <McSplitterPanel :default-size="25" :min-size="20"><aside class="adv-list">
+    <McButton icon="add" aria-label="Add advancement" @click="addAdvancement()" />
+    <button v-for="(adv, index) of advancementsList" :key="adv.data.id" type="button" :class="{ 'select-adv': index === indexAdv }" @click="selectAdvancement(index)">{{ adv.data.name }}</button>
+   </aside></McSplitterPanel><McSplitterHandle />
+   <McSplitterPanel :default-size="75"><section class="adv-tree" v-if="indexAdv >= 0">
+    <div class="top"><McInput v-model="advancementsList[indexAdv].data.name" label="Name" class="input" />
+     <div><McButton icon="save" aria-label="Save" @click="saveAll()" /> <McButton icon="construction" aria-label="Generate" @click="generateAdvancement()" /> <McButton variant="danger" icon="delete" aria-label="Delete" @click="deleteFile()" /></div>
+    </div>
+    <div v-if="advancementsList[indexAdv].data" class="bottom column"><graph-tree :key="calcChildNumber(advancementsList[indexAdv].data)" :advancement="advancementsList[indexAdv].data.data" :last-line="['root']" :root="true" /></div>
+   </section></McSplitterPanel>
+  </McSplitter></McSplitterPanel><McSplitterHandle />
+  <McSplitterPanel :default-size="50"><div v-if="selectedAdvancement && isEdit" class="edit">
+   <nav class="left-menu" aria-label="Advancement sections">
+    <button v-if="selectedAdvancement.isRoot" type="button" :aria-pressed="tab === 'root'" @click="tab = 'root'">Root</button>
+    <button v-for="section in ['title', 'criteria', 'requirements', 'rewards'] as const" :key="section" type="button" :aria-pressed="tab === section" @click="tab = section">{{ section === 'title' ? 'Display' : section }}</button>
+   </nav>
+   <div :key="selectedAdvancement.child.id" class="def">
+    <tab-root v-if="tab === 'root' && selectedAdvancement.isRoot" v-model="advancementsList[indexAdv].data" />
+    <tab-display v-else-if="tab === 'title'" @update="saveAdvancement()" />
+    <tab-criteria v-else-if="tab === 'criteria'" />
+    <tab-requirements v-else-if="tab === 'requirements'" />
+    <tab-rewards v-else-if="tab === 'rewards'" />
+   </div>
+  </div></McSplitterPanel>
+ </McSplitter>
 </template>
 
 <script lang="ts">
@@ -121,7 +33,7 @@ import { computed, defineComponent, onBeforeMount, onBeforeUnmount, ref, watch }
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { capitalize } from '@/app/plugins/app';
-import { useToast } from '@/app/ui';
+import { useToast, McButton, McInput, McSplitter, McSplitterPanel, McSplitterHandle } from '@/app/ui';
 import { mapStore } from '@/store/map';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { onRestore } from '@/app/history';
@@ -148,6 +60,7 @@ import TabRewards from './components/tab/rewards.vue';
 export default defineComponent({
 	name: 'Advancement',
 	components: {
+        McButton, McInput, McSplitter, McSplitterPanel, McSplitterHandle,
 		GraphTree,
 		TabRoot,
 		TabDisplay,
@@ -371,5 +284,13 @@ export default defineComponent({
 .invisible-back {
 	background-color: rgba(0,0,0,0);
 }
+.adv-layout { display:flex; flex-direction:column; height:100%; }
+.adv-workspace { display:flex; min-height:40%; flex:1; }
+.adv-list { width:100%; overflow:auto; display:flex; flex-direction:column; }
+.adv-list button, .left-menu button { padding:8px; color:inherit; background:transparent; border:0; text-align:left; cursor:pointer; }
+.adv-tree { flex:1; min-width:0; }
+.left-menu { display:flex; flex-direction:column; }
+.left-menu [aria-pressed="true"] { background:var(--bg-panel); }
+.edit { flex:1; min-height:0; overflow:auto; }
 </style>
 @/app/store/map

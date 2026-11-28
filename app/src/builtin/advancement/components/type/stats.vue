@@ -1,7 +1,7 @@
 <template>
 	<div class="column items-start width">
-		<q-btn
-			icon="add" color="green-7" outline
+		<McButton
+			icon="add" aria-label="add"
 			class="max-width"
 			@click="addStats"
 		/>
@@ -15,18 +15,19 @@
 				dense
 				:label="$capitalize($t('builtin.advancement.interface.type.type'))"
 			/>
-			<q-input v-model="el.stat" dense :label="$capitalize($t('builtin.advancement.type.stat'))"/>
+			<McInput :model-value="el.stat" @update:model-value="el.stat = String($event)" :label="$capitalize($t('builtin.advancement.type.stat'))"/>
 			<type-number-range
 				v-model="el.value"
-				class="q-pt-sm"
+				class="pt-2"
 				:label="$capitalize($t('builtin.advancement.type.value'))"
 			/>
-			<q-btn flat color="red" icon="delete" @click="removeStats(i)"/>
+			<McButton icon="delete" aria-label="delete" @click="removeStats(i)"/>
 		</div>
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McButton } from '@/app/ui';
 import { defineComponent, PropType, ref, watch, onBeforeMount } from 'vue';
 import SelectStats from '../select/stats.vue';
 import TypeNumberRange from '../type/numberRange.vue';
@@ -34,7 +35,7 @@ import { stats } from '../../model';
 
 export default defineComponent({
 	name: 'TypeStats',
-	components: {
+	components: { McInput, McButton,
 		SelectStats,
 		TypeNumberRange
 	},

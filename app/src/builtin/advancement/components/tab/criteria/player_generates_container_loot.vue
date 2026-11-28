@@ -1,15 +1,17 @@
 <template>
-	<q-select use-input use-chips multiple new-value-mode="add-unique"
+	<McTags
 		v-model="data.loot_tables"
 		:label="$capitalize($t('builtin.advancement.select.loot'))"
 	/>
 </template>
 
 <script lang="ts">
+import { McTags } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 interface player_generates_container_loot { loot_tables: string | string[] | null }
 
 export default defineComponent({
+	components: { McTags },
 	name: 'TabPlayerGeneratesContainerLoot',
 	props: {
 		modelValue: {

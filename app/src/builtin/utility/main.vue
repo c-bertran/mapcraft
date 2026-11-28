@@ -1,50 +1,32 @@
 <template>
-	<q-tabs
-		v-model="tab"
-		active-color="secondary"
-		indicator-color="secondary"
-		align="justify"
-	>
-		<q-tab name="blocks" :label="$capitalize($t('builtin.utility.blocks'))" />
-		<q-tab name="items" :label="$capitalize($t('builtin.utility.items'))" />
-		<q-tab name="entities" :label="$capitalize($t('builtin.utility.entities'))" />
-		<q-tab name="tags" :label="$capitalize($t('builtin.utility.tags'))" />
-	</q-tabs>
-	<q-input
-		v-model="search"
-		debounce="500"
+	<McInput
+		:model-value="search" @update:model-value="search = String($event)"
+		:debounce="500"
 		:label="$capitalize($t('builtin.utility.search'))"
-		class="q-pa-md"
-	>
-		<template v-slot:append>
-			<q-icon name="search"/>
-		</template>
-	</q-input>
-	<q-tab-panels
-		v-model="tab"
-		animated
-		transition-prev="jump-right"
-		transition-next="jump-left"
-		keep-alive
-	>
-		<q-tab-panel name="blocks">
+		class="p-4"
+	/>
+	<McTabs :model-value="tab" :tabs="tabItems" @update:model-value="tab = $event as tabsType">
+		<template #blocks>
 			<blocks-items :list="blocksList" :search="search" />
-		</q-tab-panel>
-		<q-tab-panel name="items">
+		</template>
+		<template #items>
 			<blocks-items :list="itemsList" :item="true" :search="search" />
-		</q-tab-panel>
-		<q-tab-panel name="entities">
+		</template>
+		<template #entities>
 			<entity :list="entitiesList" :search="search" />
-		</q-tab-panel>
-		<q-tab-panel name="tags">
+		</template>
+		<template #tags>
 			<tags-component :list="tagsList" :search="search" />
-		</q-tab-panel>
-	</q-tab-panels>
+		</template>
+	</McTabs>
 </template>
 
 <script lang="ts">
 import { gameList, gameTags } from '@/app/gameData';
-import { defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { computed, defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { McInput, McTabs } from '@/app/ui';
+import { capitalize } from '@/app/plugins/app';
 import { tabsType, list, tags } from './components/lib';
 
 import blocksItems from './components/blocksItems.vue';
@@ -58,11 +40,14 @@ interface genTag {
 export default defineComponent({
 	name: 'Utility',
 	components: {
+		McInput, McTabs,
 		blocksItems,
 		tagsComponent,
 		entity
 	},
 	setup () {
+		const { t } = useI18n();
+		const tabItems = computed(() => ['blocks', 'items', 'entities', 'tags'].map(value => ({ value, label: capitalize(t(`builtin.utility.${value}`)) })));
 		const tab = ref<tabsType>('blocks');
 		const search = ref<string | null>(null);
 		const blocksList = ref<list[]>([]);
@@ -139,6 +124,7 @@ export default defineComponent({
 		});
 
 		return {
+			tabItems,
 			tab,
 			search,
 			blocksList,
@@ -149,4 +135,3 @@ export default defineComponent({
 	}
 });
 </script>
-@/app/store/map

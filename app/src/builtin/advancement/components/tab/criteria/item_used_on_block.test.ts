@@ -5,12 +5,12 @@ import { parse } from 'vue/compiler-sfc';
 import ts from 'typescript';
 import source from './item_used_on_block.vue?raw';
 
-// Exercise the component's actual script without compiling Quasar's SSR template.
+// Exercise the component's actual script without compiling its template.
 const script = parse(source).descriptor.script!.content.replace(/^import .* from .*;$/gm, '');
 const compiled = ts.transpileModule(script, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
 const module = { exports: {} as any };
-new Function('exports', 'defineComponent', 'ref', 'watch', 'InterfaceBiome', 'InterfaceItem', compiled)(
- module.exports, vue.defineComponent, vue.ref, vue.watch, {}, {}
+new Function('exports', 'defineComponent', 'ref', 'watch', 'InterfaceBiome', 'InterfaceItem', 'McSection', compiled)(
+ module.exports, vue.defineComponent, vue.ref, vue.watch, {}, {}, {}
 );
 const ItemUsedOnBlock = module.exports.default;
 
