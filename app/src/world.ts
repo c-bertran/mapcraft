@@ -35,15 +35,22 @@ async function put(root: string, files: PackFiles): Promise<void> {
 
 const mapName = (worldDir: string) => worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!;
 
+export type InstallWorldStage = 'checking' | 'readingMap' | 'loadingPacks' | 'preparingPacks' | 'installingDatapacks' | 'installingResources' | 'generatingMap';
+type InstallWorldProgress = (stage: InstallWorldStage) => void | Promise<void>;
+
 /** reset: wipe Mapcraft's default data packs and resource pack first; mapcraft-data and the map's resource pack are kept. */
-export async function installWorld(worldDir: string, reset = false): Promise<void> {
+export async function installWorld(worldDir: string, reset = false, onProgress?: InstallWorldProgress): Promise<void> {
+	await onProgress?.('checking');
 	if (!(await exists(`${worldDir}/level.dat`))) throw new Error('This folder is not a Minecraft world (level.dat is missing).');
 	if (await exists(`${worldDir}/mapcraft.db`))
 		throw new Error('This is a Mapcraft v1 map. Open it with Mapcraft v1; v2 does not migrate old maps.');
+	await onProgress?.('readingMap');
 	const data = await loadMapData(worldDir);
 	if (data.info?.minecraftVersion && data.info.minecraftVersion !== registries.version)
 		throw new Error(`This map targets Minecraft ${data.info.minecraftVersion}; Mapcraft supports ${registries.version} only.`);
+	await onProgress?.('loadingPacks');
 	const embedded = await loadEmbeddedPacks();
+	await onProgress?.('preparingPacks');
 	const packs = installPacks(embedded.datapack, embedded.editor, embedded.resourcepack, registries);
 	const name = mapName(worldDir);
 	if (mapPackDir(name) === defaultPackDir(env.version))
@@ -53,8 +60,11 @@ export async function installWorld(worldDir: string, reset = false): Promise<voi
 	if (reset)
 		for (const dir of [`${worldDir}/${DATAPACK_DIR}`, `${worldDir}/${EDITOR_DATAPACK_DIR}`, resource])
 			if (await exists(dir)) await remove(dir, { recursive: true });
+	await onProgress?.('installingDatapacks');
 	await put(worldDir, packs.datapack);
+	await onProgress?.('installingResources');
 	await put(resource, packs.resourcepack);
+	await onProgress?.('generatingMap');
 	await saveMapData(worldDir, data);
 }
 

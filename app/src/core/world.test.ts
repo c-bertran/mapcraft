@@ -58,6 +58,22 @@ const set = (path: string, text: string) => state.files.set(path, strToU8(text))
 
 beforeEach(() => { state.files.clear(); state.failRead = ''; state.opened = 0; state.closed = 0; state.writes = 0; set('/saves/map/level.dat', 'world'); });
 describe('world installation and export', () => {
+	it('reports each installation stage before the corresponding work', async () => {
+		const events: { stage: string; writes: number }[] = [];
+		await installWorld('/saves/map', false, (stage) => { events.push({ stage, writes: state.writes }); });
+		expect(events.map((e) => e.stage)).toEqual([
+			'checking', 'readingMap', 'loadingPacks', 'preparingPacks',
+			'installingDatapacks', 'installingResources', 'generatingMap'
+		]);
+		expect(events.find((e) => e.stage === 'installingDatapacks')!.writes).toBe(0);
+		expect(events.find((e) => e.stage === 'installingResources')!.writes).toBeGreaterThan(0);
+		expect(events.find((e) => e.stage === 'generatingMap')!.writes).toBeGreaterThan(events.find((e) => e.stage === 'installingResources')!.writes);
+	});
+	it('does not report later stages when validation fails', async () => {
+		const stages: string[] = [];
+		await expect(installWorld('/missing', false, (stage) => { stages.push(stage); })).rejects.toThrow(/level.dat/);
+		expect(stages).toEqual(['checking']);
+	});
 	it('lists worlds, installs both packs and preserves user functions and music', async () => {
 		set('/saves/not-a-world/readme.txt', 'hello');
 		set('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction', 'say user code');

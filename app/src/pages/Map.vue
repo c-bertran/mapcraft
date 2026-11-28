@@ -20,6 +20,13 @@
     </button>
    </div>
   </div>
+  <div v-if="opening && !asking" class="opening-overlay" role="status" aria-live="polite" aria-atomic="true">
+   <div class="opening-card">
+    <div class="spinner" aria-hidden="true"></div>
+    <h2>{{ $t('pages.mapSelect.openingTitle', { name: openingName }) }}</h2>
+    <p>{{ $t('pages.mapSelect.stages.' + openingStage) }}</p>
+   </div>
+  </div>
   <McDialog :open="asking" :title="$t('components.options.minecraftUser.askTitle')" :description="$t('components.options.minecraftUser.ask')">
    <McInput v-model="enteredName" :label="$t('components.options.minecraftUser.title')" />
    <template #footer>
@@ -30,7 +37,7 @@
  </main>
 </template>
 <script lang="ts">
-import { computed, defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { computed, defineComponent, nextTick, onBeforeMount, ref, watch } from 'vue';
 import { invoke } from '@tauri-apps/api/core';
 import { exists } from '@tauri-apps/plugin-fs';
 import { useI18n } from 'vue-i18n';
@@ -39,7 +46,7 @@ import { globalStore } from '@/store/global';
 import { mapStore } from '@/store/map';
 import router from '@/router/index';
 import { userStore } from '@/store/user';
-import { listWorlds, installWorld } from '@/app/world';
+import { listWorlds, installWorld, type InstallWorldStage } from '@/app/world';
 import { loadMapData } from '@/app/mapData';
 import type { MapItem } from '@/app/core/maps';
 import registries from '@/app/core/data/registries.json';
@@ -69,6 +76,14 @@ export default defineComponent({
 			asking.value = false; resolveUsername?.(); resolveUsername = undefined;
 		};
 		const maps = ref<MapItem[]>([]), error = ref(''), loading = ref(false), opening = ref(false);
+		const openingName = ref('');
+		const openingStage = ref<InstallWorldStage | 'loadingEditor' | 'openingEditor'>('checking');
+		const reportStage = async (stage: InstallWorldStage | 'loadingEditor' | 'openingEditor') => {
+			openingStage.value = stage;
+			await nextTick();
+			// Let the browser paint before synchronous pack generation begins.
+			await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+		};
 		const search = ref('');
 		const filteredMaps = computed(() => {
 			const query = search.value.trim().toLocaleLowerCase();
@@ -98,9 +113,13 @@ export default defineComponent({
 		};
 		const openMap = async (map: MapItem) => {
 			if (opening.value) return;
+			openingName.value = map.name;
+			openingStage.value = 'checking';
 			opening.value = true;
+			error.value = '';
 			try {
-				await installWorld(map.path);
+				await installWorld(map.path, false, reportStage);
+				await reportStage('loadingEditor');
 				const data = await loadMapData(map.path);
 				storeMap.setIcon(map.icon || '/imgs/app/default_logo.png');
 				storeMap.setPath(map.path);
@@ -108,13 +127,14 @@ export default defineComponent({
 				storeMap.setMinecraftVersion(registries.version);
 				storeMap.setMapPath(store.directory.save, store.directory.resource, map.name);
 				await askUsername();
+				await reportStage('openingEditor');
 				await router.push('/');
 			} catch (cause) { error.value = String(cause); }
 			finally { opening.value = false; }
 		};
 		onBeforeMount(() => { void reloadSearch(); });
 		watch(() => store.directory.save, reloadSearch);
-		return { store, maps, filteredMaps, search, error, loading, opening, reloadSearch, chooseDirectory, openMap, asking, enteredName, finishUsername, defaultIcon, fallbackIcon };
+		return { store, maps, filteredMaps, search, error, loading, opening, openingName, openingStage, reloadSearch, chooseDirectory, openMap, asking, enteredName, finishUsername, defaultIcon, fallbackIcon };
 	}
 });
 </script>
@@ -138,5 +158,12 @@ h1 { margin: 0; font-size: 24px; font-weight: 600; }
 .world-card img { width: 75px; height: 75px; object-fit: cover; image-rendering: pixelated; }
 .world-card span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .empty { padding: 30px 0; text-align: center; color: var(--text-muted); }
+.opening-overlay { position: fixed; inset: 2em 0 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--bg-app) 80%, transparent); }
+.opening-card { width: min(100%, 420px); box-sizing: border-box; padding: 28px; text-align: center; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-pop); }
+.opening-card h2 { font-size: 18px; margin: 16px 0 8px; overflow-wrap: anywhere; }
+.opening-card p { color: var(--text-muted); margin: 0; }
+.spinner { width: 32px; height: 32px; margin: auto; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
 @media (max-width: 520px) { .world-picker { padding: 16px; } .directory { align-items: stretch; flex-direction: column; } }
 </style>
