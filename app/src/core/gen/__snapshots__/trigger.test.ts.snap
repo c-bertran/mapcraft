@@ -2,24 +2,59 @@
 
 exports[`trigger generator > matches snapshot 1`] = `
 {
-  "data/mapcraft-data/function/trigger/1/detect.mcfunction": "execute if entity @s[x=100,y=64,z=100,dx=4,dy=3,dz=2] run scoreboard players set @s MC_Trigger 1
+  "datapack": {
+    "data/mapcraft-data/function/trigger/1/detect.mcfunction": "execute if entity @s[x=100,y=64,z=100,dx=4,dy=3,dz=2] run scoreboard players set @s MC_Trigger 1
 ",
-  "data/mapcraft-data/function/trigger/1/execute.mcfunction": "# Trigger 1
+    "data/mapcraft-data/function/trigger/1/execute.mcfunction": "# Trigger 1
 ",
-  "data/mapcraft-data/function/trigger/1/execute_only_once.mcfunction": "tag @s add Trigger1
+    "data/mapcraft-data/function/trigger/1/execute_only_once.mcfunction": "tag @s add Trigger1
 function mapcraft-data:trigger/1/execute
 ",
-  "data/mapcraft-data/function/trigger/1/reset.mcfunction": "tag @s remove Trigger1
+    "data/mapcraft-data/function/trigger/1/reset.mcfunction": "tag @s remove Trigger1
 ",
-  "data/mapcraft-data/function/trigger/2/detect.mcfunction": "execute if entity @s[x=0,y=0,z=0,dx=1,dy=1,dz=1] run scoreboard players set @s MC_Trigger 2
+    "data/mapcraft-data/function/trigger/2/detect.mcfunction": "execute if entity @s[x=0,y=0,z=0,dx=1,dy=1,dz=1] run scoreboard players set @s MC_Trigger 2
 ",
-  "data/mapcraft-data/function/trigger/2/execute.mcfunction": "# Trigger 2
+    "data/mapcraft-data/function/trigger/2/execute.mcfunction": "# Trigger 2
 ",
-  "data/mapcraft-data/function/trigger/detect.mcfunction": "function mapcraft-data:trigger/1/detect
+    "data/mapcraft-data/function/trigger/detect.mcfunction": "function mapcraft-data:trigger/1/detect
 function mapcraft-data:trigger/2/detect
 ",
-  "data/mapcraft-data/function/trigger/execute.mcfunction": "execute if score @s MC_Trigger matches 1 unless entity @s[tag=Trigger1] run function mapcraft-data:trigger/1/execute_only_once
+    "data/mapcraft-data/function/trigger/execute.mcfunction": "execute if score @s MC_Trigger matches 1 unless entity @s[tag=Trigger1] run function mapcraft-data:trigger/1/execute_only_once
 execute if score @s MC_Trigger matches 2 run function mapcraft-data:trigger/2/execute
 ",
+  },
+  "editor": {
+    "data/mapcraft_editor_data/function/overlay/trigger/1.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:99.975,sx:5.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:102.975,sx:5.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:67.975,z:99.975,sx:5.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:67.975,z:102.975,sx:5.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:99.975,sx:0.05,sy:4.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:104.975,y:63.975,z:99.975,sx:0.05,sy:4.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:102.975,sx:0.05,sy:4.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:104.975,y:63.975,z:102.975,sx:0.05,sy:4.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:99.975,y:67.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:104.975,y:63.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/bar {x:104.975,y:67.975,z:99.975,sx:0.05,sy:0.05,sz:3.05,qx:0,qy:0,qz:0,qw:1,color:16755200,tag:"mapcraft.ov.trigger.1"}
+function mapcraft_editor:overlay/spawn/label {x:102.5,y:68.5,z:101.5,text:"gate · #1 · once",tag:"mapcraft.ov.trigger.1"}
+",
+    "data/mapcraft_editor_data/function/overlay/trigger/2.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:-0.025,sx:2.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:1.975,sx:2.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:1.975,z:-0.025,sx:2.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:1.975,z:1.975,sx:2.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:-0.025,sx:0.05,sy:2.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:1.975,y:-0.025,z:-0.025,sx:0.05,sy:2.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:1.975,sx:0.05,sy:2.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:1.975,y:-0.025,z:1.975,sx:0.05,sy:2.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:-0.025,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:-0.025,y:1.975,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:1.975,y:-0.025,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/bar {x:1.975,y:1.975,z:-0.025,sx:0.05,sy:0.05,sz:2.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.trigger.2"}
+function mapcraft_editor:overlay/spawn/label {x:1,y:2.5,z:1,text:"door · #2 · repeatable",tag:"mapcraft.ov.trigger.2"}
+",
+    "data/mapcraft_editor_data/function/overlay/trigger/tick.mcfunction": "execute positioned 102.5 66 101.5 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.trigger.1,distance=..64] run function mapcraft_editor_data:overlay/trigger/1
+execute positioned 1 1 1 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.trigger.2,distance=..64] run function mapcraft_editor_data:overlay/trigger/2
+",
+  },
 }
 `;

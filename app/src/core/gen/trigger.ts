@@ -1,9 +1,18 @@
 import type { MapData } from '../mapFile.ts';
+import { boxEdges } from './geometry.ts';
 
 const base = 'data/mapcraft-data/function/trigger';
 
-export function generate(map: MapData): { datapack: Record<string, string> } {
+const overlay = 'data/mapcraft_editor_data/function/overlay/trigger';
+export const COLOR_REPEATABLE = 0x55ccff; // light blue
+export const COLOR_ONCE = 0xffaa00; // gold
+
+const num = (n: number) => String(Number(n.toFixed(4)) + 0); // no exponent for our ranges; +0 turns -0 into 0
+
+export function generate(map: MapData): { datapack: Record<string, string>; editor: Record<string, string> } {
 	const files: Record<string, string> = {};
+	const editor: Record<string, string> = {};
+	const tick: string[] = [];
 	const detect: string[] = [];
 	const execute: string[] = [];
 	for (const t of [...map.triggers].sort((a, b) => a.id - b.id)) {
@@ -16,9 +25,22 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 			files[`${dir}/reset.mcfunction`] = `tag @s remove Trigger${t.id}\n`;
 			files[`${dir}/execute_only_once.mcfunction`] = `tag @s add Trigger${t.id}\n${call}/execute\n`;
 		}
+		const tag = `mapcraft.ov.trigger.${t.id}`;
+		const cx = (Math.min(t.x1, t.x2) + Math.max(t.x1, t.x2) + 1) / 2;
+		const cy = (Math.min(t.y1, t.y2) + Math.max(t.y1, t.y2) + 1) / 2;
+		const cz = (Math.min(t.z1, t.z2) + Math.max(t.z1, t.z2) + 1) / 2;
+		tick.push(`execute positioned ${num(cx)} ${num(cy)} ${num(cz)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/trigger/${t.id}`);
+		const color = t.onlyOnce ? COLOR_ONCE : COLOR_REPEATABLE;
+		const lines = boxEdges(t.x1, t.y1, t.z1, t.x2, t.y2, t.z2).map(({ pos, scale }) =>
+			`function mapcraft_editor:overlay/spawn/bar {x:${num(pos[0])},y:${num(pos[1])},z:${num(pos[2])},sx:${num(scale[0])},sy:${num(scale[1])},sz:${num(scale[2])},qx:0,qy:0,qz:0,qw:1,color:${color},tag:"${tag}"}`);
+		const name = t.name.replace(/["\\\r\n]/g, ' ').trim();
+		const top = Math.max(t.y1, t.y2) + 1;
+		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(top + 0.5)},z:${num(cz)},text:"${name} · #${t.id} · ${t.onlyOnce ? 'once' : 'repeatable'}",tag:"${tag}"}`);
+		editor[`${overlay}/${t.id}.mcfunction`] = lines.join('\n') + '\n';
 		execute.push(`execute if score @s MC_Trigger matches ${t.id}${t.onlyOnce ? ` unless entity @s[tag=Trigger${t.id}]` : ''} run ${call}/${t.onlyOnce ? 'execute_only_once' : 'execute'}`);
 	}
 	files[`${base}/detect.mcfunction`] = detect.join('\n') + '\n';
 	files[`${base}/execute.mcfunction`] = execute.join('\n') + '\n';
-	return { datapack: files };
+	editor[`${overlay}/tick.mcfunction`] = tick.length ? tick.join('\n') + '\n' : '# no triggers\n';
+	return { datapack: files, editor };
 }
