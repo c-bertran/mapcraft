@@ -22,6 +22,7 @@ function t:case/brush_diamond_5_air
 function t:case/brush_diamond_5_block
 function t:case/cursor_id
 function t:case/cursor_owner
+function t:case/cursor_aim
 function t:case/instant_tp
 function t:case/sel_box
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}
