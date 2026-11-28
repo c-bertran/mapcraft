@@ -31,7 +31,7 @@ pnpm dev:app
 - [ ] The window opens, and the title bar buttons (minimize, maximize, close) work.
 - [ ] **Options**: the game, saves, resource and temp folders point to your `.minecraft`. The Minecraft version shows 26.3.
 - [ ] **Options**: set your Minecraft username, then restart the app. The username is still there.
-- [ ] Dark mode and the language switch (en/fr) both work.
+- [ ] The language switch (en/fr) works. Switch the operating system between light and dark: the app follows it.
 
 ## 4. Open the map
 
@@ -58,6 +58,17 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 | **Function editor** | Open a `.mcfunction` file, edit it, save, then cancel an edit | The file changes on disk, and the cancelled edit is not saved. |
 
 - [ ] Close and reopen the map. Everything is still there (`mapcraft.yaml` in the world folder).
+
+## 5a. App shell and navigation (v3)
+
+- [ ] Open a map and navigate between editors and Settings: the rail stays visible, the breadcrumb identifies the map and editor, and Settings contains the map directory and language options.
+- [ ] On the map home page, check the map name, bridge status and editor cards. Compare the counts with the elements in each editor and use the cards to open them.
+- [ ] With the game running, check the status bar shows the bridge, player and Minecraft version. Save a change: the saved time and pending-change count update. Run `/reload`: the reload status catches up. Stop the game and check the bridge reports it is disconnected.
+- [ ] Open the command palette with **Ctrl+K**. Search for an existing element, select it with the arrow keys and Enter, and check the editor opens on it. Reopen the palette and close it with Escape. Press **?** for the shortcut sheet, then test **G** followed by **T**, **C**, **S**, **R**, **P**, **U**, and **,** to open the corresponding editor or Settings.
+- [ ] Change an element and press **Ctrl+Z**: the previous value returns and an undo toast appears. Press **Ctrl+Shift+Z**: the change returns and a redo toast appears. Delete a trigger: it disappears without a confirmation, and the toast's **Undo** restores it. Delete a music entry: its confirmation still appears.
+- [ ] In Recipes, choose **New recipe** and try the crafting 2×2, crafting 3×3, cooking, stonecutter and smithing station cards. Each new recipe appears in the shared list with its station icon, and selecting it shows only the controls for that station. Save, reload and check representative recipes in game.
+- [ ] Make a normal save and generate the datapack: no start or success toast appears. Cause a safe failure, such as choosing an inaccessible destination for an export, and check that the error is visible.
+- [ ] Open a cutscene in the editor, then use the status-bar companion button. Check the narrow window stays on top beside Minecraft, shows the bridge and pending reload gap, and offers **Generate**. Add a cutscene point in game: it appears in the live list and in the still-open cutscene. Return to the main window and check its previous size, position and editor are restored.
 
 ## 6. Export
 
