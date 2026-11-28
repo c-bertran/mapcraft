@@ -158,7 +158,7 @@ h1 { margin: 0; font-size: 24px; font-weight: 600; }
 .world-card img { width: 75px; height: 75px; object-fit: cover; image-rendering: pixelated; }
 .world-card span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .empty { padding: 30px 0; text-align: center; color: var(--text-muted); }
-.opening-overlay { position: fixed; inset: 2em 0 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--bg-app) 80%, transparent); }
+.opening-overlay { position: fixed; inset: var(--titlebar-height) 0 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, var(--bg-app) 80%, transparent); }
 .opening-card { width: min(100%, 420px); box-sizing: border-box; padding: 28px; text-align: center; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow-pop); }
 .opening-card h2 { font-size: 18px; margin: 16px 0 8px; overflow-wrap: anywhere; }
 .opening-card p { color: var(--text-muted); margin: 0; }

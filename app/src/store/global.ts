@@ -15,10 +15,13 @@ export const globalStore = defineStore('global', () => {
 		resource: env.resource,
 		temp: env.temp
 	});
+	
+	const paletteOpen = ref<boolean>(false);
+
 	const lang = ref<string>(stored('lang') ?? 'en-US');
 	const plugin = ref<{ name: string, path: string } | null>(null);
-		const lastReload = ref(0); // ms: last editor pack (re)load seen in the game log
-		const lastSave = ref(0); // ms: last time the app saved changes to the pack
+	const lastReload = ref(0); // ms: last editor pack (re)load seen in the game log
+	const lastSave = ref(0); // ms: last time the app saved changes to the pack
 	const unsynced = ref(0); // saves since the last editor pack reload seen in the game
 	
 	function noteSave() {
@@ -45,6 +48,7 @@ export const globalStore = defineStore('global', () => {
 
 	return {
 		directory,
+		paletteOpen,
 		lang,
 		plugin,
 		lastReload,

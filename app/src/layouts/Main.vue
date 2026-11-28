@@ -16,7 +16,7 @@
 		<status-bar />
 	</div>
 	<editor-dialog />
-	<palette v-model:open="paletteOpen" :undo="true" @action="onAction" />
+	<palette v-model:open="store.paletteOpen" :undo="true" @action="onAction" />
 	<cheat v-model:open="cheatOpen" />
 	<mc-toast-host :close-label="$t('layouts.main.closeToast')" />
 </template>
@@ -43,7 +43,6 @@ const store = globalStore();
 watch(() => mapStore().info.path, clearHistory, { flush: 'sync' });
 setAfterSave(() => store.noteSave());
 
-const paletteOpen = ref(false);
 const cheatOpen = ref(false);
 const toast = useToast();
 const { t } = useI18n();
@@ -60,7 +59,7 @@ const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isCo
 const onKey = (e: KeyboardEvent) => {
 	if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
 		e.preventDefault();
-		paletteOpen.value = !paletteOpen.value;
+		store.paletteOpen = !store.paletteOpen;
 		return;
 	}
 	if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z' && !typing(e.target)) {
@@ -68,7 +67,7 @@ const onKey = (e: KeyboardEvent) => {
 		void restore(!e.shiftKey);
 		return;
 	}
-	if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || paletteOpen.value || cheatOpen.value) return;
+	if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || store.paletteOpen || cheatOpen.value) return;
 	if (goPending) {
 		goPending = false;
 		clearTimeout(goTimer);
