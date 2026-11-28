@@ -48,8 +48,9 @@ describe('selectFiles', () => {
 		]);
 	});
 	it('drops the editor packs, keeps the runtime ones', () => {
-		const keep = ['datapacks/mapcraft/a', 'datapacks/mapcraft-data/b'];
-		const drop = ['datapacks/mapcraft-editor/pack.mcmeta', 'datapacks/mapcraft-editor/data/x', 'datapacks/mapcraft-editor-data/data/y'];
+		const keep = ['datapacks/mapcraft/a', 'datapacks/mapcraft-data/b', 'data/mapcraft/command_storage.dat', 'region/r.0.0.mca'];
+		const drop = ['datapacks/mapcraft-editor/pack.mcmeta', 'datapacks/mapcraft-editor/data/x', 'datapacks/mapcraft-editor-data/data/y',
+			'dimensions/mapcraft_editor/buffer/region/r.0.0.mca', 'data/mapcraft_editor/command_storage.dat', 'generated/mapcraft_editor/structure/clip/p1/0_0_0.nbt'];
 		expect(selectFiles([...keep, ...drop])).toEqual(keep);
 	});
 });

@@ -18,8 +18,9 @@ export const CHUNK_SIZE = 1024 * 1024;
 // written into the world before export, so both stay.
 const EXCLUDED = new Set(['session.lock', 'mapcraft.yaml', 'map.zip']);
 
-// walk('') joins with '/', so a prefix test is enough. Published maps carry the runtime only (D9).
-const EDITOR_PACKS = [`${EDITOR_DATAPACK_DIR}/`, `${EDITOR_DATA_DIR}/`];
+// walk('') joins with '/', so a prefix test is enough. Published maps carry the runtime only (D9),
+// without the editor's buffer dimension, command storage and clipboard templates.
+const EDITOR_PACKS = [`${EDITOR_DATAPACK_DIR}/`, `${EDITOR_DATA_DIR}/`, 'dimensions/mapcraft_editor/', 'data/mapcraft_editor/', 'generated/mapcraft_editor/'];
 
 export function selectFiles(paths: string[]): string[] {
 	return paths.filter((p) => !EXCLUDED.has(p) && !EDITOR_PACKS.some((d) => p.startsWith(d)));
