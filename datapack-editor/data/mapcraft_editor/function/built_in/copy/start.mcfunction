@@ -20,4 +20,4 @@ scoreboard players operation #a MC_Calc %= #c MC_Calc
 execute store result storage mapcraft_editor:copy new.rot int 1 run scoreboard players get #a MC_Calc
 data modify storage mapcraft_editor:copy new.cut set value 0
 execute if entity @s[tag=Cut] run data modify storage mapcraft_editor:copy new.cut set value 1
-function mapcraft_editor:built_in/copy/enqueue
+function mapcraft_editor:built_in/undo/copy

@@ -36,4 +36,5 @@ execute if score @s MC_Gui matches 34 run scoreboard players set @s MC_FillShape
 execute if score @s MC_Gui matches 35 run scoreboard players set @s MC_FillShape 1
 execute if score @s MC_Gui matches 36 run scoreboard players set @s MC_FillShape 2
 execute if score @s MC_Gui matches 37 run function mapcraft_editor:built_in/trigger/create
+execute if score @s MC_Gui matches 38 run function mapcraft_editor:undo
 scoreboard players set @s MC_Gui 0

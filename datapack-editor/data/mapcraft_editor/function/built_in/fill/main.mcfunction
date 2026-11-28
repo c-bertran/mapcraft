@@ -42,7 +42,8 @@ execute if score @s MC_FillType matches 2 if score @s MC_FillShape matches 2 run
 execute if score @s MC_FillType matches 4 run data modify storage mapcraft_editor:job new.kind set value "kill"
 
 execute if score @s MC_FillType matches 3 run function mapcraft_editor:built_in/copy/start
-execute unless score @s MC_FillType matches 3 run function mapcraft_editor:built_in/fill/enqueue
+execute if score @s MC_FillType matches 0..2 run function mapcraft_editor:built_in/undo/fill
+execute if score @s MC_FillType matches 4 run function mapcraft_editor:built_in/fill/enqueue
 
 tag @s remove Cut
 tag @s remove Fill
