@@ -34,4 +34,6 @@ schedule function t:case/fill_check 120t
 schedule function t:case/undo_start 40t
 schedule function t:case/undo_do 70t
 schedule function t:case/undo_check 100t
+schedule function t:case/overlay_start 40t
+schedule function t:case/overlay_check 80t
 schedule function t:done 200t
