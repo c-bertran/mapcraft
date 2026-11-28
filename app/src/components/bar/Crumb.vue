@@ -5,16 +5,18 @@
 			<span v-if="map.info.name">›</span>
 			<span>{{ $capitalize($t(`builtin.${editor}.menu.name`)) }}</span>
 		</template>
-		<span class="k">{{ $t('app.search') }}<kbd>Ctrl K</kbd></span>
+		<span v-if="route.path !== '/companion'" class="k">{{ $t('app.search') }}<kbd>Ctrl K</kbd></span>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useRoute } from 'vue-router';
 import { globalStore } from '@/store/global';
 import { mapStore } from '@/store/map';
 
 const map = mapStore();
+const route = useRoute();
 const editor = computed(() => globalStore().plugin?.path);
 </script>
 
