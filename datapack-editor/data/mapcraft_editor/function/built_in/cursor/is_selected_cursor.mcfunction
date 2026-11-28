@@ -5,7 +5,7 @@
 #		- 3: Raycast
 #
 
-execute as @e[tag=ClickDetection] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run function mapcraft_editor:built_in/cursor/click_detection
+execute as @e[type=interaction,tag=mapcraft.click] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run tp @s ~ ~ ~
 
 # TP entity
 execute if score @s MC_CursorDist matches ..0 run function mapcraft_editor:built_in/cursor/tp/5

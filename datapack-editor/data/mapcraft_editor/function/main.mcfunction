@@ -17,3 +17,5 @@ execute store result score #editor_tick mapcraft.state run time query gametime
 	execute as @e[type=player,tag=MC_Edit,tag=Select,tag=!Draw,tag=!Is_Moving_Cursor,tag=Copy] at @s run function mapcraft_editor:built_in/copy/main
 # Move entity checker
 	execute as @e[tag=CheckIsMove] at @s run function mapcraft_editor:built_in/is_move/main
+# Click interactions of players that left
+	execute as @e[type=interaction,tag=mapcraft.click] run function mapcraft_editor:click/orphans

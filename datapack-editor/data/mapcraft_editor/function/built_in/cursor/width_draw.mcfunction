@@ -1,12 +1,7 @@
-# Modify cursor width if in Draw mode
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches ..1 run execute as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {Size:1}
-
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3 run execute as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {Size:5}
-
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 5 run execute as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {Size:9}
-
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 7 run execute as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {Size:13}
-
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 9 run execute as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {Size:17}
-
-execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 11.. run execute as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {Size:21}
+# Modify cursor width if in Draw mode (block_display scaled to the brush width)
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches ..1 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[-0.5f,0f,-0.5f],scale:[1f,1f,1f]}}
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[-1.5f,0f,-1.5f],scale:[3f,3f,3f]}}
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 5 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[-2.5f,0f,-2.5f],scale:[5f,5f,5f]}}
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 7 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[-3.5f,0f,-3.5f],scale:[7f,7f,7f]}}
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 9 as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[-4.5f,0f,-4.5f],scale:[9f,9f,9f]}}
+execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 11.. as @e[tag=Cursor,tag=Allowed_Movement] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run data merge entity @s {transformation:{translation:[-5.5f,0f,-5.5f],scale:[11f,11f,11f]}}
