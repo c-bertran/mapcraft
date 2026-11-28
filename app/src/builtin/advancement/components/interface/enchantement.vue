@@ -1,48 +1,49 @@
 <template>
-	<div class="q-pa-md row items-start q-gutter-md">
-		<q-card
+	<div class="p-4 row items-start gap-4">
+		<div
+			class="panel"
 			v-for="(el, i) in enchantementsArray"
 			:key="String(i)"
 			style="width: 100%; max-width: 250px"
 		>
-			<q-card-section class="row reverse no-padding">
-				<q-btn
-					flat round color="red"
-					icon="clear" size="1em"
-					class="q-ma-sm"
+			<div class="row justify-end p-0">
+				<McButton
+					variant="ghost" icon="clear" aria-label="Remove"
+					class="m-2"
 					@click="removeEnchantement(i)"
 				/>
-			</q-card-section>
-			<q-card-section class="column justify-center align-center no-padding">
-				<q-select
-					v-model="el.enchantments"
+			</div>
+			<div class="column justify-center items-center p-0">
+				<McSelect
+					:model-value="el.enchantments || null" @update:model-value="v => el.enchantments = String(v)"
 					:options="enchantementList"
 					:label="$capitalize($t('builtin.advancement.interface.common.enchantement'))"
-					class="q-pa-sm"
+					class="p-2"
 				/>
 				<number-range
 					v-model="el.levels"
 					:min="1"
 					:max="255"
 					:label="$capitalize($t('builtin.advancement.interface.entityPlayer.level'))"
-					class="q-pa-sm"
+					class="p-2"
 				/>
-			</q-card-section>
-		</q-card>
-		<q-card style="width: 100%; max-width: 250px">
-			<q-card-section class="row q-pa-sm">
-				<q-btn
-					color="primary" icon="add"
+			</div>
+		</div>
+		<div class="panel" style="width: 100%; max-width: 250px">
+			<div class="row p-2">
+				<McButton
+					variant="primary" icon="add" aria-label="Add"
 					style="width: 100%"
 					@click="addEnchantement"
 				/>
-			</q-card-section>
-		</q-card>
+			</div>
+		</div>
 	</div>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, ref, watch } from 'vue';
+import { McButton, McSelect } from '@/app/ui';
 import { enchantement } from '../../model';
 import { registry } from '../../lib/registry';
 import numberRange from '../type/numberRange.vue';
@@ -51,7 +52,7 @@ import numberRange from '../type/numberRange.vue';
 export default defineComponent({
 	name: 'InterfaceEnchantement',
 	components: {
-		numberRange
+		McButton, McSelect, numberRange
 	},
 	props: {
 		modelValue: {

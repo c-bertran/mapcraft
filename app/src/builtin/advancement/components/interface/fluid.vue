@@ -1,12 +1,13 @@
 <template>
-	<q-input v-model="data.fluids" :label="$capitalize($t('builtin.advancement.interface.fluid.id'))" hint="minecraft:water or #minecraft:water" />
-	<div class="row justify-center q-pt-sm">
+	<McInput :model-value="data.fluids" @update:model-value="v => data.fluids = String(v)" :label="$capitalize($t('builtin.advancement.interface.fluid.id'))" help="minecraft:water or #minecraft:water" />
+	<div class="row justify-center pt-2">
 		<type-state v-model="data.state" />
 	</div>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, ref, watch } from 'vue';
+import { McInput } from '@/app/ui';
 import typeState from '../type/state.vue';
 import { fluid } from '../../model';
 
@@ -14,7 +15,7 @@ import { fluid } from '../../model';
 export default defineComponent({
 	name: 'InterfaceFluid',
 	components: {
-		typeState
+		McInput, typeState
 	},
 	props: {
 		modelValue: {

@@ -1,60 +1,20 @@
 <template>
 	<div class="row no-wrap">
-		<div class="body q-pa-sm" style="width: 25%">
-			<img class="bodyPart head" :src="$toPublic('imgs/minecraft/body/head.webp')" @click="setPanel('head')" />
+		<div class="body p-2">
+			<button type="button" class="part" :aria-label="$capitalize($t('builtin.advancement.interface.equipement.head'))" @click="setPanel('head')"><img class="bodyPart head" :src="$toPublic('imgs/minecraft/body/head.webp')" alt="" /></button>
 			<div class="middle">
-				<img class="bodyPart hand" :src="$toPublic('imgs/minecraft/body/hand.webp')" @click="setPanel('mainhand')"/>
-				<img class="bodyPart chestLegs" :src="$toPublic('imgs/minecraft/body/chest.webp')" @click="setPanel('chest')"/>
-				<img class="bodyPart swipe hand" :src="$toPublic('imgs/minecraft/body/hand.webp')" @click="setPanel('offhand')"/>
+				<button type="button" class="part" :aria-label="$capitalize($t('builtin.advancement.interface.equipement.mainhand'))" @click="setPanel('mainhand')"><img class="bodyPart hand" :src="$toPublic('imgs/minecraft/body/hand.webp')" alt="" /></button>
+				<button type="button" class="part" :aria-label="$capitalize($t('builtin.advancement.interface.equipement.chest'))" @click="setPanel('chest')"><img class="bodyPart chestLegs" :src="$toPublic('imgs/minecraft/body/chest.webp')" alt="" /></button>
+				<button type="button" class="part" :aria-label="$capitalize($t('builtin.advancement.interface.equipement.offhand'))" @click="setPanel('offhand')"><img class="bodyPart swipe hand" :src="$toPublic('imgs/minecraft/body/hand.webp')" alt="" /></button>
 			</div>
-			<img class="bodyPart chestLegs" :src="$toPublic('imgs/minecraft/body/legs.webp')" @click="setPanel('legs')"/>
-			<img class="bodyPart feets" :src="$toPublic('imgs/minecraft/body/feets.webp')" @click="setPanel('feet')"/>
+			<button type="button" class="part" :aria-label="$capitalize($t('builtin.advancement.interface.equipement.legs'))" @click="setPanel('legs')"><img class="bodyPart chestLegs" :src="$toPublic('imgs/minecraft/body/legs.webp')" alt="" /></button>
+			<button type="button" class="part" :aria-label="$capitalize($t('builtin.advancement.interface.equipement.feet'))" @click="setPanel('feet')"><img class="bodyPart feets" :src="$toPublic('imgs/minecraft/body/feets.webp')" alt="" /></button>
 		</div>
 		<div class="tabs" style="width: 75%">
-			<q-tab-panels
-				v-model="panel"
-				animated
-				transition-prev="fade"
-				transition-next="fade"
-				class="rounded-borders"
-			>
-				<q-tab-panel name="head">
-					<div class="row justify-center">
-						<span class="text-h6 text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.head')) }}</span>
-					</div>
-					<item v-model="data.head" />
-				</q-tab-panel>
-				<q-tab-panel name="chest">
-					<div class="row justify-center">
-						<span class="text-h6 text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.chest')) }}</span>
-					</div>
-					<item v-model="data.chest" />
-				</q-tab-panel>
-				<q-tab-panel name="legs">
-					<div class="row justify-center">
-						<span class="text-h6 text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.legs')) }}</span>
-					</div>
-					<item v-model="data.legs" />
-				</q-tab-panel>
-				<q-tab-panel name="feet">
-					<div class="row justify-center">
-						<span class="text-h6 text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.feet')) }}</span>
-					</div>
-					<item v-model="data.feet" />
-				</q-tab-panel>
-				<q-tab-panel name="mainhand">
-					<div class="row justify-center">
-						<span class="text-h6 text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.mainhand')) }}</span>
-					</div>
-					<item v-model="data.mainhand" />
-				</q-tab-panel>
-				<q-tab-panel name="offhand">
-					<div class="row justify-center">
-						<span class="text-h6 text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.offhand')) }}</span>
-					</div>
-					<item v-model="data.offhand" />
-				</q-tab-panel>
-			</q-tab-panels>
+			<template v-if="panel">
+				<div class="row justify-center"><span class="part-title text-center">{{ $capitalize($t('builtin.advancement.interface.equipement.' + panel)) }}</span></div>
+				<item :key="panel" v-model="data[panel]" />
+			</template>
 		</div>
 	</div>
 </template>
@@ -127,6 +87,9 @@ export default defineComponent({
 	image-rendering: -moz-crisp-edges;
 	image-rendering: crisp-edges;
 }
+.part { padding: 0; border: 0; background: transparent; line-height: 0; cursor: pointer; }
+.part:focus-visible { outline: 2px solid var(--accent); }
+.part-title { font-size: 1.25em; }
 .bodyPart:hover {
 	outline: 1px solid rgba(0, 0, 0, 1);
 	outline-offset: -1px;
