@@ -1,27 +1,28 @@
 <template>
 	<template v-if="data.id">
 		<div class="case">
-			<tex :id="data.id" @click="select" />
-			<q-btn
-				square icon="close"
-				color="secondary" class="close_button"
+			<button type="button" class="choose" :aria-label="$t('builtin.recipe.chooseItem')" @click="select"><tex :id="data.id" /></button>
+			<McButton
+				icon="close" :size="24" :aria-label="$t('builtin.recipe.removeItem')"
+				class="close_button"
 				@click="remove"
 			/>
 		</div>
 	</template>
 	<template v-else>
-		<div class="case" @click="select"></div>
+		<button type="button" class="case" :aria-label="$t('builtin.recipe.chooseItem')" @click="select"></button>
 	</template>
 </template>
 
 <script lang="ts">
+import { McButton } from '@/app/ui';
 import { defineComponent, type PropType } from 'vue';
 import tex from './tex.vue';
 import type { caseData } from '../interface';
 
 export default defineComponent({
 	name: 'Case',
-	components: { tex },
+	components: { tex, McButton },
 	props: {
 		data: {
 			type: Object as PropType<caseData>,
@@ -48,6 +49,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.choose { width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
 .close_button {
 	position: absolute;
 	z-index: 999;

@@ -1,134 +1,32 @@
 <template>
-	<q-splitter
-		v-model="splitter"
-		:limits="[15,35]"
-	>
-		<template v-slot:before>
-			<list @select="handleListSelection" />
-		</template>
-		<template v-slot:after>
-			<q-tabs
-				v-model="selectedRecipeType"
-				dense
-				infinite
-				class="text-grey"
-				active-color="primary"
-				indicator-color="primary"
-				align="justify"
-			>
-				<q-tab name="player">
-					<q-img :src="$toPublic('imgs/minecraft/player.png')" />
-				</q-tab>
-				<q-tab name="crafting">
-					<q-img :src="$toPublic('imgs/minecraft/block/crafting_table.webp')" />
-				</q-tab>
-				<q-tab name="minecraft:smelting">
-					<q-img :src="$toPublic('imgs/minecraft/block/furnace.webp')" />
-				</q-tab>
-				<q-tab name="minecraft:blasting">
-					<q-img :src="$toPublic('imgs/minecraft/block/blast_furnace.webp')" />
-				</q-tab>
-				<q-tab name="minecraft:campfire_cooking">
-					<q-img :src="$toPublic('imgs/minecraft/block/campfire.webp')" />
-				</q-tab>
-				<q-tab name="minecraft:smoking">
-					<q-img :src="$toPublic('imgs/minecraft/block/smoker.webp')" />
-				</q-tab>
-				<q-tab name="minecraft:stonecutting">
-					<q-img :src="$toPublic('imgs/minecraft/block/stonecutter.webp')" />
-				</q-tab>
-				<q-tab name="minecraft:smithing">
-					<q-img :src="$toPublic('imgs/minecraft/block/smithing_table.webp')" />
-				</q-tab>
-			</q-tabs>
-			<q-tab-panels
-				v-model="selectedRecipeType"
-				class="tab transparent"
-				animated
-				@transition="reset()"
-			>
-				<q-tab-panel name="player" class="q-pa-none">
-					<craft-player
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="crafting" class="q-pa-none">
-					<craft-table
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="minecraft:smelting" class="q-pa-none">
-					<furnace
-						type="minecraft:smelting"
-						:name="$capitalize($t('builtin.recipe.tabs.furnace'))"
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="minecraft:blasting" class="q-pa-none">
-					<furnace
-						type="minecraft:blasting"
-						:name="$capitalize($t('builtin.recipe.tabs.blast'))"
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="minecraft:campfire_cooking" class="q-pa-none">
-					<furnace
-						type="minecraft:campfire_cooking"
-						:name="$capitalize($t('builtin.recipe.tabs.campfire'))"
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="minecraft:smoking" class="q-pa-none">
-					<furnace
-						type="minecraft:smoking"
-						:name="$capitalize($t('builtin.recipe.tabs.smoker'))"
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="minecraft:stonecutting" class="q-pa-none">
-					<stonecutter
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="minecraft:smithing" class="q-pa-none">
-					<smithing
-						:selection="selectionReturn"
-						@open-dialog="openDialog"
-						@error="creationErrorNotif"
-						@delete="deletion"
-					/>
-				</q-tab-panel>
-			</q-tab-panels>
-		</template>
-	</q-splitter>
-	<keep-alive>
-		<dialog-item-selection
-			:modal="openSelectionModal"
-			@close="handleClose"
-			@selected="handleSelection"
-		/>
-	</keep-alive>
+	<McSplitter direction="horizontal" class="recipe-layout">
+		<McSplitterPanel :default-size="28" :min-size="15">
+			<div class="recipe-list">
+				<McButton variant="primary" icon="add" :label="$t('builtin.recipe.newRecipe')" @click="createOpen = true" />
+				<list @select="handleListSelection" />
+			</div>
+		</McSplitterPanel>
+		<McSplitterHandle />
+		<McSplitterPanel :default-size="72" :min-size="50" class="editor">
+			<McEmpty v-if="!editing" icon="restaurant" :title="$t('builtin.recipe.chooseRecipe')" />
+			<template v-else>
+				<craft-player v-if="selectedRecipeType === 'player'" :key="editorKey" :selection="selectionReturn" @open-dialog="openDialog" @error="creationErrorNotif" @delete="deletion" />
+				<craft-table v-else-if="selectedRecipeType === 'crafting'" :key="editorKey" :selection="selectionReturn" @open-dialog="openDialog" @error="creationErrorNotif" @delete="deletion" />
+				<stonecutter v-else-if="selectedRecipeType === 'minecraft:stonecutting'" :key="editorKey" :selection="selectionReturn" @open-dialog="openDialog" @error="creationErrorNotif" @delete="deletion" />
+				<smithing v-else-if="selectedRecipeType === 'minecraft:smithing'" :key="editorKey" :selection="selectionReturn" @open-dialog="openDialog" @error="creationErrorNotif" @delete="deletion" />
+				<furnace v-else :key="editorKey" :type="selectedRecipeType" :name="$t('builtin.recipe.tabs.' + (stations.find(s => s.type === selectedRecipeType)?.label || 'furnace'))" :selection="selectionReturn" @open-dialog="openDialog" @error="creationErrorNotif" @delete="deletion" />
+			</template>
+		</McSplitterPanel>
+	</McSplitter>
+	<McDialog v-model:open="createOpen" :title="$t('builtin.recipe.chooseStation')">
+		<div class="station-grid">
+			<button v-for="station in stations" :key="station.type" type="button" class="station" @click="startRecipe(station.type)">
+				<img :src="$toPublic('imgs/minecraft/' + station.image)" alt="" />
+				<span>{{ $t('builtin.recipe.tabs.' + station.label) }}</span>
+			</button>
+		</div>
+	</McDialog>
+	<dialog-item-selection :modal="openSelectionModal" @close="handleClose" @selected="handleSelection" />
 </template>
 
 <script lang="ts">
@@ -138,7 +36,7 @@ import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
-import { useToast } from '@/app/ui';
+import { useToast, McButton, McDialog, McEmpty, McSplitter, McSplitterPanel, McSplitterHandle } from '@/app/ui';
 import {
 	selectedRecipeType,
 	selectedRecipeData,
@@ -159,6 +57,7 @@ import stonecutter from './components/stonecutter.vue';
 export default defineComponent({
 	name: 'BuiltinRecipeMain',
 	components: {
+		McButton, McDialog, McEmpty, McSplitter, McSplitterPanel, McSplitterHandle,
 		list,
 		dialogItemSelection,
 		craftPlayer,
@@ -173,7 +72,28 @@ export default defineComponent({
 		const storeMap = mapStore();
 		const route = useRoute();
 
-		const splitter = ref<number>(30);
+		const createOpen = ref(false);
+		const editing = ref(false);
+		const editorKey = ref(0);
+		const stations = [
+			{ type: 'player', label: 'grid2', image: 'player.png' },
+			{ type: 'crafting', label: 'grid3', image: 'block/crafting_table.webp' },
+			{ type: 'minecraft:smelting', label: 'furnace', image: 'block/furnace.webp' },
+			{ type: 'minecraft:blasting', label: 'blast', image: 'block/blast_furnace.webp' },
+			{ type: 'minecraft:campfire_cooking', label: 'campfire', image: 'block/campfire.webp' },
+			{ type: 'minecraft:smoking', label: 'smoker', image: 'block/smoker.webp' },
+			{ type: 'minecraft:stonecutting', label: 'stonecutter', image: 'block/stonecutter.webp' },
+			{ type: 'minecraft:smithing', label: 'smithing', image: 'block/smithing_table.webp' }
+		] as const;
+		const startRecipe = (type: typeof selectedRecipeType.value) => {
+			selectedRecipeName.value = null;
+			selectedRecipeData.value = null;
+			selectedRecipeType.value = type;
+			selectionReturn.value = undefined;
+			editorKey.value++;
+			editing.value = true;
+			createOpen.value = false;
+		};
 		const openSelectionModal = ref<boolean>(false);
 		const saveModalData = ref<{ type: 'recipe' | 'result', id: number}>();
 		const selectionReturn = ref<{
@@ -207,11 +127,15 @@ export default defineComponent({
 			selectedRecipeType.value = readType(data) as typeof selectedRecipeType.value;
 			selectedRecipeName.value = recipe.name;
 			selectedRecipeData.value = data;
+			selectionReturn.value = undefined;
+			editorKey.value++;
+			editing.value = true;
 		};
 
 		const reset = () => {
 			selectedRecipeName.value = null;
 			selectedRecipeData.value = null;
+			editing.value = false;
 		};
 
 		const creationErrorNotif = (name: string) => {
@@ -236,10 +160,11 @@ export default defineComponent({
 			if (typeof route.query.name === 'string') handleListSelection({ name: route.query.name });
 		};
 		watch(() => route.query.name, selectFromQuery);
+		watch(() => route.query.create, (create) => { if (create === '1') createOpen.value = true; }, { immediate: true });
 		onBeforeMount(() => {
 			const load = () => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e));
 			ready = load();
-			offRestore = onRestore(() => { selectedRecipeName.value = null; selectedRecipeData.value = null; ready = load(); });
+			offRestore = onRestore(() => { reset(); ready = load(); });
 			void selectFromQuery();
 		});
 		onBeforeUnmount(() => offRestore());
@@ -248,7 +173,7 @@ export default defineComponent({
 			selectedRecipeType,
 			selectedRecipeData,
 
-			splitter,
+			stations, createOpen, editing, editorKey, startRecipe,
 			openSelectionModal,
 			saveModalData,
 			selectionReturn,
@@ -267,26 +192,11 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.q-tab img {
-	width: 3em;
-}
-.q-panel > div {
-	height: unset;
-}
-.main {
-	height: inherit;
-}
-.left {
-	width: 30%;
-	border-right: 1px solid #c1c1c1;
-}
-.right {
-	width: 70%
-}
-.tab {
-	height: calc(100% - 65px);
-}
-.transparent {
-	background-color: transparent;
-}
+.recipe-layout { height: 100%; }
+.recipe-list { padding: 12px; overflow: auto; height: 100%; }
+.editor { overflow: auto; }
+.station-grid { display: grid; grid-template-columns: repeat(2, minmax(120px, 1fr)); gap: 8px; }
+.station { display: flex; align-items: center; gap: 10px; padding: 12px; color: var(--text); background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; cursor: pointer; }
+.station:hover, .station:focus-visible { border-color: var(--accent); }
+.station img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
 </style>

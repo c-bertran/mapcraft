@@ -1,7 +1,7 @@
 <template>
-	<div class="q-ma-md">
-		<span class="text-h6 q-pb-sm">{{ $capitalize($t('builtin.recipe.tabs.table')) }}</span>
-		<q-separator />
+	<div class="heading">
+		<span >{{ $capitalize($t('builtin.recipe.tabs.table')) }}</span>
+		<hr />
 	</div>
 	<div class="craft">
 		<div class="craft_background">
@@ -21,12 +21,10 @@
 					@remove="removeSelect(9)"
 					@select="openSelect(9)"
 				/>
-				<q-input
+				<McInput
 					v-model.number="recipe.result.count"
-					input-class="input-reduce"
-					square filled dense
-					class="input" type="number" value="1"
-					min="1" max="64" step="1"
+					class="input" type="number"
+					:min="1" :max="64" :step="1"
 				/>
 			</div>
 		</div>
@@ -40,6 +38,7 @@
 
 <script lang="ts">
 import { readType } from '@/app/core/gen/recipe';
+import { McInput } from '@/app/ui';
 import { defineComponent, onMounted, ref, toRaw, watch, type PropType } from 'vue';
 import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
 import { tableFrom, tableTo, type resultTable } from '../interface';
@@ -50,7 +49,7 @@ import optionTableVue from './optionTable.vue';
 
 export default defineComponent({
 	name: 'CraftTable',
-	components: { caseVue, optionButtonVue, optionTableVue },
+	components: { McInput, caseVue, optionButtonVue, optionTableVue },
 	props: {
 		selection: {
 			type: Object as PropType<{ type: 'block' | 'item', id: string, path: string, case: number }>,
@@ -134,14 +133,13 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.heading { margin: 16px; font-size: 1.1em; }
 .input {
 	position: absolute;
 	width: 4em;
 	margin-top: 4.5em;
 }
-.q-field__control {
-	padding: 0 4px !important;
-}
+
 .craft {
 	display: flex;
 	justify-content: center;

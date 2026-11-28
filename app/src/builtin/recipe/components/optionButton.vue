@@ -1,12 +1,12 @@
 <template>
-	<div class="row justify-evenly q-pt-sm q-pb-sm">
-		<q-btn
-			color="red-7"
+	<div class="buttons">
+		<McButton
+			variant="danger"
 			:label="$capitalize($t('builtin.recipe.options.buttons.delete'))"
 			@click="$emit('delete')"
 		/>
-		<q-btn
-			:color="(selectedRecipeName) ? 'deep-purple-7' : 'green-7'"
+		<McButton
+			variant="primary"
 			:label="$capitalize((selectedRecipeName) ? $t('builtin.recipe.options.buttons.save') : $t('builtin.recipe.options.buttons.create'))"
 			@click="$emit('create')"
 		/>
@@ -14,10 +14,12 @@
 </template>
 
 <script lang="ts">
+import { McButton } from '@/app/ui';
 import { defineComponent } from 'vue';
 import { selectedRecipeName } from '../store';
 
 export default defineComponent({
+	components: { McButton },
 	name: 'OptionButton',
 	emits: ['create', 'delete'],
 	setup () {
@@ -27,3 +29,5 @@ export default defineComponent({
 	}
 });
 </script>
+
+<style scoped>.buttons { display:flex; justify-content:space-evenly; padding:8px; }</style>

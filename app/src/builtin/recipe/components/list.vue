@@ -1,56 +1,26 @@
-<template>
-	<q-list>
-		<template
-			v-for="(item, x) in list"
-			:key="item.group"
-		>
-			<template v-if="item.el.length > 0">
-				<q-expansion-item :caption="item.group" expand-separator>
-					<q-list dense>
-						<q-item
-							v-for="el in item.el"
-							:key="el.name"
-							v-ripple
-							clickable
-							:class="(selected === el.name) ? 'selected' : ''"
-							@click="openRecipe(x, el.name)"
-						>
-							<q-item-section>{{ el.name }}</q-item-section>
-						</q-item>
-					</q-list>
-				</q-expansion-item>
-			</template>
+﻿<template>
+	<div role="listbox" :aria-label="$t('builtin.recipe.menu.name')">
+		<template v-for="group in recipeList" :key="group.group">
+			<div v-if="group.el.length" class="group">{{ group.group }}</div>
+			<McRow v-for="item in group.el" :key="item.name" :selected="selectedRecipeName === item.name" @click="$emit('select', item)"><img class="station-icon" :src="$toPublic('imgs/minecraft/' + icon(item.name))" alt="" />{{ item.name }}</McRow>
 		</template>
-	</q-list>
+	</div>
 </template>
-
-<script lang="ts">
-import { defineComponent, ref } from 'vue';
-import { recipeList } from '../store';
-
-export default defineComponent({
-	name: 'List',
-	emits: ['select'],
-	setup (_props, { emit }) {
-		const selected = ref<string | null>(null);
-
-		const openRecipe = (_x: number, name: string) => {
-			selected.value = name;
-			emit('select', { name });
-		};
-
-		return {
-			list: recipeList,
-			selected,
-			openRecipe
-		};
-	}
-});
-</script>
-
-<style scoped>
-.selected {
-	color: #fff;
-	background-color: var(--q-info);
+<script setup lang="ts">
+import { McRow } from '@/app/ui';
+import { readType } from '@/app/core/gen/recipe';
+import { recipeList, recipeData, selectedRecipeName } from '../store';
+defineEmits<{ select: [item: { name: string }] }>();
+function icon(name: string): string {
+	const data = recipeData(name);
+	const type = data ? readType(data) : '';
+	const images: Record<string, string> = {
+		player: 'player.png', crafting: 'block/crafting_table.webp',
+		'minecraft:smelting': 'block/furnace.webp', 'minecraft:blasting': 'block/blast_furnace.webp',
+		'minecraft:campfire_cooking': 'block/campfire.webp', 'minecraft:smoking': 'block/smoker.webp',
+		'minecraft:stonecutting': 'block/stonecutter.webp', 'minecraft:smithing': 'block/smithing_table.webp'
+	};
+	return images[type] ?? 'block/crafting_table.webp';
 }
-</style>
+</script>
+<style scoped>.group { padding: 12px 8px 4px; color: var(--text-muted); font-size: 0.85em; }.station-icon { width: 20px; height: 20px; object-fit: contain; image-rendering: pixelated; margin-right: 6px; }</style>

@@ -1,4 +1,9 @@
 export default {
+	chooseItem: "Choisir un objet",
+	newRecipe: "Nouvelle recette",
+	chooseRecipe: "Choisissez ou cr?ez une recette",
+	chooseStation: "Choisir un atelier",
+	removeItem: "Retirer l?objet",
 	menu: {
 		name: 'recette',
 	},
@@ -29,6 +34,8 @@ export default {
 		name: 'nom du fichier'
 	},
 	tabs: {
+		grid2: "Fabrication 2?2",
+		grid3: "Fabrication 3?3",
 		player: 'joueur',
 		table: 'table',
 		furnace: 'fourneau',

@@ -1,9 +1,9 @@
 <template>
-	<div class="q-ma-md">
-		<span class="text-h6 q-pb-sm">
+	<div class="heading">
+		<span >
 			{{ $capitalize($t('builtin.recipe.tabs.smithing')) }}
 		</span>
-		<q-separator />
+		<hr />
 	</div>
 	<div class="craft">
 		<div class="craft_background">
@@ -133,6 +133,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.heading { margin: 16px; font-size: 1.1em; }
 .craft {
 	display: flex;
 	justify-content: center;

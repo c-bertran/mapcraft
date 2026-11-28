@@ -1,9 +1,9 @@
 <template>
-	<div class="q-ma-md">
-		<span class="text-h6 q-pb-sm">
+	<div class="heading">
+		<span >
 			{{ $capitalize($t('builtin.recipe.tabs.stonecutter')) }}
 		</span>
-		<q-separator />
+		<hr />
 	</div>
 	<div class="craft">
 		<div class="craft_background">
@@ -22,12 +22,10 @@
 					@remove="removeSelect('result')"
 					@select="openSelect('result')"
 				/>
-				<q-input
+				<McInput
 					v-model.number="recipe.count"
-					input-class="input-reduce"
-					square filled dense
-					class="input" type="number" value="1"
-					min="1" max="64" step="1"
+					class="input" type="number"
+					:min="1" :max="64" :step="1"
 				/>
 			</div>
 		</div>
@@ -40,6 +38,7 @@
 </template>
 
 <script lang="ts">
+import { McInput } from '@/app/ui';
 import { defineComponent, onMounted, ref, toRaw, watch } from 'vue';
 import type { PropType } from 'vue';
 import { toCase, type caseData, type stonecutterTable } from '../interface';
@@ -51,7 +50,7 @@ import { putRecipe, selectedRecipeData, selectedRecipeName } from '../store';
 
 export default defineComponent({
 	name: 'Stonecutter',
-	components: { caseVue, optionButtonVue, optionBase },
+	components: { McInput, caseVue, optionButtonVue, optionBase },
 	props: {
 		read: {
 			type: Object as PropType<stonecutterTable>,
@@ -131,6 +130,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.heading { margin: 16px; font-size: 1.1em; }
 .input {
 	position: absolute;
 	width: 4em;
