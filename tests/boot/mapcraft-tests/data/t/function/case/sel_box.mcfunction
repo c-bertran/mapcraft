@@ -13,6 +13,18 @@ execute as @e[tag=t_pl] at @s run function mapcraft_editor:built_in/box/selectio
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.sel.4243]
 execute if score #t_n MC_Calc matches 13 run say PASS:sel_box_spawn
 execute unless score #t_n MC_Calc matches 13 run say FAIL:sel_box_spawn
+# Bars sit on block faces (x 2.0/5.0, z 3.0/4.0), not shifted +0.5 like integer summon coordinates
+execute as @e[type=block_display,tag=mapcraft.sel.4243] store result score @s MC_Calc run data get entity @s Pos[0] 10
+execute store result score #t_a MC_Calc if entity @e[type=block_display,tag=mapcraft.sel.4243,scores={MC_Calc=20}]
+execute store result score #t_b MC_Calc if entity @e[type=block_display,tag=mapcraft.sel.4243,scores={MC_Calc=50}]
+scoreboard players operation #t_a MC_Calc += #t_b MC_Calc
+execute as @e[type=block_display,tag=mapcraft.sel.4243] store result score @s MC_Calc run data get entity @s Pos[2] 10
+execute store result score #t_b MC_Calc if entity @e[type=block_display,tag=mapcraft.sel.4243,scores={MC_Calc=30}]
+scoreboard players operation #t_a MC_Calc += #t_b MC_Calc
+execute store result score #t_b MC_Calc if entity @e[type=block_display,tag=mapcraft.sel.4243,scores={MC_Calc=40}]
+scoreboard players operation #t_a MC_Calc += #t_b MC_Calc
+execute if score #t_a MC_Calc matches 24 run say PASS:sel_box_align
+execute unless score #t_a MC_Calc matches 24 run say FAIL:sel_box_align
 execute as @e[tag=t_pl] at @s run function mapcraft_editor:built_in/box/selection
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.sel.4243]
 execute unless score #t_n MC_Calc matches 13 run say FAIL:sel_box_spawn

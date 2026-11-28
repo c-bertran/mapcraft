@@ -7,7 +7,8 @@ const overlay = 'data/mapcraft_editor_data/function/overlay/trigger';
 export const COLOR_REPEATABLE = 0x55ccff; // light blue
 export const COLOR_ONCE = 0xffaa00; // gold
 
-const num = (n: number) => String(Number(n.toFixed(4)) + 0); // no exponent for our ranges; +0 turns -0 into 0
+// no exponent for our ranges; +0 turns -0 into 0; always a decimal point, since summon/tp/positioned shift integer X/Z by +0.5
+const num = (n: number) => { const s = String(Number(n.toFixed(4)) + 0); return s.includes('.') ? s : `${s}.0`; };
 
 export function generate(map: MapData): { datapack: Record<string, string>; editor: Record<string, string> } {
 	const files: Record<string, string> = {};

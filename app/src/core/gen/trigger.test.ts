@@ -18,7 +18,7 @@ describe('trigger generator', () => {
 		const lines = editor[`${ov}/1.mcfunction`].trim().split('\n');
 		expect(lines).toHaveLength(13);
 		expect(lines[12]).toContain('text:"gate · #1 · once"');
-		expect(editor[`${ov}/tick.mcfunction`].split('\n')[0]).toContain('positioned 102.5 66 101.5 ');
+		expect(editor[`${ov}/tick.mcfunction`].split('\n')[0]).toContain('positioned 102.5 66.0 101.5 ');
 	});
 	it('sanitizes quotes and backslashes in the label', () => {
 		const m = { ...map, triggers: [{ ...map.triggers[0], name: 'a"b\\c' }] };
