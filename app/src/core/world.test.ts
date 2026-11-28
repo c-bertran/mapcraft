@@ -10,7 +10,7 @@ vi.mock('./packs', async (original) => {
 	return { ...actual, loadEmbeddedPacks: async () => {
 		const { zipSync, strToU8 } = await import('fflate');
 		const meta = strToU8(JSON.stringify({ pack: { description: 'embedded', pack_format: 1 } }));
-		return { datapack: zipSync({ 'pack.mcmeta': meta, 'data/mapcraft/function/install.mcfunction': strToU8('say installed') }), resourcepack: zipSync({ 'pack.mcmeta': meta, 'assets/minecraft/lang/en_us.json': strToU8('{}') }) };
+		return { datapack: zipSync({ 'pack.mcmeta': meta, 'data/mapcraft/function/install.mcfunction': strToU8('say installed') }), editor: zipSync({ 'pack.mcmeta': meta }), resourcepack: zipSync({ 'pack.mcmeta': meta, 'assets/minecraft/lang/en_us.json': strToU8('{}') }) };
 	} };
 });
 vi.mock('@tauri-apps/plugin-fs', () => {

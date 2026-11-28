@@ -47,6 +47,11 @@ describe('selectFiles', () => {
 			'level.dat', 'resources.zip', 'datapacks/mapcraft/a',
 		]);
 	});
+	it('drops the editor packs, keeps the runtime ones', () => {
+		const keep = ['datapacks/mapcraft/a', 'datapacks/mapcraft-data/b'];
+		const drop = ['datapacks/mapcraft-editor/pack.mcmeta', 'datapacks/mapcraft-editor/data/x', 'datapacks/mapcraft-editor-data/data/y'];
+		expect(selectFiles([...keep, ...drop])).toEqual(keep);
+	});
 });
 
 describe('exportMap', () => {

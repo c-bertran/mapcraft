@@ -1,4 +1,5 @@
 import { Zip, ZipDeflate, ZipPassThrough } from 'fflate';
+import { EDITOR_DATA_DIR, EDITOR_DATAPACK_DIR } from './packs';
 
 export interface ExportReader {
 	/** Yields the file's bytes in chunks. A chunk may be reused after the next iteration. */
@@ -17,8 +18,11 @@ export const CHUNK_SIZE = 1024 * 1024;
 // written into the world before export, so both stay.
 const EXCLUDED = new Set(['session.lock', 'mapcraft.yaml', 'map.zip']);
 
+// walk('') joins with '/', so a prefix test is enough. Published maps carry the runtime only (D9).
+const EDITOR_PACKS = [`${EDITOR_DATAPACK_DIR}/`, `${EDITOR_DATA_DIR}/`];
+
 export function selectFiles(paths: string[]): string[] {
-	return paths.filter((p) => !EXCLUDED.has(p));
+	return paths.filter((p) => !EXCLUDED.has(p) && !EDITOR_PACKS.some((d) => p.startsWith(d)));
 }
 
 // Already compressed: stored as-is (region chunks are zlib'd, the rest are compressed formats).

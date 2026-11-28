@@ -1,7 +1,7 @@
 import { exists, mkdir, readDir, readFile, remove, writeFile } from '@tauri-apps/plugin-fs';
 import { strToU8 } from 'fflate';
 import { listMaps, type MapItem, type SaveEntry } from './core/maps';
-import { DATAPACK_DIR, defaultPackDir, installPacks, loadEmbeddedPacks, mapPackDir, type PackFiles } from './core/packs';
+import { DATAPACK_DIR, EDITOR_DATAPACK_DIR, defaultPackDir, installPacks, loadEmbeddedPacks, mapPackDir, type PackFiles } from './core/packs';
 import { exportWorldTauri } from './core/export';
 import registries from './core/data/registries.json';
 import { loadMapData, saveMapData } from './mapData';
@@ -35,7 +35,7 @@ async function put(root: string, files: PackFiles): Promise<void> {
 
 const mapName = (worldDir: string) => worldDir.replace(/[\\/]+$/, '').split(/[\\/]/).pop()!;
 
-/** reset: wipe Mapcraft's default data pack and resource pack first; mapcraft-data and the map's resource pack are kept. */
+/** reset: wipe Mapcraft's default data packs and resource pack first; mapcraft-data and the map's resource pack are kept. */
 export async function installWorld(worldDir: string, reset = false): Promise<void> {
 	if (!(await exists(`${worldDir}/level.dat`))) throw new Error('This folder is not a Minecraft world (level.dat is missing).');
 	if (await exists(`${worldDir}/mapcraft.db`))
@@ -44,14 +44,14 @@ export async function installWorld(worldDir: string, reset = false): Promise<voi
 	if (data.info?.minecraftVersion && data.info.minecraftVersion !== registries.version)
 		throw new Error(`This map targets Minecraft ${data.info.minecraftVersion}; Mapcraft supports ${registries.version} only.`);
 	const embedded = await loadEmbeddedPacks();
-	const packs = installPacks(embedded.datapack, embedded.resourcepack, registries);
+	const packs = installPacks(embedded.datapack, embedded.editor, embedded.resourcepack, registries);
 	const name = mapName(worldDir);
 	if (mapPackDir(name) === defaultPackDir(env.version))
 		throw new Error(`A map cannot be named ${env.version}: its resource pack would replace Mapcraft's default one.`);
 	data.info ??= { name, minecraftVersion: registries.version };
 	const resource = `${env.resource}/${defaultPackDir(env.version)}`;
 	if (reset)
-		for (const dir of [`${worldDir}/${DATAPACK_DIR}`, resource])
+		for (const dir of [`${worldDir}/${DATAPACK_DIR}`, `${worldDir}/${EDITOR_DATAPACK_DIR}`, resource])
 			if (await exists(dir)) await remove(dir, { recursive: true });
 	await put(worldDir, packs.datapack);
 	await put(resource, packs.resourcepack);

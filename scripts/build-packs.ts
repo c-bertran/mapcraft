@@ -15,7 +15,7 @@ function collect(root: string, dir = '', out: Record<string, Uint8Array> = {}): 
   return out;
 }
 
-for (const [src, dest] of [['datapack', 'datapack.zip'], ['resource-pack', 'resourcepack.zip']]) {
+for (const [src, dest] of [['datapack', 'datapack.zip'], ['datapack-editor', 'datapack-editor.zip'], ['resource-pack', 'resourcepack.zip']]) {
   // fixed mtime keeps the zip byte-identical between runs
   const zip = zipSync(collect(new URL(`../${src}`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), { mtime: new Date(2000, 0, 1) });
   writeFileSync(new URL(`../app/src-tauri/resources/${dest}`, import.meta.url), zip);
