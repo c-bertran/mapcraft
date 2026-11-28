@@ -1,7 +1,6 @@
 tag @s add CopyZoneCreate
 function mapcraft_editor:built_in/copy/angle/orientation
 function mapcraft_editor:built_in/cursor/summon
-function mapcraft_editor:built_in/copy/angle/summon
 scoreboard players operation @s MC_CopyCPAngle = @s MC_CopySTAngle
 scoreboard players set @s MC_CopyTurn 0
 scoreboard players operation @s MC_CopyVolumeX = @s MC_VolumeX

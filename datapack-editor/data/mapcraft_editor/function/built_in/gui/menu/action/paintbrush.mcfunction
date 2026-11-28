@@ -8,7 +8,7 @@ execute as @e[tag=Cursor,tag=One] if score @s MC_CursorTemp = @p[distance=0] MC_
 function mapcraft_editor:built_in/cursor/width_draw
 # Reset click, remove corner for delete
 scoreboard players set @s MC_CursorClick 0
-execute as @e[tag=EntityEdition,tag=Corner] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run tag @s add StopEdition
+function mapcraft_editor:built_in/box/clear
 execute as @e[tag=EntityEdition,tag=Cursor,tag=Two] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run tag @s add StopEdition
 execute at @e[tag=StopEdition] run tp @e[tag=StopEdition] ~ ~-10000 ~
 kill @e[tag=StopEdition]
