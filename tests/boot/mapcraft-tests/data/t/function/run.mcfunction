@@ -23,3 +23,4 @@ function t:case/brush_diamond_5_block
 function t:case/cursor_id
 function t:case/instant_tp
 forceload remove all
+schedule function t:done 100t

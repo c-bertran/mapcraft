@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Boots a real Minecraft server with the given datapacks; exit 1 on datapack errors.
-# Usage: boot-test.sh <datapack dir>... [--version 26.3]
+# Usage: [BOOT_WAIT=<regex>] boot-test.sh <datapack dir>... [--version 26.3]
 set -euo pipefail
 VERSION=26.3; PACKS=()
 while [ $# -gt 0 ]; do
@@ -57,6 +57,15 @@ until grep -q 'Done (' server.log; do
   if [ $i -ge 180 ]; then echo "FAIL: timeout waiting for Done"; rc=1; break; fi
   kill -0 "$JPID" 2>/dev/null || { echo "FAIL: server exited early"; rc=1; break; }
 done
+# BOOT_WAIT=<regex>: keep ticking until the log matches (for schedule-based tests)
+if [ $rc -eq 0 ] && [ -n "${BOOT_WAIT:-}" ]; then
+  i=0
+  until grep -qE "$BOOT_WAIT" server.log; do
+    sleep 1; i=$((i+1))
+    if [ $i -ge 120 ]; then echo "FAIL: timeout waiting for $BOOT_WAIT"; rc=1; break; fi
+    kill -0 "$JPID" 2>/dev/null || { echo "FAIL: server exited early"; rc=1; break; }
+  done
+fi
 touch stop.flag
 # graceful stop, up to 30s, then force
 for _ in $(seq 60); do kill -0 "$JPID" 2>/dev/null || break; sleep 0.5; done
