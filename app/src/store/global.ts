@@ -15,19 +15,23 @@ export const globalStore = defineStore('global', () => {
 		resource: env.resource,
 		temp: env.temp
 	});
-	const darkMode = ref<boolean>(stored('darkMode') === '1');
 	const lang = ref<string>(stored('lang') ?? 'en-US');
 	const plugin = ref<{ name: string, path: string } | null>(null);
 		const lastReload = ref(0); // ms: last editor pack (re)load seen in the game log
 		const lastSave = ref(0); // ms: last time the app saved changes to the pack
+	const unsynced = ref(0); // saves since the last editor pack reload seen in the game
 	
+	function noteSave() {
+		lastSave.value = Date.now();
+		unsynced.value++;
+	}
+
 	function setLang(val: string) {
 		lang.value = val;
 	};
 
-	function setDarkMode(val: boolean) {
-		darkMode.value = val;
-	}
+
+	watch(lastReload, () => { unsynced.value = 0; }, { flush: 'sync' });
 
 	watch(() => directory.game, () => {
 		directory.save = `${directory.game}/saves`;
@@ -41,13 +45,13 @@ export const globalStore = defineStore('global', () => {
 
 	return {
 		directory,
-		darkMode,
 		lang,
 		plugin,
 		lastReload,
 		lastSave,
+		unsynced,
 	
 		setLang,
-		setDarkMode,
+		noteSave,
 	};
 });

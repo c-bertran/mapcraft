@@ -48,6 +48,10 @@ async function put(root: string, files: Files): Promise<void> {
 	}
 }
 
+// Registered by the main layout: keeps this module free of Pinia (unit tests, Node).
+let afterSave: (() => void) | undefined;
+export const setAfterSave = (fn: (() => void) | undefined): void => { afterSave = fn; };
+
 export async function saveMapData(mapDir: string, data: MapData): Promise<void> {
 	// Validate the hand-editable document and all generated paths before changing files.
 	data = parseMap(stringifyMap(data));
@@ -80,4 +84,5 @@ export async function saveMapData(mapDir: string, data: MapData): Promise<void> 
 	await put(root, datapack);
 	await put(editorRoot, editor);
 	await put(`${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`, resourcepack);
+	afterSave?.();
 }

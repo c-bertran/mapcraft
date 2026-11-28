@@ -11,7 +11,8 @@ export default {
 		minimize: 'Minimize',
 		maximize: 'Maximize',
 		close: 'Close',
-		logError: 'Waiting for the game log file'
+		logError: 'Waiting for the game log file',
+		search: 'Search or act'
 	},
 	update: {
 		banner: 'Do not close the window during update(s)',

@@ -11,7 +11,8 @@ export default {
 		minimize: 'Réduire',
 		maximize: 'Maximiser',
 		close: 'Fermer',
-		logError: 'En attente du fichier log du jeu'
+		logError: 'En attente du fichier log du jeu',
+		search: 'Rechercher ou agir'
 	},
 	update: {
 		banner: 'Ne fermer pas la fenêtre pendant la (les) mise(s) à jour',

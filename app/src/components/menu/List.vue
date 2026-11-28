@@ -1,66 +1,53 @@
 <template>
-	<q-list>
-		<q-item clickable @click="handleClick()">
-			<q-item-section avatar class="menu-icon">
-				<span class="material-icons" aria-hidden="true">{{ $t('components.list.home.icon') }}</span>
-			</q-item-section>
-			<q-item-section>
-				{{ $capitalize($t('components.list.home.title')) }}
-			</q-item-section>
-		</q-item>
-		<q-item
+	<nav class="rail" :aria-label="$t('components.menu.rail.label')">
+		<mc-row icon="home" :selected="route.path === '/'" @click="go()">
+			{{ $capitalize($t('components.list.home.title')) }}
+		</mc-row>
+		<mc-row
 			v-for="builtin in builtins" :key="builtin.path"
-			clickable
-			@click="handleClick({ name: builtin.name, path: builtin.path })"
+			:icon="builtin.icon"
+			:selected="route.path === `/${builtin.path}`"
+			@click="go({ name: builtin.name, path: builtin.path })"
 		>
-			<q-item-section v-if="builtin.icon.length > 0" avatar class="menu-icon">
-				<span class="material-icons" aria-hidden="true">{{ builtin.icon }}</span>
-			</q-item-section>
-			<q-item-section>
-				{{ $capitalize($t(`builtin.${builtin.path}.menu.name`)) }}
-			</q-item-section>
-		</q-item>
-	</q-list>
+			{{ $capitalize($t(`builtin.${builtin.path}.menu.name`)) }}
+		</mc-row>
+		<span class="sp" />
+		<mc-row icon="menu_book" @click="docs">
+			{{ $capitalize($t('components.menu.profile.documentation')) }}
+		</mc-row>
+		<mc-row icon="settings" :selected="route.path === '/options'" @click="settings">
+			{{ $capitalize($t('components.menu.rail.settings')) }}
+		</mc-row>
+	</nav>
 </template>
 
-<script lang="ts">
-import { useQuasar } from 'quasar';
-import { defineComponent } from 'vue';
+<script setup lang="ts">
+import { useRoute } from 'vue-router';
+import { openUrl } from '@tauri-apps/plugin-opener';
+import { McRow } from '@/app/ui';
 import { globalStore } from '@/store/global';
-import { builtinList } from '@/builtin/front';
+import { builtinList as builtins } from '@/builtin/front';
 import router from '@/router/index';
 
-export default defineComponent({
-	name: 'MenuList',
-	setup () {
-		const $q = useQuasar();
-		const store = globalStore();
+const route = useRoute();
+const store = globalStore();
 
-		const handleClick = (data: { name: string, path: string } | null = null) => {
-			const route = (data)
-				? `/${data.path}`
-				: '/';
-			store.plugin = data;
-			$q.loading.show();
-			console.info(`[PLUGIN] ${data
-				? data.name
-				: '/'} is selected`
-			);
-			router.push({ path: route }).finally(() => $q.loading.hide());
-		};
-
-		return {
-			builtins: builtinList,
-			handleClick
-		};
-	}
-});
+const go = (data: { name: string, path: string } | null = null) => {
+	store.plugin = data;
+	console.info(`[PLUGIN] ${data ? data.name : '/'} is selected`);
+	void router.push({ path: data ? `/${data.path}` : '/' });
+};
+const docs = () => { void openUrl(`https://mapcraft.app/${store.lang}/docs`).catch(console.error); };
+const settings = () => {
+	store.plugin = null;
+	void router.push({ path: '/options' });
+};
 </script>
 
 <style scoped>
-.menu-icon {
-	font-size: 2em;
-	text-align: center;
-}
+.rail { width: 196px; flex: none; padding: 8px; display: flex; flex-direction: column; gap: 1px; border-right: 1px solid var(--border); background: var(--bg-app); }
+.rail .mc-row { font-weight: 500; }
+.rail .mc-row :deep(.ms), .rail .mc-row .ms { color: var(--text-muted); }
+.rail .mc-row.sel .ms { color: var(--accent); }
+.sp { flex: 1; }
 </style>
-@/app/router@/app/store/global

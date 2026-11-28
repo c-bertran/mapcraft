@@ -1,107 +1,45 @@
 <template>
-	<q-toolbar class="bg-primary text-white">
-		<q-btn dense flat round icon="menu" @click="toggleLeftDrawer" />
-		<div class="row no-wrap justify-center q-pr-md main-layout-title-bar">
-			{{ (store.plugin) ? $capitalize($t(`builtin.${store.plugin.path}.menu.name`)) : $t('layouts.main.main.title') }}
-		</div>
-	</q-toolbar>
-	<editor-dialog />
-	<q-layout
-		view="hHh lpr lFr"
-		:container="true"
-		class="main-layout"
-	>
-		<q-drawer
-			v-model="leftDrawerOpen"
-			show-if-above
-			overlay
-			bordered
-			side="left"
-			:class="!$q.dark.isActive ? 'main-layout-bg-drawer' : ''"
-		>
-			<profile />
-			<q-expansion-item icon="settings" :label="$t('layouts.main.main.options')">
-				<div class="row no-wrap">
-					<map-info />
-				</div>
-				<div class="row no-wrap">
-					<dark-mode />
-					<lang :is-large="false" />
-				</div>
-				<div class="row justify-center">
-					<q-btn color="secondary" to="/options" :label="$t('layouts.main.main.more_options')" />
-				</div>
-			</q-expansion-item>
-			<q-separator class="q-mt-sm q-mb-sm" inset />
+	<div class="main-layout">
+		<div class="main-body">
 			<menu-list />
-		</q-drawer>
-		<q-page-container class="main-router">
-			<q-page class="page page-container">
-				<router-view v-slot="{ Component }">
-					<transition name="fade">
-						<div>
-							<!-- DIV is present for transition -->
-							<component :is="Component" />
-						</div>
-					</transition>
-				</router-view>
-			</q-page>
-		</q-page-container>
-	</q-layout>
+			<div class="main-content">
+				<quasar-page-host>
+					<router-view v-slot="{ Component }">
+						<transition name="fade">
+							<div>
+								<!-- DIV is present for transition -->
+								<component :is="Component" />
+							</div>
+						</transition>
+					</router-view>
+				</quasar-page-host>
+			</div>
+		</div>
+		<status-bar />
+	</div>
+	<editor-dialog />
+	<mc-toast-host :close-label="$t('layouts.main.closeToast')" />
 </template>
 
-<script lang="ts">
-import { defineComponent, ref } from 'vue';
+<script setup lang="ts">
+import { Dark } from 'quasar';
+import { McToastHost } from '@/app/ui';
+import { setAfterSave } from '@/app/mapData';
 import { globalStore } from '@/store/global';
-
 import MenuList from '@/components/menu/List.vue';
-import DarkMode from '@/components/menu/DarkMode.vue';
-import Lang from '@/components/menu/Lang.vue';
-import MapInfo from '@/components/menu/MapInfo.vue';
-import Profile from '@/components/menu/Profile.vue';
+import StatusBar from '@/components/status/StatusBar.vue';
 import EditorDialog from '@/components/editor/Dialog.vue';
+import QuasarPageHost from './QuasarPageHost.vue';
 
-export default defineComponent({
-	name: 'MainLayout',
-	components: {
-		MenuList,
-		DarkMode,
-		Lang,
-		MapInfo,
-		Profile,
-		EditorDialog
-	},
-	setup() {
-		const store = globalStore();
-		const leftDrawerOpen = ref(false);
-		const toggleLeftDrawer = () =>
-			(leftDrawerOpen.value = !leftDrawerOpen.value);
+// The theme follows the OS (tokens.css); Quasar components still rendered elsewhere follow it too.
+Dark.set('auto');
 
-
-		return {
-			store,
-			leftDrawerOpen,
-			toggleLeftDrawer
-		};
-	}
-});
+const store = globalStore();
+setAfterSave(() => store.noteSave());
 </script>
 
 <style scoped>
-.main-layout-title-bar {
-	width: 100%;
-}
-.main-layout-bg-drawer {
-	background-color: #e8e8e8;
-}
-.main-router {
-	height: 100%;
-}
-.main-layout {
-	height: calc(100% - 50px) !important;
-}
-.page-container > div {
-	display: inherit;
-	height: inherit;
-}
+.main-layout { display: flex; flex-direction: column; height: calc(100% - 0px); }
+.main-body { flex: 1; display: flex; min-height: 0; }
+.main-content { flex: 1; min-width: 0; position: relative; background: var(--bg-panel); }
 </style>

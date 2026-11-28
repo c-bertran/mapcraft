@@ -28,6 +28,7 @@
 							<span class="text-h4">{{ $t('pages.options.general') }}</span>
 						</div>
 						<div class="column justify-around">
+							<div><map-info /></div>
 							<div>
 								<span class="text-h6">{{ $t('pages.options.lang') }}</span>
 								<lang :is-large="true" />
@@ -74,6 +75,7 @@ import optionsInfo from '@/components/options/Info.vue';
 import optionsMinecraftUser from '@/components/options/MinecraftUser.vue';
 import optionsMinecraftVersion from '@/components/options/MinecraftVersion.vue';
 import Lang from '@/components/menu/Lang.vue';
+import MapInfo from '@/components/menu/MapInfo.vue';
 
 export default defineComponent({
 	components: {
@@ -82,7 +84,8 @@ export default defineComponent({
 		optionsInfo,
 		optionsMinecraftUser,
 		optionsMinecraftVersion,
-		Lang
+		Lang,
+		MapInfo
 	},
 	setup () {
 		const splitter = ref<number>(15);

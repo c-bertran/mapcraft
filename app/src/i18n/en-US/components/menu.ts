@@ -1,9 +1,10 @@
 export default {
-	darkMode: {
-		title: 'Dark mode'
-	},
 	mapInfo: {
 		label: 'Change map'
+	},
+	rail: {
+		label: 'Editors',
+		settings: 'Settings'
 	},
 	profile: {
 		disconnect: 'Disconnect',

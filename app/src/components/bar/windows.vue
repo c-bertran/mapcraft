@@ -5,6 +5,7 @@
 			{{ $t('app.title') }}
 		</span>
 	</div>
+	<bar-crumb />
 	<div class="titlebar-buttons">
 		<div
 			:title="$t('app.fullscreen')"
@@ -32,9 +33,11 @@
 <script lang="ts">
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { defineComponent, ref } from 'vue';
+import BarCrumb from './Crumb.vue';
 
 export default defineComponent({
 	name: 'BarWindows',
+	components: { BarCrumb },
 	setup () {
 		const isMaximize = ref(false);
 		const isFullscreen = ref(false);
