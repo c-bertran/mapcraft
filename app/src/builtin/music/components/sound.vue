@@ -1,22 +1,21 @@
 <template>
-	<q-card>
-		<q-card-section class="row no-wrap justify-around items-center">
+	<div class="panel">
+		<div class="row no-wrap justify-around items-center">
 			<div class="upload-drop-zone" @dragover.prevent @drop.prevent>
-				<q-icon name="upload" size="3em" />
+				<McIcon name="upload" :size="18" />
 				<input
 					ref="uploadSound" type="file" accept="audio/ogg"
-					:label="$capitalize($t('builtin.music.sounds.add'))"
+					:aria-label="$capitalize($t('builtin.music.sounds.add'))"
 					@change="uploadNewSound"
 					@drop="dropNewSound"
 				/>
 			</div>
-			<q-btn
-				square icon="delete" color="red"
-				size="md" :label="$capitalize($t('builtin.music.general.delete'))"
+			<McButton
+				variant="danger" icon="delete" :label="$capitalize($t('builtin.music.general.delete'))"
 				@click="deleteSound"
 			/>
-		</q-card-section>
-		<q-card-section>
+		</div>
+		<div>
 			<audio
 				ref="audioPlayer"
 				class="audio-player"
@@ -25,71 +24,71 @@
 				:src="src"
 			>
 			</audio>
-		</q-card-section>
-		<q-card-section>
-			<q-separator />
+		</div>
+		<div>
+			<hr />
 			<div class="row justify-around">
-				<q-toggle
+				<McSwitch
 					v-model="$props.sound.preload"
 					:label="$capitalize($t('builtin.music.sounds.preload'))"
 					left-label
-					:disable="!$props.sound.name.length"
+					:disabled="!$props.sound.name.length"
 				/>
-				<q-toggle
+				<McSwitch
 					v-model="$props.sound.stream"
 					:label="$capitalize($t('builtin.music.sounds.stream'))"
 					left-label
-					:disable="!$props.sound.name.length"
+					:disabled="!$props.sound.name.length"
 				/>
 			</div>
-			<q-separator class="q-mb-sm" />
+			<hr class="mb-2" />
 			<span class="text-body2">{{ $capitalize($t('builtin.music.sounds.type')) }}</span>
-			<q-select
+			<McSelect
 				v-model="$props.sound.type"
-				:bottom-slots="false"
-				dense
 				:options="['file', 'event']"
-				class="q-pb-sm"
-				:disable="!$props.sound.name.length"
+				class="pb-2"
+				:disabled="!$props.sound.name.length"
 			/>
 			<span class="text-body2">{{ $capitalize($t('builtin.music.sounds.attenuation')) }}</span>
-			<q-slider
-				v-model="$props.sound.attenuation_distance"
+			<McSlider
+				:model-value="$props.sound.attenuation_distance ?? 16" @update:model-value="v => $props.sound.attenuation_distance = v"
 				:min="0" :max="32" :step="1"
-				:disable="!$props.sound.name.length"
+				:disabled="!$props.sound.name.length"
 			/>
-			<q-separator class="q-mb-sm" />
+			<hr class="mb-2" />
 			<span class="text-body2">{{ $capitalize($t('builtin.music.sounds.pitch')) }}</span>
-			<q-slider
-				v-model="$props.sound.pitch"
+			<McSlider
+				:model-value="$props.sound.pitch ?? 1" @update:model-value="v => $props.sound.pitch = v"
 				:min="0" :max="2" :step="0.05"
-				:disable="!$props.sound.name.length"
+				:disabled="!$props.sound.name.length"
 			/>
-			<q-separator class="q-mb-sm" />
+			<hr class="mb-2" />
 			<span class="text-body2">{{ $capitalize($t('builtin.music.sounds.volume')) }}</span>
-			<q-slider
-				v-model="$props.sound.volume"
+			<McSlider
+				:model-value="$props.sound.volume ?? 1" @update:model-value="v => $props.sound.volume = v"
 				:min="0" :max="2" :step="0.05"
-				:disable="!$props.sound.name.length"
+				:disabled="!$props.sound.name.length"
 			/>
-			<q-separator class="q-mb-sm" />
+			<hr class="mb-2" />
 			<span class="text-body2">{{ $capitalize($t('builtin.music.sounds.weight')) }}</span>
-			<q-slider
-				v-model="$props.sound.weight"
+			<McSlider
+				:model-value="$props.sound.weight ?? 1" @update:model-value="v => $props.sound.weight = v"
 				:min="0" :max="2" :step="0.05"
-				:disable="!$props.sound.name.length"
+				:disabled="!$props.sound.name.length"
 			/>
-		</q-card-section>
-	</q-card>
+		</div>
+	</div>
 </template>
 
 <script lang="ts">
+import { McIcon, McButton, McSwitch, McSelect, McSlider } from '@/app/ui';
 import { defineComponent, onBeforeUnmount, PropType, ref, watch } from 'vue';
 import { sounds } from '../interface';
 import { addSoundFile, removeSoundFile, soundUrl } from '../lib/files';
 
 export default defineComponent({
 	name: 'Sound',
+	components: { McIcon, McButton, McSwitch, McSelect, McSlider },
 	props: {
 		mapDir: {
 			type: String,
@@ -179,8 +178,8 @@ export default defineComponent({
 	color: rgba(100, 100, 100, .8);
 }
 .upload-drop-zone:hover {
-	border: 2px dashed var(--q-secondary);
-	color: var(--q-secondary);
+	border: 2px dashed var(--accent);
+	color: var(--accent);
 }
 .upload-drop-zone > input {
 	position: absolute;

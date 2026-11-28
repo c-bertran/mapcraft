@@ -1,18 +1,9 @@
 <template>
 	<div class="column">
-		<div :class="(Quasar.dark.isActive) ? 'shadow-3 sticky dark' : 'shadow-3 sticky'">
-			<div class="row justify-between q-pt-sm q-pb-sm">
-				<q-input v-model="search" debounce="500" class="q-pl-md">
-					<template v-slot:append>
-						<q-icon name="search" />
-					</template>
-				</q-input>
-				<q-btn
-					color="green-7"
-					class="q-ma-md"
-					:label="$capitalize($t('builtin.trigger.main.create'))"
-					@click="createTrigger()"
-				/>
+		<div class="sticky">
+			<div class="row justify-between py-2">
+				<McInput v-model="search" :debounce="500" :placeholder="$t('app.search')" class="pl-4" />
+				<McButton variant="primary" class="m-4" :label="$capitalize($t('builtin.trigger.main.create'))" @click="createTrigger()" />
 			</div>
 			<div class="row no-wrap text-center">
 				<div class="col-1">{{ $t('builtin.trigger.main.id') }}</div>
@@ -44,11 +35,10 @@
 <script lang="ts">
 import { onShellCommand } from '@/app/shellWatch';
 import { openFunction } from '@/app/editor';
-import { useQuasar } from 'quasar';
 import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mapStore } from '@/store/map';
-import { useToast } from '@/app/ui';
+import { useToast, McInput, McButton } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { onRestore, undo } from '@/app/history';
 import { useI18n } from 'vue-i18n';
@@ -61,11 +51,10 @@ import rowVue from './components/row.vue';
 
 export default defineComponent({
 	name: 'Trigger',
-	components: { rowVue },
+	components: { rowVue, McInput, McButton },
 	setup () {
 		let unsubscribe = () => {};
 		let offRestore = () => {};
-		const Quasar = useQuasar();
 		const toast = useToast();
 		const { t } = useI18n();
 		const route = useRoute();
@@ -179,7 +168,6 @@ export default defineComponent({
 		onUnmounted(() => { unsubscribe(); offRestore(); });
 
 		return {
-			Quasar,
 			search,
 			triggers,
 
@@ -209,10 +197,7 @@ export default defineComponent({
 	z-index: 10;
 	position: sticky;
 	top: 0;
-	background-color: #fff;
-}
-.dark {
-	background-color: var(--q-dark-page);
+	background-color: var(--bg-panel);
 }
 
 .check {
@@ -221,5 +206,7 @@ export default defineComponent({
 .end {
 	width: -webkit-fill-available;
 }
+.col-1 { flex: 0 0 8.333%; }
+.col-2 { flex: 0 0 16.666%; }
 </style>
 @/app/store/map

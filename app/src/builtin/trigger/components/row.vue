@@ -1,73 +1,68 @@
 <template>
 	<div class="col-1 row items-center justify-center">
-		<q-badge color="light-blue-7">{{ trigger.id }}</q-badge>
+		<span>{{ trigger.id }}</span>
 	</div>
-	<q-input
+	<McInput
 		v-model="trigger.name"
-		type="text" dense :rules="[val => val.length > 0]"
-		class="col-2 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="text" :error="trigger.name.length ? undefined : 'Required'"
+		class="col-2 px-1"
+		:debounce="250"
 	/>
-	<q-input
+	<McInput
 		v-model.number="trigger.x1"
-		type="number" dense :rules="[val => val]"
-		class="col-1 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="number"
+		class="col-1 px-1"
+		:debounce="250"
 	/>
-	<q-input
+	<McInput
 		v-model.number="trigger.y1"
-		type="number" dense :rules="[val => val]"
-		class="col-1 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="number"
+		class="col-1 px-1"
+		:debounce="250"
 	/>
-	<q-input
+	<McInput
 		v-model.number="trigger.z1"
-		type="number" dense :rules="[val => val]"
-		class="col-1 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="number"
+		class="col-1 px-1"
+		:debounce="250"
 	/>
-	<q-input
+	<McInput
 		v-model.number="trigger.x2"
-		type="number" dense :rules="[val => val]"
-		class="col-1 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="number"
+		class="col-1 px-1"
+		:debounce="250"
 	/>
-	<q-input
+	<McInput
 		v-model.number="trigger.y2"
-		type="number" dense :rules="[val => val]"
-		class="col-1 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="number"
+		class="col-1 px-1"
+		:debounce="250"
 	/>
-	<q-input
+	<McInput
 		v-model.number="trigger.z2"
-		type="number" dense :rules="[val => val]"
-		class="col-1 q-pl-xs q-pr-xs"
-		hide-bottom-space
-		debounce="250"
+		type="number"
+		class="col-1 px-1"
+		:debounce="250"
 	/>
 	<div class="col-1 row justify-center items-center">
-		<q-toggle
+		<McSwitch
 			v-model="trigger.onlyOnce"
 		/>
 	</div>
 	<div class="end row justify-center items-center">
-		<q-btn square unelevated color="light-blue-7" icon="play_arrow" @click="editFile(trigger.id)" />
-		<q-btn square unelevated color="red-7" icon="delete" :aria-label="$t('builtin.trigger.main.deleteAction')" @click="deleteTrigger(trigger.id)" />
+		<McButton variant="primary" icon="play_arrow" aria-label="Open function" @click="editFile(trigger.id)" />
+		<McButton variant="danger" icon="delete" :aria-label="$t('builtin.trigger.main.deleteAction')" @click="deleteTrigger(trigger.id)" />
 	</div>
 </template>
 
 <script lang="ts">
+import { McInput, McSwitch, McButton } from '@/app/ui';
 import { defineComponent, PropType, onMounted, ref, watch } from 'vue';
 import { triggerInterface } from '../interface';
 
 export default defineComponent({
 	name: 'Row',
+	components: { McInput, McSwitch, McButton },
 	props: {
 		data: {
 			type: Object as PropType<triggerInterface>,
@@ -101,4 +96,6 @@ export default defineComponent({
 .end {
 	width: -webkit-fill-available;
 }
+.col-1 { flex: 0 0 8.333%; min-width: 0; }
+.col-2 { flex: 0 0 16.666%; min-width: 0; }
 </style>

@@ -1,102 +1,18 @@
-<template>
-	<q-splitter
-		v-model="splitter"
-		class="main"
-		:limits="[15,35]"
-	>
-		<template v-slot:before>
-			<div class="row no-wrap justify-around q-ma-md">
-				<q-btn
-					color="orange-7"
-					icon="save"
-					@click="save(false)"
-				/>
-				<q-btn
-					:label="$capitalize($t('builtin.music.create.button'))"
-					color="green-7"
-					@click="createDialog = true"
-				/>
-			</div>
-			<q-separator />
-			<list-vue
-				:list="soundList"
-				@select="selectMusic"
-			/>
-		</template>
-		<template v-if="selectedSoundKey" v-slot:after>
-			<q-tabs
-				v-model="tab" dense align="justify"
-				narrow-indicator class="q-pb-sm"
-			>
-				<q-tab name="general" :label="$capitalize($t('builtin.music.general.title'))" />
-				<q-tab name="sounds" :label="$capitalize($t('builtin.music.sounds.title'))" />
-			</q-tabs>
-			<q-tab-panels
-				v-model="tab"
-				animated
-				transition-prev="jump-left"
-				transition-next="jump-right"
-				class="q-pl-sm q-pr-sm"
-			>
-				<q-tab-panel name="general">
-					<general-vue
-						:sound="soundList[selectedSoundKey]"
-						@change-name="changeMusicName"
-						@delete-music="deleteMusic"
-					/>
-				</q-tab-panel>
-				<q-tab-panel name="sounds" class="q-pa-xs">
-					<q-btn
-						class="add" outline square
-						size="lg" icon="add" color="secondary"
-						@click="addSound"
-					/>
-					<q-list v-if="soundList[selectedSoundKey].sounds.length" bordered separator>
-						<q-expansion-item
-							v-for="(sound, key) in soundList[selectedSoundKey].sounds"
-							:key="key"
-						>
-							<template v-slot:header>
-								<q-item-section>
-									<span v-if="sound.name.length">
-										{{ sound.name }}
-									</span>
-									<q-icon v-else name="link_off" />
-								</q-item-section>
-							</template>
-							<sound-vue
-									:map-dir="mapDir"
-								:id="soundList[selectedSoundKey].id"
-								:category="soundList[selectedSoundKey].category"
-								:index="key"
-								:selected-sound="selectedSoundKey"
-								:sound="sound"
-								@change-audio="(d: string) => changeAudio(key, d)"
-								@delete-sound="() => deleteSound(key)"
-								@set-stream="() => sound.stream = true"
-								@set-duration="(d: number) => { const m = soundList[selectedSoundKey!]; m.duration = Math.max(m.duration ?? 0, d); }"
-							/>
-						</q-expansion-item>
-					</q-list>
-				</q-tab-panel>
-			</q-tab-panels>
-		</template>
-	</q-splitter>
-	<create-vue
-		:existing="soundList"
-		:dialog="createDialog"
-		@create="createNewMusic"
-		@close="createDialog = false"
-	/>
-</template>
-
+<template><McSplitter direction="horizontal" class="main"><McSplitterPanel :default-size="25" :min-size="15">
+<div class="row no-wrap justify-around m-4"><McButton variant="secondary" icon="save" aria-label="Save" @click="save(false)" /><McButton variant="primary" :label="$capitalize($t('builtin.music.create.button'))" @click="createDialog = true" /></div><hr /><list-vue :list="soundList" @select="selectMusic" />
+</McSplitterPanel><McSplitterHandle /><McSplitterPanel :default-size="75" :min-size="65"><div v-if="selectedSoundKey" class="p-2">
+<div role="tablist" class="row"><McButton :variant="tab === 'general' ? 'primary' : 'ghost'" :label="$capitalize($t('builtin.music.general.title'))" @click="tab = 'general'" /><McButton :variant="tab === 'sounds' ? 'primary' : 'ghost'" :label="$capitalize($t('builtin.music.sounds.title'))" @click="tab = 'sounds'" /></div>
+<general-vue v-if="tab === 'general'" :sound="soundList[selectedSoundKey]" @change-name="changeMusicName" @delete-music="deleteMusic" />
+<div v-else><McButton class="add" variant="secondary" icon="add" :aria-label="$t('builtin.music.sounds.add')" @click="addSound" /><McSection v-for="(sound, key) in soundList[selectedSoundKey].sounds" :key="key" :title="sound.name || '-'">
+<sound-vue :map-dir="mapDir" :id="soundList[selectedSoundKey].id" :category="soundList[selectedSoundKey].category" :index="key" :selected-sound="selectedSoundKey" :sound="sound" @change-audio="(d: string) => changeAudio(key, d)" @delete-sound="() => deleteSound(key)" @set-stream="() => sound.stream = true" @set-duration="(d: number) => { const m = soundList[selectedSoundKey!]; m.duration = Math.max(m.duration ?? 0, d); }" />
+</McSection></div></div></McSplitterPanel></McSplitter><create-vue :existing="soundList" :dialog="createDialog" @create="createNewMusic" @close="createDialog = false" /></template>
 <script lang="ts">
 import { defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
-import { useToast } from '@/app/ui';
+import { useToast, McSplitter, McSplitterPanel, McSplitterHandle, McButton, McSection } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { onRestore } from '@/app/history';
 import type { MapData } from '@/app/core/mapFile';
@@ -113,7 +29,7 @@ const validName = /^[a-z0-9._-]+$/;
 export default defineComponent({
 	name: 'Music',
 	components: {
-		createVue,
+		McSplitter, McSplitterPanel, McSplitterHandle, McButton, McSection, createVue,
 		generalVue,
 		listVue,
 		soundVue

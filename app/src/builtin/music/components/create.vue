@@ -1,43 +1,18 @@
-<template>
-	<q-dialog v-model="$props.dialog" persistent>
-		<q-card style="width: 60vw">
-			<q-card-section class="row reverse q-pb-none">
-				<q-btn
-					v-close-popup icon="close" flat
-					round dense @click="$emit('close')"
-				/>
-			</q-card-section>
-			<q-card-section v-if="error">
-				<q-banner inline-actions class="text-white text-center bg-red">
-					<span class="text-body1">
-						{{ $capitalize($t('builtin.music.create.button', options.name)) }}
-					</span>
-				</q-banner>
-			</q-card-section>
-			<q-card-section>
-				<q-input v-model="options.name" :label="$capitalize($t('builtin.music.general.name'))" />
-				<q-select v-model="options.category" :options="category" :label="$capitalize($t('builtin.music.general.category'))" />
-				<q-toggle
-					v-model="options.replace"
-					:label="$capitalize($t('builtin.music.general.replace'))"
-					size="lg" left-label
-					class="q-pt-sm"
-				/>
-				<q-input v-model="options.subtitle" :label="$capitalize($t('builtin.music.general.subtitle'))"/>
-			</q-card-section>
-			<q-card-section class="row reverse">
-				<q-btn :label="$capitalize($t('builtin.music.create.create'))" color="green-7" @click="create"/>
-			</q-card-section>
-		</q-card>
-	</q-dialog>
-</template>
-
+<template><McDialog :open="$props.dialog" :title="$capitalize($t('builtin.music.create.create'))" @update:open="v => { if (!v) $emit('close'); }">
+<McCallout v-if="error" variant="danger">{{ $capitalize($t('builtin.music.create.button', options.name)) }}</McCallout>
+<McInput v-model="options.name" :label="$capitalize($t('builtin.music.general.name'))" />
+<McSelect v-model="options.category" :options="category" :label="$capitalize($t('builtin.music.general.category'))" />
+<McSwitch v-model="options.replace" :label="$capitalize($t('builtin.music.general.replace'))" left-label />
+<McInput v-model="options.subtitle" :label="$capitalize($t('builtin.music.general.subtitle'))" />
+<template #footer><McButton variant="primary" :label="$capitalize($t('builtin.music.create.create'))" @click="create" /></template></McDialog></template>
 <script lang="ts">
+import { McDialog, McCallout, McInput, McSelect, McSwitch, McButton } from '@/app/ui';
 import { defineComponent, PropType, ref, toRaw } from 'vue';
 import { category, sound } from '../interface';
 
 export default defineComponent({
 	name: 'Create',
+	components: { McDialog, McCallout, McInput, McSelect, McSwitch, McButton },
 	props: {
 		dialog: {
 			type: Boolean,

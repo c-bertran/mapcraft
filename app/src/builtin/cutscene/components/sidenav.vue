@@ -1,70 +1,16 @@
 <template>
-	<q-btn
-		color="green-7" square unelevated
-		size="1.3em"
-		class="full-width"
-		icon="add" :title="$capitalize($t('builtin.cutscene.list.add'))"
-		@click="() => createCutsceneModal = true"
-	/>
-	<q-list v-if="$props.list.length" separator>
-		<q-slide-item
-			v-for="cutscene in $props.list"
-			:key="cutscene.id" clickable
-			right-color="red-7"
-			:class="!$q.dark.isActive ? 'main-layout-day' : 'main-layout-night'"
-			@click="openCutscene(cutscene.id)"
-			@right="deleteCutscene(cutscene.id)"
-		>
-			<template v-slot:right>
-				<q-icon name="delete"/>
-			</template>
-			<q-item :class="{
-				'element-selected': (cutsceneSelectedId === cutscene.id),
-				row: true
-			}">
-				<q-item-section no-wrap>
-					<span class="q-mr-md">
-					<q-icon name="sell" class="q-mr-xs" />
-						{{ cutscene.name }}
-					</span>
-				</q-item-section>
-				<q-item-section no-wrap>
-					<span>
-						<q-icon name="tag" class="q-mr-xs" />
-						{{ cutscene.tag }}
-					</span>
-				</q-item-section>
-			</q-item>
-		</q-slide-item>
-	</q-list>
-	<q-dialog v-model="createCutsceneModal" persistent>
-		<q-card style="width: 40%">
-			<q-card-section class="q-pt-none">
-				<q-input
-					v-model="modalCutsceneName"
-					:label="$capitalize($t('builtin.cutscene.list.addName'))"
-					:rules="[val => !!val || $t('builtin.cutscene.content.table.error.noData')]"
-				>
-					<template v-slot:prepend>
-						<q-icon name="label" />
-					</template>
-				</q-input>
-			</q-card-section>
-			<q-card-actions align="right" class="text-teal">
-				<q-btn v-close-popup square color="red-7" icon="close" />
-				<q-btn
-					v-close-popup
-					square
-					color="green-7"
-					icon="check"
-					@click="createCutscene()"
-				/>
-			</q-card-actions>
-		</q-card>
-	</q-dialog>
+ <McButton variant="primary" icon="add" class="full-width" :label="$capitalize($t('builtin.cutscene.list.add'))" @click="createCutsceneModal = true" />
+ <div v-for="cutscene in $props.list" :key="cutscene.id" class="entry">
+  <button type="button" class="entry-select" :class="{ selected: cutsceneSelectedId === cutscene.id }" @click="openCutscene(cutscene.id)"><span>{{ cutscene.name }}</span> <span>{{ cutscene.tag }}</span></button>
+  <McButton variant="danger" icon="delete" :aria-label="$t('builtin.trigger.main.deleteAction')" @click="deleteCutscene(cutscene.id)" />
+ </div>
+ <McDialog v-model:open="createCutsceneModal" :title="$capitalize($t('builtin.cutscene.list.add'))">
+  <McInput v-model="modalCutsceneName" :label="$capitalize($t('builtin.cutscene.list.addName'))" />
+  <template #footer><McButton variant="secondary" icon="close" aria-label="Cancel" @click="createCutsceneModal = false" /><McButton variant="primary" icon="check" aria-label="Create" :disabled="!modalCutsceneName" @click="createCutscene" /></template>
+ </McDialog>
 </template>
-
 <script lang="ts">
+import { McButton, McDialog, McInput } from '@/app/ui';
 import { onShellCommand } from '@/app/shellWatch';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { defineComponent, onBeforeMount, onBeforeUnmount, ref, PropType } from 'vue';
@@ -74,6 +20,7 @@ import shell from '../shell';
 
 export default defineComponent({
 	name: 'Sidenav',
+	components: { McButton, McDialog, McInput },
 	props: {
 		list: {
 			type: Array as PropType<cutsceneInterface[]>,
@@ -98,6 +45,7 @@ export default defineComponent({
 		const createCutscene = () => {
 			if (modalCutsceneName.value) {
 				emit('created', modalCutsceneName.value);
+				createCutsceneModal.value = false;
 				modalCutsceneName.value = null;
 			}
 		};
@@ -129,50 +77,5 @@ export default defineComponent({
 </script>
 
 <style scoped>
-.layout-menu {
-	width: 250px;
-	position: fixed;
-	top: 0;
-	left: -250px;
-  height: 100%;
-	z-index: 10;
-	overflow-x: hidden;
-	transition: .3s;
-}
-.layout-menu-button-back {
-	visibility: hidden;
-	opacity: 0;
-	position: fixed;
-	background-color: rgba(0, 0, 0, 0.4);
-	width: 100%;
-	height: 100%;
-	left: 250px;
-	top: 0;
-	transition: .3s;
-}
-.layout-menu-button {
-	position: fixed;
-	top: 0;
-	left: 250px;
-	width: 3em;
-	height: 3em;
-	transition: .3s;
-}
-.main-layout-day {
-	background-color: #e8e8e8;
-}
-.main-layout-night {
-	background-color: var(--q-dark);
-}
-.drawer-open {
-	left: 250px;
-	visibility: visible;
-	opacity: 1
-}
-.drawer-close {
-	left: 0;
-}
-.element-selected {
-	background-color: rgba(170, 170, 170, 0.2);
-}
+.entry { display:flex; align-items:center; } .entry-select { flex:1; text-align:left; padding:10px; color:var(--text); background:transparent; border:0; cursor:pointer; } .selected { background:var(--bg-panel); }
 </style>

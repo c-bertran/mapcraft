@@ -1,28 +1,6 @@
-<template>
-	<q-list>
-		<template
-			v-for="categorie in sort"
-			:key="categorie.type"
-		>
-			<q-expansion-item v-if="categorie.els.length" :label="categorie.type">
-				<q-item
-					v-for="el in categorie.els"
-					:key="el.id"
-					v-ripple
-					clickable
-					:class="(el.id === selectEl) ? 'background': ''"
-					@click="select(el.id, el.key)"
-				>
-					<q-item-section class="q-pl-sm">
-						<q-item-label>{{ el.name }}</q-item-label>
-					</q-item-section>
-				</q-item>
-			</q-expansion-item>
-		</template>
-	</q-list>
-</template>
-
+<template><div><template v-for="categorie in sort" :key="categorie.type"><McSection v-if="categorie.els.length" :title="categorie.type"><button v-for="el in categorie.els" :key="el.id" type="button" class="music-row" :class="{background: el.id === selectEl}" @click="select(el.id, el.key)">{{ el.name }}</button></McSection></template></div></template>
 <script lang="ts">
+import { McSection } from '@/app/ui';
 import { defineComponent, onBeforeMount, PropType, ref, watch } from 'vue';
 import { category, sound } from '../interface';
 
@@ -37,6 +15,7 @@ interface sort {
 
 export default defineComponent({
 	name: 'List',
+	components: { McSection },
 	props: {
 		list: {
 			type: Object as PropType<Record<string, sound>>,
@@ -99,6 +78,7 @@ export default defineComponent({
 </script>
 
 <style scoped>
+.music-row { display:block; width:100%; text-align:left; padding:8px; background:transparent; border:0; color:var(--text); cursor:pointer; }
 .background {
 	background-color: rgba(200, 200, 200, .2);
 }

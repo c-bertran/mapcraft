@@ -1,18 +1,15 @@
 <template>
-	<q-splitter
-		v-model="splitter"
-		:limits="[15,40]"
-		class="full-height"
-	>
-		<template v-slot:before>
+	<McSplitter direction="horizontal" class="full-height">
+		<McSplitterPanel :default-size="20" :min-size="15">
 			<sidenav-component
 				:list="cutsceneList"
 				@created="createCutscene"
 				@deleted="deleteCutscene"
 				@selected="selectCutscene"
 			/>
-		</template>
-		<template v-slot:after>
+		</McSplitterPanel>
+		<McSplitterHandle />
+		<McSplitterPanel :default-size="80" :min-size="60">
 			<div v-if="cutsceneSelected">
 				<options
 					:model-value="cutsceneSelected"
@@ -28,19 +25,17 @@
 						:disable="cutsceneSelected.points[cutsceneSelected.points.length - 1].point === point.point"
 						@delete="removePoint"
 					/>
-					<div class="add-point" @click="addPoint()">
-						<q-icon name="add" size="2em" />
-					</div>
+					<button type="button" class="add-point" aria-label="Add point" @click="addPoint()"><McIcon name="add" :size="18" /></button>
 				</template>
 			</div>
-		</template>
-	</q-splitter>
+		</McSplitterPanel>
+	</McSplitter>
 </template>
 
 <script lang="ts">
 import { onShellCommand } from '@/app/shellWatch';
 import { openFunction } from '@/app/editor';
-import { useToast } from '@/app/ui';
+import { useToast, McSplitter, McSplitterPanel, McSplitterHandle, McIcon } from '@/app/ui';
 import { useI18n } from 'vue-i18n';
 import { defineComponent, onBeforeMount, onUnmounted, onMounted, ref, toRaw, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -60,7 +55,7 @@ import SidenavComponent from './components/sidenav.vue';
 export default defineComponent({
 	name: 'CutsceneBuiltin',
 	components: {
-		Options,
+		McSplitter, McSplitterPanel, McSplitterHandle, McIcon, Options,
 		PointComponent,
 		SidenavComponent
 	},

@@ -1,74 +1,13 @@
-<template>
-	<div class="row justify-evenly q-pt-sm q-pb-sm q-ml-xl">
-		<span class="text-h6 q-mr-md">{{ $props.modelValue.cutscene.name }}</span>
-		<div class="text-h6 row items-center">
-			<q-icon size="sm" name="schedule"/>
-			<span >{{ printTime($props.modelValue.cutscene.duration) }}</span>
-		</div>
-		<div class="row no-wrap justify-between">
-			<q-btn
-				square unelevated color="light-blue-7"
-				icon="sym_o_line_start_diamond"
-				@click="$emit('open', 'start')"
-			>
-				<q-tooltip :delay="500" class="bg-light-blue-7">
-					{{ $capitalize($t('builtin.cutscene.content.menu.editStart')) }}
-				</q-tooltip>
-			</q-btn>
-			<q-btn
-				square unelevated color="purple-5"
-				icon="route"
-				@click="$emit('open', 'during')"
-			>
-				<q-tooltip :delay="500" class="bg-purple-5">
-					{{ $capitalize($t('builtin.cutscene.content.menu.editDuring')) }}
-				</q-tooltip>
-			</q-btn>
-			<q-btn
-				square unelevated color="red-7"
-				icon="sym_o_line_end_diamond"
-				@click="$emit('open', 'end')"
-			>
-				<q-tooltip :delay="500" class="bg-red-7">
-					{{ $capitalize($t('builtin.cutscene.content.menu.editEnd')) }}
-				</q-tooltip>
-			</q-btn>
-			<q-btn
-				square unelevated color="secondary"
-				icon="settings"
-				@click="modal = true"
-			>
-				<q-tooltip :delay="500" class="bg-secondary">
-					{{ $capitalize($t('builtin.cutscene.content.menu.option')) }}
-				</q-tooltip>
-			</q-btn>
-			
-			<q-dialog v-model="modal">
-				<option-modal :model-value="$props.modelValue" />
-			</q-dialog>
-				
-			<q-separator vertical size="2px" class="q-ml-xs q-mr-xs"/>
-			<q-btn
-				square unelevated color="green-7"
-				icon="save"
-				@click="$emit('save', false)"
-			>
-				<q-tooltip :delay="500" class="bg-green-7">
-					{{ $capitalize($t('builtin.cutscene.content.menu.save.start')) }}
-				</q-tooltip>
-			</q-btn>
-			<q-btn
-				square unelevated color="orange-7"
-				icon="videocam"
-				:disable="!!($props.modelValue.points && $props.modelValue.points.length <= 1)"
-				@click="$emit('generate')"
-			>
-				<q-tooltip :delay="500" class="bg-orange-7">
-					{{ $capitalize($t('builtin.cutscene.content.menu.generate.start')) }}
-				</q-tooltip>
-			</q-btn>
-		</div>
-	</div>
+<template><div class="row justify-between items-center gap-2 py-2">
+<strong>{{ $props.modelValue.cutscene.name }}</strong><span>{{ printTime($props.modelValue.cutscene.duration) }}</span>
+<div class="row gap-1">
+<McButton variant="secondary" icon="line_start_diamond" :aria-label="$t('builtin.cutscene.content.menu.editStart')" :title="$t('builtin.cutscene.content.menu.editStart')" @click="$emit('open', 'start')" />
+<McButton variant="secondary" icon="route" :aria-label="$t('builtin.cutscene.content.menu.editDuring')" :title="$t('builtin.cutscene.content.menu.editDuring')" @click="$emit('open', 'during')" />
+<McButton variant="secondary" icon="line_end_diamond" :aria-label="$t('builtin.cutscene.content.menu.editEnd')" :title="$t('builtin.cutscene.content.menu.editEnd')" @click="$emit('open', 'end')" />
+<McButton variant="secondary" icon="settings" :aria-label="$t('builtin.cutscene.content.menu.option')" @click="modal = true" />
+<McButton variant="primary" icon="save" :aria-label="$t('builtin.cutscene.content.menu.save.start')" @click="$emit('save', false)" />
+<McButton variant="primary" icon="videocam" :aria-label="$t('builtin.cutscene.content.menu.generate.start')" :disabled="$props.modelValue.points.length <= 1" @click="$emit('generate')" />
+</div><McDialog v-model:open="modal" :title="$t('builtin.cutscene.option.title')"><option-modal :model-value="$props.modelValue" /></McDialog></div>
 	<div class="table table-header">
 		<span class="text-h6 five"></span>
 		<span class="text-h6">{{ $capitalize($t('builtin.cutscene.content.header.x')) }}</span>
@@ -82,6 +21,7 @@
 </template>
 
 <script lang="ts">
+import { McButton, McDialog } from '@/app/ui';
 import { defineComponent, ref, PropType } from 'vue';
 import { cutscene } from '../interface';
 import OptionModal from './optionModal.vue';
@@ -89,7 +29,7 @@ import OptionModal from './optionModal.vue';
 export default defineComponent({
 	name: 'Options',
 	components: {
-		OptionModal
+		McButton, McDialog, OptionModal
 	},
 	props: {
 		modelValue: {
