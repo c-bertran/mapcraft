@@ -22,6 +22,9 @@ import '@quasar/extras/animate/fadeIn.css';
 import '@quasar/extras/animate/fadeOut.css';
 import 'quasar/src/css/index.sass';
 import './sass/css.sass';
+import './ui/tokens.css';
+import './ui/base.css';
+import './ui/layout.css';
 
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';

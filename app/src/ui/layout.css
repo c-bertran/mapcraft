@@ -1,0 +1,28 @@
+/* Quasar layout/spacing classes used in app/src (*.vue) -> new utility.
+   Kept as the same name, same effect as Quasar (Quasar is still loaded):
+     row, column, wrap, items-center, justify-between, justify-end   -> same name
+   New names (no Quasar equivalent):
+     grow (flex-grow:1), gap-1..6, p-1..6, px-1..6, py-1..6          (1..6 = 4/8/12/16/24/32 px)
+   Padding (q-pa-/q-pt-/q-pb-/q-pl-/q-pr-): xs -> p-1, sm -> p-2, md -> p-4, none -> drop;
+     side variants -> px-* or py-* when symmetric, else -> component (no per-side utility)
+   q-gutter-sm / q-gutter-md -> gap-2 / gap-4 on the flex parent
+   q-ma-*, q-mt-*, q-mb-*, q-mr-*, q-ml-* (xs/sm/md/xl)             -> component (parent gap-* / padding), no margin utility
+   col, col-1, col-2                                                -> grow (col) or -> component (fixed 12-col width)
+   no-wrap, flex, inline, full-width, full-height                   -> keep Quasar until the migration of that component
+   justify-center, justify-around, justify-evenly, items-start, align-center -> keep Quasar (not in the new set)
+   no-padding                                                        -> drop
+   text-h4/h5/h6, text-body1/2, text-center, text-weight-*, text-white/teal/grey, bg-*  -> component (typography/colour)
+   material-icons                                                    -> .ms (base.css) */
+
+.row,.column{display:flex;flex-wrap:wrap}
+.column{flex-direction:column}
+.wrap{flex-wrap:wrap}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.justify-end{justify-content:flex-end}
+.grow{flex-grow:1}
+
+.gap-1{gap:var(--s1)}.gap-2{gap:var(--s2)}.gap-3{gap:var(--s3)}.gap-4{gap:var(--s4)}.gap-5{gap:var(--s5)}.gap-6{gap:var(--s6)}
+.p-1{padding:var(--s1)}.p-2{padding:var(--s2)}.p-3{padding:var(--s3)}.p-4{padding:var(--s4)}.p-5{padding:var(--s5)}.p-6{padding:var(--s6)}
+.px-1{padding-inline:var(--s1)}.px-2{padding-inline:var(--s2)}.px-3{padding-inline:var(--s3)}.px-4{padding-inline:var(--s4)}.px-5{padding-inline:var(--s5)}.px-6{padding-inline:var(--s6)}
+.py-1{padding-block:var(--s1)}.py-2{padding-block:var(--s2)}.py-3{padding-block:var(--s3)}.py-4{padding-block:var(--s4)}.py-5{padding-block:var(--s5)}.py-6{padding-block:var(--s6)}
