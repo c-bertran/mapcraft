@@ -1,12 +1,24 @@
 <template>
- <main class="p-4">
-  <McCallout v-if="error" variant="danger">{{ error }}</McCallout>
-  <div class="row justify-center p-4"><McButton icon="refresh" label="Refresh worlds" :loading="loading" :disabled="opening" @click="reloadSearch" /></div>
-  <div v-if="!loading && !maps.length && !error" class="text-center">No Minecraft worlds found. Choose your saves folder in Options.</div>
-  <div class="row justify-center gap-4">
-   <McButton v-for="map in maps" :key="map.path" class="column p-4" :disabled="opening" :aria-label="'Open ' + map.name" @click="openMap(map)">
-    <div class="column items-center gap-2"><img :src="map.icon || '/imgs/app/default_logo.png'" alt="" width="75" height="75" /><span>{{ map.name }}</span></div>
-   </McButton>
+ <main class="world-picker">
+  <div class="world-picker-inner">
+   <h1>{{ $t('pages.mapSelect.title') }}</h1>
+   <p class="description">{{ $t('pages.mapSelect.description') }}</p>
+   <div class="directory">
+    <div class="directory-path"><span>{{ $t('pages.mapSelect.gameDirectory') }}</span><code :title="store.directory.game">{{ store.directory.game }}</code></div>
+    <McButton icon="folder_open" :label="$t('pages.mapSelect.changeDirectory')" :disabled="opening" @click="chooseDirectory" />
+   </div>
+   <div class="toolbar">
+    <label class="search"><span>{{ $t('pages.mapSelect.search') }}</span><input v-model="search" type="search" :placeholder="$t('pages.mapSelect.searchPlaceholder')" /></label>
+    <McButton icon="refresh" :label="$t('pages.mapSelect.refresh')" :loading="loading" :disabled="opening" @click="reloadSearch" />
+   </div>
+   <McCallout v-if="error" variant="danger">{{ error }}</McCallout>
+   <p v-if="loading && !maps.length" class="empty" role="status">{{ $t('pages.mapSelect.loading') }}</p>
+   <p v-else-if="!error && !filteredMaps.length" class="empty">{{ $t(maps.length ? 'pages.mapSelect.noResults' : 'pages.mapSelect.noWorlds') }}</p>
+   <div v-if="filteredMaps.length" class="world-grid">
+    <button v-for="map in filteredMaps" :key="map.path" type="button" class="world-card" :disabled="opening" :aria-label="$t('pages.mapSelect.openWorld', { name: map.name })" @click="openMap(map)">
+     <img :src="map.icon || defaultIcon" alt="" @error="fallbackIcon" /><span>{{ map.name }}</span>
+    </button>
+   </div>
   </div>
   <McDialog :open="asking" :title="$t('components.options.minecraftUser.askTitle')" :description="$t('components.options.minecraftUser.ask')">
    <McInput v-model="enteredName" :label="$t('components.options.minecraftUser.title')" />
@@ -18,7 +30,10 @@
  </main>
 </template>
 <script lang="ts">
-import { defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { invoke } from '@tauri-apps/api/core';
+import { exists } from '@tauri-apps/plugin-fs';
+import { useI18n } from 'vue-i18n';
 import { McButton, McCallout, McDialog, McInput } from '@/app/ui';
 import { globalStore } from '@/store/global';
 import { mapStore } from '@/store/map';
@@ -35,6 +50,13 @@ export default defineComponent({
 	components: { McButton, McCallout, McDialog, McInput },
 	setup() {
 		const store = globalStore(), storeMap = mapStore(), storeUser = userStore();
+		const { t } = useI18n();
+		const defaultIcon = '/imgs/app/default_logo.png';
+		const fallbackIcon = (event: Event) => {
+			const image = event.target as HTMLImageElement;
+			image.onerror = null;
+			image.src = defaultIcon;
+		};
 		const asking = ref(false), enteredName = ref('');
 		let resolveUsername: (() => void) | undefined;
 		const askUsername = () => {
@@ -47,13 +69,32 @@ export default defineComponent({
 			asking.value = false; resolveUsername?.(); resolveUsername = undefined;
 		};
 		const maps = ref<MapItem[]>([]), error = ref(''), loading = ref(false), opening = ref(false);
-		let interval: ReturnType<typeof setInterval> | undefined;
+		const search = ref('');
+		const filteredMaps = computed(() => {
+			const query = search.value.trim().toLocaleLowerCase();
+			return maps.value.filter((map) => map.name.toLocaleLowerCase().includes(query));
+		});
+		let requestId = 0;
 		const reloadSearch = async () => {
-			if (loading.value || opening.value) return;
+			if (opening.value) return;
+			const request = ++requestId;
 			loading.value = true;
-			try { maps.value = await listWorlds(store.directory.save); error.value = ''; }
-			catch (cause) { error.value = String(cause); }
-			finally { loading.value = false; }
+			try {
+				const worlds = await listWorlds(store.directory.save);
+				if (request === requestId) { maps.value = worlds; error.value = ''; }
+			} catch (cause) {
+				if (request === requestId) { maps.value = []; error.value = String(cause); }
+			} finally { if (request === requestId) loading.value = false; }
+		};
+		const chooseDirectory = async () => {
+			try {
+				const chosen = await invoke<string | null>('choose_game_directory');
+				if (typeof chosen !== 'string') return;
+				const game = chosen.replace(/[\\/]+$/, '');
+				if (!(await exists(`${game}/saves`))) { error.value = t('pages.mapSelect.invalidDirectory'); return; }
+				if (store.directory.game === chosen) await reloadSearch();
+				else store.directory.game = chosen;
+			} catch (cause) { error.value = String(cause); }
 		};
 		const openMap = async (map: MapItem) => {
 			if (opening.value) return;
@@ -71,13 +112,31 @@ export default defineComponent({
 			} catch (cause) { error.value = String(cause); }
 			finally { opening.value = false; }
 		};
-		onBeforeMount(() => {
-			void reloadSearch();
-			interval = setInterval(reloadSearch, 5000);
-		});
+		onBeforeMount(() => { void reloadSearch(); });
 		watch(() => store.directory.save, reloadSearch);
-		onBeforeUnmount(() => clearInterval(interval));
-		return { maps, error, loading, opening, reloadSearch, openMap, asking, enteredName, finishUsername };
+		return { store, maps, filteredMaps, search, error, loading, opening, reloadSearch, chooseDirectory, openMap, asking, enteredName, finishUsername, defaultIcon, fallbackIcon };
 	}
 });
 </script>
+
+<style scoped>
+.world-picker { box-sizing: border-box; height: 100%; overflow: auto; padding: 32px; }
+.world-picker-inner { max-width: 960px; margin: 0 auto; }
+h1 { margin: 0; font-size: 24px; font-weight: 600; }
+.description { color: var(--text-muted); margin: 6px 0 24px; }
+.directory, .toolbar { display: flex; align-items: end; gap: 12px; margin-bottom: 20px; }
+.directory { justify-content: space-between; padding: 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-panel); }
+.directory-path { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.directory-path span, .search span { color: var(--text-muted); font-size: 12px; }
+.directory-path code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toolbar .search { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.search input { box-sizing: border-box; width: 100%; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--text); background: var(--bg-input); }
+.world-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.world-card { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 6px; color: var(--text); background: var(--bg-panel); cursor: pointer; }
+.world-card:hover { border-color: var(--accent); background: var(--bg-hover); }
+.world-card:disabled { opacity: .6; cursor: wait; }
+.world-card img { width: 75px; height: 75px; object-fit: cover; image-rendering: pixelated; }
+.world-card span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.empty { padding: 30px 0; text-align: center; color: var(--text-muted); }
+@media (max-width: 520px) { .world-picker { padding: 16px; } .directory { align-items: stretch; flex-direction: column; } }
+</style>

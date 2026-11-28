@@ -50,7 +50,8 @@
         { "path": "$APPDATA" }, { "path": "$APPDATA/**" },
         { "path": "$RESOURCE" }, { "path": "$RESOURCE/**" },
         { "path": "$TEMP" }, { "path": "$TEMP/**" }
-      ]
+      ],
+      "deny": [{ "path": "$APPDATA/minecraft-directory-grant" }]
     }
   ]
 }
