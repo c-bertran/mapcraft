@@ -132,7 +132,8 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { defineComponent, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
+import { onRestore } from '@/app/history';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import { mapStore } from '@/store/map';
@@ -228,6 +229,7 @@ export default defineComponent({
 
 		// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
 		let ready: Promise<void> = Promise.resolve();
+		let offRestore = () => {};
 		// ?name=<recipe> (palette): select that recipe once the list is loaded
 		const selectFromQuery = async () => {
 			await ready;
@@ -235,9 +237,12 @@ export default defineComponent({
 		};
 		watch(() => route.query.name, selectFromQuery);
 		onBeforeMount(() => {
-			ready = initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e));
+			const load = () => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e));
+			ready = load();
+			offRestore = onRestore(() => { selectedRecipeName.value = null; selectedRecipeData.value = null; ready = load(); });
 			void selectFromQuery();
 		});
+		onBeforeUnmount(() => offRestore());
 
 		return {
 			selectedRecipeType,

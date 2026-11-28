@@ -47,6 +47,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
 import { loadMapData, saveMapData } from '@/app/mapData';
+import { onRestore } from '@/app/history';
 import type { MapData } from '@/app/core/mapFile';
 import { cutscene, cutsceneInterface, transition } from './interface';
 import shell from './shell';
@@ -65,6 +66,7 @@ export default defineComponent({
 	},
 	setup () {
 		let unsubscribe = () => {};
+		let offRestore = () => {};
 		const toast = useToast();
 		const route = useRoute();
 		const router = useRouter();
@@ -208,6 +210,10 @@ export default defineComponent({
 			loaded = loadMapData(mapDir)
 				.then((m) => { data = m; getCutscenes(); })
 				.catch((e) => console.error('cutscene', e));
+			offRestore = onRestore(() => { // undo/redo rewrote the file: reload and drop the selection
+				cutsceneSelected.value = null;
+				loaded = loadMapData(mapDir).then((m) => { data = m; getCutscenes(); }).catch((e) => console.error('cutscene', e));
+			});
 			void loaded.then(() => openId(route.query.id));
 			loaded
 				.finally(() => saveCutscene = setInterval(saveData, 300000 /* 5min */));
@@ -223,6 +229,7 @@ export default defineComponent({
 
 		onUnmounted(() => {
 			unsubscribe();
+			offRestore();
 			clearInterval(saveCutscene as any);
 			saveData();
 		});

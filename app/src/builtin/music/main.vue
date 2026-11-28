@@ -98,6 +98,7 @@ import { mapStore } from '@/store/map';
 import { capitalize } from '@/app/plugins/app';
 import { useToast } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
+import { onRestore } from '@/app/history';
 import type { MapData } from '@/app/core/mapFile';
 import { category, sound, sounds } from './interface';
 import { removeMusicDir, renameMusicDir } from './lib/files';
@@ -260,17 +261,22 @@ export default defineComponent({
 		};
 		watch(() => route.query.id, selectFromQuery);
 
+		let offRestore = () => {};
 		onBeforeMount(() => {
 			mapDir.value = store.getMapPath().datapack.base.replace(/[\/]datapacks[\/]mapcraft-data.*$/, '');
-			ready = loadMapData(mapDir.value).then((d) => {
+			const load = () => loadMapData(mapDir.value).then((d) => {
 				data = d;
 				soundList.value = Object.fromEntries(d.music.map((m) => [m.name, { ...m, sounds: [...m.sounds] } as sound]));
+				if (selectedSoundKey.value && !soundList.value[selectedSoundKey.value]) selectedSoundKey.value = null;
 			});
+			ready = load();
+			offRestore = onRestore(() => { ready = load(); }); // undo/redo rewrote the file
 			void selectFromQuery();
 			autosaveInterval = setInterval(() => save(true), 300000 /* 5min */);
 		});
 
 		onBeforeUnmount(() => {
+			offRestore();
 			clearInterval(autosaveInterval);
 			save(true);
 		});

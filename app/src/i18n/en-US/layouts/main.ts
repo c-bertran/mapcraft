@@ -3,6 +3,8 @@ export default {
 		title: 'Mapcraft',
 		options: 'Options',
 		more_options: 'More options',
-		closeToast: 'Close'
+		closeToast: 'Close',
+		undone: 'Undone',
+		redone: 'Redone'
 	}
 };

@@ -6,6 +6,9 @@ export default {
 	main: {
 		create: 'create new trigger',
 		delete: 'are you sure ?',
+		deleteAction: 'Delete trigger',
+		deleted: '{name} deleted',
+		undo: 'Undo',
 		id: 'ID',
 		name: 'name',
 		unique: 'only once',

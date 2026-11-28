@@ -18,17 +18,20 @@
 		<status-bar />
 	</div>
 	<editor-dialog />
-	<palette v-model:open="paletteOpen" @action="onAction" />
+	<palette v-model:open="paletteOpen" :undo="true" @action="onAction" />
 	<cheat v-model:open="cheatOpen" />
 	<mc-toast-host :close-label="$t('layouts.main.closeToast')" />
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { Dark } from 'quasar';
-import { McToastHost } from '@/app/ui';
+import { McToastHost, useToast } from '@/app/ui';
+import { undo, redo, clearHistory } from '@/app/history';
+import { useI18n } from 'vue-i18n';
 import { setAfterSave } from '@/app/mapData';
 import { globalStore } from '@/store/global';
+import { mapStore } from '@/store/map';
 import MenuList from '@/components/menu/List.vue';
 import StatusBar from '@/components/status/StatusBar.vue';
 import EditorDialog from '@/components/editor/Dialog.vue';
@@ -43,12 +46,18 @@ import QuasarPageHost from './QuasarPageHost.vue';
 Dark.set('auto');
 
 const store = globalStore();
+watch(() => mapStore().info.path, clearHistory, { flush: 'sync' });
 setAfterSave(() => store.noteSave());
 
 const paletteOpen = ref(false);
 const cheatOpen = ref(false);
-// Palette action ids. `undo` is hidden in the palette until T7.5 wires it here.
-const onAction = (id: string) => { console.info(`[PALETTE] action ${id}`); };
+const toast = useToast();
+const { t } = useI18n();
+const restore = (back: boolean) => (back ? undo() : redo())
+	.then((done) => { if (done) toast.info(t(back ? 'layouts.main.undone' : 'layouts.main.redone')); })
+	.catch((e) => toast.error(String(e)));
+// Palette action ids.
+const onAction = (id: string) => { if (id === 'undo') void restore(true); else console.info(`[PALETTE] action ${id}`); };
 
 let goPending = false;
 let goTimer: ReturnType<typeof setTimeout> | undefined;
@@ -58,6 +67,11 @@ const onKey = (e: KeyboardEvent) => {
 	if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
 		e.preventDefault();
 		paletteOpen.value = !paletteOpen.value;
+		return;
+	}
+	if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z' && !typing(e.target)) {
+		e.preventDefault();
+		void restore(!e.shiftKey);
 		return;
 	}
 	if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || paletteOpen.value || cheatOpen.value) return;

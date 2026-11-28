@@ -6,6 +6,9 @@ export default {
 	main: {
 		create: 'créer une nouvelle zone',
 		delete: 'êtes-vous sûr ?',
+		deleteAction: 'Supprimer la zone',
+		deleted: '{name} supprimé',
+		undo: 'Annuler',
 		id: 'ID',
 		name: 'nom',
 		unique: 'une seule fois',

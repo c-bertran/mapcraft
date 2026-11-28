@@ -124,6 +124,7 @@ import { capitalize } from '@/app/plugins/app';
 import { useToast } from '@/app/ui';
 import { mapStore } from '@/store/map';
 import { loadMapData, saveMapData } from '@/app/mapData';
+import { onRestore } from '@/app/history';
 import type { MapData } from '@/app/core/mapFile';
 import {
 	adv,
@@ -256,16 +257,19 @@ export default defineComponent({
 		};
 		watch(() => route.query.name, selectFromQuery);
 
+		let offRestore = () => {};
 		onBeforeMount(() => {
 			resetStore(true);
 			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
 			mapDir = store.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-			ready = loadMapData(mapDir)
+			const load = () => loadMapData(mapDir)
 				.then((m) => {
 					map = m;
 					advancementsList.value = m.advancements.map((a) => ({ path: a.name, data: { id: a.name, name: a.name, ...a.data } as main }));
 				})
 				.catch((e) => console.error(e));
+			ready = load();
+			offRestore = onRestore(() => { resetStore(true); ready = load(); }); // undo/redo rewrote the file: drop the selection
 			void selectFromQuery();
 			autosaveInterval = setInterval(() => saveAll(true), 300000); // 5min
 			watch(selectedNode, (node) => {
@@ -280,6 +284,7 @@ export default defineComponent({
 		});
 
 		onBeforeUnmount(() => {
+			offRestore();
 			clearInterval(autosaveInterval as any);
 			saveAll();
 			resetStore(true);

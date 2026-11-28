@@ -50,6 +50,8 @@ import { useRoute, useRouter } from 'vue-router';
 import { mapStore } from '@/store/map';
 import { useToast } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
+import { onRestore, undo } from '@/app/history';
+import { useI18n } from 'vue-i18n';
 import type { MapData } from '@/app/core/mapFile';
 import { createTrigger, triggerInterface } from './interface';
 import shell from './shell';
@@ -62,8 +64,10 @@ export default defineComponent({
 	components: { rowVue },
 	setup () {
 		let unsubscribe = () => {};
+		let offRestore = () => {};
 		const Quasar = useQuasar();
 		const toast = useToast();
+		const { t } = useI18n();
 		const route = useRoute();
 		const router = useRouter();
 		const storeMap = mapStore();
@@ -110,9 +114,10 @@ export default defineComponent({
 		};
 
 		const deleteTrigger = (id: number) => {
+			const name = data.triggers.find((e) => e.id === id)?.name ?? String(id);
 			data.triggers = data.triggers.filter((e) => e.id !== id);
 			triggers.value = triggers.value.filter((e) => e.id !== id);
-			save();
+			void saveMapData(mapDir, data).then(() => toast.info(t('builtin.trigger.main.deleted', { name }), { action: { label: t('builtin.trigger.main.undo'), run: () => { void undo().catch(errorNotif); } } })).catch(errorNotif);
 		};
 
 		// ?id=<n> (from a clicked overlay label): narrow the list to that trigger
@@ -166,9 +171,12 @@ export default defineComponent({
 				})
 				.catch(errorNotif);
 			unsubscribe = onShellCommand(newCommand);
+			offRestore = onRestore(() => { // undo/redo rewrote the file
+				ready = loadMapData(mapDir).then((m) => { data = m; triggers.value = m.triggers.map((e) => ({ ...e })); }).catch(errorNotif);
+			});
 		});
 
-		onUnmounted(() => unsubscribe());
+		onUnmounted(() => { unsubscribe(); offRestore(); });
 
 		return {
 			Quasar,

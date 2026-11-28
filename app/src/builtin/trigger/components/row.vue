@@ -58,18 +58,7 @@
 	</div>
 	<div class="end row justify-center items-center">
 		<q-btn square unelevated color="light-blue-7" icon="play_arrow" @click="editFile(trigger.id)" />
-		<q-btn square unelevated color="red-7" icon="delete">
-			<q-popup-proxy>
-				<q-card square>
-					<q-card-section class="column">
-						<span class="text-center">
-							{{ $capitalize($t('builtin.trigger.main.delete')) }}
-						</span>
-						<q-btn icon="delete" color="red-7" @click="deleteTrigger(trigger.id)"/>
-					</q-card-section>
-				</q-card>
-			</q-popup-proxy>
-		</q-btn>
+		<q-btn square unelevated color="red-7" icon="delete" :aria-label="$t('builtin.trigger.main.deleteAction')" @click="deleteTrigger(trigger.id)" />
 	</div>
 </template>
 
