@@ -1,4 +1,4 @@
-# Testing Mapcraft v2, step by step
+# Testing Mapcraft v3, step by step
 
 About an hour. Write each problem in the **Bugs** table at the end as you go.
 
@@ -8,12 +8,12 @@ Run these from the repo root. Each one must end without an error.
 
 ```bash
 pnpm install
-pnpm test                             # 67 tests
+pnpm test
 pnpm lint                             # type check
 pnpm --filter @mapcraft/app build
 cargo check --manifest-path app/src-tauri/Cargo.toml
-bash scripts/boot-test.sh datapack tests/boot/mapcraft-tests      # 24 PASS
-node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack .cache/sample/datapack
+BOOT_WAIT='TESTS:DONE' bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests  # at least 37 PASS
+node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack
 ```
 
 ## 2. Prepare a test world
@@ -37,10 +37,10 @@ pnpm dev:app
 
 - [ ] `mapcraft-test` appears in the map list (Refresh if needed).
 - [ ] Click it. The editor opens with no red banner.
-- [ ] The world folder now has `datapacks/mapcraft/`, and `.minecraft/resourcepacks/mapcraft-test/` exists.
+- [ ] The world folder now has `datapacks/mapcraft/` and `datapacks/mapcraft-editor/`, and `.minecraft/resourcepacks/mapcraft-test/` exists.
 - [ ] Open the world in Minecraft. In **Options > Resource Packs**, enable `mapcraft-test`.
 - [ ] Run `/reload`. The chat shows no red error.
-- [ ] `/function mapcraft:tools/cursor` gives you the Cursor sword, and its in-game menu opens.
+- [ ] `/function mapcraft_editor:tools/cursor` gives you the Cursor sword, and its in-game menu opens.
 - [ ] While the game runs, the app does **not** show the orange "log" warning. It shows that warning when it can't read the game log.
 
 ## 5. Each editor
@@ -69,6 +69,21 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 - [ ] In Recipes, choose **New recipe** and try the crafting 2×2, crafting 3×3, cooking, stonecutter and smithing station cards. Each new recipe appears in the shared list with its station icon, and selecting it shows only the controls for that station. Save, reload and check representative recipes in game.
 - [ ] Make a normal save and generate the datapack: no start or success toast appears. Cause a safe failure, such as choosing an inaccessible destination for an export, and check that the error is visible.
 - [ ] Open a cutscene in the editor, then use the status-bar companion button. Check the narrow window stays on top beside Minecraft, shows the bridge and pending reload gap, and offers **Generate**. Add a cutscene point in game: it appears in the live list and in the still-open cutscene. Return to the main window and check its previous size, position and editor are restored.
+- [ ] In the companion, capture trigger corners while the trigger editor is active: they appear in the live list and the editor. A command for a different editor can appear in the list but is not applied until that editor is active; verify capture again with the correct editor open.
+
+## 5b. In-game tools and overlays (v3)
+
+- [ ] With the Cursor equipped, try left and right clicks in each available selection, fill, copy and paintbrush mode. The intended tool action responds and the cursor/selection follows the player. Put the Cursor away: the enclosing click detector is removed.
+- [ ] Select a region, then test copy and paste at 0°, 90°, 180° and 270°; directional blocks face the expected direction. Repeat with cut: the source is cleared and the rotated destination is correct. Try a fill and the in-game Undo action: the changed area returns to its previous blocks.
+- [ ] Create a trigger and a cutscene with multiple points, save in the app and `/reload`. Near them, the trigger has a box and label; the cutscene has a path, point labels and look-direction markers. Use the home menu's overlay Off and On controls: overlays disappear and return. Move away and back: nearby overlays return without accumulating duplicates.
+- [ ] Put the Cursor away before clicking a label: its enclosing interaction can otherwise intercept the click. Left-click a trigger label, then a cutscene label: the app opens the matching editor and selects the corresponding element.
+- [ ] With the trigger editor open and the Cursor put away, right-click a trigger label: a dialog names the trigger and offers Only once on/off, Re-capture corners and Teleport inside. Turn Only once on, `/reload`, and check that the label changes to the once color; turn it off and check the repeatable color returns after another reload. Choose Teleport inside and confirm the player lands inside the zone. Choose Re-capture corners, select new corners, and verify a **new** trigger is created from them.
+
+## 5c. UI migration checks (v3)
+
+- [ ] In `pnpm dev:app`, open `/dev/ui` and compare the controls in both themes with `docs/design/mapcraft-ui.html`; labels, states and keyboard focus are visible.
+- [ ] In both OS themes, use the converted Settings, Music, Cutscene, Trigger, Advancement and Utility editors. Check buttons, menus, tabs, splitters and dialogs with mouse and keyboard; invalid input shows a readable error, and selections remain visible.
+- [ ] In an advancement criterion, expand nested sections, search a registry selector, enter unique tags and edit numeric ranges. Save, reopen and check values are retained. In Utility, search items and copy an identifier; textures load and the clipboard receives the chosen identifier.
 
 ## 6. Export
 
