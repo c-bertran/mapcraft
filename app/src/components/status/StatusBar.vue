@@ -9,6 +9,10 @@
 			<mc-icon name="sync_problem" :size="16" />{{ $t('components.status.pending', { n: global.unsynced }, global.unsynced) }}
 		</span>
 		<mc-button
+			class="side" variant="ghost" :size="24" icon="picture_in_picture_alt"
+			:label="$t('pages.companion.open')" @click="openCompanion"
+		/>
+		<mc-button
 			class="gen" variant="generate" :size="24" icon="deployed_code"
 			:label="$t('components.status.generate')" :loading="busy" :disabled="!map.info.path" @click="generate"
 		/>
@@ -17,15 +21,15 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue';
-import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { McButton, McIcon, useToast } from '@/app/ui';
 import { logWatched } from '@/app/shellWatch';
-import { loadMapData, saveMapData } from '@/app/mapData';
+import { useGenerate } from './generate';
+import { enterCompanion } from './companion';
 import { globalStore } from '@/store/global';
 import { mapStore } from '@/store/map';
 import { userStore } from '@/store/user';
 
-const { t } = useI18n();
 const global = globalStore();
 const map = mapStore();
 const player = computed(() => userStore().minecraftUsername?.trim());
@@ -34,17 +38,9 @@ const timer = setInterval(() => { now.value = Date.now(); }, 1000);
 onBeforeUnmount(() => clearInterval(timer));
 const ago = computed(() => Math.max(0, Math.round((now.value - global.lastSave) / 1000)));
 
-const busy = ref(false);
-// Same pipeline the editors run on each change: reload the map file, regenerate every pack.
-const generate = async () => {
-	busy.value = true;
-	try {
-		await saveMapData(map.info.path, await loadMapData(map.info.path));
-		useToast().info(t('components.status.generated'));
-	} catch (e) {
-		useToast().error(String(e));
-	} finally { busy.value = false; }
-};
+const { busy, generate } = useGenerate();
+const router = useRouter();
+const openCompanion = () => enterCompanion(router).catch((e) => useToast().error(String(e)));
 </script>
 
 <style scoped>
@@ -53,5 +49,6 @@ const generate = async () => {
 .off { display: flex; align-items: center; gap: 6px; }
 .live::before, .off::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .gap { color: var(--warning); display: flex; align-items: center; gap: 4px; }
-.gen { margin-left: auto; height: 100%; border-radius: 0; }
+.side { margin-left: auto; }
+.gen { height: 100%; border-radius: 0; }
 </style>

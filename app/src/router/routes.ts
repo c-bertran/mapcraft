@@ -33,6 +33,16 @@ const routes: RouteRecordRaw[] = [
 			}
 		]
 	},
+	{
+		path: '/companion',
+		component: () => import('@/layouts/Companion.vue'),
+		children: [
+			{
+				path: '',
+				component: () => import('@/pages/Companion.vue')
+			}
+		]
+	},
 	// Dev gallery of the UI kit: never registered in a production build.
 	...(import.meta.env.DEV
 		? [{ path: '/dev/ui', component: () => import('@/pages/DevUi.vue') }]

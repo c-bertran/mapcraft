@@ -4,12 +4,15 @@
 		<bar-windows v-else />
 	</div>
 	<div class="titlebar-page">
-		<router-view />
+		<div v-show="$route.path !== '/companion'" style="height: 100%">
+			<router-view :route="editorRoute" />
+		</div>
+		<router-view v-if="$route.path === '/companion'" />
 	</div>
 </template>
 
 <script lang="ts">
-import { defineComponent, onBeforeMount, onBeforeUnmount, provide, ref } from 'vue';
+import { defineComponent, onBeforeMount, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue';
 import { QSpinnerPuff, useMeta, useQuasar } from 'quasar';
 import { useI18n } from 'vue-i18n';
 import { open } from '@tauri-apps/plugin-dialog';
@@ -32,6 +35,11 @@ export default defineComponent({
   const $q = useQuasar();
   const { t } = useI18n();
   const storeMap = mapStore();
+  // Freeze the editor route while the companion is visible so its shell listeners stay mounted.
+  const editorRoute = shallowRef(router.currentRoute.value);
+  watch(router.currentRoute, (route) => {
+   if (route.path !== '/companion') editorRoute.value = route;
+  }, { flush: 'sync' });
   useMeta(generateMeta());
   const build = ref(false);
   const buildStatus = ref(0);
@@ -65,6 +73,8 @@ export default defineComponent({
    void router.push('/map');
    stopWatch = startLogWatch();
    unsubscribe = onShellCommand((command) => {
+    // Keep the active editor mounted to handle captures while the companion is visible.
+    if (router.currentRoute.value.path === '/companion') return;
     if (!storeMap.info.path) { console.info('[shellWatch] command ignored: no map is open'); return; }
     const builtin = getBuiltin(command.plugin);
     if (!builtin) { console.info(`[shellWatch] command ignored: no builtin "${command.plugin}"`); return; }
@@ -80,7 +90,7 @@ export default defineComponent({
    }, 2500);
   });
   onBeforeUnmount(() => { clearInterval(interval); stopWatch(); unsubscribe(); dismiss?.(); });
-  return { os: env.os };
+  return { os: env.os, editorRoute };
  }
 });
 </script>
