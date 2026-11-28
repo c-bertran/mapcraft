@@ -1,4 +1,5 @@
-summon minecraft:block_display ~ ~ ~ {block_state:"minecraft:glass",Glowing:1b,Tags:["mapcraft.editor","EntityEdition","Cursor","Allowed_Movement","CheckIsMove"],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[-0.5f,0f,-0.5f],scale:[1f,1f,1f]}}
+# Wireframe cube from the resource pack (assets/minecraft/items/glass.json picks it by custom_model_data); plain glass without the pack
+summon minecraft:item_display ~ ~ ~ {item:{id:"minecraft:glass",count:1,components:{"minecraft:custom_model_data":{strings:["mapcraft:cursor"]}}},Glowing:1b,Tags:["mapcraft.editor","EntityEdition","Cursor","Allowed_Movement","CheckIsMove"],transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.5f,0f],scale:[1f,1f,1f]}}
 
 # Add color code for cursor
 execute if score @s MC_CursorClick matches 0 run tag @e[tag=Cursor,tag=Allowed_Movement,distance=..0.01] add One
