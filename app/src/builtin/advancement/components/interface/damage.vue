@@ -3,13 +3,14 @@
 		<type-number-range v-model="data.dealt" :label="$capitalize($t('builtin.advancement.interface.damage.dealt'))" />
 		<type-number-range v-model="data.taken" :label="$capitalize($t('builtin.advancement.interface.damage.taken'))" />
 	</div>
-	<q-toggle v-model="data.blocked" :label="$capitalize($t('builtin.advancement.interface.damage.blocked'))" />
+	<McSwitch :model-value="!!data.blocked" @update:model-value="v => data.blocked = v" :label="$capitalize($t('builtin.advancement.interface.damage.blocked'))" />
 	<interface-type v-model="data.type" />
 	<interface-entity-player v-model="data.source_entity" />
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, onBeforeMount, ref, watch } from 'vue';
+import { McSwitch } from '@/app/ui';
 import InterfaceEntityPlayer from './entityPlayer.vue';
 import InterfaceType from './type.vue';
 import TypeNumberRange from '../type/numberRange.vue';
@@ -18,6 +19,7 @@ import { damage } from '../../model';
 export default defineComponent({
 	name: 'InterfaceDamage',
 	components: {
+		McSwitch,
 		InterfaceEntityPlayer,
 		InterfaceType,
 		TypeNumberRange

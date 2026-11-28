@@ -1,14 +1,15 @@
 <template>
 	<block-item v-model="id" :item="false" :label="$capitalize($t('builtin.advancement.interface.common.block'))"/>
-	<q-input v-model="tag" :label="$capitalize($t('builtin.advancement.interface.common.tag'))" />
-	<q-input v-model="data.nbt" :label="$capitalize($t('builtin.advancement.interface.common.nbt'))" />
-	<div class="row justify-center q-pt-sm">
+	<McInput v-model="tag" :label="$capitalize($t('builtin.advancement.interface.common.tag'))" />
+	<McInput v-model="data.nbt" :label="$capitalize($t('builtin.advancement.interface.common.nbt'))" />
+	<div class="row justify-center pt-2">
 		<state v-model="data.state" />
 	</div>
 </template>
 
 <script lang="ts">
 import { defineComponent, PropType, ref, watch } from 'vue';
+import { McInput } from '@/app/ui';
 import blockItem from '../select/blockItem.vue';
 import state from '../type/state.vue';
 import { block } from '../../model';
@@ -18,6 +19,7 @@ import { splitIdOrTag } from '../../lib/registry';
 export default defineComponent({
 	name: 'InterfaceBlock',
 	components: {
+		McInput,
 		blockItem,
 		state
 	},
