@@ -1,6 +1,12 @@
 import type { MapData } from '../mapFile.ts';
+import { segment } from './geometry.ts';
+import type { Vec3 } from './geometry.ts';
 
 const base = 'data/mapcraft-data/function/cutscene';
+const overlay = 'data/mapcraft_editor_data/function/overlay/cutscene';
+const COLOR_PATH = 0xff8800; // orange
+const COLOR_DIR = 0xffffff; // white
+const onum = (n: number) => String(Number(n.toFixed(4)) + 0);
 
 type Curve = (t: number) => number;
 const bezier = (x1: number, y1: number, x2: number, y2: number): Curve => {
@@ -37,11 +43,14 @@ function steps(distance: number, ticks: number, curve?: Curve): number[] {
 // Plain decimal only: Brigadier does not read exponents.
 const rel = (n: number) => `~${Number(n.toFixed(6))}`;
 
-export function generate(map: MapData): { datapack: Record<string, string> } {
+export function generate(map: MapData): { datapack: Record<string, string>; editor: Record<string, string> } {
+	const editor: Record<string, string> = {};
+	const otick: string[] = [];
 	const files: Record<string, string> = {};
 	const launch: string[] = [];
 	for (const c of [...map.cutscenes].sort((a, b) => a.id - b.id)) {
 		const pts = c.points;
+		if (pts.length) drawOverlay(c.id, pts, editor, otick);
 		if (pts.length < 2) continue; // v1: "cutscene need two points"
 		const dir = `${base}/${c.id}`;
 		const fn = `function mapcraft-data:cutscene/${c.id}`;
@@ -161,5 +170,25 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 		launch.push(`execute if entity @s[tag=Cutscene,tag=${tag}] run ${fn}/main`);
 	}
 	files[`${base}/start.mcfunction`] = launch.map((l) => l + '\n').join('');
-	return { datapack: files };
+	editor[`${overlay}/tick.mcfunction`] = otick.length ? otick.join('\n') + '\n' : '# no cutscenes\n';
+	return { datapack: files, editor };
+}
+
+// rx = yaw, ry = pitch (they feed `tp ... <rx> <ry>`); duration is in seconds (ticks = duration * 20).
+function drawOverlay(id: number, pts: MapData['cutscenes'][number]['points'], editor: Record<string, string>, tick: string[]) {
+	const tag = `mapcraft.ov.cutscene.${id}`;
+	const bar = (a: Vec3, b: Vec3, color: number) => {
+		const { pos, scale, quat } = segment(a, b);
+		return `function mapcraft_editor:overlay/spawn/bar {x:${onum(pos[0])},y:${onum(pos[1])},z:${onum(pos[2])},sx:${onum(scale[0])},sy:${onum(scale[1])},sz:${onum(scale[2])},qx:${onum(quat[0])},qy:${onum(quat[1])},qz:${onum(quat[2])},qw:${onum(quat[3])},color:${color},tag:"${tag}"}`;
+	};
+	const lines: string[] = [];
+	pts.forEach((p, i) => {
+		const a: Vec3 = [p.x, p.y, p.z];
+		if (i > 0) lines.push(bar([pts[i - 1].x, pts[i - 1].y, pts[i - 1].z], a, COLOR_PATH));
+		const yaw = p.rx * Math.PI / 180, pitch = p.ry * Math.PI / 180; // look dir: yaw 0 = +Z, pitch + = down
+		lines.push(bar(a, [p.x - Math.sin(yaw) * Math.cos(pitch), p.y - Math.sin(pitch), p.z + Math.cos(yaw) * Math.cos(pitch)], COLOR_DIR));
+		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(p.x)},y:${onum(p.y + 0.5)},z:${onum(p.z)},text:"${i + 1} · ${onum(p.duration)} s",tag:"${tag}"}`);
+	});
+	editor[`${overlay}/${id}.mcfunction`] = lines.join('\n') + '\n';
+	tick.push(`execute positioned ${onum(pts[0].x)} ${onum(pts[0].y)} ${onum(pts[0].z)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/cutscene/${id}`);
 }

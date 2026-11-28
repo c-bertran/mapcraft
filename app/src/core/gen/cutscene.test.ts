@@ -13,9 +13,16 @@ const map: MapData = {
 };
 
 describe('cutscene generator', () => {
-	const { datapack } = generate(map);
+	const { datapack, editor } = generate(map);
 	const d = 'data/mapcraft-data/function/cutscene';
 	it('matches snapshot', () => expect(datapack).toMatchSnapshot());
+	it('overlay snapshot', () => expect(editor).toMatchSnapshot());
+	it('overlay has 1 bar per segment, marker and label per point', () => {
+		const f = editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'].trim().split('\n');
+		expect(f).toHaveLength(2 + 3 + 3);
+		expect(f.at(-1)).toContain('3 · 1 s');
+		expect(Object.keys(editor)).toContain('data/mapcraft_editor_data/function/overlay/cutscene/2.mcfunction');
+	});
 	it('skips cutscenes with fewer than two points', () => expect(Object.keys(datapack).some((k) => k.includes('/2/'))).toBe(false));
 	it('spectates the camera and restores through instant_tp', () => {
 		const lines = datapack[`${d}/1/player.mcfunction`].split('\n');
