@@ -7,14 +7,15 @@ import { generate as advancement } from './core/gen/advancement';
 import { generate as music } from './core/gen/music';
 import reg from './core/data/registries.json';
 import { env } from './env';
-import { mapPackDir } from './core/packs';
+import { mapPackDir, EDITOR_DATA_DIR } from './core/packs';
 
 type Files = Record<string, string | Uint8Array>;
-type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files };
+type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; editor?: Files };
 
-// Each generator owns one folder of the data pack: it is wiped before every write.
-// To add an editor: import its generate here and add `[generate, 'data/mapcraft-data/function/<editor>']`.
-const generators: [Generator, string][] = [[trigger, 'data/mapcraft-data/function/trigger'], [recipe, 'data/mapcraft-data/recipe'], [cutscene, 'data/mapcraft-data/function/cutscene'], [advancement, 'data/mapcraft-data/advancement'], [music, 'data/mapcraft-data/function/music']];
+// Each generator owns one folder of the data pack and `overlay/<editor>` of the editor pack: both wiped before every write.
+// To add an editor: import its generate here and add `[generate, 'data/mapcraft-data/function/<editor>', '<editor>']`.
+const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
+const generators: [Generator, string, string][] = [[trigger, 'data/mapcraft-data/function/trigger', 'trigger'], [recipe, 'data/mapcraft-data/recipe', 'recipe'], [cutscene, 'data/mapcraft-data/function/cutscene', 'cutscene'], [advancement, 'data/mapcraft-data/advancement', 'advancement'], [music, 'data/mapcraft-data/function/music', 'music']];
 
 // Files the user edits by hand inside an owned folder: kept on wipe, never overwritten.
 const userFile = (path: string) => /\/function\/(trigger\/\d+\/execute|cutscene\/\d+\/(start|during|end))\.mcfunction$/.test(path);
@@ -56,18 +57,27 @@ export async function saveMapData(mapDir: string, data: MapData): Promise<void> 
 	const resourcepack: Files = {
 		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft map resources', min_format: [reg.resource_major, reg.resource_minor], max_format: [reg.resource_major, reg.resource_minor] } }),
 	};
+	const editor: Files = {
+		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft editor data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }),
+	};
 	for (const [gen] of generators) {
 		const out = gen(data);
 		Object.assign(datapack, out.datapack);
 		Object.assign(resourcepack, out.resourcepack);
+		Object.assign(editor, out.editor);
 	}
-	for (const path of [...Object.keys(datapack), ...Object.keys(resourcepack)]) {
+	for (const path of [...Object.keys(datapack), ...Object.keys(resourcepack), ...Object.keys(editor)]) {
 		if (!path || /^[\\/]/.test(path) || path.split(/[\\/]/).some((part) => part === '..' || part.includes(':')))
 			throw new Error(`Invalid generated file path: ${path}`);
 	}
+	// Written by the writer, never a generator; an empty list still loads on a server.
+	const ticks = Object.keys(editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
+	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
 	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });
 	const root = `${mapDir}/datapacks/mapcraft-data`;
-	for (const [, dir] of generators) await wipe(`${root}/${dir}`);
+	const editorRoot = `${mapDir}/${EDITOR_DATA_DIR}`;
+	for (const [, dir, name] of generators) { await wipe(`${root}/${dir}`); await wipe(`${editorRoot}/${EDITOR_NS}/${name}`); }
 	await put(root, datapack);
+	await put(editorRoot, editor);
 	await put(`${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`, resourcepack);
 }
