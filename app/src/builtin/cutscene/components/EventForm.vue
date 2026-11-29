@@ -1,11 +1,59 @@
-﻿<template><div class="form"><template v-if="event"><label>{{ $t('builtin.cutscene.option.name') }}<input v-model="event.name" /></label><label>{{ $t('builtin.cutscene.seq.type') }}<select :value="event.to === undefined ? 'once' : 'span'" @change="setType(($event.target as HTMLSelectElement).value)"><option value="once">{{ $t('builtin.cutscene.seq.once') }}</option><option value="span">{{ $t('builtin.cutscene.seq.span') }}</option></select></label><label>{{ $t('builtin.cutscene.seq.from') }}<input v-model.number="event.t" type="number" min="0" step="0.05" /></label><label v-if="event.to !== undefined">{{ $t('builtin.cutscene.seq.to') }}<input :value="event.to" @change="setTo(($event.target as HTMLInputElement).value)" /></label></template><p v-else>{{ $t(`builtin.cutscene.seq.fixed_${fixed}`) }}</p><label>{{ $t('builtin.cutscene.seq.content') }}<select :value="hook.command === undefined ? 'file' : 'command'" @change="setContent(($event.target as HTMLSelectElement).value)"><option value="command">{{ $t('builtin.cutscene.seq.command') }}</option><option value="file">{{ $t('builtin.cutscene.seq.file') }}</option></select></label><label v-if="hook.command !== undefined">{{ $t('builtin.cutscene.seq.command') }}<input v-model="hook.command" /></label><button v-else @click="$emit('open',path)">{{ $t('builtin.cutscene.seq.openFile') }}</button></div></template>
+<template>
+	<div class="cs-pad">
+		<template v-if="event">
+			<McInput v-model="event.name" :label="$t('builtin.cutscene.seq.name')" />
+			<div>
+				<div class="cs-label">{{ $t('builtin.cutscene.seq.when') }}</div>
+				<McSegmented :model-value="event.to === undefined ? 'once' : 'span'" :options="kinds" :aria-label="$t('builtin.cutscene.seq.when')" @update:model-value="setKind" />
+				<div class="cs-cols mt-2" style="--n:2">
+					<McInput v-model.number="event.t" type="number" :min="0" :step="0.05" :prefix="event.to === undefined ? undefined : $t('builtin.cutscene.seq.from')" suffix="s" />
+					<McInput
+						v-if="event.to !== undefined" :model-value="typeof event.to === 'number' ? event.to : ''" type="number" :min="0" :step="0.05"
+						:prefix="$t('builtin.cutscene.seq.to')" suffix="s" :placeholder="$t('builtin.cutscene.seq.endLabel')" @update:model-value="setTo"
+					/>
+				</div>
+				<div v-if="event.to !== undefined" class="cs-hint">{{ $t('builtin.cutscene.seq.toHint') }}</div>
+			</div>
+		</template>
+		<div v-else>
+			<div class="cs-label">{{ $t('builtin.cutscene.seq.when') }}</div>
+			<div class="cs-value">{{ $t(`builtin.cutscene.seq.fixed_${fixed}`) }}</div>
+		</div>
+		<div>
+			<div class="cs-label">{{ $t('builtin.cutscene.seq.content') }}</div>
+			<McSegmented :model-value="hook.command === undefined ? 'file' : 'command'" :options="contents" :aria-label="$t('builtin.cutscene.seq.content')" @update:model-value="setContent" />
+		</div>
+		<McInput v-if="hook.command !== undefined" v-model="hook.command" :rows="3" mono :help="$t('builtin.cutscene.seq.commandHint')" />
+		<div v-else class="cs-line">
+			<McInput class="grow" :model-value="`mapcraft-data:cutscene/${cutscene.id}/${path}`" mono readonly />
+			<McButton icon="edit_document" :label="$t('builtin.cutscene.seq.openFile')" @click="$emit('open', path)" />
+		</div>
+		<div class="cs-hint">{{ $t('builtin.cutscene.seq.executor') }}</div>
+	</div>
+</template>
+
 <script setup lang="ts">
-import type { Cutscene, Event } from '../interface';
 import { computed } from 'vue';
-const props=defineProps<{cutscene:Cutscene,event?:Event,fixed?:'start'|'during'|'end_hook'}>();defineEmits<{open:[path:string]}>();
-const hook=computed(()=>props.event ?? props.cutscene[props.fixed ?? 'start']);const path=computed(()=>props.event ? `event/${props.event.id}` : props.fixed==='end_hook'?'end':props.fixed ?? 'start');
-function setType(v:string){if(!props.event)return;if(v==='once')delete props.event.to;else props.event.to='end';}
-function setTo(v:string){if(!props.event)return;const n=Number(v);props.event.to=v==='end'||!Number.isFinite(n)?'end':n;}
-function setContent(v:string){if(v==='file')delete hook.value.command;else hook.value.command='say event';}
+import { useI18n } from 'vue-i18n';
+import { McButton, McInput, McSegmented } from '@/app/ui';
+import type { Cutscene, Event } from '../interface';
+
+const props = defineProps<{ cutscene: Cutscene, event?: Event, fixed?: 'start' | 'during' | 'end_hook' }>();
+defineEmits<{ open: [path: string] }>();
+const { t } = useI18n();
+const kinds = computed(() => [{ value: 'once', label: t('builtin.cutscene.seq.once') }, { value: 'span', label: t('builtin.cutscene.seq.span') }]);
+const contents = computed(() => [{ value: 'command', label: t('builtin.cutscene.seq.command') }, { value: 'file', label: t('builtin.cutscene.seq.file') }]);
+const hook = computed(() => props.event ?? props.cutscene[props.fixed ?? 'start']);
+const path = computed(() => props.event ? `event/${props.event.id}` : props.fixed === 'end_hook' ? 'end' : props.fixed ?? 'start');
+
+function setKind(kind: string) {
+	if (!props.event) return;
+	if (kind === 'once') delete props.event.to;
+	else if (props.event.to === undefined) props.event.to = 'end';
+}
+function setTo(value: string | number) { if (props.event) props.event.to = value === '' || !Number.isFinite(Number(value)) ? 'end' : Number(value); }
+function setContent(kind: string) {
+	if (kind === 'file') delete hook.value.command;
+	else if (hook.value.command === undefined) hook.value.command = 'say …';
+}
 </script>
-<style scoped>.form{display:grid;gap:8px}.form label{display:grid;gap:3px}input,select{width:100%}</style>

@@ -1,8 +1,55 @@
-﻿<template><div class="form"><label>{{ $t('builtin.cutscene.option.name') }}<input v-model="cutscene.name" /></label><label>{{ $t('builtin.cutscene.option.description') }}<textarea v-model="cutscene.description" /></label><p>{{ $t('builtin.cutscene.seq.duration') }}: {{ duration }} s</p><label><input v-model="cutscene.camera.smooth" type="checkbox" /> {{ $t('builtin.cutscene.option.smooth.label') }}</label><div>{{ $t('builtin.cutscene.option.end.title') }}<div class="segments"><button v-for="mode in modes" :key="mode" type="button" :aria-pressed="cutscene.end.mode === mode" @click="setEnd(mode)">{{ $t(`builtin.cutscene.seq.${mode}`) }}</button></div></div><template v-if="cutscene.end.mode === 'point'"><label v-for="axis in axes" :key="axis">{{ axis.toUpperCase() }}<input v-model.number="cutscene.end[axis]" type="number" step="0.1" /></label></template><div v-for="command in commands" :key="command" class="cmd"><code>{{ command }}</code><button @click="$emit('copy',command)">{{ $t('builtin.cutscene.seq.copy') }}</button></div></div></template>
+<template>
+	<div class="cs-pad">
+		<McInput v-model="cutscene.name" :label="$t('builtin.cutscene.seq.name')" />
+		<McInput v-model="cutscene.description" :label="$t('builtin.cutscene.seq.description')" :rows="2" />
+		<div>
+			<div class="cs-label">{{ $t('builtin.cutscene.seq.duration') }}</div>
+			<div class="cs-value">{{ $t('builtin.cutscene.seq.durationValue', { s: Number(duration.toFixed(2)), ticks: Math.round(duration * 20) }) }} <span class="cs-hint">({{ $t('builtin.cutscene.seq.durationHint') }})</span></div>
+		</div>
+		<div>
+			<div class="cs-label">{{ $t('builtin.cutscene.seq.endTitle') }}</div>
+			<McSegmented :model-value="cutscene.end.mode" :options="modes" :aria-label="$t('builtin.cutscene.seq.endTitle')" @update:model-value="setEnd" />
+		</div>
+		<template v-if="cutscene.end.mode === 'point'">
+			<div>
+				<div class="cs-cols"><McInput v-for="axis in ['x', 'y', 'z'] as const" :key="axis" v-model.number="cutscene.end[axis]" type="number" :step="0.1" :prefix="axis" /></div>
+				<div class="cs-cols mt-1" style="--n:2"><McInput v-model.number="cutscene.end.rx" type="number" :step="0.1" prefix="yaw" /><McInput v-model.number="cutscene.end.ry" type="number" :step="0.1" prefix="pitch" /></div>
+				<div class="cs-hint">{{ $t('builtin.cutscene.seq.pointHint') }}</div>
+			</div>
+		</template>
+		<div class="cs-sep" />
+		<div v-for="c in commands" :key="c.label">
+			<div class="cs-label">{{ c.label }}</div>
+			<div class="cs-line">
+				<McInput class="grow" :model-value="c.command" mono readonly />
+				<McButton icon="content_copy" :aria-label="$t('builtin.cutscene.seq.copy')" :title="$t('builtin.cutscene.seq.copy')" @click="$emit('copy', c.command)" />
+			</div>
+		</div>
+	</div>
+</template>
+
 <script setup lang="ts">
-import { computed } from 'vue';import type { Cutscene } from '../interface';const props=defineProps<{cutscene:Cutscene}>();defineEmits<{copy:[command:string]}>();const modes=['origin','last','point'] as const;const axes=['x','y','z','rx','ry'] as const;const duration=computed(()=>Math.max(0,...props.cutscene.camera.keys.map(k=>k.t)));const commands=computed(()=>[`function mapcraft:cutscene/play {id:${props.cutscene.id}}`,'function mapcraft:cutscene/stop']);
-function setEnd(value:string){if(value===props.cutscene.end.mode)return;if(value==='point')props.cutscene.end={mode:'point',x:0,y:0,z:0,rx:0,ry:0};else if(value==='last')props.cutscene.end={mode:'last'};else props.cutscene.end={mode:'origin'};}
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { McButton, McInput, McSegmented } from '@/app/ui';
+import type { Cutscene } from '../interface';
+
+const props = defineProps<{ cutscene: Cutscene }>();
+defineEmits<{ copy: [command: string] }>();
+const { t } = useI18n();
+const duration = computed(() => Math.max(0, ...props.cutscene.camera.keys.map((k) => k.t)));
+const modes = computed(() => (['origin', 'last', 'point'] as const).map((value) => ({ value, label: t(`builtin.cutscene.seq.${value}`) })));
+const commands = computed(() => [
+	{ label: t('builtin.cutscene.seq.playCommand'), command: `function mapcraft:cutscene/play {id:${props.cutscene.id}}` },
+	{ label: t('builtin.cutscene.seq.stopCommand'), command: 'function mapcraft:cutscene/stop' },
+]);
+
+// The point starts at the first camera key, at the feet
+function setEnd(mode: 'origin' | 'last' | 'point') {
+	if (mode === props.cutscene.end.mode) return;
+	const k = props.cutscene.camera.keys[0];
+	props.cutscene.end = mode === 'point'
+		? { mode, x: k?.x ?? 0, y: Number(((k?.y ?? 1.62) - 1.62).toFixed(2)), z: k?.z ?? 0, rx: k?.rx ?? 0, ry: 0 }
+		: { mode };
+}
 </script>
-<style scoped>.form{display:grid;gap:8px}.form label{display:grid;gap:3px}input,textarea,select{width:100%}input[type=checkbox]{width:auto}.segments{display:flex}.segments button{flex:1}.segments button[aria-pressed=true]{background:#398f79;color:white}.cmd{display:flex;gap:5px}code{overflow-wrap:anywhere;flex:1}</style>
-
-

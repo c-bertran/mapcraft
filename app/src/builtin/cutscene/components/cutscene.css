@@ -1,0 +1,18 @@
+/* Cutscene editor: shared panel and form layout (tokens from app/src/ui/tokens.css). */
+.cs-head{display:flex;align-items:center;justify-content:space-between;gap:6px;height:32px;padding:0 6px 0 12px;flex:none;border-bottom:1px solid var(--border);font-size:var(--fs-cap);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);white-space:nowrap}
+.cs-head .ms{font-size:16px;text-transform:none;letter-spacing:0;vertical-align:-3px;margin-right:4px}
+.cs-head .cs-tag{text-transform:none;letter-spacing:0;font-size:var(--fs-cap);padding:0 6px;border-radius:var(--r-chip);background:var(--bg-sunken);border:1px solid var(--border);margin-left:6px}
+.cs-pad{padding:12px;display:flex;flex-direction:column;gap:12px}
+.cs-label{font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:4px}
+.cs-hint{font-size:var(--fs-cap);color:var(--text-faint);margin-top:3px}
+.cs-value{font-size:var(--fs-base)}
+.cs-cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px}
+.cs-line{display:flex;gap:6px;align-items:flex-end}
+.cs-line>.grow{flex:1;min-width:0}
+.cs-sep{height:1px;background:var(--border);margin:0 -12px}
+.cs-switches{display:flex;flex-direction:column;gap:6px}
+/* Segmented controls fill the inspector width and wrap their labels when narrow */
+.cs-pad .mc-seg{display:flex;width:100%;box-sizing:border-box}
+.cs-pad .mc-seg button{flex:1;min-width:0;padding:0 6px;white-space:normal;height:auto;min-height:26px;line-height:1.2;font-size:var(--fs-sm)}
+.cs-pad .mc-input input{min-width:0;width:100%}
+.cs-pad .mc-input{box-sizing:border-box;max-width:100%}

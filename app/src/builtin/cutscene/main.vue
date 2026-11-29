@@ -1,23 +1,45 @@
-﻿<template>
-<McSplitter direction="horizontal" auto-save-id="cutscene.h" class="workspace">
- <McSplitterPanel :default-size="15" :min-size="10"><CutsceneList :items="data?.cutscenes ?? []" :selected="current?.id" :create-request="createRequest" @select="select" @create="create" @delete="remove" /></McSplitterPanel>
- <McSplitterHandle />
- <McSplitterPanel :default-size="63" :min-size="30"><div v-if="current" class="center">
-  <Toolbar :playing="playing" :zoom="zoom" @play="playing = !playing" @zoom="zoom = $event" @copy="copyPlay" />
-  <McSplitter direction="vertical" auto-save-id="cutscene.v" class="center-split">
-   <McSplitterPanel :default-size="65" :min-size="20"><TopView :cutscene="current" :time="time" @select="selection = $event" /></McSplitterPanel><McSplitterHandle />
-   <McSplitterPanel :default-size="35" :min-size="20"><Timeline :cutscene="current" :time="time" :zoom="zoom" :selection="selection" @time="time = $event" @zoom="zoom = $event" @select="selection = $event" @add-actor="addActor" @add-key="addKey" @add-event="addEvent" /></McSplitterPanel>
-  </McSplitter>
- </div></McSplitterPanel><McSplitterHandle />
- <McSplitterPanel :default-size="22" :min-size="15"><Inspector v-if="current" :cutscene="current" :selection="selection" :time="time" :armed="armed" @select="selection = $event" @add-key="addKey" @delete="deleteSelection" @open="openFile" @arm="armed = !armed" @copy="copy" /></McSplitterPanel>
-</McSplitter>
+<template>
+<div class="cs-root">
+	<Toolbar
+		v-if="current" :cutscene="current" :playing="playing" :zoom="zoom" :time="time" :duration="duration"
+		@play="playing = !playing" @first="time = 0" @zoom="zoom = $event" @copy="copyPlay" @add-key="addKey()" @options="selection = { kind: 'options' }"
+	/>
+	<McSplitter direction="horizontal" auto-save-id="cutscene.h" class="cs-work">
+		<McSplitterPanel :default-size="15" :min-size="10">
+			<CutsceneList :items="data?.cutscenes ?? []" :selected="current?.id" :create-request="createRequest" @select="select" @create="create" @delete="remove" />
+		</McSplitterPanel>
+		<McSplitterHandle />
+		<McSplitterPanel :default-size="63" :min-size="30">
+			<McSplitter v-if="current" direction="vertical" auto-save-id="cutscene.v" class="cs-center">
+				<McSplitterPanel :default-size="62" :min-size="15">
+					<TopView :cutscene="current" :time="time" :selection="selection" @select="selection = $event" />
+				</McSplitterPanel>
+				<McSplitterHandle />
+				<McSplitterPanel :default-size="38" :min-size="15">
+					<Timeline
+						:cutscene="current" :time="time" :zoom="zoom" :selection="selection"
+						@time="time = $event" @zoom="zoom = $event" @select="selection = $event" @add-actor="addActor" @add-event="addEvent"
+					/>
+				</McSplitterPanel>
+			</McSplitter>
+			<McEmpty v-else icon="videocam" :title="$t('builtin.cutscene.seq.list')">{{ $t('builtin.cutscene.seq.noneSelected') }}</McEmpty>
+		</McSplitterPanel>
+		<McSplitterHandle />
+		<McSplitterPanel :default-size="22" :min-size="15">
+			<Inspector
+				v-if="current" :cutscene="current" :selection="selection" :armed="armed"
+				@add-key="addKey()" @delete="deleteSelection" @open="openFile" @arm="armed = !armed" @copy="copy"
+			/>
+		</McSplitterPanel>
+	</McSplitter>
+</div>
 </template>
 <script setup lang="ts">
 import { computed, onBeforeMount, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
-import { McSplitter, McSplitterPanel, McSplitterHandle, useToast } from '@/app/ui';
+import { McEmpty, McSplitter, McSplitterPanel, McSplitterHandle, useToast } from '@/app/ui';
 import { mapStore } from '@/store/map';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { openFunction } from '@/app/editor';
@@ -48,7 +70,7 @@ let saves = Promise.resolve();
 function persist() {
  if (!data.value || !mapDir) return saves;
  const snapshot = JSON.parse(JSON.stringify(data.value)) as MapData;
- saves = saves.catch(() => {}).then(() => saveMapData(mapDir, snapshot)).catch(e => { console.error(e); toast.error(t('builtin.cutscene.content.menu.save.fail')); });
+ saves = saves.catch(() => {}).then(() => saveMapData(mapDir, snapshot)).catch(e => { console.error(e); toast.error(t('builtin.cutscene.seq.saveFail')); });
  return saves;
 }
 watch(data, () => { if (!loading) { clearTimeout(timer); timer = setTimeout(persist, 600); } }, { deep: true, flush: 'sync' });
@@ -106,7 +128,7 @@ onBeforeMount(() => { mapDir = store.getMapPath().datapack.base.replace(/[\\/]da
 onUnmounted(() => { clearTimeout(timer); clearInterval(playback); offShell(); offRestore(); window.removeEventListener('keydown', keyboard); void persist(); });
 </script>
 <style scoped>
-.workspace { height:100%; min-height:0; } .center { display:flex; flex-direction:column; height:100%; min-height:0; } .center-split { flex:1; min-height:0; }
+.cs-root { height:100%; min-height:0; display:flex; flex-direction:column; } .cs-work { flex:1; min-height:0; } .cs-center { height:100%; min-height:0; }
 </style>
 
 

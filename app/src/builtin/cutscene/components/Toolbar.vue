@@ -1,8 +1,43 @@
-﻿<template><div class="toolbar"><button @click="$emit('play')">{{ $t(playing ? 'builtin.cutscene.seq.pause' : 'builtin.cutscene.seq.play') }} <kbd>Space</kbd></button><button @click="$emit('copy')">{{ $t('builtin.cutscene.seq.playGame') }}</button><span class="spacer"/><button @click="setZoom(zoom / 1.25)">−</button><span>{{ Math.round(zoom) }} px/s</span><button @click="setZoom(zoom * 1.25)">+</button></div></template>
+<template>
+	<div class="cs-bar">
+		<span class="cs-title">{{ cutscene.name }}</span>
+		<span class="cs-chip">#{{ cutscene.id }}</span>
+		<span class="cs-vsep" />
+		<McTooltip :text="$t('builtin.cutscene.seq.first')"><McButton :size="24" icon="skip_previous" :aria-label="$t('builtin.cutscene.seq.first')" @click="$emit('first')" /></McTooltip>
+		<McTooltip :text="$t(playing ? 'builtin.cutscene.seq.pause' : 'builtin.cutscene.seq.play')">
+			<McButton :size="24" :icon="playing ? 'pause' : 'play_arrow'" :aria-label="$t(playing ? 'builtin.cutscene.seq.pause' : 'builtin.cutscene.seq.play')" @click="$emit('play')" />
+		</McTooltip>
+		<span class="cs-time">{{ fmt(time) }} / {{ fmt(duration) }} s</span>
+		<McTooltip :text="$t('builtin.cutscene.seq.playGameHint')">
+			<McButton variant="primary" :size="24" icon="sports_esports" :label="$t('builtin.cutscene.seq.playGame')" @click="$emit('copy')" />
+		</McTooltip>
+		<span class="cs-vsep" />
+		<McTooltip :text="$t('builtin.cutscene.seq.addKeyHint')" shortcut="K">
+			<McButton :size="24" icon="add" :label="$t('builtin.cutscene.seq.addKey')" @click="$emit('addKey')" />
+		</McTooltip>
+		<span class="cs-grow" />
+		<McTooltip :text="$t('builtin.cutscene.seq.zoomOut')"><McButton variant="ghost" :size="24" icon="remove" :aria-label="$t('builtin.cutscene.seq.zoomOut')" @click="setZoom(zoom / 1.25)" /></McTooltip>
+		<McTooltip :text="$t('builtin.cutscene.seq.zoomIn')"><McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.zoomIn')" @click="setZoom(zoom * 1.25)" /></McTooltip>
+		<McButton :size="24" icon="tune" :label="$t('builtin.cutscene.seq.options')" @click="$emit('options')" />
+	</div>
+</template>
+
 <script setup lang="ts">
+import { McButton, McTooltip } from '@/app/ui';
+import type { Cutscene } from '../interface';
 import { clamp } from '../timeline';
-defineProps<{playing:boolean,zoom:number}>();
-const emit = defineEmits<{play:[],copy:[],zoom:[value:number]}>();
-function setZoom(value:number){emit('zoom',clamp(value,20,300));}
+
+defineProps<{ cutscene: Cutscene, playing: boolean, zoom: number, time: number, duration: number }>();
+const emit = defineEmits<{ play: [], first: [], copy: [], addKey: [], options: [], zoom: [value: number] }>();
+const fmt = (t: number) => String(Number(t.toFixed(2)));
+const setZoom = (value: number) => emit('zoom', clamp(value, 20, 300));
 </script>
-<style scoped>.toolbar{display:flex;gap:8px;align-items:center;padding:6px;border-bottom:1px solid var(--border)} .spacer{flex:1} kbd{opacity:.6}</style>
+
+<style scoped>
+.cs-bar{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 12px;background:var(--bg-panel);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.cs-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.cs-chip{font-size:var(--fs-cap);padding:1px 6px;border-radius:var(--r-chip);background:var(--bg-sunken);border:1px solid var(--border);color:var(--text-muted)}
+.cs-vsep{width:1px;height:20px;background:var(--border)}
+.cs-time{font:var(--fs-sm) var(--font-mono);min-width:96px;color:var(--text-muted)}
+.cs-grow{flex:1}
+</style>

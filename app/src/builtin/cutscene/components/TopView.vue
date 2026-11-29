@@ -1,43 +1,170 @@
-﻿<template><div class="top"><div class="controls"><span>{{ $t('builtin.cutscene.seq.topView') }} · X / Z</span> <label><input v-model="showRelief" type="checkbox" /> {{ $t('builtin.cutscene.seq.relief') }}</label> <button :disabled="!showRelief || loading" @click="refresh">{{ $t('builtin.cutscene.seq.refresh') }}</button><div v-if="showRelief">{{ $t('builtin.cutscene.seq.reliefHint') }}</div><div v-if="showRelief && area?.capped">{{ $t('builtin.cutscene.seq.reliefCapped') }}</div><div v-if="showRelief && error" class="error">{{ $t('builtin.cutscene.seq.reliefError') }}: {{ error }}</div></div><svg v-if="bounds" :viewBox="`${bounds.x} ${bounds.z} ${bounds.w} ${bounds.h}`" preserveAspectRatio="xMidYMid meet" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
- <defs><pattern id="chunk-grid" patternUnits="userSpaceOnUse" width="16" height="16"><path d="M16 0H0V16" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width=".18" /></pattern></defs><image v-if="showRelief && image && imageArea" :href="image" :x="imageArea.x0" :y="imageArea.z0" :width="imageArea.x1-imageArea.x0+1" :height="imageArea.z1-imageArea.z0+1" style="image-rendering:pixelated" /><rect :x="bounds.x" :y="bounds.z" :width="bounds.w" :height="bounds.h" fill="url(#chunk-grid)" />
- <polyline v-for="(shot,i) in paths" :key="i" :points="shot" fill="none" stroke="#ff9d40" stroke-width=".8" />
- <polyline v-for="(actor,i) in cutscene.actors" :key="actor.id" :points="actor.keys.map(k=>`${k.x},${k.z}`).join(' ')" fill="none" :stroke="colors[i % colors.length]" stroke-width=".7" stroke-dasharray="2 1" />
- <circle v-for="(key,i) in cutscene.camera.keys" :key="'c'+i" :cx="key.x" :cy="key.z" r="1.4" fill="#ff9d40" @click="$emit('select',{kind:'key',key})" />
- <g v-for="(actor,i) in cutscene.actors" :key="'a'+actor.id"><circle v-for="(key,j) in actor.keys" :key="j" :cx="key.x" :cy="key.z" r="1.2" :fill="colors[i % colors.length]" @click="$emit('select',{kind:'key',key,actor})"/><rect v-if="actorPose(actor)" :x="actorPose(actor)![0]-1.3" :y="actorPose(actor)![2]-1.3" width="2.6" height="2.6" :fill="colors[i % colors.length]" @click="$emit('select',{kind:'actor',actor})" /></g>
- <polygon v-if="pose" :points="triangle" fill="#fff" stroke="#ff9d40" stroke-width=".5" />
- </svg><div v-else class="empty">{{ $t('builtin.cutscene.seq.noKeys') }}</div></div></template>
+<template>
+	<div ref="root" class="top">
+		<svg v-if="view" :viewBox="`${view.x} ${view.z} ${view.w} ${view.h}`" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
+			<image
+				v-if="showRelief && image && imageArea" :href="image"
+				:x="imageArea.x0" :y="imageArea.z0" :width="imageArea.x1 - imageArea.x0 + 1" :height="imageArea.z1 - imageArea.z0 + 1"
+				preserveAspectRatio="none" class="relief"
+			/>
+			<g class="grid" :class="{ dark: showRelief && image }"><line v-for="gx in grid.xs" :key="`x${gx}`" :x1="gx" :y1="view.z" :x2="gx" :y2="view.z + view.h" /><line v-for="gz in grid.zs" :key="`z${gz}`" :x1="view.x" :y1="gz" :x2="view.x + view.w" :y2="gz" /></g>
+			<!-- camera path, broken at cuts -->
+			<polyline v-for="(shot, i) in paths" :key="`s${i}`" :points="shot" class="path" :stroke-width="2.5 * px" />
+			<!-- actors -->
+			<g v-for="(actor, a) in cutscene.actors" :key="`a${actor.id}`" :style="{ '--c': actorColor(a) }">
+				<polyline :points="actorPath(actor)" class="apath" :stroke-width="2 * px" :stroke-dasharray="`${4 * px} ${3 * px}`" />
+				<circle
+					v-for="(key, j) in actor.keys" :key="j" :cx="key.x" :cy="key.z" :r="(isKey(key) ? 6 : 4) * px"
+					class="akey" :stroke-width="1.5 * px" @click="$emit('select', { kind: 'key', key, actor })"
+				/>
+				<g v-if="actorPose(actor)" class="actor" @click="$emit('select', { kind: 'actor', actor })">
+					<rect :x="actorPose(actor)![0] - 5 * px" :y="actorPose(actor)![2] - 5 * px" :width="10 * px" :height="10 * px" :stroke-width="1.5 * px" />
+					<text :x="actorPose(actor)![0] + 8 * px" :y="actorPose(actor)![2] + 4 * px" :font-size="11 * px" :stroke-width="3 * px">{{ actor.name }}</text>
+				</g>
+			</g>
+			<!-- camera keys -->
+			<g v-for="(key, i) in cameraKeys" :key="`c${i}`" class="ckey" :class="{ sel: isKey(key) }" @click="$emit('select', { kind: 'key', key })">
+				<rect
+					:x="key.x - 5 * px" :y="key.z - 5 * px" :width="10 * px" :height="10 * px" :transform="`rotate(45 ${key.x} ${key.z})`"
+					:stroke-width="(isKey(key) ? 3 : 1.5) * px"
+				/>
+				<text :x="key.x + 8 * px" :y="key.z - 6 * px" :font-size="11 * px" :stroke-width="3 * px">{{ i + 1 }}{{ key.cut ? ' ✂' : '' }} · {{ fmt(key.t) }} s · y {{ fmt(key.y) }}</text>
+			</g>
+			<!-- camera at the playhead -->
+			<g v-if="pose" class="cam">
+				<line :x1="pose[0]" :y1="pose[2]" :x2="pose[0] + dir[0] * 60 * px" :y2="pose[2] + dir[1] * 60 * px" :stroke-width="px" :stroke-dasharray="`${3 * px} ${3 * px}`" />
+				<polygon :points="triangle" />
+			</g>
+		</svg>
+		<McEmpty v-else icon="map" :title="$t('builtin.cutscene.seq.topView')">{{ $t('builtin.cutscene.seq.noKeys') }}</McEmpty>
+
+		<div class="tools">
+			<McTooltip v-if="showRelief" :text="$t('builtin.cutscene.seq.refresh')">
+				<McButton :size="24" icon="refresh" :loading="loading" :aria-label="$t('builtin.cutscene.seq.refresh')" @click="refresh" />
+			</McTooltip>
+			<McButton :size="24" icon="landscape" :variant="showRelief ? 'primary' : 'secondary'" :label="$t('builtin.cutscene.seq.relief')" :aria-pressed="showRelief" @click="showRelief = !showRelief" />
+		</div>
+		<div class="notes">
+			<span v-if="showRelief && error" class="note error">{{ $t('builtin.cutscene.seq.reliefError') }} : {{ error }}</span>
+			<span v-else-if="showRelief && area?.capped" class="note">{{ $t('builtin.cutscene.seq.reliefCapped') }}</span>
+			<span v-if="view" class="note">{{ $t('builtin.cutscene.seq.legend') }}<template v-if="showRelief"> · {{ $t('builtin.cutscene.seq.reliefHint') }}</template></span>
+		</div>
+	</div>
+</template>
+
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { McButton, McEmpty, McTooltip } from '@/app/ui';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
 import { mapStore } from '@/store/map';
-import type { Actor, Cutscene, Selection } from '../interface';
+import type { Actor, Cutscene, Key, Selection } from '../interface';
 import { reliefArea, renderRelief } from '../relief';
-const props = defineProps<{cutscene:Cutscene,time:number}>();
-defineEmits<{select:[selection:Selection]}>();
-const colors=['#55bbff','#80d67d','#d895ff','#f5d762'];
-const showRelief=ref(false), loading=ref(false), error=ref(''), image=ref('');
-const area=computed(()=>reliefArea(props.cutscene));
-const imageArea=ref<ReturnType<typeof reliefArea>>();
-let timer: ReturnType<typeof setTimeout> | undefined, generation=0;
-async function loadRelief(refresh=false){
- const current=area.value, id=++generation;
- if(!showRelief.value || !current){loading.value=false; image.value=''; return;}
- loading.value=true; error.value='';
- try {
-  const mapDir=mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-  const result=await renderRelief(mapDir,current,refresh);
-  if(id===generation){image.value=result;imageArea.value=current;}
- } catch(e){if(id===generation){image.value='';error.value=String(e);}}
- finally{if(id===generation)loading.value=false;}
+import { actorColor } from '../timeline';
+
+const props = defineProps<{ cutscene: Cutscene, time: number, selection: Selection }>();
+defineEmits<{ select: [selection: Selection] }>();
+const fmt = (t: number) => String(Number(t.toFixed(2)));
+
+// Size of the element, to keep marks and text at a fixed pixel size whatever the zoom
+const root = ref<HTMLElement>();
+const size = ref({ w: 600, h: 300 });
+let observer: ResizeObserver | undefined;
+onMounted(() => {
+	observer = new ResizeObserver(([entry]) => { size.value = { w: entry.contentRect.width || 600, h: entry.contentRect.height || 300 }; });
+	if (root.value) observer.observe(root.value);
+});
+onBeforeUnmount(() => observer?.disconnect());
+
+const keys = computed(() => [...props.cutscene.camera.keys, ...props.cutscene.actors.flatMap((a) => a.keys)]);
+// North up: screen x = world x, screen y = world z. Fits every key with 16 blocks around, keeping the element ratio.
+const view = computed(() => {
+	if (!keys.value.length) return undefined;
+	const xs = keys.value.map((k) => k.x), zs = keys.value.map((k) => k.z);
+	const x0 = Math.min(...xs) - 16, x1 = Math.max(...xs) + 16, z0 = Math.min(...zs) - 16, z1 = Math.max(...zs) + 16;
+	const s = Math.min(size.value.w / (x1 - x0), size.value.h / (z1 - z0));
+	const w = size.value.w / s, h = size.value.h / s;
+	return { x: (x0 + x1) / 2 - w / 2, z: (z0 + z1) / 2 - h / 2, w, h, s };
+});
+const px = computed(() => 1 / (view.value?.s ?? 1));
+const grid = computed(() => {
+	const v = view.value;
+	if (!v) return { xs: [], zs: [] };
+	const steps = (from: number, len: number) => { const out: number[] = []; for (let g = Math.ceil(from / 16) * 16; g < from + len; g += 16) out.push(g); return out; };
+	return { xs: steps(v.x, v.w), zs: steps(v.z, v.h) };
+});
+
+const cameraKeys = computed(() => [...props.cutscene.camera.keys].sort((a, b) => a.t - b.t));
+const allFrames = computed(() => props.cutscene.camera.keys.length ? frames(props.cutscene) : []);
+const paths = computed(() => {
+	const cuts = new Set(props.cutscene.camera.keys.filter((k) => k.cut).map((k) => Math.round(k.t * 20)));
+	const shots: string[][] = [[]];
+	allFrames.value.forEach((p, i) => { if (cuts.has(i) && i) shots.push([]); shots.at(-1)!.push(`${p[0]},${p[2]}`); });
+	return shots.filter((s) => s.length > 1).map((s) => s.join(' '));
+});
+const pose = computed(() => allFrames.value[Math.min(allFrames.value.length - 1, Math.max(0, Math.round(props.time * 20)))]);
+const dir = computed(() => { const a = (pose.value?.[3] ?? 0) * Math.PI / 180; return [-Math.sin(a), Math.cos(a)]; });
+const triangle = computed(() => {
+	if (!pose.value) return '';
+	const [x, , z] = pose.value, [dx, dz] = dir.value, l = 14 * px.value, w = 7 * px.value;
+	return `${x + dx * l},${z + dz * l} ${x - dz * w},${z + dx * w} ${x + dz * w},${z - dx * w}`;
+});
+
+function actorPath(actor: Actor) {
+	if (actor.keys.length < 2) return '';
+	const ks = prepare(actor.keys), out: string[] = [];
+	for (let i = Math.round(ks[0].t * 20); i <= Math.round(ks.at(-1)!.t * 20); i++) { const p = sample(ks, i / 20, false); out.push(`${p[0]},${p[2]}`); }
+	return out.join(' ');
 }
-function refresh(){clearTimeout(timer);void loadRelief(true);}
-watch(()=>[showRelief.value,JSON.stringify(area.value)] as const,()=>{clearTimeout(timer);generation++;if(!showRelief.value){image.value='';loading.value=false;return;}timer=setTimeout(()=>void loadRelief(),250);},{immediate:true});
-onUnmounted(()=>{clearTimeout(timer);generation++;});
-const bounds=computed(()=>{const all=[...props.cutscene.camera.keys,...props.cutscene.actors.flatMap(a=>a.keys)];if(!all.length)return null;const xs=all.map(k=>k.x),zs=all.map(k=>k.z);const x=Math.min(...xs)-32,z=Math.min(...zs)-32;return {x,z,w:Math.max(64,Math.max(...xs)-x+32),h:Math.max(64,Math.max(...zs)-z+32)};});
-const allFrames=computed(()=>props.cutscene.camera.keys.length ? frames(props.cutscene) : []);
-const paths=computed(()=>{const cuts=new Set(props.cutscene.camera.keys.filter(k=>k.cut).map(k=>Math.round(k.t*20)));const shots:string[][]=[[]];allFrames.value.forEach((p,i)=>{if(cuts.has(i)&&i) shots.push([]);shots.at(-1)!.push(`${p[0]},${p[2]}`);});return shots.map(s=>s.join(' '));});
-const pose=computed(()=>allFrames.value[Math.min(allFrames.value.length-1,Math.max(0,Math.round(props.time*20)))]);
-const triangle=computed(()=>{if(!pose.value)return '';const [x,,z,yaw]=pose.value;const a=yaw*Math.PI/180,dx=-Math.sin(a),dz=Math.cos(a);return `${x+dx*3},${z+dz*3} ${x-dx*2-dz*1.5},${z-dz*2+dx*1.5} ${x-dx*2+dz*1.5},${z-dz*2-dx*1.5}`;});
-function actorPose(actor:Actor){if(!actor.keys.length || props.time<(actor.from??0) || (typeof actor.to==='number'&&props.time>actor.to) || props.time<Math.min(...actor.keys.map(k=>k.t))) return undefined;return sample(prepare(actor.keys),props.time,false);}
+function actorPose(actor: Actor) {
+	if (!actor.keys.length) return undefined;
+	const to = typeof actor.to === 'number' ? actor.to : Infinity;
+	if (props.time < (actor.from ?? 0) || props.time > to) return undefined;
+	return sample(prepare(actor.keys), props.time, false);
+}
+const isKey = (key: Key) => props.selection.kind === 'key' && props.selection.key === key;
+
+// Relief, read from the world's region files (on by default: it makes the view readable)
+const showRelief = ref(true), loading = ref(false), error = ref(''), image = ref('');
+const area = computed(() => reliefArea(props.cutscene));
+const imageArea = ref<ReturnType<typeof reliefArea>>();
+let timer: ReturnType<typeof setTimeout> | undefined, generation = 0;
+async function loadRelief(refresh = false) {
+	const current = area.value, id = ++generation;
+	if (!showRelief.value || !current) { loading.value = false; image.value = ''; return; }
+	loading.value = true; error.value = '';
+	try {
+		const mapDir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
+		const result = await renderRelief(mapDir, current, refresh);
+		if (id === generation) { image.value = result; imageArea.value = current; }
+	} catch (e) {
+		if (id === generation) { image.value = ''; error.value = String(e); }
+	} finally {
+		if (id === generation) loading.value = false;
+	}
+}
+function refresh() { clearTimeout(timer); void loadRelief(true); }
+watch(() => [showRelief.value, JSON.stringify(area.value)] as const, () => {
+	clearTimeout(timer); generation++;
+	if (!showRelief.value) { image.value = ''; loading.value = false; return; }
+	timer = setTimeout(() => void loadRelief(), 250);
+}, { immediate: true });
+onBeforeUnmount(() => { clearTimeout(timer); generation++; });
 </script>
-<style scoped>.top{height:100%;position:relative;background:#202a2c;color:#8ba5a0}.controls{position:absolute;top:8px;left:10px;font-size:12px;z-index:1;max-width:80%;background:#202a2cdd;padding:4px}.controls label,.controls button{margin-left:8px}.error{color:#ff9d9d}.top svg{width:100%;height:100%}circle{cursor:pointer}.empty{display:grid;place-items:center;height:100%}</style>
+
+<style scoped>
+.top{position:relative;height:100%;overflow:hidden;background:var(--bg-sunken)}
+.top svg{display:block;width:100%;height:100%}
+.relief{image-rendering:pixelated;opacity:.92}
+.grid line{stroke:var(--border-strong);stroke-width:1px;vector-effect:non-scaling-stroke;opacity:.7}
+.grid.dark line{stroke:#000;opacity:.22}
+.path{fill:none;stroke:var(--kind-cut);stroke-linejoin:round;stroke-linecap:round}
+.apath{fill:none;stroke:var(--c);opacity:.85}
+.akey{fill:var(--c);stroke:var(--bg-panel);cursor:pointer}
+.actor{cursor:pointer}.actor rect{fill:var(--c);stroke:var(--text)}
+.ckey{cursor:pointer}.ckey rect{fill:var(--kind-cut);stroke:var(--bg-panel)}.ckey.sel rect{stroke:var(--focus)}
+text{fill:var(--text);paint-order:stroke;stroke:var(--bg-panel);stroke-linejoin:round;font-family:var(--font-ui);pointer-events:none}
+.cam line{stroke:var(--danger)}.cam polygon{fill:var(--danger)}
+.tools{position:absolute;top:8px;right:8px;display:flex;gap:4px}
+.notes{position:absolute;left:8px;bottom:8px;right:8px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.note{font-size:var(--fs-cap);color:var(--text-muted);background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-chip);padding:2px 6px;max-width:100%}
+.note.error{color:var(--danger)}
+</style>

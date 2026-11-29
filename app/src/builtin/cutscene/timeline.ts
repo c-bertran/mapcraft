@@ -1,4 +1,4 @@
-﻿export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
+export const clamp = (value: number, min: number, max: number): number => Math.min(Math.max(value, min), max);
 export const timeToX = (time: number, pixelsPerSecond: number): number => time * pixelsPerSecond;
 export const xToTime = (x: number, pixelsPerSecond: number): number => x / pixelsPerSecond;
 export const snapToTick = (time: number): number => Math.round(time * 20) / 20;
@@ -18,3 +18,9 @@ export function stackLabels<T extends InstantLabel>(labels: readonly T[], pixels
 		return { label, line };
 	});
 }
+
+// Track colours (CSS tokens): the camera, then actors in turn, events
+export const CAMERA_COLOR = 'var(--kind-cut)';
+export const EVENT_COLOR = 'var(--gold)';
+const ACTOR_COLORS = ['var(--accent)', 'var(--kind-trg)', 'var(--kind-adv)', 'var(--kind-rec)'];
+export const actorColor = (index: number): string => ACTOR_COLORS[index % ACTOR_COLORS.length];

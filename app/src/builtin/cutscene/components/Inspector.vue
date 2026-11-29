@@ -1,8 +1,51 @@
-﻿<template><aside class="inspector"><header><strong>{{ title }}</strong><button @click="$emit('select',{kind:'options'})">{{ $t('builtin.cutscene.option.title') }}</button></header><CutsceneForm v-if="selection.kind === 'options' || selection.kind === 'camera'" :cutscene="cutscene" @copy="$emit('copy',$event)"/><KeyForm v-else-if="selection.kind === 'key'" :key-value="selection.key" :armed="armed" @arm="$emit('arm')"/><ActorForm v-else-if="selection.kind === 'actor'" :actor="selection.actor" @add-key="$emit('addKey')"/><EventForm v-else-if="selection.kind === 'event'" :cutscene="cutscene" :event="selection.event" @open="$emit('open',$event)"/><EventForm v-else :cutscene="cutscene" :fixed="selection.fixed" @open="$emit('open',$event)"/><button v-if="selection.kind === 'key' || selection.kind === 'actor' || selection.kind === 'event'" class="delete" @click="$emit('delete')">{{ $t('builtin.cutscene.seq.delete') }}</button></aside></template>
+<template>
+	<aside class="cs-insp">
+		<div class="cs-head">
+			<span><McIcon :name="icon" />{{ title }}<span v-if="selection.kind === 'fixed'" class="cs-tag">{{ $t('builtin.cutscene.seq.fixedTag') }}</span></span>
+			<McButton v-if="deletable" variant="ghost" :size="24" icon="delete" :aria-label="$t('builtin.cutscene.seq.delete')" :title="$t('builtin.cutscene.seq.delete')" @click="$emit('delete')" />
+		</div>
+		<div class="cs-scroll">
+			<CutsceneForm v-if="selection.kind === 'options'" :cutscene="cutscene" @copy="$emit('copy', $event)" />
+			<CameraForm v-else-if="selection.kind === 'camera'" :cutscene="cutscene" @add-key="$emit('addKey')" />
+			<KeyForm v-else-if="selection.kind === 'key'" :key-value="selection.key" :camera="!selection.actor" :armed="armed" @arm="$emit('arm')" />
+			<ActorForm v-else-if="selection.kind === 'actor'" :actor="selection.actor" @add-key="$emit('addKey')" />
+			<EventForm v-else-if="selection.kind === 'event'" :cutscene="cutscene" :event="selection.event" @open="$emit('open', $event)" />
+			<EventForm v-else :cutscene="cutscene" :fixed="selection.fixed" @open="$emit('open', $event)" />
+		</div>
+	</aside>
+</template>
+
 <script setup lang="ts">
-import { computed } from 'vue';import { useI18n } from 'vue-i18n';import type { Cutscene,Selection } from '../interface';import CutsceneForm from './CutsceneForm.vue';import KeyForm from './KeyForm.vue';import ActorForm from './ActorForm.vue';import EventForm from './EventForm.vue';
-const props=defineProps<{cutscene:Cutscene,selection:Selection,time:number,armed:boolean}>();defineEmits<{select:[value:Selection],addKey:[],delete:[],open:[path:string],arm:[],copy:[command:string]}>();const {t}=useI18n();const title=computed(()=>{const s=props.selection;return s.kind==='actor'?s.actor.name:s.kind==='event'?s.event.name:s.kind==='fixed'?s.fixed:t(`builtin.cutscene.seq.${s.kind}`);});
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { McButton, McIcon } from '@/app/ui';
+import type { Cutscene, Selection } from '../interface';
+import CutsceneForm from './CutsceneForm.vue';
+import CameraForm from './CameraForm.vue';
+import KeyForm from './KeyForm.vue';
+import ActorForm from './ActorForm.vue';
+import EventForm from './EventForm.vue';
+import './cutscene.css';
+
+const props = defineProps<{ cutscene: Cutscene, selection: Selection, armed: boolean }>();
+defineEmits<{ addKey: [], delete: [], open: [path: string], arm: [], copy: [command: string] }>();
+const { t } = useI18n();
+
+const deletable = computed(() => ['key', 'actor', 'event'].includes(props.selection.kind));
+const icon = computed(() => ({ options: 'tune', camera: 'videocam', key: 'diamond', actor: 'person', event: 'flag', fixed: 'flag' })[props.selection.kind]);
+const title = computed(() => {
+	const s = props.selection;
+	if (s.kind === 'options') return t('builtin.cutscene.seq.cutscene');
+	if (s.kind === 'camera') return t('builtin.cutscene.seq.camera');
+	if (s.kind === 'actor') return s.actor.name;
+	if (s.kind === 'event') return s.event.name;
+	if (s.kind === 'fixed') return s.fixed === 'end_hook' ? 'end' : s.fixed;
+	const keys = s.actor?.keys ?? props.cutscene.camera.keys;
+	return t('builtin.cutscene.seq.keyOf', { track: s.actor?.name ?? t('builtin.cutscene.seq.camera'), n: keys.indexOf(s.key as never) + 1 });
+});
 </script>
-<style scoped>.inspector{height:100%;overflow:auto;padding:12px}header{display:flex;justify-content:space-between;gap:4px;margin-bottom:15px}.delete{margin-top:20px;color:#d66}</style>
 
-
+<style scoped>
+.cs-insp{height:100%;display:flex;flex-direction:column;background:var(--bg-panel);min-width:0}
+.cs-scroll{flex:1;overflow:auto}
+</style>

@@ -1,4 +1,4 @@
-﻿import type { MapData } from '@/app/core/mapFile';
+import type { MapData } from '@/app/core/mapFile';
 export type Cutscene = MapData['cutscenes'][number];
 export type Actor = Cutscene['actors'][number];
 export type Event = Cutscene['events'][number];
