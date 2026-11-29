@@ -6,10 +6,10 @@ const full: MapData = {
 	info: { name: 'My: map #1', minecraftVersion: '26.3' },
 	triggers: [{ id: 1, name: 'door', onlyOnce: true, x1: 0, y1: 64, z1: -3, x2: 5, y2: 70, z2: 2 }],
 	cutscenes: [{
-		id: 1, name: 'intro', tag: 'yes', description: 'multi\nline: "text"', duration: 100, position: 0,
-		points: [
-			{ x: 0, y: 64, z: 0, rx: 0, ry: 90, duration: 20, transition: 'linear' },
-			{ x: 5, y: 66, z: 1, rx: 10, ry: 45, duration: 30, transition: 'ease' },
+		id: 1, name: 'intro', description: 'multi\nline: "text"', smooth: true, end: { mode: 'point', x: 1, y: 64, z: 2, rx: 90, ry: 0 },
+		keys: [
+			{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 90, transition: 'linear' },
+			{ t: 20, x: 5, y: 67.62, z: 1, rx: 10, ry: 45, transition: 'ease' },
 		],
 	}],
 	music: [{
@@ -62,6 +62,26 @@ describe('mapFile', () => {
 			'    x1: "abc"', '    y1: 0', '    z1: 0', '    x2: 0', '    y2: 0', '    z2: 0',
 		].join('\n');
 		expect(() => parseMap(text)).toThrow(/line 6/);
+	});
+
+	it('migrates v1 cutscene points to keys at absolute times, at eye height', () => {
+		const text = [
+			'version: 1', 'cutscenes:', '  - id: 1', '    name: a', '    tag: x', '    duration: 3', '    position: 1', '    points:',
+			'      - { x: 0, y: 64, z: 0, rx: 0, ry: 0, duration: 1.5, transition: ease_in }',
+			'      - { x: 5, y: 64, z: 0, rx: 90, ry: 0, duration: 1.5, transition: linear }',
+			'      - { x: 9, y: 70, z: 0, rx: 90, ry: 10, duration: 0, transition: linear }',
+		].join('\n');
+		expect(parseMap(text).cutscenes).toEqual([{
+			id: 1, name: 'a', description: '', smooth: false, end: { mode: 'last' }, keys: [
+				{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 0, transition: 'ease_in' },
+				{ t: 1.5, x: 5, y: 65.62, z: 0, rx: 90, ry: 0, transition: 'linear' },
+				{ t: 3, x: 9, y: 71.62, z: 0, rx: 90, ry: 10, transition: 'linear' },
+			],
+		}]);
+	});
+
+	it('rejects a point end without its position', () => {
+		expect(() => parseMap('version: 1\ncutscenes:\n  - { id: 1, name: a, end: { mode: point, x: 1 } }\n')).toThrow(MapFileError);
 	});
 
 	it('rejects unknown top-level keys with their line', () => {

@@ -12,19 +12,23 @@ export default {
 		title: 'options',
 		name: 'name',
 		description: 'description',
+		smooth: {
+			label: 'smooth path',
+			desc: 'the camera follows a curve through the points instead of straight lines'
+		},
 		end: {
-			title: 'end entity position',
+			title: 'end of the cutscene',
 			origin: {
-				label: 'put the entity back to its origin point',
-				desc: 'when starting the cutscene, the position of the entity will be recorded. At the end, it will be returned to its original position'
+				label: 'send the player back to where it started',
+				desc: 'the exact position of the player is recorded at the start; at the end, it goes back there'
 			},
 			last: {
-				label: 'put the entity at the last point of the cutscene',
-				desc: 'at the end, the entity will be placed at the exact position of the last point of the cutscene'
+				label: 'leave the player at the last point',
+				desc: 'at the end, the player stays where the camera stopped'
 			},
-			custom: {
-				label: 'put the entity to an exact position',
-				desc: 'at the end, the entity will be placed at the predefined position below'
+			point: {
+				label: 'teleport the player to a position',
+				desc: 'at the end, the player is teleported to the position below (feet)'
 			}
 		}
 	},
@@ -47,6 +51,7 @@ export default {
 			}
 		},
 		header: {
+			time: 'time',
 			x: 'x',
 			y: 'y',
 			z: 'z',

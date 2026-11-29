@@ -1,37 +1,90 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { generate } from './cutscene';
+import { fixture, dir as fixtureDir } from '../../../../tests/boot/cutscene-fixture';
+import { frames, generate, prepare, sample } from './cutscene';
 import type { MapData } from '../mapFile';
 
-const p = { rx: 0, ry: 0, duration: 1, transition: 'linear' };
+const k = { rx: 0, ry: 0, transition: 'linear' };
 const map: MapData = {
 	version: 1, triggers: [], music: [], recipes: [], advancements: [],
 	cutscenes: [
-		{ id: 1, name: 'Say "hi"', tag: '', description: '', duration: 2, position: 0,
-			points: [{ ...p, x: 0, y: 64, z: 0 }, { ...p, x: 10, y: 64, z: 0, transition: 'ease_in_out' }, { ...p, x: 30, y: 64, z: 10 }] },
-		{ id: 2, name: 'lonely', tag: '', description: '', duration: 0, position: 1, points: [{ ...p, x: 0, y: 0, z: 0 }] },
+		{ id: 1, name: 'intro', description: '', smooth: false, end: { mode: 'origin' },
+			keys: [{ ...k, t: 0, x: 0, y: 64, z: 0 }, { ...k, t: 1, x: 10, y: 64, z: 0, transition: 'ease_in_out' }, { ...k, t: 2, x: 30, y: 64, z: 10 }] },
+		{ id: 2, name: 'lonely', description: '', smooth: false, end: { mode: 'last' }, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] },
+		{ id: 3, name: 'empty', description: '', smooth: false, end: { mode: 'origin' }, keys: [] },
+		{ id: 4, name: 'to', description: '', smooth: false, end: { mode: 'point', x: 5, y: 64, z: -3, rx: 90, ry: 0 }, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] },
 	],
 };
+const d = 'data/mapcraft-data/function/cutscene';
+const framesOf = (init: string) => [...init.matchAll(/\{p:"([^"]+)"\}/g)].map((m) => m[1].split(' ').map(Number));
 
 describe('cutscene generator', () => {
 	const { datapack, editor } = generate(map);
-	const d = 'data/mapcraft-data/function/cutscene';
-	it('matches snapshot', () => expect(datapack).toMatchSnapshot());
 	it('overlay snapshot', () => expect(editor).toMatchSnapshot());
-	it('overlay has 1 bar per segment, marker and label per point', () => {
+
+	it('stores one absolute frame per tick, from 0 to the last key', () => {
+		const f = framesOf(datapack[`${d}/1/init.mcfunction`]);
+		expect(f).toHaveLength(41);
+		expect(f[0]).toEqual([0, 64, 0, 0, 0]);
+		expect(f[10]).toEqual([5, 64, 0, 0, 0]); // linear first half
+		expect(f[20]).toEqual([10, 64, 0, 0, 0]);
+		expect(f[40]).toEqual([30, 64, 10, 0, 0]);
+		expect(f[25][0]).toBeLessThan(15); // ease-in-out starts slow
+		expect(datapack[`${d}/1/init.mcfunction`]).toContain('scoreboard players set @s MC_CutsceneLen 40\n');
+	});
+
+	it('writes plain decimals with a point, never an exponent', () => {
+		const init = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], keys: [{ ...k, t: 0, x: 0.00001, y: 3, z: -2 }, { ...k, t: 0.05, x: 1e7, y: 3, z: -2 }] }] }).datapack[`${d}/1/init.mcfunction`];
+		expect(init).toContain('{p:"0.0 3.0 -2.0 0.0 0.0"}');
+		expect(init).toContain('{p:"10000000.0 3.0 -2.0 0.0 0.0"}');
+		expect(init).not.toMatch(/e[+-]?\d/i);
+	});
+
+	it('turns the short way across ±180', () => {
+		const ks = prepare([{ ...k, t: 0, x: 0, y: 0, z: 0, rx: 170 }, { ...k, t: 1, x: 0, y: 0, z: 0, rx: -170 }]);
+		expect(ks[1].rx).toBe(190);
+		expect(sample(ks, 0.5, false)[3]).toBe(180);
+	});
+
+	it('rounds the length to whole ticks', () => {
+		const c = { ...map.cutscenes[0], keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }, { ...k, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] };
+		expect(frames(c)).toHaveLength(7);
+	});
+
+	it('smooth passes through every key and curves between them', () => {
+		const c = { ...map.cutscenes[0], smooth: true, keys: map.cutscenes[0].keys.map((e) => ({ ...e, transition: 'linear' })) };
+		const f = frames(c);
+		expect(f[20].slice(0, 3)).toEqual([10, 64, 0]);
+		expect(f[40].slice(0, 3)).toEqual([30, 64, 10]);
+		expect(f[30][0]).toBeCloseTo(20.625, 3); // a straight line would give x = 20
+	});
+
+	it('waits for the first frame chunk, sends viewers there and ends per mode', () => {
+		expect(datapack[`${d}/1/ready.mcfunction`]).toBe('execute if loaded 0 64 0 run scoreboard players set @s MC_CutsceneTick 0\nexecute if score @s MC_CutsceneTick matches 0 run tp @s 0.0 64.0 0.0 0.0 0.0\n');
+		expect(datapack[`${d}/1/goto.mcfunction`]).toBe('tp @s 0.0 64.0 0.0 0.0 0.0\n');
+		expect(datapack[`${d}/1/leave.mcfunction`]).toBe('function mapcraft:built_in/cutscene/home/load\n');
+		expect(datapack[`${d}/2/leave.mcfunction`]).toContain('run tp @s ~ ~-1.62 ~ ~ ~');
+		expect(datapack[`${d}/4/leave.mcfunction`]).toBe('tp @s 5.0 64.0 -3.0 90.0 0.0\n');
+		expect(datapack[`${d}/2/init.mcfunction`]).toContain('MC_CutsceneLen 0\n');
+	});
+
+	it('generates nothing for a cutscene without keys', () => expect(Object.keys(datapack).some((p) => p.includes('/3/'))).toBe(false));
+
+	it('keeps start, during and end as user files', () => {
+		for (const f of ['start', 'during', 'end']) expect(datapack[`${d}/1/${f}.mcfunction`]).toBe(`# Cutscene 1 ${f}: runs as each viewer\n`);
+	});
+
+	it('matches the cutscene the boot tests play (node tests/boot/cutscene-fixture.ts rewrites it)', () => {
+		for (const [path, text] of Object.entries(generate(fixture).datapack))
+			expect(readFileSync(join(fixtureDir, path), 'utf8'), path).toBe(text);
+	});
+
+	it('overlay has 1 bar per segment, a look bar and a label per key', () => {
 		const f = editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'].trim().split('\n');
 		expect(f).toHaveLength(2 + 3 + 3);
-		expect(f.at(-1)).toContain('3 · 1 s');
-		expect(Object.keys(editor)).toContain('data/mapcraft_editor_data/function/overlay/cutscene/2.mcfunction');
-	});
-	it('skips cutscenes with fewer than two points', () => expect(Object.keys(datapack).some((k) => k.includes('/2/'))).toBe(false));
-	it('spectates the camera and restores through instant_tp', () => {
-		const lines = datapack[`${d}/1/player.mcfunction`].split('\n');
-		expect(lines).toContain('execute if score @s MC_Cutscene matches 0 if entity @s[tag=!Debug] run spectate @e[tag=Cutscene_1,tag=Cutscene,tag=Camera,sort=nearest,limit=1] @s');
-		expect(lines).toContain('execute if score @s MC_Cutscene matches 40.. if entity @s[tag=!Debug] run function mapcraft:built_in/instant_tp/main');
-	});
-	it('writes CustomName as SNBT', () => expect(datapack[`${d}/1/entity.mcfunction`]).toContain('CustomName:"Say \\"hi\\""}'));
-	it('eased segment sums to the distance', () => {
-		const xs = datapack[`${d}/1/camera_entity.mcfunction`].split('\n').filter((l) => /matches \d+ run/.test(l)).map((l) => Number(l.split(' ')[10].slice(1)));
-		expect(xs.reduce((a, b) => a + b, 0)).toBeCloseTo(20, 4);
+		expect(f.at(-1)).toContain('3 · 2 s');
+		const smooth = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], smooth: true }] }).editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'];
+		expect(smooth.trim().split('\n')).toHaveLength(16 + 3 + 3);
 	});
 });

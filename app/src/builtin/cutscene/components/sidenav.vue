@@ -1,7 +1,7 @@
 <template>
  <McButton variant="primary" icon="add" class="full-width" :label="$capitalize($t('builtin.cutscene.list.add'))" @click="createCutsceneModal = true" />
  <div v-for="cutscene in $props.list" :key="cutscene.id" class="entry">
-  <button type="button" class="entry-select" :class="{ selected: cutsceneSelectedId === cutscene.id }" @click="openCutscene(cutscene.id)"><span>{{ cutscene.name }}</span> <span>{{ cutscene.tag }}</span></button>
+  <button type="button" class="entry-select" :class="{ selected: $props.selected === cutscene.id }" @click="openCutscene(cutscene.id)"><span>{{ cutscene.name }}</span> <span>#{{ cutscene.id }}</span></button>
   <McButton variant="danger" icon="delete" :aria-label="$t('builtin.trigger.main.deleteAction')" @click="deleteCutscene(cutscene.id)" />
  </div>
  <McDialog v-model:open="createCutsceneModal" :title="$capitalize($t('builtin.cutscene.list.add'))">
@@ -25,6 +25,10 @@ export default defineComponent({
 		list: {
 			type: Array as PropType<cutsceneInterface[]>,
 			required: true
+		},
+		selected: {
+			type: Number,
+			required: true
 		}
 	},
 	emits: ['selected', 'created', 'deleted'],
@@ -33,13 +37,10 @@ export default defineComponent({
 		const drawerOpen = ref<boolean>(false);
 		const createCutsceneModal = ref<boolean>(false);
 		const modalCutsceneName = ref<string | null>(null);
-		const cutsceneSelectedId = ref<number>(-1);
-
+		// The command that plays it, ready to paste into a function
 		const openCutscene = (id: number) => {
-			writeText(`cutscene_${id}`);
-			const x = props.list.findIndex((e) => e.id === id);
-			cutsceneSelectedId.value = id;
-			emit('selected', x);
+			void writeText(`function mapcraft:cutscene/play {id:${id}}`).catch(() => {});
+			emit('selected', id);
 		};
 
 		const createCutscene = () => {
@@ -66,8 +67,7 @@ export default defineComponent({
 			drawerOpen,
 			createCutsceneModal,
 			modalCutsceneName,
-			cutsceneSelectedId,
-	
+
 			openCutscene,
 			createCutscene,
 			deleteCutscene

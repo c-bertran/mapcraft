@@ -28,14 +28,18 @@ const MapSchema = v.strictObject({
 		id, name, onlyOnce: v.boolean(),
 		x1: num, y1: num, z1: num, x2: num, y2: num, z2: num,
 	})),
+	// Camera keys: t in seconds from the start, x y z = the eyes, rx = yaw, ry = pitch; transition shapes the way to the next key.
 	cutscenes: list(v.strictObject({
 		id, name,
-		tag: v.optional(v.string(), ''),
 		description: v.optional(v.string(), ''),
-		duration: num,
-		position: num,
-		points: list(v.strictObject({
-			x: num, y: num, z: num, rx: num, ry: num, duration: num, transition: v.string(),
+		smooth: v.optional(v.boolean(), false),
+		end: v.optional(v.variant('mode', [
+			v.strictObject({ mode: v.literal('origin') }),
+			v.strictObject({ mode: v.literal('last') }),
+			v.strictObject({ mode: v.literal('point'), x: num, y: num, z: num, rx: num, ry: num }),
+		]), { mode: 'origin' }),
+		keys: list(v.strictObject({
+			t: num, x: num, y: num, z: num, rx: num, ry: num, transition: v.string(),
 		})),
 	})),
 	music: list(v.strictObject({
@@ -62,13 +66,31 @@ export class MapFileError extends Error {
 	}
 }
 
+/** Eye height of a standing player: camera keys are eye positions, player feet are this much lower. */
+export const EYE_HEIGHT = 1.62;
+
+// v1 cutscenes: `points` at the feet, each with the duration to the next one, and `position` 0 (origin) / 1 (last).
+const migrateCutscene = (c: Record<string, unknown>) => {
+	if (!Array.isArray(c.points) || 'keys' in c) return;
+	let t = 0;
+	c.keys = c.points.map((p: Record<string, unknown>) => {
+		const k = { t: Number(t.toFixed(4)), x: p?.x, y: typeof p?.y === 'number' ? Number((p.y + EYE_HEIGHT).toFixed(4)) : p?.y, z: p?.z, rx: p?.rx, ry: p?.ry, transition: p?.transition };
+		t += Number(p?.duration) || 0;
+		return k;
+	});
+	c.end = { mode: c.position === 1 ? 'last' : 'origin' };
+	for (const k of ['points', 'position', 'duration', 'tag']) delete c[k];
+};
+
 export function parseMap(text: string): MapData {
 	const lineCounter = new LineCounter();
 	const doc = parseDocument(text, { lineCounter });
 	const err = doc.errors[0];
 	if (err) throw new MapFileError(err.message.split('\n')[0], err.linePos?.[0].line);
 
-	const res = v.safeParse(MapSchema, doc.toJS());
+	const raw = doc.toJS();
+	if (Array.isArray(raw?.cutscenes)) raw.cutscenes.forEach((c: unknown) => c && typeof c === 'object' && migrateCutscene(c as Record<string, unknown>));
+	const res = v.safeParse(MapSchema, raw);
 	if (res.success) return res.output;
 
 	const issue = res.issues[0];

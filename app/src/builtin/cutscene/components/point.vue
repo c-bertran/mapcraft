@@ -1,44 +1,26 @@
 <template>
 	<div class="table">
-		<span class="five">{{ $props.modelValue.point }}</span>
+		<span class="five">{{ $props.index + 1 }}</span>
 		<McInput
-			v-model.number="$props.modelValue.x"
-			type="number" :step="0.01" :error="!check($props.modelValue.x) ? 'Invalid number' : undefined"
+			v-model.number="$props.modelValue.t" type="number"
+			:step="0.05" :min="0"
+			:error="!check($props.modelValue.t) || $props.modelValue.t < 0 ? $t('builtin.cutscene.content.table.error.noNeg') : undefined"
+			:suffix="$t('builtin.cutscene.content.table.s')"
 		/>
 		<McInput
-			v-model.number="$props.modelValue.y"
-			type="number" :step="0.01" :error="!check($props.modelValue.y) ? 'Invalid number' : undefined"
+			v-for="axis of axes" :key="axis"
+			v-model.number="$props.modelValue[axis]"
+			type="number" :step="0.01" :error="!check($props.modelValue[axis]) ? $t('builtin.cutscene.content.table.error.noData') : undefined"
 		/>
-		<McInput
-			v-model.number="$props.modelValue.z"
-			type="number" :step="0.01" :error="!check($props.modelValue.z) ? 'Invalid number' : undefined"
-		/>
-		<McInput
-			v-model.number="$props.modelValue.rx"
-			type="number" :step="0.01" :error="!check($props.modelValue.rx) ? 'Invalid number' : undefined"
-		/>
-		<McInput
-			v-model.number="$props.modelValue.ry"
-			type="number" :step="0.01" :error="!check($props.modelValue.ry) ? 'Invalid number' : undefined"
-		/>
-		<div class="duration">
-			<McInput
-				v-model.number="$props.modelValue.duration" type="number"
-				:step="0.1" :min="0"
-				:disabled="$props.disable" :error="!check($props.modelValue.duration) || $props.modelValue.duration < 0 ? 'Invalid duration' : undefined"
-				class="mr-1"
-			 :suffix="$t('builtin.cutscene.content.table.s')" />
-		</div>
 		<McSelect
 			v-model="$props.modelValue.transition"
-			:disabled="$props.disable"
 			:options="['ease', 'ease-in', 'ease-in-out', 'ease-out', 'linear']"
 		/>
 		<div class="seven">
 			<McButton
 				variant="danger" aria-label="Delete point"
 				icon="delete" class="button"
-				@click="$emit('delete', $props.modelValue.point)"
+				@click="$emit('delete', $props.modelValue.uid)"
 			/>
 		</div>
 	</div>
@@ -47,26 +29,26 @@
 <script lang="ts">
 import { McInput, McSelect, McButton } from '@/app/ui';
 import { defineComponent, PropType } from 'vue';
-import { cutscenePointInterface } from '../interface';
+import { cutsceneKey } from '../interface';
 
 export default defineComponent({
 	name: 'Point',
 	components: { McInput, McSelect, McButton },
 	props: {
 		modelValue: {
-			type: Object as PropType<cutscenePointInterface>,
+			type: Object as PropType<cutsceneKey>,
 			required: true
 		},
-		disable: {
-			type: Boolean,
-			required: false,
-			default: false
+		index: {
+			type: Number,
+			required: true
 		}
 	},
 	emits: ['update:modelValue', 'delete'],
 	setup () {
 		return {
-			check: (x: any): boolean => typeof(x) !== 'undefined' && x !== null && typeof(x) === 'number'
+			axes: ['x', 'y', 'z', 'rx', 'ry'] as const,
+			check: (x: unknown): boolean => typeof x === 'number' && Number.isFinite(x)
 		};
 	}
 });
@@ -85,13 +67,8 @@ export default defineComponent({
 .table > .seven {
 	width: 7%;
 }
-.table > .duration {
-	display: inline-flex;
-	align-items: center;
-	flex-wrap: nowrap;
-}
 .table > * {
-	width: 12.57%;
+	width: 11.5%;
 	text-align: center;
 	padding: 0 .5em;
 	word-wrap: break-word;
