@@ -30,6 +30,12 @@ export const parseReload = (line: string): { player: string; generation: number 
 	return m ? { player: m[1], generation: Number(m[2]) } : null;
 };
 
+/** Trailing ` sync:<n>` of an in-game bridge line that makes the app save (datapack-editor sync/sent). */
+export const parseSync = (line: string): { player: string; n: number } | null => {
+	const m = /\/mapcraft \S+ (\S+) .* sync:(\d+)\s*$/i.exec(line);
+	return m ? { player: m[1], n: Number(m[2]) } : null;
+};
+
 /** `text` =the `bytes` appended to the log since `state.offset`. Returns the new state and the commands of the complete lines. */
 export const parseLog = (state: LogState, text: string, bytes: number, commands: shellModel[]) => {
 	const lines = (state.rest + text).split(/\r?\n/);
@@ -37,6 +43,7 @@ export const parseLog = (state: LogState, text: string, bytes: number, commands:
 	return {
 		state: { offset: state.offset + bytes, rest },
 		commands: lines.flatMap((l) => parseLine(l, commands) ?? []),
-		reloads: lines.flatMap((l) => parseReload(l) ?? [])
+		reloads: lines.flatMap((l) => parseReload(l) ?? []),
+		syncs: lines.flatMap((l) => parseSync(l) ?? [])
 	};
 };

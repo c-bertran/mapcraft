@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { commandFormat, type shellModel } from '../types';
-import { parseLog, parseReload, rotate, type LogState } from './shell';
+import { parseLog, parseReload, parseSync, rotate, type LogState } from './shell';
 
 const commands: shellModel[] = [
 	{ plugin: 'Trigger', name: 'Trigger', fn: (a) => commandFormat(a, { x: a[2] }) }
@@ -55,6 +55,18 @@ describe('shell log parser', () => {
 		expect(parseLog(start, l + '\n', 0, commands).reloads).toEqual([{ player: 'Steve', generation: 3 }]);
 		for (const bad of ['/mapcraft editor Steve reloaded', '/mapcraft editor Steve reloaded x', '/mapcraft editor reloaded 3', '/mapcraft editor Steve loaded 3', 'hello'])
 			expect(parseReload(bad)).toBeNull();
+	});
+
+	it('reads the sync number ending an in-game edit line, which the command parsers ignore', async () => {
+		const trigger = (await import('../builtin/trigger/shell')).default;
+		const real: shellModel[] = [{ ...trigger, plugin: 'Trigger' }];
+		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft trigger Steve set-zone 4 1 2 3 4 5 6 sync:12';
+		expect(parseSync(l)).toEqual({ player: 'Steve', n: 12 });
+		const p = parseLog(start, l + '\n', 0, real);
+		expect(p.syncs).toEqual([{ player: 'Steve', n: 12 }]);
+		expect(p.commands[0].ret.data).toEqual({ type: 'set-zone', id: 4, coordinates: { p1: [1, 2, 3], p2: [4, 5, 6] } });
+		for (const bad of ['/mapcraft trigger Steve open 3', '/mapcraft trigger Steve set-once 3 true sync:x', 'sync:3'])
+			expect(parseSync(bad)).toBeNull();
 	});
 
 	it('resets on rotation', () => {

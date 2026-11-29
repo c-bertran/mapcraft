@@ -3,6 +3,7 @@ import { open as openFile, SeekMode, stat } from '@tauri-apps/plugin-fs';
 import { isPermissionGranted, requestPermission, sendNotification } from '@tauri-apps/plugin-notification';
 import { parseLog, rotate, type LogState } from './core/shell';
 import { env } from './env';
+import { noteSync } from './mapData';
 import { builtinList } from './builtin/front';
 import { userStore } from './store/user';
 import { globalStore } from './store/global';
@@ -89,8 +90,9 @@ const pollLog = async () => {
    const parsed = parseLog(logState, text, bytes.length, shellCommands);
    log(`read ${bytes.length} bytes, ${parsed.commands.length} command(s) parsed`);
    logState = parsed.state;
-   parsed.commands.forEach((c) => dispatch(c.plugin, c.ret));
    const user = userStore().minecraftUsername?.trim();
+   parsed.syncs.filter((s) => !user || s.player.toLowerCase() === user.toLowerCase()).forEach((s) => noteSync(s.n));
+   parsed.commands.forEach((c) => dispatch(c.plugin, c.ret));
    if (parsed.reloads.some((r) => !user || r.player.toLowerCase() === user.toLowerCase())) globalStore().lastReload = Date.now();
   }
 	} catch (e) {
@@ -103,7 +105,7 @@ export const startLogWatch = (): (() => void) => {
  log(`start: game dir "${env.game}", commands [${shellCommands.map((c) => c.name).join(', ')}], tauri ${'__TAURI_INTERNALS__' in window}`);
  if ('__TAURI_INTERNALS__' in window) {
   void pollLog();
-  logTimer ??= setInterval(() => void pollLog().catch(console.error), 2500);
+  logTimer ??= setInterval(() => void pollLog().catch(console.error), 500); // in-game edits reload ~1.5 s after the line (datapack-editor sync/sent)
  }
  return () => { clearInterval(logTimer); logTimer = undefined; };
 };

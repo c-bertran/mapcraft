@@ -56,6 +56,11 @@ export const setAfterSave = (fn: (() => void) | undefined): void => { afterSave 
 let beforeSave: ((mapDir: string, prev: MapData, next: MapData) => void) | undefined;
 export const setBeforeSave = (fn: typeof beforeSave): void => { beforeSave = fn; };
 
+// Highest `sync:<n>` read on an in-game bridge line (shellWatch): written with every save, so after a reload the game
+// sees the app has written edit n (datapack-editor sync/after) and stops retrying.
+let syncSeen = 0;
+export const noteSync = (n: number): void => { syncSeen = Math.max(syncSeen, n); };
+
 let pendingWrite: Promise<void> = Promise.resolve();
 export function withMapDataLock<T>(fn: () => Promise<T>): Promise<T> {
 	const result = pendingWrite.then(fn);
@@ -95,6 +100,8 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	// Written by the writer, never a generator; an empty list still loads on a server.
 	const ticks = Object.keys(editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
 	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
+	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add mapcraft.sync dummy\nscoreboard players set #applied mapcraft.sync ${syncSeen}\n`;
+	editor['data/minecraft/tags/function/load.json'] = JSON.stringify({ replace: false, values: ['mapcraft_editor_data:sync'] });
 	const prev = beforeSave && recordHistory ? await loadMapData(mapDir) : undefined;
 	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });
 	if (prev) beforeSave?.(mapDir, prev, data);

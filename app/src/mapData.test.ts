@@ -19,7 +19,7 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 	},
 }));
 
-import { saveMapData, loadMapData } from './mapData';
+import { saveMapData, loadMapData, noteSync } from './mapData';
 
 const E = '/m/datapacks/mapcraft-editor-data';
 const OV = 'data/mapcraft_editor_data/function/overlay';
@@ -34,6 +34,14 @@ describe('saveMapData editor output', () => {
 		expect(state.files.get(`${E}/${OV}/trigger/other.mcfunction`)).toBe('b');
 		expect(JSON.parse(state.files.get(`${E}/pack.mcmeta`)!).pack.min_format).toHaveLength(2);
 		expect(tick()).toEqual({ replace: false, values: ['mapcraft_editor_data:overlay/trigger/tick'] });
+	});
+
+	it('writes the highest sync number seen into a load function of the editor pack', async () => {
+		noteSync(7);
+		noteSync(5);
+		await saveMapData('/m', await loadMapData('/m'));
+		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('scoreboard players set #applied mapcraft.sync 7');
+		expect(JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/load.json`)!)).toEqual({ replace: false, values: ['mapcraft_editor_data:sync'] });
 	});
 
 	it('writes an empty tick list without editor output and wipes the owned folder', async () => {
