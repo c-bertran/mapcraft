@@ -38,8 +38,8 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		const top = Math.max(t.y1, t.y2) + 1;
 		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(top + 0.5)},z:${num(cz)},text:"${name} · #${t.id} · ${t.onlyOnce ? 'once' : 'repeatable'}",tag:"${tag}",kind:"trigger",id:${t.id}}`);
 		editor[`${overlay}/${t.id}.mcfunction`] = lines.join('\n') + '\n';
-		const code = 100000 + t.id * 10; // MC_Gui code of the dialog buttons: + action (1 once on, 2 once off, 3 edit zone, 4 teleport)
-		editor[`${overlay}/${t.id}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/trigger {id:${t.id},name:"${name}",once:"${t.onlyOnce ? 'on' : 'off'}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
+		const code = 100000 + t.id * 10; // MC_Gui code of the dialog buttons: + action (1 once on, 2 once off, 3 edit zone, 4 teleport, 5 delete)
+		editor[`${overlay}/${t.id}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/trigger {id:${t.id},name:"${name}",once:"${t.onlyOnce ? 'on' : 'off'}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4},c5:${code + 5}}\n`;
 		editor[`${overlay}/${t.id}_edit.mcfunction`] = `function mapcraft_editor:overlay/dialog/trigger_edit {id:${t.id},x1:${t.x1},y1:${t.y1},z1:${t.z1},x2:${t.x2},y2:${t.y2},z2:${t.z2}}
 `;
 		editor[`${overlay}/${t.id}_tp.mcfunction`] = `tp @s ${num(cx)} ${Math.min(t.y1, t.y2)} ${num(cz)}\n`;

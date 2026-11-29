@@ -12,6 +12,10 @@ export default {
 			if (!/^[0-9]+$/.test(args[3] ?? '') || !/^(true|false)$/.test(args[4] ?? '')) throw new Error('Invalid trigger set-once');
 			return commandFormat(args, { type: 'set-once', id: Number(args[3]), onlyOnce: args[4] === 'true' }, false);
 		}
+		if (args[2] === 'delete') {
+			if (!/^[0-9]+$/.test(args[3] ?? '')) throw new Error('Invalid trigger id');
+			return commandFormat(args, { type: 'delete', id: Number(args[3]) }, false);
+		}
 		if (args[2] === 'set-zone') {
 			const v = args.slice(3, 10);
 			if (v.length !== 7 || v.some((e) => !/^-?[0-9]+$/.test(e))) throw new Error('Invalid trigger set-zone');

@@ -26,7 +26,7 @@ describe('trigger generator', () => {
 		expect(label).toContain('text:"a b c · #1');
 	});
 	it('generates the dialog call and teleport per trigger', () => {
-		expect(editor[`${ov}/1_dialog.mcfunction`]).toBe('function mapcraft_editor:overlay/dialog/trigger {id:1,name:"gate",once:"on",c1:100011,c2:100012,c3:100013,c4:100014}\n');
+		expect(editor[`${ov}/1_dialog.mcfunction`]).toBe('function mapcraft_editor:overlay/dialog/trigger {id:1,name:"gate",once:"on",c1:100011,c2:100012,c3:100013,c4:100014,c5:100015}\n');
 		expect(editor[`${ov}/2_dialog.mcfunction`]).toContain('once:"off",c1:100021');
 		expect(editor[`${ov}/1_tp.mcfunction`]).toBe('tp @s 102.5 64 101.5\n');
 		expect(editor[`${ov}/1_edit.mcfunction`]).toBe('function mapcraft_editor:overlay/dialog/trigger_edit {id:1,x1:100,y1:64,z1:100,x2:104,y2:67,z2:102}\n');

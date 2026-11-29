@@ -130,6 +130,11 @@ export default defineComponent({
 				if (t) t.onlyOnce = onlyOnce;
 				return;
 			}
+			if (d.ret.command === shell.name && d.ret.data?.type === 'delete') {
+				const { id } = d.ret.data;
+				if (data.triggers.some((e) => e.id === id)) deleteTrigger(id);
+				return;
+			}
 			if (d.ret.command === shell.name && d.ret.data?.type === 'set-zone') {
 				const { id, coordinates: { p1, p2 } } = d.ret.data;
 				const t = triggers.value.find((e) => e.id === id);

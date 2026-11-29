@@ -30,3 +30,8 @@ it('parses `set-zone <id> <x1 y1 z1 x2 y2 z2>` from an in-game zone edit', () =>
 	expect(() => shell.fn(['trigger', 'Steve', 'set-zone', '4', '1', '2', '3'])).toThrow('Invalid trigger set-zone');
 	expect(() => shell.fn(['trigger', 'Steve', 'set-zone', 'x', '1', '2', '3', '4', '5', '6'])).toThrow('Invalid trigger set-zone');
 });
+
+it('parses `delete <id>` from the in-game confirmation', () => {
+	expect(shell.fn(['trigger', 'Steve', 'delete', '4', 'sync:9']).data).toEqual({ type: 'delete', id: 4 });
+	expect(() => shell.fn(['trigger', 'Steve', 'delete', 'x'])).toThrow('Invalid trigger id');
+});
