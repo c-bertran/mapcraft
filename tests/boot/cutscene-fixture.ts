@@ -8,9 +8,16 @@ import type { MapData } from '../../app/src/core/mapFile.ts';
 
 export const fixture: MapData = {
 	version: 1, triggers: [], music: [], recipes: [], advancements: [],
-	cutscenes: [{ id: 77, name: 'boot', description: '', smooth: false, end: { mode: 'origin' }, keys: [
-		{ t: 0, x: 2.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
-		{ t: 0.5, x: 12.5, y: -59, z: 3.5, rx: 90, ry: 0, transition: 'linear' },
+	cutscenes: [{ id: 77, name: 'boot', description: '', end: { mode: 'origin' }, camera: { smooth: false, keys: [
+		{ t: 0, x: 2.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear', cut: false },
+		{ t: 0.25, x: 7.5, y: -59, z: 3.5, rx: 45, ry: 0, transition: 'linear', cut: true },
+		{ t: 0.5, x: 12.5, y: -59, z: 3.5, rx: 90, ry: 0, transition: 'linear', cut: false },
+	] }, actors: [{ id: 1, name: 'actor', entity: 'minecraft:item_display', data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [
+		{ t: 0, x: 3.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
+		{ t: 0.4, x: 7.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
+	] }], start: {}, during: {}, end_hook: {}, events: [
+		{ id: 1, name: 'once', t: 0.1, command: 'scoreboard players add #once MC_CutsceneTick 1' },
+		{ id: 2, name: 'span', t: 0.1, to: 0.3, command: 'scoreboard players add #span MC_CutsceneTick 1' },
 	] }],
 };
 export const dir = join(dirname(fileURLToPath(import.meta.url)), 'mapcraft-tests');

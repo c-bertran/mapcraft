@@ -16,31 +16,34 @@ cutscenes:
   - id: 1
     name: Intro flyover
     description: Camera flight over the village
-    smooth: false
     end:
       mode: origin
-    keys:
-      - t: 0
-        x: 100.5
-        y: 80
-        z: 100.5
-        rx: 30
-        ry: 0
-        transition: linear
-      - t: 4
-        x: 120.5
-        y: 75
-        z: 110.5
-        rx: 20
-        ry: 90
-        transition: ease_in_out
-      - t: 7
-        x: 140.5
-        y: 70
-        z: 100.5
-        rx: 10
-        ry: 180
-        transition: linear
+    camera:
+      smooth: true
+      keys:
+        - { t: 0, x: 100.5, y: 80, z: 100.5, rx: 30, ry: 0, transition: linear, cut: false }
+        - { t: 4, x: 120.5, y: 75, z: 110.5, rx: 20, ry: 90, transition: ease_in_out, cut: true }
+        - { t: 7, x: 140.5, y: 70, z: 100.5, rx: 10, ry: 90, transition: linear, cut: false }
+    actors:
+      - id: 1
+        name: Guard
+        entity: minecraft:villager
+        data: '{VillagerData:{profession:"minecraft:armorer"}}'
+        from: 1
+        to: 6
+        ai: false
+        silent: true
+        invulnerable: true
+        gravity: true
+        keys:
+          - { t: 1, x: 101, y: 70, z: 101, rx: 0, ry: 0, transition: ease }
+          - { t: 6, x: 110, y: 70, z: 110, rx: 90, ry: 0, transition: linear }
+    start: { command: 'say start' }
+    during: {}
+    end_hook: {}
+    events:
+      - { id: 1, name: Bell, t: 2, command: 'say bell' }
+      - { id: 2, name: Particles, t: 3, to: end }
 music:
   - id: 1
     name: village_theme

@@ -5,7 +5,8 @@ import type { Vec3 } from './geometry.ts';
 // The runtime player (datapack mapcraft:built_in/cutscene) only applies what this computes: one absolute
 // camera pose per tick, stored as frames, plus small per-cutscene functions it calls by name.
 type Cutscene = MapData['cutscenes'][number];
-type Key = Cutscene['keys'][number];
+type Key = Cutscene['actors'][number]['keys'][number];
+type CameraKey = Cutscene['camera']['keys'][number];
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 
 const TPS = 20;
@@ -38,7 +39,7 @@ const curveOf = (transition: string): Curve => curves[transition.replace(/_/g, '
 const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
 
 /** Keys by time, each yaw moved by whole turns so the camera turns the short way to it. */
-export function prepare(keys: Key[]): Key[] {
+export function prepare<T extends Key>(keys: T[]): T[] {
 	const ks = [...keys].sort((a, b) => a.t - b.t).map((k) => ({ ...k }));
 	for (let i = 1; i < ks.length; i++) ks[i].rx = ks[i - 1].rx + wrap180(ks[i].rx - ks[i - 1].rx);
 	return ks;
@@ -65,9 +66,21 @@ const fmt = (p: Pose) => `${onum(p[0])} ${onum(p[1])} ${onum(p[2])} ${onum(p[3],
 
 /** One pose per tick, from tick 0 to the tick of the last key. */
 export function frames(c: Cutscene): Pose[] {
-	const ks = prepare(c.keys);
-	const n = Math.round(ks[ks.length - 1].t * TPS);
-	return Array.from({ length: n + 1 }, (_, f) => sample(ks, f / TPS, c.smooth));
+	const shots = cameraShots(c);
+	const n = Math.round(shots.at(-1)!.at(-1)!.t * TPS);
+	return Array.from({ length: n + 1 }, (_, f) => {
+		const shot = [...shots].reverse().find((s) => Math.round(s[0].t * TPS) <= f) ?? shots[0];
+		return sample(shot, f / TPS, c.camera.smooth);
+	});
+}
+
+function cameraShots(c: Cutscene): CameraKey[][] {
+	const shots: CameraKey[][] = [];
+	for (const k of [...c.camera.keys].sort((a, b) => a.t - b.t)) {
+		if (!shots.length || k.cut) shots.push([]);
+		shots.at(-1)!.push(k);
+	}
+	return shots.map((shot) => prepare(shot));
 }
 
 function leave(c: Cutscene): string {
@@ -83,13 +96,48 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 	const otick: string[] = [];
 	const files: Record<string, string> = {};
 	for (const c of [...map.cutscenes].sort((a, b) => a.id - b.id)) {
-		if (!c.keys.length) continue; // no init: mapcraft:cutscene/play fails
+		if (!c.camera.keys.length) continue; // no init: mapcraft:cutscene/play fails
 		drawOverlay(c, editor, otick);
 		const dir = `${base}/${c.id}`;
 		const fr = frames(c);
 		const first = fr[0];
+		const last = fr.length - 1;
+		const ticks = new Map<number, string[]>();
+		const atTick = (t: number, line: string) => { const lines = ticks.get(t) ?? []; lines.push(line); ticks.set(t, lines); };
+		const actorFrames: string[] = [];
+		for (const a of c.actors) {
+			if (!a.keys.length) continue;
+			const ks = prepare(a.keys);
+			const from = Math.max(0, Math.round((a.from ?? 0) * TPS), Math.round(ks[0].t * TPS));
+			const to = Math.min(last, a.to === undefined || a.to === 'end' ? last : Math.round(a.to * TPS));
+			if (from > to) continue;
+			const af = Array.from({ length: to - from + 1 }, (_, i) => sample(ks, (from + i) / TPS, false));
+			actorFrames.push(`data modify storage mapcraft:cutscene actors.c${c.id}.a${a.id} set value [${af.map((p) => `{p:"${fmt(p)}"}`).join(',')}]`);
+			const p = af[0];
+			atTick(from, `execute positioned ${p.slice(0, 3).map((n) => onum(n)).join(' ')} rotated ${onum(p[3], 2)} ${onum(p[4], 2)} summon ${a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
+			const flags = [!a.ai && 'NoAI:1b', a.silent && 'Silent:1b', a.invulnerable && 'Invulnerable:1b', !a.gravity && 'NoGravity:1b', 'PersistenceRequired:1b', a.entity.endsWith('_display') && 'teleport_duration:3'].filter(Boolean).join(',');
+			files[`${dir}/actor/${a.id}/spawn.mcfunction`] = [
+				...(a.data ? [`data merge entity @s ${a.data}`] : []), `data merge entity @s {${flags}}`,
+				'tag @s add mapcraft.cutscene.actor', 'scoreboard players operation @s MC_CutsceneId = #id MC_CutsceneId',
+				`scoreboard players set @s MC_CutsceneNum ${c.id}`, `scoreboard players set @s MC_CutsceneActor ${a.id}`,
+				'scoreboard players set @s MC_CutsceneTick 0', `scoreboard players set @s MC_CutsceneLen ${af.length - 1}`,
+			].join('\n') + '\n';
+		}
+		const command = (h: { command?: string }, file: string) => h.command ?? `function mapcraft-data:cutscene/${c.id}/${file}`;
+		const each = [`execute if score #t MC_CutsceneTick matches 0..${last} run ${command(c.during, 'during')}`];
+		for (const e of c.events) {
+			const file = `event/${e.id}`;
+			files[`${dir}/${file}.mcfunction`] = `# Cutscene ${c.id} event ${e.id}: runs as each viewer\n`;
+			const start = Math.round(e.t * TPS);
+			if (start > last) { each.push(`# Event ${e.id} is after the cutscene end`); continue; }
+			if (e.to === undefined) atTick(start, `execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId at @s run ${command(e, file)}`);
+			else each.push(`execute if score #t MC_CutsceneTick matches ${start}..${Math.min(last, e.to === 'end' ? last : Math.round(e.to * TPS))} run ${command(e, file)}`);
+		}
+		for (const [t, lines] of ticks) files[`${dir}/tick/${t}.mcfunction`] = lines.join('\n') + '\n';
+		const cuts = new Set(c.camera.keys.filter((k) => k.cut).map((k) => Math.round(k.t * TPS)));
 		files[`${dir}/init.mcfunction`] = [
-			`data modify storage mapcraft:cutscene frames.c${c.id} set value [${fr.map((p) => `{p:"${fmt(p)}"}`).join(',')}]`,
+			`data modify storage mapcraft:cutscene frames.c${c.id} set value [${fr.map((p, t) => `{p:"${fmt(p)}"${ticks.has(t) ? ',e:1b' : ''}${cuts.has(t) ? ',c:1b' : ''}}`).join(',')}]`,
+			...actorFrames,
 			`scoreboard players set @s MC_CutsceneLen ${fr.length - 1}`,
 			'tag @s add mapcraft.cutscene.ok',
 		].join('\n') + '\n';
@@ -99,6 +147,9 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		].join('\n') + '\n';
 		files[`${dir}/goto.mcfunction`] = `tp @s ${fmt(first)}\n`;
 		files[`${dir}/leave.mcfunction`] = leave(c) + '\n';
+		files[`${dir}/on_start.mcfunction`] = command(c.start, 'start') + '\n';
+		files[`${dir}/on_end.mcfunction`] = command(c.end_hook, 'end') + '\n';
+		files[`${dir}/each.mcfunction`] = each.join('\n') + '\n';
 		for (const k of ['start', 'during', 'end']) files[`${dir}/${k}.mcfunction`] = `# Cutscene ${c.id} ${k}: runs as each viewer\n`; // user-edited
 	}
 	editor[`${overlay}/tick.mcfunction`] = otick.length ? otick.join('\n') + '\n' : '# no cutscenes\n';
@@ -112,21 +163,31 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 		const { pos, scale, quat } = segment(a, b);
 		return `function mapcraft_editor:overlay/spawn/bar {x:${onum(pos[0])},y:${onum(pos[1])},z:${onum(pos[2])},sx:${onum(scale[0])},sy:${onum(scale[1])},sz:${onum(scale[2])},qx:${onum(quat[0])},qy:${onum(quat[1])},qz:${onum(quat[2])},qw:${onum(quat[3])},color:${color},tag:"${tag}"}`;
 	};
-	const ks = prepare(c.keys);
+	const ks = [...c.camera.keys].sort((a, b) => a.t - b.t);
+	const shots = cameraShots(c);
 	const lines: string[] = [];
 	ks.forEach((k, i) => {
 		const a: Vec3 = [k.x, k.y, k.z];
-		if (i > 0) {
+		if (i > 0 && !k.cut) {
 			const prev = ks[i - 1];
-			const cuts = c.smooth ? 8 : 1;
+			const shot = shots.find((s) => s.some((key) => key.t === k.t))!;
+			const cuts = c.camera.smooth ? 8 : 1;
 			for (let s = 0; s < cuts; s++) {
-				const p = (j: number): Vec3 => c.smooth ? sample(ks, prev.t + (k.t - prev.t) * j / cuts, true).slice(0, 3) as Vec3 : (j ? a : [prev.x, prev.y, prev.z]);
+				const p = (j: number): Vec3 => c.camera.smooth ? sample(shot, prev.t + (k.t - prev.t) * j / cuts, true).slice(0, 3) as Vec3 : (j ? a : [prev.x, prev.y, prev.z]);
 				lines.push(bar(p(s), p(s + 1), COLOR_PATH));
 			}
 		}
 		const yaw = k.rx * Math.PI / 180, pitch = k.ry * Math.PI / 180; // look dir: yaw 0 = +Z, pitch + = down
 		lines.push(bar(a, [k.x - Math.sin(yaw) * Math.cos(pitch), k.y - Math.sin(pitch), k.z + Math.cos(yaw) * Math.cos(pitch)], COLOR_DIR));
 		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(k.x)},y:${onum(k.y + 0.5)},z:${onum(k.z)},text:"${i + 1} · ${Number(k.t.toFixed(2))} s",tag:"${tag}",kind:"cutscene",id:${c.id}}`);
+	});
+	const colors = [0x33aaff, 0x66cc66, 0xcc66ff, 0xffff55];
+	c.actors.forEach((actor, i) => {
+		const keys = prepare(actor.keys);
+		keys.forEach((k, j) => {
+			if (j) lines.push(bar([keys[j - 1].x, keys[j - 1].y, keys[j - 1].z], [k.x, k.y, k.z], colors[i % colors.length]));
+			if (!j) lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(k.x)},y:${onum(k.y + 0.5)},z:${onum(k.z)},text:${JSON.stringify(actor.name)},tag:"${tag}",kind:"cutscene",id:${c.id}}`);
+		});
 	});
 	editor[`${overlay}/${c.id}.mcfunction`] = lines.join('\n') + '\n';
 	tick.push(`execute positioned ${onum(ks[0].x)} ${onum(ks[0].y)} ${onum(ks[0].z)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/cutscene/${c.id}`);

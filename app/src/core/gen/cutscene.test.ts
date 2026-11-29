@@ -3,10 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fixture, dir as fixtureDir } from '../../../../tests/boot/cutscene-fixture';
 import { frames, generate, prepare, sample } from './cutscene';
-import type { MapData } from '../mapFile';
+import { parseMap } from '../mapFile';
 
-const k = { rx: 0, ry: 0, transition: 'linear' };
-const map: MapData = {
+const k = { rx: 0, ry: 0, transition: 'linear' as const };
+const map = parseMap(JSON.stringify({
 	version: 1, triggers: [], music: [], recipes: [], advancements: [],
 	cutscenes: [
 		{ id: 1, name: 'intro', description: '', smooth: false, end: { mode: 'origin' },
@@ -15,7 +15,7 @@ const map: MapData = {
 		{ id: 3, name: 'empty', description: '', smooth: false, end: { mode: 'origin' }, keys: [] },
 		{ id: 4, name: 'to', description: '', smooth: false, end: { mode: 'point', x: 5, y: 64, z: -3, rx: 90, ry: 0 }, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] },
 	],
-};
+}));
 const d = 'data/mapcraft-data/function/cutscene';
 const framesOf = (init: string) => [...init.matchAll(/\{p:"([^"]+)"\}/g)].map((m) => m[1].split(' ').map(Number));
 
@@ -35,7 +35,7 @@ describe('cutscene generator', () => {
 	});
 
 	it('writes plain decimals with a point, never an exponent', () => {
-		const init = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], keys: [{ ...k, t: 0, x: 0.00001, y: 3, z: -2 }, { ...k, t: 0.05, x: 1e7, y: 3, z: -2 }] }] }).datapack[`${d}/1/init.mcfunction`];
+		const init = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], camera: { smooth: false, keys: [{ ...k, cut: false, t: 0, x: 0.00001, y: 3, z: -2 }, { ...k, cut: false, t: 0.05, x: 1e7, y: 3, z: -2 }] } }] }).datapack[`${d}/1/init.mcfunction`];
 		expect(init).toContain('{p:"0.0 3.0 -2.0 0.0 0.0"}');
 		expect(init).toContain('{p:"10000000.0 3.0 -2.0 0.0 0.0"}');
 		expect(init).not.toMatch(/e[+-]?\d/i);
@@ -48,16 +48,47 @@ describe('cutscene generator', () => {
 	});
 
 	it('rounds the length to whole ticks', () => {
-		const c = { ...map.cutscenes[0], keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }, { ...k, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] };
+		const c = { ...map.cutscenes[0], camera: { smooth: false, keys: [{ ...k, cut: false, t: 0, x: 0, y: 0, z: 0 }, { ...k, cut: false, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] } };
 		expect(frames(c)).toHaveLength(7);
 	});
 
 	it('smooth passes through every key and curves between them', () => {
-		const c = { ...map.cutscenes[0], smooth: true, keys: map.cutscenes[0].keys.map((e) => ({ ...e, transition: 'linear' })) };
+		const c = { ...map.cutscenes[0], camera: { smooth: true, keys: map.cutscenes[0].camera.keys.map((e) => ({ ...e, transition: 'linear' as const })) } };
 		const f = frames(c);
 		expect(f[20].slice(0, 3)).toEqual([10, 64, 0]);
 		expect(f[40].slice(0, 3)).toEqual([30, 64, 10]);
 		expect(f[30][0]).toBeCloseTo(20.625, 3); // a straight line would give x = 20
+	});
+
+	it('holds the previous shot then jumps at a cut', () => {
+		const c = { ...map.cutscenes[0], camera: { smooth: false, keys: map.cutscenes[0].camera.keys.map((key, i) => ({ ...key, cut: i === 2 })) } };
+		const f = frames(c);
+		expect(f[39][0]).toBe(10);
+		expect(f[40][0]).toBe(30);
+		expect(generate({ ...map, cutscenes: [c] }).datapack[`${d}/1/init.mcfunction`]).toContain(',c:1b}');
+	});
+
+	it('smooth interpolation does not use keys across a cut', () => {
+		const keys = map.cutscenes[0].camera.keys;
+		const c = { ...map.cutscenes[0], camera: { smooth: true, keys: keys.map((key, i) => ({ ...key, cut: i === 2 })) } };
+		const altered = { ...c, camera: { ...c.camera, keys: c.camera.keys.map((key, i) => i === 2 ? { ...key, x: 10000 } : key) } };
+		expect(frames(c)[10]).toEqual(frames(altered)[10]);
+	});
+
+	it('defaults actor presence to the cutscene and flags display interpolation', () => {
+		const files = generate(fixture).datapack;
+		const actor = files[`${d}/77/actor/1/spawn.mcfunction`];
+		expect(actor).toContain('teleport_duration:3');
+		expect(actor).toContain('MC_CutsceneLen 10');
+		expect(files[`${d}/77/tick/0.mcfunction`]).toContain('summon minecraft:item_display');
+	});
+
+	it('emits span, inline and file events in the correct functions', () => {
+		const c = { ...fixture.cutscenes[0], events: [...fixture.cutscenes[0].events, { id: 3, name: 'file', t: 0.2 }] };
+		const files = generate({ ...fixture, cutscenes: [c] }).datapack;
+		expect(files[`${d}/77/each.mcfunction`]).toContain('matches 2..6 run scoreboard players add #span');
+		expect(files[`${d}/77/tick/2.mcfunction`]).toContain('run scoreboard players add #once');
+		expect(files[`${d}/77/tick/4.mcfunction`]).toContain('function mapcraft-data:cutscene/77/event/3');
 	});
 
 	it('waits for the first frame chunk, sends viewers there and ends per mode', () => {
@@ -84,7 +115,7 @@ describe('cutscene generator', () => {
 		const f = editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'].trim().split('\n');
 		expect(f).toHaveLength(2 + 3 + 3);
 		expect(f.at(-1)).toContain('3 · 2 s');
-		const smooth = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], smooth: true }] }).editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'];
+		const smooth = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], camera: { ...map.cutscenes[0].camera, smooth: true } }] }).editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'];
 		expect(smooth.trim().split('\n')).toHaveLength(16 + 3 + 3);
 	});
 });
