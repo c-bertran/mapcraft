@@ -58,6 +58,19 @@ describe('region surface', () => {
 		expect(result.top[0]).toBe(-64);
 	});
 
+	// Seen in a real 26.3 world: palettes of bare ids, and mixed lists that wrap bare ids under ""
+	it.each([
+		['bare ids', new NbtList([new NbtString('minecraft:stone'), new NbtString('minecraft:water')])],
+		['mixed list', new NbtList([new NbtCompound().set('', new NbtString('minecraft:stone')), new NbtCompound().set('id', new NbtString('minecraft:water')).set('properties', new NbtCompound())])],
+	])('reads 26.x palettes: %s', (_, palette) => {
+		const c = chunk(0, 0, 'zlib');
+		const states = c.getRoot().getList('sections', 10).getCompound(0).getCompound('block_states');
+		states.set('palette', palette);
+		states.set('data', new NbtLongArray(longs([0, 1, ...Array<number>(4094).fill(0)], 4)));
+		c.markDirty();
+		expect(surface(new NbtRegion([c]).write(), { x0: 0, z0: 0, x1: 1, z1: 0 }).block).toEqual(['minecraft:stone', 'minecraft:water']);
+	});
+
 	it('reports unsupported compression', () => {
 		const bytes = new NbtRegion([chunk(0, 0, 'zlib')]).write();
 		bytes[8196] = 4;

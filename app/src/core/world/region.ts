@@ -40,11 +40,14 @@ export function surface(bytes: Uint8Array, { x0, z0, x1, z1 }: Bounds): Surface 
 					const y = height - 1 + minY;
 					const states = sections.get(Math.floor(y / 16))?.getCompound('block_states');
 					if (!states) continue;
-					const palette = states.getList('palette', 10);
+					const palette = states.getList('palette');
 					if (!palette.length) continue;
 					const bits = Math.max(4, Math.ceil(Math.log2(palette.length)));
 					const entry = palette.length === 1 ? 0 : packed(states.getLongArray('data'), (y & 15) * 256 + lz * 16 + lx, bits);
-					const name = palette.get(entry)?.getString('Name');
+					// 26.x: a list of bare ids, or a mixed list (bare ids wrapped under the "" key, others {id, properties}); older: {Name, Properties}
+					const state = palette.get(entry);
+					const name = state?.isString() ? state.getAsString()
+						: state?.isCompound() ? state.getString('') || state.getString('id') || state.getString('Name') : undefined;
 					if (!name) continue;
 					const i = (z - z0) * w + x - x0;
 					top[i] = y;

@@ -33,7 +33,7 @@ async function blockColor(id: string): Promise<[number, number, number]> {
 	let result = colors.get(id);
 	if (!result) {
 		result = (async () => {
-			for (const candidate of [`${id}_top`, id, `${id}_side`]) {
+			for (const candidate of [`${id}_top`, id, `${id}_side`, `${id}_still`]) { // _still: water, lava
 				let url = await textureUrl(candidate);
 				let temporary = false;
 				// Texture variants often have no corresponding block model.
@@ -78,7 +78,9 @@ export async function renderRelief(mapDir: string, area: Area, refresh = false):
 	// shortcut: overworld only, add a cutscene dimension when someone needs it
 	for (let rz = Math.floor(z0 / 512); rz <= Math.floor(z1 / 512); rz++) {
 		for (let rx = Math.floor(x0 / 512); rx <= Math.floor(x1 / 512); rx++) {
-			const bytes = await region(`${mapDir}/region/r.${rx}.${rz}.mca`);
+			// 26.x keeps the overworld under dimensions/; worlds saved by older versions have region/ at the root
+			const name = `r.${rx}.${rz}.mca`;
+			const bytes = await region(`${mapDir}/dimensions/minecraft/overworld/region/${name}`) ?? await region(`${mapDir}/region/${name}`);
 			if (!bytes) continue;
 			const part = surface(bytes, { x0: Math.max(x0, rx * 512), z0: Math.max(z0, rz * 512), x1: Math.min(x1, rx * 512 + 511), z1: Math.min(z1, rz * 512 + 511) });
 			for (let z = 0; z < part.h; z++) for (let x = 0; x < part.w; x++) {
