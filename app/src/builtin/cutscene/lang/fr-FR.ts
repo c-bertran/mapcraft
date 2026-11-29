@@ -1,5 +1,10 @@
 export default {
 	seq: {
+    relief: 'Relief',
+    refresh: 'Actualiser',
+    reliefHint: 'Le monde sur disque peut être en retard sur le jeu. En solo, Échap met en pause et sauvegarde.',
+    reliefCapped: 'Zone du relief limitée à 512 × 512 blocs.',
+    reliefError: 'Impossible de charger le relief',
     armed: "En attente de la position en jeu (Échap pour annuler)",
   "time": "Temps",
   "camera": "Caméra",

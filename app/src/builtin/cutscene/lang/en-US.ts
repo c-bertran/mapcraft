@@ -1,5 +1,10 @@
 export default {
 	seq: {
+    relief: 'Relief',
+    refresh: 'Refresh',
+    reliefHint: 'The world on disk can lag behind the game. In single player, pause with Esc to save.',
+    reliefCapped: 'Relief area limited to 512 × 512 blocks.',
+    reliefError: 'Could not load relief',
     armed: "Waiting for in-game position (Esc to cancel)",
   "time": "Time",
   "camera": "Camera",
