@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { parseMap } from '@/app/core/mapFile';
+import { receivePoint } from './shell';
+
+const scene = () => parseMap(`version: 1
+cutscenes:
+  - id: 1
+    name: test
+    camera:
+      keys:
+        - {t: 2, x: 1, y: 2, z: 3, rx: 4, ry: 5, transition: ease, cut: true}
+    actors:
+      - id: 1
+        name: actor
+        entity: minecraft:villager
+        keys: []
+`).cutscenes[0];
+const position = { point: [10, 70, 30], rotation: [90, 15] };
+
+describe('in-game cutscene point', () => {
+	it('replaces an armed camera key without changing its time or transition', () => {
+		const c = scene();
+		const key = c.camera.keys[0];
+		const selected = { kind: 'key' as const, key };
+		expect(receivePoint(c, selected, 1, position, true)).toBe(selected);
+		expect(key).toMatchObject({ t: 2, x: 10, y: 70, z: 30, rx: 90, ry: 15, transition: 'ease', cut: true });
+		expect(c.camera.keys).toHaveLength(1);
+	});
+
+	it('adds a snapped camera key on the default track and selects it', () => {
+		const c = scene();
+		const selected = receivePoint(c, { kind: 'options' }, 1.08, position, false);
+		expect(c.camera.keys.map(k => k.t)).toEqual([1.1, 2]);
+		expect(selected).toEqual({ kind: 'key', key: c.camera.keys[0] });
+		expect(c.camera.keys[0]).toMatchObject({ y: 70, cut: false });
+	});
+
+	it('uses feet height for actor keys when adding or replacing', () => {
+		const c = scene();
+		const actor = c.actors[0];
+		const selected = receivePoint(c, { kind: 'actor', actor }, 0.5, position, false);
+		expect(actor.keys[0].y).toBeCloseTo(68.38);
+		receivePoint(c, selected, 3, { point: [0, 80, 0], rotation: [0, 0] }, true);
+		expect(actor.keys).toHaveLength(1);
+		expect(actor.keys[0].t).toBe(0.5);
+		expect(actor.keys[0].y).toBeCloseTo(78.38);
+	});
+});

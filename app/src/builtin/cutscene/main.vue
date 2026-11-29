@@ -1,242 +1,116 @@
-<template>
-	<McSplitter direction="horizontal" class="full-height">
-		<McSplitterPanel :default-size="20" :min-size="15">
-			<sidenav-component
-				:list="cutsceneList"
-				:selected="cutsceneSelected?.id ?? -1"
-				@created="createCutscene"
-				@deleted="deleteCutscene"
-				@selected="selectCutscene"
-			/>
-		</McSplitterPanel>
-		<McSplitterHandle />
-		<McSplitterPanel :default-size="80" :min-size="60">
-			<div v-if="cutsceneSelected">
-				<options
-					:model-value="cutsceneSelected"
-					@open="openFile"
-					@save="saveData"
-				/>
-				<point-component
-					v-for="(key, index) of cutsceneSelected.keys"
-					:key="key.uid"
-					:model-value="key"
-					:index="index"
-					@delete="removePoint"
-				/>
-				<button type="button" class="add-point" aria-label="Add point" @click="addPoint()"><McIcon name="add" :size="18" /></button>
-			</div>
-		</McSplitterPanel>
-	</McSplitter>
+﻿<template>
+<McSplitter direction="horizontal" auto-save-id="cutscene.h" class="workspace">
+ <McSplitterPanel :default-size="15" :min-size="10"><CutsceneList :items="data?.cutscenes ?? []" :selected="current?.id" :create-request="createRequest" @select="select" @create="create" @delete="remove" /></McSplitterPanel>
+ <McSplitterHandle />
+ <McSplitterPanel :default-size="63" :min-size="30"><div v-if="current" class="center">
+  <Toolbar :playing="playing" :zoom="zoom" @play="playing = !playing" @zoom="zoom = $event" @copy="copyPlay" />
+  <McSplitter direction="vertical" auto-save-id="cutscene.v" class="center-split">
+   <McSplitterPanel :default-size="65" :min-size="20"><TopView :cutscene="current" :time="time" @select="selection = $event" /></McSplitterPanel><McSplitterHandle />
+   <McSplitterPanel :default-size="35" :min-size="20"><Timeline :cutscene="current" :time="time" :zoom="zoom" :selection="selection" @time="time = $event" @zoom="zoom = $event" @select="selection = $event" @add-actor="addActor" @add-key="addKey" @add-event="addEvent" /></McSplitterPanel>
+  </McSplitter>
+ </div></McSplitterPanel><McSplitterHandle />
+ <McSplitterPanel :default-size="22" :min-size="15"><Inspector v-if="current" :cutscene="current" :selection="selection" :time="time" :armed="armed" @select="selection = $event" @add-key="addKey" @delete="deleteSelection" @open="openFile" @arm="armed = !armed" @copy="copy" /></McSplitterPanel>
+</McSplitter>
 </template>
-
-<script lang="ts">
-import { onShellCommand } from '@/app/shellWatch';
-import { openFunction } from '@/app/editor';
-import { useToast, McSplitter, McSplitterPanel, McSplitterHandle, McIcon } from '@/app/ui';
-import { useI18n } from 'vue-i18n';
-import { defineComponent, onBeforeMount, onUnmounted, ref, watch } from 'vue';
+<script setup lang="ts">
+import { computed, onBeforeMount, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { useI18n } from 'vue-i18n';
+import { writeText } from '@tauri-apps/plugin-clipboard-manager';
+import { McSplitter, McSplitterPanel, McSplitterHandle, useToast } from '@/app/ui';
 import { mapStore } from '@/store/map';
-import { capitalize } from '@/app/plugins/app';
 import { loadMapData, saveMapData } from '@/app/mapData';
+import { openFunction } from '@/app/editor';
+import { onShellCommand } from '@/app/shellWatch';
 import { onRestore } from '@/app/history';
-import type { MapData } from '@/app/core/mapFile';
-import type { cutscene, cutsceneInterface, transition } from './interface';
-import shell from './shell';
+import { EYE_HEIGHT, type MapData } from '@/app/core/mapFile';
 import type { ipcCommand } from '@/types';
+import shell, { receivePoint } from './shell';
+import type { Actor, Cutscene, Event, Key, Selection } from './interface';
+import { snapToTick } from './timeline';
+import CutsceneList from './components/CutsceneList.vue';
+import Toolbar from './components/Toolbar.vue';
+import TopView from './components/TopView.vue';
+import Timeline from './components/Timeline.vue';
+import Inspector from './components/Inspector.vue';
 
-import Options from './components/option.vue';
-import PointComponent from './components/point.vue';
-import SidenavComponent from './components/sidenav.vue';
-
-export default defineComponent({
-	name: 'CutsceneBuiltin',
-	components: {
-		McSplitter, McSplitterPanel, McSplitterHandle, McIcon, Options,
-		PointComponent,
-		SidenavComponent
-	},
-	setup () {
-		let unsubscribe = () => {};
-		let offRestore = () => {};
-		const toast = useToast();
-		const route = useRoute();
-		const router = useRouter();
-		const { t } = useI18n();
-		const storeMap = mapStore();
-		const cutsceneList = ref<cutsceneInterface[]>([]);
-		const cutsceneSelected = ref<cutscene | null>(null);
-		let saveCutscene: ReturnType<typeof setInterval>; // eslint-disable-line no-undef
-		let mapDir = '';
-		let data: MapData;
-		let uid = 0;
-
-		// The yaml stores cutscenes and their keys; the UI works on a copy of the selected one and writes it back on save.
-		const persist = async () => {
-			const sel = cutsceneSelected.value;
-			const i = sel ? data.cutscenes.findIndex((e) => e.id === sel.id) : -1;
-			if (sel && i !== -1) {
-				const { keys, ...rest }: cutscene = JSON.parse(JSON.stringify(sel));
-				data.cutscenes[i] = {
-					...rest,
-					keys: keys.map(({ t, x, y, z, rx, ry, transition }) => ({ t: Number(t), x: Number(x), y: Number(y), z: Number(z), rx: Number(rx), ry: Number(ry), transition }))
-						.sort((a, b) => a.t - b.t),
-				};
-			}
-			await saveMapData(mapDir, data);
-		};
-
-		const persistOrToast = (fail: string) => persist()
-			.catch((e) => {
-				console.error('cutscene', e);
-				toast.error(capitalize(t(fail)));
-			});
-
-		const openFile = async (type: 'start' | 'during' | 'end') => {
-			if (!cutsceneSelected.value)
-				return;
-			try {
-				await persist(); // writes the .mcfunction files
-				await openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/${cutsceneSelected.value.id}/${type}.mcfunction`);
-			} catch (error) { toast.error(String(error)); }
-		};
-
-		//#region Cutscene
-		const getCutscenes = () => {
-			cutsceneList.value = data.cutscenes.map((c) => ({ id: c.id, name: c.name }));
-		};
-
-		const createCutscene = async (name: string) => {
-			const id = Math.max(0, ...data.cutscenes.map((e) => e.id)) + 1;
-			data.cutscenes.push({ id, name, description: '', smooth: false, end: { mode: 'origin' }, keys: [] });
-			await saveMapData(mapDir, data);
-			getCutscenes();
-		};
-
-		const deleteCutscene = async (id: number) => {
-			data.cutscenes = data.cutscenes.filter((e) => e.id !== id);
-			if (cutsceneSelected.value?.id === id)
-				cutsceneSelected.value = null;
-			await saveMapData(mapDir, data);
-			getCutscenes();
-		};
-
-		const selectCutscene = async (id: number) => {
-			if (cutsceneSelected.value?.id === id) return;
-			if (cutsceneSelected.value) await persistOrToast('builtin.cutscene.content.menu.save.fail'); // keep the edits of the one we leave
-			const c = data.cutscenes.find((e) => e.id === id);
-			if (!c) return;
-			cutsceneSelected.value = {
-				...structuredClone(c),
-				keys: c.keys.map((k) => ({ ...k, uid: uid++, transition: k.transition.replace(/_/g, '-') as transition })),
-			};
-		};
-		//#endregion Cutscene
-
-		//#region Point
-		const addPoint = (d?: { point: number[], rotation: number[] }) => {
-			const keys = cutsceneSelected.value?.keys;
-			if (!keys)
-				return;
-			const last = keys.length ? Math.max(...keys.map((k) => Number(k.t))) : -1;
-			keys.push({
-				uid: uid++,
-				t: last + 1, // first key at 0, then one second after the last one
-				x: d?.point[0] ?? 0,
-				y: d?.point[1] ?? 0,
-				z: d?.point[2] ?? 0,
-				rx: d?.rotation[0] ?? 0,
-				ry: d?.rotation[1] ?? 0,
-				transition: 'linear'
-			});
-		};
-
-		const removePoint = (key: number) => {
-			const keys = cutsceneSelected.value?.keys;
-			if (keys) keys.splice(keys.findIndex((k) => k.uid === key), 1);
-		};
-		//#endregion Point
-
-		const saveData = (auto = true) => {
-			if (!cutsceneSelected.value)
-				return;
-			persistOrToast(`builtin.cutscene.content.menu.${auto ? 'autosave' : 'save'}.fail`);
-		};
-
-		// ?id=<n> (from a clicked overlay label): select that cutscene once the data is loaded
-		let loaded: Promise<unknown> = Promise.resolve();
-		const openId = async (id: unknown) => {
-			await loaded;
-			if (id !== undefined && data?.cutscenes.some((e) => e.id === Number(id))) await selectCutscene(Number(id));
-		};
-		watch(() => route.query.id, openId);
-
-		// Keys come from the in-game cursor through the log command bridge, saved at once so the game can reload them.
-		const shellCommand = (command: ipcCommand) => {
-			if (command.ret.command !== shell.name || !command.ret.data) return;
-			if (command.ret.data.type === 'open') {
-				void router.replace({ query: { id: String(command.ret.data.id) } });
-				return;
-			}
-			if (command.ret.data.type === 'add-point' && cutsceneSelected.value) {
-				addPoint(command.ret.data.coordinates);
-				saveData(false);
-			}
-		};
-
-		onBeforeMount(() => {
-			// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
-			mapDir = storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-			loaded = loadMapData(mapDir)
-				.then((m) => { data = m; getCutscenes(); })
-				.catch((e) => console.error('cutscene', e));
-			offRestore = onRestore(() => { // undo/redo rewrote the file: reload and drop the selection
-				cutsceneSelected.value = null;
-				loaded = loadMapData(mapDir).then((m) => { data = m; getCutscenes(); }).catch((e) => console.error('cutscene', e));
-			});
-			void loaded.then(() => openId(route.query.id));
-			loaded
-				.finally(() => saveCutscene = setInterval(saveData, 300000 /* 5min */));
-			unsubscribe = onShellCommand(shellCommand);
-		});
-
-		onUnmounted(() => {
-			unsubscribe();
-			offRestore();
-			clearInterval(saveCutscene as any);
-			saveData();
-		});
-
-		return {
-			cutsceneList,
-			cutsceneSelected,
-
-			openFile,
-			createCutscene,
-			deleteCutscene,
-			selectCutscene,
-
-			addPoint,
-			removePoint,
-
-			saveData
-		};
-	}
-});
+const { t } = useI18n();
+const toast = useToast();
+const route = useRoute(), router = useRouter(), store = mapStore();
+const data = ref<MapData>(), current = ref<Cutscene>();
+const selection = ref<Selection>({ kind: 'options' });
+const createRequest = ref(0);
+const time = ref(0), zoom = ref(70), playing = ref(false), armed = ref(false);
+const duration = computed(() => Math.max(0, ...(current.value?.camera.keys.map(k => k.t) ?? [0])));
+let mapDir = '', timer: ReturnType<typeof setTimeout> | undefined, playback: ReturnType<typeof setInterval> | undefined;
+let offShell = () => {}, offRestore = () => {}, loading = false;
+let saves = Promise.resolve();
+function persist() {
+ if (!data.value || !mapDir) return saves;
+ const snapshot = JSON.parse(JSON.stringify(data.value)) as MapData;
+ saves = saves.catch(() => {}).then(() => saveMapData(mapDir, snapshot)).catch(e => { console.error(e); toast.error(t('builtin.cutscene.content.menu.save.fail')); });
+ return saves;
+}
+watch(data, () => { if (!loading) { clearTimeout(timer); timer = setTimeout(persist, 600); } }, { deep: true, flush: 'sync' });
+function select(id: number) { current.value = data.value?.cutscenes.find(c => c.id === id); selection.value = { kind: 'options' }; time.value = 0; playing.value = false; }
+function create(name: string) {
+ if (!data.value || !name.trim()) return;
+ const id = Math.max(0, ...data.value.cutscenes.map(c => c.id)) + 1;
+ data.value.cutscenes.push({ id, name: name.trim(), description: '', end: { mode: 'origin' }, camera: { smooth: false, keys: [] }, actors: [], events: [], start: {}, during: {}, end_hook: {} }); select(id);
+}
+function remove(id: number) { if (!data.value) return; data.value.cutscenes = data.value.cutscenes.filter(c => c.id !== id); if (current.value?.id === id) current.value = undefined; }
+function addActor() { if (!current.value) return; const actor: Actor = { id: Math.max(0, ...current.value.actors.map(a => a.id)) + 1, name: t('builtin.cutscene.seq.actor'), entity: 'minecraft:armor_stand', data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [] }; current.value.actors.push(actor); selection.value = { kind: 'actor', actor: current.value.actors.at(-1)! }; }
+function addEvent(span = false) { if (!current.value) return; const event: Event = { id: Math.max(0, ...current.value.events.map(e => e.id)) + 1, name: t('builtin.cutscene.seq.event'), t: snapToTick(time.value), ...(span ? { to: 'end' as const } : {}) }; current.value.events.push(event); selection.value = { kind: 'event', event: current.value.events.at(-1)! }; }
+function addKey(position?: { point: number[], rotation: number[] }) {
+ if (!current.value) return;
+ const sel = selection.value;
+ const actor = sel.kind === 'actor' ? sel.actor : sel.kind === 'key' ? sel.actor : undefined;
+ const keys = actor ? actor.keys : current.value.camera.keys;
+ const previous = keys.at(-1);
+ const key: Key = { t: snapToTick(time.value), x: position?.point[0] ?? previous?.x ?? 0, y: position ? position.point[1] - (actor ? EYE_HEIGHT : 0) : previous?.y ?? 0, z: position?.point[2] ?? previous?.z ?? 0, rx: position?.rotation[0] ?? previous?.rx ?? 0, ry: position?.rotation[1] ?? previous?.ry ?? 0, transition: 'linear' };
+ if (actor) actor.keys.push(key); else current.value.camera.keys.push({ ...key, cut: false });
+ keys.sort((a, b) => a.t - b.t);
+ selection.value = { kind: 'key', key: keys.find(k => k.t === key.t && k.x === key.x)!, actor };
+}
+function deleteSelection() {
+ if (!current.value) return; const sel = selection.value;
+ if (sel.kind === 'key') { const keys = sel.actor?.keys ?? current.value.camera.keys; const i = keys.indexOf(sel.key as never); if (i >= 0) keys.splice(i, 1); }
+ if (sel.kind === 'actor') current.value.actors = current.value.actors.filter(a => a !== sel.actor);
+ if (sel.kind === 'event') current.value.events = current.value.events.filter(e => e !== sel.event);
+ selection.value = { kind: 'options' };
+}
+async function copy(text: string) { try { await writeText(text); toast.info(t('builtin.cutscene.seq.copied')); } catch (e) { toast.error(String(e)); } }
+function copyPlay() { if (current.value) void copy(`function mapcraft:cutscene/play {id:${current.value.id}}`); }
+async function openFile(path: string) { if (!current.value) return; await persist(); try { await openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/${current.value.id}/${path}.mcfunction`); } catch (e) { toast.error(String(e)); } }
+function keyboard(e: KeyboardEvent) {
+ if (e.key === 'Escape') { armed.value = false; return; }
+ if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+ if (e.code === 'Space') { e.preventDefault(); playing.value = !playing.value; }
+ else if (e.key.toLowerCase() === 'k') addKey();
+ else if (e.key === 'Delete') deleteSelection();
+}
+function shellCommand(command: ipcCommand) {
+ if (command.ret.command !== shell.name || !command.ret.data) return;
+ if (command.ret.data.type === 'create') { createRequest.value++; return; }
+ if (command.ret.data.type === 'open') { void router.replace({ query: { id: String(command.ret.data.id) } }); return; }
+ if (command.ret.data.type === 'add-point' && current.value) {
+  selection.value = receivePoint(current.value, selection.value, time.value, command.ret.data.coordinates, armed.value);
+  armed.value = false;
+  void persist();
+ }
+}
+async function load() { loading = true; try { data.value = await loadMapData(mapDir); current.value = undefined; if (route.query.id) select(Number(route.query.id)); } catch (e) { console.error(e); toast.error(String(e)); } finally { loading = false; } }
+watch(selection, () => { armed.value = false; });
+watch(() => route.query.id, id => { if (id) select(Number(id)); });
+onBeforeMount(() => { mapDir = store.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, ''); void load(); offShell = onShellCommand(shellCommand); offRestore = onRestore(() => { void load(); }); window.addEventListener('keydown', keyboard); playback = setInterval(() => { if (playing.value) { time.value = Math.min(duration.value, time.value + 0.05); if (time.value >= duration.value) playing.value = false; } }, 50); });
+onUnmounted(() => { clearTimeout(timer); clearInterval(playback); offShell(); offRestore(); window.removeEventListener('keydown', keyboard); void persist(); });
 </script>
-
 <style scoped>
-.add-point {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 4em;
-	border: dashed 2px;
-	margin: 0.5em;
-	cursor: pointer;
-}
-.add-point:hover {
-	color: rgb(19, 157, 95);
-}
+.workspace { height:100%; min-height:0; } .center { display:flex; flex-direction:column; height:100%; min-height:0; } .center-split { flex:1; min-height:0; }
 </style>
+
+
+
+
+
+

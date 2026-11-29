@@ -1,0 +1,11 @@
+﻿<template><div class="form"><template v-if="event"><label>{{ $t('builtin.cutscene.option.name') }}<input v-model="event.name" /></label><label>{{ $t('builtin.cutscene.seq.type') }}<select :value="event.to === undefined ? 'once' : 'span'" @change="setType(($event.target as HTMLSelectElement).value)"><option value="once">{{ $t('builtin.cutscene.seq.once') }}</option><option value="span">{{ $t('builtin.cutscene.seq.span') }}</option></select></label><label>{{ $t('builtin.cutscene.seq.from') }}<input v-model.number="event.t" type="number" min="0" step="0.05" /></label><label v-if="event.to !== undefined">{{ $t('builtin.cutscene.seq.to') }}<input :value="event.to" @change="setTo(($event.target as HTMLInputElement).value)" /></label></template><p v-else>{{ $t(`builtin.cutscene.seq.fixed_${fixed}`) }}</p><label>{{ $t('builtin.cutscene.seq.content') }}<select :value="hook.command === undefined ? 'file' : 'command'" @change="setContent(($event.target as HTMLSelectElement).value)"><option value="command">{{ $t('builtin.cutscene.seq.command') }}</option><option value="file">{{ $t('builtin.cutscene.seq.file') }}</option></select></label><label v-if="hook.command !== undefined">{{ $t('builtin.cutscene.seq.command') }}<input v-model="hook.command" /></label><button v-else @click="$emit('open',path)">{{ $t('builtin.cutscene.seq.openFile') }}</button></div></template>
+<script setup lang="ts">
+import type { Cutscene, Event } from '../interface';
+import { computed } from 'vue';
+const props=defineProps<{cutscene:Cutscene,event?:Event,fixed?:'start'|'during'|'end_hook'}>();defineEmits<{open:[path:string]}>();
+const hook=computed(()=>props.event ?? props.cutscene[props.fixed ?? 'start']);const path=computed(()=>props.event ? `event/${props.event.id}` : props.fixed==='end_hook'?'end':props.fixed ?? 'start');
+function setType(v:string){if(!props.event)return;if(v==='once')delete props.event.to;else props.event.to='end';}
+function setTo(v:string){if(!props.event)return;const n=Number(v);props.event.to=v==='end'||!Number.isFinite(n)?'end':n;}
+function setContent(v:string){if(v==='file')delete hook.value.command;else hook.value.command='say event';}
+</script>
+<style scoped>.form{display:grid;gap:8px}.form label{display:grid;gap:3px}input,select{width:100%}</style>

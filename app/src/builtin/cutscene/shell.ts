@@ -1,4 +1,28 @@
 import { commandFormat, shellModel } from '@/types';
+import { EYE_HEIGHT } from '@/app/core/mapFile';
+import type { Cutscene, Selection } from './interface';
+import { snapToTick } from './timeline';
+
+export function receivePoint(cutscene: Cutscene, selection: Selection, time: number, position: { point: number[]; rotation: number[] }, armed: boolean): Selection {
+	const actor = selection.kind === 'actor' ? selection.actor : selection.kind === 'key' ? selection.actor : undefined;
+	const [x, eyeY, z] = position.point;
+	const [rx, ry] = position.rotation;
+	const pose = { x, y: eyeY - (actor ? EYE_HEIGHT : 0), z, rx, ry };
+	if (armed && selection.kind === 'key') {
+		Object.assign(selection.key, pose);
+		return selection;
+	}
+	const key = { t: snapToTick(time), ...pose, transition: 'linear' as const };
+	if (actor) {
+		actor.keys.push(key);
+		actor.keys.sort((a, b) => a.t - b.t);
+		return { kind: 'key', key, actor };
+	}
+	const cameraKey = { ...key, cut: false };
+	cutscene.camera.keys.push(cameraKey);
+	cutscene.camera.keys.sort((a, b) => a.t - b.t);
+	return { kind: 'key', key: cameraKey };
+}
 
 export default {
 	name: 'cutscene',

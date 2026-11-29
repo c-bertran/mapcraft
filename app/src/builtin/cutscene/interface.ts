@@ -1,27 +1,7 @@
-import type { MapData } from '@/app/core/mapFile';
-
-export type transition = 'ease' | 'ease-in' | 'ease-in-out' | 'ease-out' | 'linear';
-
-type Cutscene = MapData['cutscenes'][number];
-export type end = Cutscene['end'];
-
-/** A camera key as edited: uid only keys the row in the list, it is not saved. */
-export interface cutsceneKey {
-	uid: number;
-	t: number;
-	x: number;
-	y: number;
-	z: number;
-	rx: number;
-	ry: number;
-	transition: transition;
-}
-
-export interface cutsceneInterface {
-	id: number;
-	name: string;
-}
-
-export interface cutscene extends Omit<Cutscene, 'keys'> {
-	keys: cutsceneKey[];
-}
+﻿import type { MapData } from '@/app/core/mapFile';
+export type Cutscene = MapData['cutscenes'][number];
+export type Actor = Cutscene['actors'][number];
+export type Event = Cutscene['events'][number];
+export type Key = Actor['keys'][number];
+export type CameraKey = Cutscene['camera']['keys'][number];
+export type Selection = { kind: 'options' } | { kind: 'camera' } | { kind: 'key', key: Key | CameraKey, actor?: Actor } | { kind: 'actor', actor: Actor } | { kind: 'event', event: Event } | { kind: 'fixed', fixed: 'start' | 'during' | 'end_hook' };
