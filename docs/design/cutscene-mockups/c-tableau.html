@@ -1,0 +1,18 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquette C · timeline et tableau</title><link rel="stylesheet" href="shared.css"></head><body><div class="mock-note"><b>Maquette C · timeline compacte et tableau</b> · données d'exemple, rien n'est enregistré · <a href="index.html">toutes les maquettes</a> · Espace : lecture · K : clé à la tête de lecture · Suppr : supprimer · Ctrl + molette : zoom</div><div class="bar"><select style="width:220px;height:28px;font-weight:600"><option>Arrivée au village · #1</option><option>Fuite du dragon · #2</option><option>Générique de fin · #3</option></select><button class="btn icon" title="Nouvelle cinématique"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><div class="sep"></div>
+<button class="btn icon" data-cmd="first" title="Début"><svg class="ico" viewBox="0 0 24 24"><path d="M6 4v16M20 4L9 12l11 8z"/></svg></button>
+<button class="btn icon" data-cmd="play" title="Aperçu dans l'app (Espace)"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+<span class="mono" data-time style="font-size:12px;min-width:90px"></span>
+<button class="btn primary" data-cmd="ingame" title="Lance la cinématique en jeu depuis la tête de lecture"><svg class="ico" viewBox="0 0 24 24"><path d="M4 4h16v12H4zM8 20h8M12 16v4"/></svg>Jouer en jeu</button>
+<div class="sep"></div>
+<button class="btn" data-cmd="addkey" title="K"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Clé</button>
+<div class="grow"></div>
+<button class="btn icon ghost" data-cmd="zoomout" title="Dézoomer"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+<button class="btn icon ghost" data-cmd="zoomin" title="Zoomer"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button class="btn" data-cmd="options"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Options</button></div>
+<div class="main">
+ <section class="col" style="flex:1">
+  <div id="tl" style="height:48%;flex:none;border-bottom:1px solid var(--border)"></div>
+  <div id="tbl" style="flex:1"></div>
+ </section>
+ <aside class="panel right" id="insp" style="width:290px;flex:none"></aside>
+</div><script src="shared.js"></script><script>MC.mountTime(document.querySelector('[data-time]'));MC.mountTimeline(tl,{compact:true});MC.mountTable(tbl);MC.mountInspector(insp);</script></body></html>
