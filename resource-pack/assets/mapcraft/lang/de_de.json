@@ -74,5 +74,6 @@
 	"MC.gui.overlay" : "Overlay",
 	"MC.gui.overlay.on" : "On",
 	"MC.gui.overlay.off" : "Off",
+	"MC.gui.reload" : "[Neu laden]",
 	"MC.command.cutscene" : "/mapcraft cutscene %s"
 }

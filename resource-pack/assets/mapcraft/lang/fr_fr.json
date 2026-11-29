@@ -74,5 +74,6 @@
 	"MC.gui.overlay" : "Calque",
 	"MC.gui.overlay.on" : "Activé",
 	"MC.gui.overlay.off" : "Désactivé",
+	"MC.gui.reload" : "[Recharger]",
 	"MC.command.cutscene" : "/mapcraft cutscene %s"
 }
