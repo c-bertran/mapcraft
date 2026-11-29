@@ -52,6 +52,11 @@
 
 	"MC.gui.trigger" : "\u2b1a Trigger",
 	"MC.gui.trigger.create": "\u2b1a Create new trigger",
+	"MC.gui.trigger.edit" : "⬚ Editing zone #%s",
+	"MC.gui.trigger.save" : "[Save]",
+	"MC.gui.trigger.cancel" : "[Cancel]",
+	"MC.gui.trigger.edit.cursor" : "Hold the cursor to edit the zone",
+	"MC.overlay.trigger.edit" : "Edit zone",
 
 	"MC.gui.cutscene" : "\u2b21 Cutscene",
 	"MC.gui.cutscene.create" : "\u2712 New cutscene",

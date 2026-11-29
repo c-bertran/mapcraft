@@ -52,6 +52,11 @@
 
 	"MC.gui.trigger" : "\u2b1a Zona",
 	"MC.gui.trigger.create": "\u2b1a Crear un nuevo campo",
+	"MC.gui.trigger.edit" : "⬚ Editando la zona #%s",
+	"MC.gui.trigger.save" : "[Guardar]",
+	"MC.gui.trigger.cancel" : "[Cancelar]",
+	"MC.gui.trigger.edit.cursor" : "Toma el cursor en la mano para editar la zona",
+	"MC.overlay.trigger.edit" : "Editar zona",
 
 	"MC.gui.cutscene" : "\u2b21 Cinemática",
 	"MC.gui.cutscene.create" : "\u2712 Nuevo  Cinemática",

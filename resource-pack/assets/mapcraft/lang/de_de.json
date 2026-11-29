@@ -52,6 +52,11 @@
 
 	"MC.gui.trigger" : "\u2b1a Bereich",
 	"MC.gui.trigger.create": "\u2b1a Neuen bereich erstellen",
+	"MC.gui.trigger.edit" : "⬚ Bereich #%s bearbeiten",
+	"MC.gui.trigger.save" : "[Speichern]",
+	"MC.gui.trigger.cancel" : "[Abbrechen]",
+	"MC.gui.trigger.edit.cursor" : "Nimm den Cursor in die Hand, um den Bereich zu bearbeiten",
+	"MC.overlay.trigger.edit" : "Bereich bearbeiten",
 
 	"MC.gui.cutscene" : "\u2b21 Kinematik",
 	"MC.gui.cutscene.create" : "\u2712 Neuen kinematik",

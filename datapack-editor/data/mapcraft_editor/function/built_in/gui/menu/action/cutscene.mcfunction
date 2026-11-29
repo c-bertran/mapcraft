@@ -1,3 +1,5 @@
+# Dropping the corners ends a trigger zone edit
+scoreboard players reset @s MC_TriggerEdit
 # Define tag
 tag @s add Select
 tag @s remove Draw

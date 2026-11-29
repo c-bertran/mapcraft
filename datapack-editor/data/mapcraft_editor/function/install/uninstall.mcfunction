@@ -50,6 +50,7 @@
 		scoreboard objectives remove MC_CopySTAngle
 		scoreboard objectives remove MC_EditorSlot
 		scoreboard objectives remove MC_CursorShape
+		scoreboard objectives remove MC_TriggerEdit
 		scoreboard objectives remove MC_CopyCPAngle
 		scoreboard objectives remove MC_CopyTheta
 		scoreboard objectives remove MC_CopyX1
