@@ -1,90 +1,52 @@
 ---
 title: "Cutscene"
-description: "Create cutscene in a simple and professional way"
+description: "Build camera paths, actors and events on a timeline"
 ---
 
-## Cutscene
+Create and select a cutscene in the list on the left. The centre shows a top-down map and a timeline; the inspector on the right edits the selection. Drag the dividers to resize the panels. Changes are saved automatically.
 
-> Create cutscenes in a simple and professional way
+## Camera and timeline
 
-![](/docs/imgs/builtin/cutscene/list.png)
+Add camera keys at the playhead with the camera row's **+** button or **K**. Select a key on the map or timeline to edit its time, position, rotation and transition in the inspector. Time is measured in seconds; the last camera key determines the duration. Drag a key to move it in time, snapping to a Minecraft tick (0.05 s). The transition on a key controls the move to the next key.
 
-## Select
+Enable **Cut** on a camera key to begin a new shot: the camera holds its previous key until that time, then jumps to the cut key. **Smooth path** curves the camera path within each shot.
 
-![](/docs/imgs/builtin/cutscene/main_select.png)
+Click or drag on the ruler to move the playhead. Use **Space** or the play button to preview the path, and **Delete** to remove a selected key, actor or event. Zoom with the − / + buttons or Ctrl + mouse wheel. The preview is in the editor; **Play in game** copies a command to the clipboard.
 
-To select a cinematic, open the menu by clicking on the button at the top left of the window.
+To use your position from the game, select a key and choose **Take my in-game position** in the inspector. The next point sent from the cutscene tool replaces that key's position and rotation; **Esc** cancels. If no key is armed, the next in-game point adds a key at the playhead on the selected track.
 
-![](/docs/imgs/builtin/cutscene/menu.png)
+## Actors
 
-In the drop-down list, select the cutscene you want to edit. The selected cutscene will have a grey background.
+Add an actor from the **Actors** row, then select it to choose its entity type and add keys. Actor positions are at the entity's feet; camera positions are at eye height. Any entity type except a player can be used. Optional entity data must be an SNBT compound, such as {CustomName:'"Guard"'}.
 
-## Create
+By default an actor is present for the whole cutscene, shown by a dashed presence bar. Enable **Custom presence** to set a start and end time; “end” means the end of the cutscene. An actor appears no earlier than its first key and holds its last position until its presence ends. The inspector also controls AI, silence, invulnerability and gravity.
 
-![](/docs/imgs/builtin/cutscene/create_modal.png)
+Actors must spawn in a loaded chunk. Keep them near the camera, within the viewers' view distance: an actor whose spawn chunk is unloaded is skipped.
 
-To create a new cutscene, click on the button `+` at the top of the drop-down menu. This will open a modal where you just have to indicate the name you want to give it. This one will be modifiable later.
+## Events
 
-## Edit
+Add an event under **Events** and select it to choose **Once** or **Every tick**. A repeated event runs from its start through its end, inclusive; its end can be “end”. Events after the last camera key do not run.
 
-Camera points are added to the selected cutscene.
+Each event runs either one inline command or an mcfunction file opened with **Open in editor**. Enter an inline command on one line without a leading slash. Commands and functions run as each viewer. The fixed **start**, **during** and **end** events use the same content choices: they run when a viewer starts, on every tick, and when that viewer leaves, respectively. Their timing is fixed and they cannot be deleted.
 
-![](/docs/imgs/builtin/cutscene/list.png)
+The editable files are `start.mcfunction`, `during.mcfunction`, `end.mcfunction` and `event/<id>.mcfunction` in the cutscene's map-data folder. They are preserved when the cutscene is regenerated. Deleting an event leaves its file on disk.
 
-### Add a point
+## Relief
 
-`In game`
+Enable **Relief** above the map to show the surface read from the world's region files. It covers the keys' area with a margin, limited to 512 × 512 blocks, and currently uses the Overworld. The file on disk can lag behind the running game: in single player, open the pause menu with **Esc** to save, then use **Refresh** in the editor.
 
-![](/docs/imgs/builtin/cutscene/add_point.png)
+## End and playback
 
-Hold the cursor, open the cutscene tab and click [Add]. The position of your eyes and where you look become the new point, placed one second after the last one. The software saves it at once and the game reloads to show it.
+In the cutscene options, choose whether a viewer returns to their original position, stays at the last camera position, or moves to a specified position. A specified end position is at the player's feet.
 
-### Delete a point
+Run the play function as each player who should watch, replacing the id:
 
-`In software`
-
-Click the delete button of its row.
-
-### Time and transition
-
-`In software`
-
-Each point has a time: the number of seconds since the start of the cutscene when the camera is there. The cutscene ends at the last point.
-
-The transition of a point shapes the move to the next one. There are 5 types [(based on Bézier curves)](https://en.wikipedia.org/wiki/Bézier_curve):
-
-|  |  |
-| --- | --- |
-| linear | Constant speed `default` |
-| ease | Starts slowly, accelerates sharply, then gradually slows down towards the end |
-| ease-in | Starts slowly and accelerates until the end, where it stops abruptly |
-| ease-out | Starts abruptly, then gradually slows down towards the end |
-| ease-in-out | Starts slowly, speeds up, then slows down towards the end |
-
-## Options
-
-At the top of the points list:
-
-- `on the left` the name
-- `in the middle` the total time
-- `on the right` the buttons:
-  - edit the mcfunction run as each viewer when the cutscene starts ![](/docs/imgs/builtin/cutscene/cutscene_start.png), during it (every tick), and when it ends ![](/docs/imgs/builtin/cutscene/cutscene_end.png)
-  - open the options ![](/docs/imgs/builtin/cutscene/option.png):
-    - `Name` and `Description`
-    - `Smooth path` the camera follows a curve through the points instead of straight lines
-    - `End of the cutscene` send the player back to where it started, leave it at the last point, or teleport it to a position
-  - save: the cutscene is also saved every five minutes and when you leave the page. Saving generates the files the game plays.
-
-## Delete
-
-Click the delete button next to the cutscene in the list.
-
-## Playing a cutscene
-
-Run this function as each player who watches. The list copies it when you select a cutscene.
-
-```mcfunction
+~~~mcfunction
 execute as @a[distance=..10] run function mapcraft:cutscene/play {id:1}
-```
+~~~
 
-Players who start the same cutscene in the same tick watch the same camera. During the cutscene they are in spectator mode; at the end their game mode comes back. `function mapcraft:cutscene/stop`, run as a player, ends it for that player at once.
+Players who start the same cutscene on the same tick share a camera. They spectate during playback and their previous game mode is restored when they leave. Run the following function as a viewer to stop the cutscene for that player:
+
+~~~mcfunction
+function mapcraft:cutscene/stop
+~~~

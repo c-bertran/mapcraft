@@ -1,90 +1,52 @@
 ---
 title: "Cinématique"
-description: "Créer des cinématiques de façon simple et professionnel"
+description: "Créer des trajectoires de caméra, des acteurs et des événements sur une timeline"
 ---
 
-## Cinématique
+Créez et sélectionnez une cinématique dans la liste à gauche. Au centre se trouvent une carte vue de dessus et une timeline ; l'inspecteur à droite modifie la sélection. Faites glisser les séparateurs pour redimensionner les panneaux. Les modifications sont enregistrées automatiquement.
 
-> Créer des cinématiques de façon simple et professionnel
+## Caméra et timeline
 
-![](/docs/imgs/builtin/cutscene/list.png)
+Ajoutez des clés de caméra à la tête de lecture avec le bouton **+** de la ligne caméra ou la touche **K**. Sélectionnez une clé sur la carte ou la timeline pour modifier son temps, sa position, sa rotation et sa transition dans l'inspecteur. Le temps est exprimé en secondes ; la dernière clé de caméra détermine la durée. Faites glisser une clé pour la déplacer dans le temps, par pas d'un tick Minecraft (0,05 s). La transition d'une clé règle le déplacement vers la clé suivante.
 
-## Sélection
+Activez **Coupe** sur une clé de caméra pour commencer un nouveau plan : la caméra reste sur la clé précédente jusqu'à cet instant, puis saute à la clé de coupe. **Trajet lissé** courbe la trajectoire de la caméra à l'intérieur de chaque plan.
 
-![](/docs/imgs/builtin/cutscene/main_select.png)
+Cliquez ou faites glisser sur la règle pour déplacer la tête de lecture. Utilisez **Espace** ou le bouton de lecture pour prévisualiser la trajectoire, et **Suppr** pour retirer une clé, un acteur ou un événement sélectionné. Zoomez avec les boutons − / + ou Ctrl + molette. La prévisualisation se fait dans l'éditeur ; **Jouer en jeu** copie une commande dans le presse-papiers.
 
-Pour sélectionner une cinématique, ouvrez le menu en cliquant sur le bouton en haut à gauche de la fenêtre.
+Pour utiliser votre position en jeu, sélectionnez une clé puis choisissez **Prendre ma position en jeu** dans l'inspecteur. Le prochain point envoyé depuis l'outil de cinématique remplace la position et la rotation de cette clé ; **Échap** annule l'attente. Si aucune clé n'est armée, le prochain point en jeu ajoute une clé à la tête de lecture sur la piste sélectionnée.
 
-![](/docs/imgs/builtin/cutscene/menu.png)
+## Acteurs
 
-Dans la liste, sélectionnez la scène que vous souhaitez modifier. La scène sélectionnée aura un fond gris.
+Ajoutez un acteur depuis la ligne **Acteurs**, puis sélectionnez-le pour choisir son type d'entité et ajouter des clés. Les positions des acteurs correspondent aux pieds de l'entité ; celles de la caméra sont à hauteur des yeux. Tout type d'entité est accepté, sauf un joueur. Les données d'entité facultatives doivent former un composé SNBT, par exemple {CustomName:'"Garde"'}.
 
-## Création
+Par défaut, un acteur est présent pendant toute la cinématique, ce que montre une barre de présence en pointillés. Activez **Présence personnalisée** pour régler le début et la fin ; « end » désigne la fin de la cinématique. Un acteur apparaît au plus tôt à sa première clé et conserve sa dernière position jusqu'à la fin de sa présence. L'inspecteur règle aussi l'IA, le silence, l'invulnérabilité et la gravité.
 
-![](/docs/imgs/builtin/cutscene/create_modal.png)
+Les acteurs doivent apparaître dans un chunk chargé. Gardez-les près de la caméra, dans la distance de vue des spectateurs : un acteur dont le chunk d'apparition est déchargé est ignoré.
 
-Pour créer une nouvelle scène, cliquez sur le bouton `+` en haut du menu. Cela ouvrira une fenêtre modale dans laquelle il vous suffira d'indiquer le nom que vous souhaitez lui donner. Celui-ci sera modifiable ultérieurement.
+## Événements
 
-## Modification
+Ajoutez un événement sous **Événements**, puis sélectionnez **Une fois** ou **À chaque tick**. Un événement répété s'exécute de son début à sa fin incluse ; sa fin peut être « end ». Les événements placés après la dernière clé de caméra ne s'exécutent pas.
 
-Les points de la caméra s'ajoutent à la cinématique sélectionnée.
+Chaque événement exécute une commande en ligne ou un fichier mcfunction ouvert avec **Ouvrir dans l'éditeur**. Saisissez une commande sur une seule ligne, sans barre oblique initiale. Les commandes et fonctions s'exécutent en tant que chaque spectateur. Les événements fixes **start**, **during** et **end** proposent les mêmes choix : ils s'exécutent respectivement quand un spectateur commence, à chaque tick et quand ce spectateur quitte la cinématique. Leur temps est fixe et ils ne peuvent pas être supprimés.
 
-![](/docs/imgs/builtin/cutscene/list.png)
+Les fichiers modifiables sont `start.mcfunction`, `during.mcfunction`, `end.mcfunction` et `event/<id>.mcfunction` dans le dossier map-data de la cinématique. Ils sont conservés lors de la régénération. La suppression d'un événement laisse son fichier sur le disque.
 
-### Ajouter un point
+## Relief
 
-`En jeu`
+Activez **Relief** au-dessus de la carte pour afficher la surface lue dans les fichiers de région du monde. Elle couvre la zone des clés avec une marge, limitée à 512 × 512 blocs, et utilise actuellement l'Overworld. Les fichiers sur le disque peuvent être en retard sur le jeu : en solo, ouvrez le menu pause avec **Échap** pour sauvegarder, puis utilisez **Actualiser** dans l'éditeur.
 
-![](/docs/imgs/builtin/cutscene/add_point.png)
+## Fin et lecture en jeu
 
-Prenez le curseur, ouvrez l'onglet cinématique et cliquez sur [Ajouter]. La position de vos yeux et la direction de votre regard deviennent le nouveau point, placé une seconde après le dernier. Le logiciel l'enregistre aussitôt et le jeu se recharge pour l'afficher.
+Dans les options de la cinématique, choisissez si le spectateur retourne à sa position d'origine, reste à la dernière position de la caméra ou rejoint une position donnée. Une position de fin donnée correspond aux pieds du joueur.
 
-### Supprimer un point
+Exécutez la fonction de lecture en tant que chaque joueur qui doit regarder, en remplaçant l'identifiant :
 
-`Dans le logiciel`
-
-Cliquez sur le bouton de suppression de sa ligne.
-
-### Temps et transition
-
-`Dans le logiciel`
-
-Chaque point a un temps : le nombre de secondes depuis le début de la cinématique où la caméra s'y trouve. La cinématique se termine au dernier point.
-
-La transition d'un point donne la forme du trajet jusqu'au suivant. Il en existe 5 types [(basés sur les courbes de Bézier)](https://fr.wikipedia.org/wiki/Courbe_de_B%C3%A9zier) :
-
-|  |  |
-| --- | --- |
-| linear | Vitesse constante `default` |
-| ease | Commence lentement, s'accélère brusquement, puis ralentit progressivement vers la fin |
-| ease-in | Commence lentement et s'accélère jusqu'à la fin, où elle s'arrête brusquement |
-| ease-out | Commence brusquement, puis ralentit progressivement vers la fin |
-| ease-in-out | Commence lentement, s'accélère, puis ralentit vers la fin |
-
-## Options
-
-En haut de la liste des points :
-
-- `à gauche` le nom
-- `au milieu` la durée totale
-- `à droite` les boutons :
-  - modifier le mcfunction exécuté par chaque spectateur au début ![](/docs/imgs/builtin/cutscene/cutscene_start.png), pendant (à chaque tick) et à la fin ![](/docs/imgs/builtin/cutscene/cutscene_end.png)
-  - ouvrir les options ![](/docs/imgs/builtin/cutscene/option.png) :
-    - `Nom` et `Description`
-    - `Trajet lissé` la caméra suit une courbe qui passe par les points au lieu de lignes droites
-    - `Fin de la cinématique` renvoyer le joueur à sa position de départ, le laisser au dernier point, ou le téléporter à une position
-  - enregistrer : la cinématique est aussi enregistrée toutes les cinq minutes et quand vous quittez la page. L'enregistrement génère les fichiers que le jeu joue.
-
-## Suppression
-
-Cliquez sur le bouton de suppression à côté de la cinématique dans la liste.
-
-## Jouer une cinématique
-
-Exécutez cette fonction en tant que chaque joueur qui la regarde. La liste la copie quand vous sélectionnez une cinématique.
-
-```mcfunction
+~~~mcfunction
 execute as @a[distance=..10] run function mapcraft:cutscene/play {id:1}
-```
+~~~
 
-Les joueurs qui lancent la même cinématique dans le même tick regardent la même caméra. Pendant la cinématique ils sont en mode spectateur ; à la fin, leur mode de jeu revient. `function mapcraft:cutscene/stop`, exécutée en tant qu'un joueur, la termine aussitôt pour lui.
+Les joueurs qui lancent la même cinématique au même tick partagent une caméra. Ils sont spectateurs pendant la lecture et leur mode de jeu précédent est restauré à leur sortie. Exécutez la fonction suivante en tant que spectateur pour arrêter la cinématique pour ce joueur :
+
+~~~mcfunction
+function mapcraft:cutscene/stop
+~~~
