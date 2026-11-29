@@ -18,7 +18,7 @@ const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
 const generators: [Generator, string, string][] = [[trigger, 'data/mapcraft-data/function/trigger', 'trigger'], [recipe, 'data/mapcraft-data/recipe', 'recipe'], [cutscene, 'data/mapcraft-data/function/cutscene', 'cutscene'], [advancement, 'data/mapcraft-data/advancement', 'advancement'], [music, 'data/mapcraft-data/function/music', 'music']];
 
 // Files the user edits by hand inside an owned folder: kept on wipe, never overwritten.
-const userFile = (path: string) => /\/function\/(trigger\/\d+\/execute|cutscene\/\d+\/(start|during|end))\.mcfunction$/.test(path);
+const userFile = (path: string) => /\/function\/(trigger\/\d+\/execute|cutscene\/\d+\/(start|during|end|event\/\d+))\.mcfunction$/.test(path);
 
 export async function loadMapData(mapDir: string): Promise<MapData> {
 	try {
