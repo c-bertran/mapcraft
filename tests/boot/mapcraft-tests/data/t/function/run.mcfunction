@@ -46,7 +46,13 @@ schedule function t:case/overlay_start 40t
 schedule function t:case/overlay_check 80t
 schedule function t:case/cutscene_start 40t
 schedule function t:case/cutscene_mid 45t
+schedule function t:case/cutscene_sequencer_observe 41t
+schedule function t:case/cutscene_sequencer_check 70t
+schedule function t:case/cutscene_each 72t
+schedule function t:case/cutscene_orphan_start 75t
+schedule function t:case/cutscene_orphan_check 78t
 schedule function t:case/cutscene_end 70t
 forceload add 1000 1000
 schedule function t:case/cutscene_far 90t
+schedule function t:case/cutscene_unloaded 110t
 schedule function t:done 200t

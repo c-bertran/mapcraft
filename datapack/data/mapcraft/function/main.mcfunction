@@ -14,3 +14,5 @@
 	execute as @e[type=item_display,tag=mapcraft.cutscene.cam] at @s run function mapcraft:built_in/cutscene/tick
 	execute as @a[tag=mapcraft.cutscene.viewer,tag=!mapcraft.cutscene.seen] at @s run function mapcraft:built_in/cutscene/orphan
 	tag @a remove mapcraft.cutscene.seen
+	execute as @e[tag=mapcraft.cutscene.actor,tag=!mapcraft.cutscene.actor.seen] run kill @s
+	tag @e[tag=mapcraft.cutscene.actor] remove mapcraft.cutscene.actor.seen

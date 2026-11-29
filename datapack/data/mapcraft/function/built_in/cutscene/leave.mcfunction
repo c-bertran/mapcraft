@@ -17,5 +17,6 @@ function mapcraft:built_in/cutscene/call with storage mapcraft:tmp cs
 function mapcraft:built_in/cutscene/home/drop with storage mapcraft:tmp cs
 scoreboard players reset @s MC_CutsceneId
 scoreboard players reset @s MC_CutsceneNum
-data modify storage mapcraft:tmp cs.fn set value "end"
+data modify storage mapcraft:tmp cs.fn set value "on_end"
 function mapcraft:built_in/cutscene/call with storage mapcraft:tmp cs
+

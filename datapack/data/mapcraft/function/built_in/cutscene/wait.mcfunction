@@ -8,3 +8,5 @@ function mapcraft:built_in/cutscene/call with storage mapcraft:tmp cs
 # Moved: free the chunk it waited in (~ is still there)
 execute if score @s MC_CutsceneTick matches 0 if entity @s[tag=mapcraft.cutscene.hold] run forceload remove ~ ~
 execute if score @s MC_CutsceneTick matches 0 run tag @s remove mapcraft.cutscene.hold
+execute if score @s MC_CutsceneTick matches 0 run scoreboard players set #t MC_CutsceneTick 0
+execute if score @s MC_CutsceneTick matches 0 at @s run function mapcraft:built_in/cutscene/apply

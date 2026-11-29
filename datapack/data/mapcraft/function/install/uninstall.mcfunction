@@ -24,6 +24,8 @@
 	scoreboard objectives remove MC_CutsceneNum
 	scoreboard objectives remove MC_CutsceneTick
 	scoreboard objectives remove MC_CutsceneLen
+	scoreboard objectives remove MC_CutsceneActor
+	data remove storage mapcraft:cutscene actors
 	data remove storage mapcraft:cutscene frames
 	data remove storage mapcraft:cutscene home
 	# v1 objectives

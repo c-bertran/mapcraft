@@ -6,8 +6,4 @@ execute if score @s MC_CutsceneTick matches ..-1 run return run function mapcraf
 scoreboard players add @s MC_CutsceneTick 1
 execute if score @s MC_CutsceneTick > @s MC_CutsceneLen run return run function mapcraft:built_in/cutscene/finish
 scoreboard players operation #t MC_CutsceneTick = @s MC_CutsceneTick
-execute store result storage mapcraft:tmp cs.t int 1 run scoreboard players get @s MC_CutsceneTick
-function mapcraft:built_in/cutscene/frame with storage mapcraft:tmp cs
-tag @s add mapcraft.cutscene.this
-execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId run function mapcraft:built_in/cutscene/view
-tag @s remove mapcraft.cutscene.this
+function mapcraft:built_in/cutscene/apply

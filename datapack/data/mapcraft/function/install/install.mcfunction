@@ -35,3 +35,4 @@
 	scoreboard objectives add MC_CutsceneNum dummy
 	scoreboard objectives add MC_CutsceneTick dummy
 	scoreboard objectives add MC_CutsceneLen dummy
+	scoreboard objectives add MC_CutsceneActor dummy
