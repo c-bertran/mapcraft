@@ -28,6 +28,7 @@ function t:case/instant_tp
 function t:case/sel_box
 function t:case/shape_box
 function t:case/trigger_edit
+function t:case/label_ray
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}
 schedule function t:case/editor_guard_keeps 60t
 forceload add 0 20 140 220

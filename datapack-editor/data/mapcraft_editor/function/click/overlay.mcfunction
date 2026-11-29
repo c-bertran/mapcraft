@@ -1,5 +1,5 @@
 # as an overlay label interaction that was left-clicked: tell the app to open its element, as the attacker
-scoreboard players operation #ovid mapcraft.state = @s mapcraft.ovid
-execute if entity @s[tag=mapcraft.ovk.trigger] on attacker run tellraw @s [{"translate":"MC.command.trigger","fallback":"/mapcraft trigger %s","with":[{"selector":"@s"}]},{"text":" open "},{"score":{"name":"#ovid","objective":"mapcraft.state"}}]
-execute if entity @s[tag=mapcraft.ovk.cutscene] on attacker run tellraw @s [{"translate":"MC.command.cutscene","fallback":"/mapcraft cutscene %s","with":[{"selector":"@s"}]},{"text":" open "},{"score":{"name":"#ovid","objective":"mapcraft.state"}}]
+tag @s add mapcraft.ovhit
+execute on attacker run function mapcraft_editor:click/overlay_open
+tag @s remove mapcraft.ovhit
 data remove entity @s attack
