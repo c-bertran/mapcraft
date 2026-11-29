@@ -44,8 +44,16 @@ export function installPacks(datapackZip: Uint8Array, editorZip: Uint8Array, res
   };
 }
 
-/** Reads the embedded zips from the Tauri resource dir. Not unit tested. */
+/** Reads the embedded zips from the Tauri resource dir (dev: zipped from the repo by the dev server, see vite.config devPacks). Not unit tested. */
 export async function loadEmbeddedPacks(): Promise<{ datapack: Uint8Array; editor: Uint8Array; resourcepack: Uint8Array }> {
+	if (import.meta.env.DEV) {
+		const get = async (zip: string) => {
+			const r = await fetch(`/__packs/${zip}`);
+			if (!r.ok) throw new Error(`Dev server: ${zip} ${r.status}`);
+			return new Uint8Array(await r.arrayBuffer());
+		};
+		return { datapack: await get('datapack.zip'), editor: await get('datapack-editor.zip'), resourcepack: await get('resourcepack.zip') };
+	}
   const { resolveResource } = await import('@tauri-apps/api/path');
   const { readFile } = await import('@tauri-apps/plugin-fs');
   return {

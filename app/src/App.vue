@@ -23,7 +23,7 @@ import { generateMeta } from '@/meta';
 import { getBuiltin } from '@/builtin/front';
 import { mapStore } from '@/store/map';
 import { env } from './env';
-import { exportWorld } from './world';
+import { exportWorld, installWorld } from './world';
 import { onShellCommand, dispatchShellCommand, startLogWatch, logWatched } from './shellWatch';
 import BarWindows from '@/components/bar/windows.vue';
 import BarMac from '@/components/bar/mac.vue';
@@ -68,9 +68,21 @@ export default defineComponent({
   let unsubscribe = () => {};
   let interval: ReturnType<typeof setInterval>;
   let logWarning: number | undefined;
+  // pnpm dev:app: a pack folder of the repo changed (vite.config devPacks), reinstall Mapcraft's packs in the open map; one at a time
+  let devInstall = false, devAgain = false;
+  const reinstallDevPacks = () => {
+   if (devInstall) { devAgain = true; return; }
+   if (!storeMap.info.path) return;
+   devInstall = true;
+   void installWorld(storeMap.info.path, true)
+    .then(() => { toast.info(t('components.options.build.reinstall.done')); })
+    .catch((e) => { toast.error(String(e)); })
+    .finally(() => { devInstall = false; if (devAgain) { devAgain = false; reinstallDevPacks(); } });
+  };
   onBeforeMount(() => {
    void router.push('/map');
    stopWatch = startLogWatch();
+   import.meta.hot?.on('mapcraft:packs', reinstallDevPacks);
    unsubscribe = onShellCommand((command) => {
     // Keep the active editor mounted to handle captures while the companion is visible.
     if (router.currentRoute.value.path === '/companion') return;
