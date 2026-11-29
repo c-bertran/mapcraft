@@ -6,11 +6,11 @@ const full: MapData = {
 	info: { name: 'My: map #1', minecraftVersion: '26.3' },
 	triggers: [{ id: 1, name: 'door', onlyOnce: true, x1: 0, y1: 64, z1: -3, x2: 5, y2: 70, z2: 2 }],
 	cutscenes: [{
-		id: 1, name: 'intro', description: 'multi\nline: "text"', smooth: true, end: { mode: 'point', x: 1, y: 64, z: 2, rx: 90, ry: 0 },
-		keys: [
-			{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 90, transition: 'linear' },
-			{ t: 20, x: 5, y: 67.62, z: 1, rx: 10, ry: 45, transition: 'ease' },
-		],
+		id: 1, name: 'intro', description: 'multi\nline: "text"', end: { mode: 'point', x: 1, y: 64, z: 2, rx: 90, ry: 0 },
+		camera: { smooth: true, keys: [
+			{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 90, transition: 'linear', cut: false },
+			{ t: 20, x: 5, y: 67.62, z: 1, rx: 10, ry: 45, transition: 'ease', cut: true },
+		] }, actors: [], events: [], start: {}, during: {}, end_hook: {},
 	}],
 	music: [{
 		id: 1, name: 'theme', category: 'music', replace: false, subtitle: 'Theme',
@@ -72,12 +72,33 @@ describe('mapFile', () => {
 			'      - { x: 9, y: 70, z: 0, rx: 90, ry: 10, duration: 0, transition: linear }',
 		].join('\n');
 		expect(parseMap(text).cutscenes).toEqual([{
-			id: 1, name: 'a', description: '', smooth: false, end: { mode: 'last' }, keys: [
-				{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 0, transition: 'ease_in' },
-				{ t: 1.5, x: 5, y: 65.62, z: 0, rx: 90, ry: 0, transition: 'linear' },
-				{ t: 3, x: 9, y: 71.62, z: 0, rx: 90, ry: 10, transition: 'linear' },
-			],
+			id: 1, name: 'a', description: '', end: { mode: 'last' }, camera: { smooth: false, keys: [
+				{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 0, transition: 'ease_in', cut: false },
+				{ t: 1.5, x: 5, y: 65.62, z: 0, rx: 90, ry: 0, transition: 'linear', cut: false },
+				{ t: 3, x: 9, y: 71.62, z: 0, rx: 90, ry: 10, transition: 'linear', cut: false },
+			] }, actors: [], events: [], start: {}, during: {}, end_hook: {},
 		}]);
+	});
+
+	it('migrates flat camera keys and adds empty tracks and hooks', () => {
+		const text = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n    smooth: true\n    keys:\n      - { t: 0, x: 1, y: 2, z: 3, rx: 4, ry: 5, transition: linear }\n';
+		expect(parseMap(text).cutscenes[0]).toMatchObject({ camera: { smooth: true, keys: [{ cut: false }] }, actors: [], events: [], start: {}, during: {}, end_hook: {} });
+	});
+
+	it('validates actor and event constraints', () => {
+		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
+		const valid = parseMap(prefix + '    actors: [{ id: 1, name: guard, entity: minecraft:villager }]\n    events: [{ id: 1, name: bell, t: 1, to: end, command: say hi }]\n').cutscenes[0];
+		expect(valid.actors[0]).toMatchObject({ data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [] });
+		expect(valid.events[0]).toMatchObject({ to: 'end', command: 'say hi' });
+		for (const bad of [
+			'    actors: [{ id: 1, name: a, entity: minecraft:player }]',
+			'    actors: [{ id: 1, name: a, entity: minecraft:pig, data: bad }]',
+			'    actors: [{ id: 1, name: a, entity: minecraft:pig, from: 2, to: 1 }]',
+			'    events: [{ id: 1, name: a, t: 2, to: 1 }]',
+			'    events: [{ id: 1, name: a, t: 0, command: /say hi }]',
+			'    events: [{ id: 1, name: a, t: 0 }, { id: 1, name: b, t: 1 }]',
+			'    camera: { keys: [{ t: 0, x: 0, y: 0, z: 0, rx: 0, ry: 0, transition: unknown }] }',
+		]) expect(() => parseMap(prefix + bad + '\n')).toThrow(MapFileError);
 	});
 
 	it('rejects a point end without its position', () => {

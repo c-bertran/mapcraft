@@ -7,7 +7,7 @@ const t = (k: string) => k;
 const map: MapData = {
 	version: 1,
 	triggers: [{ id: 3, name: 'salle_tresor', onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }],
-	cutscenes: [{ id: 2, name: 'intro', description: '', smooth: false, end: { mode: 'origin' }, keys: [] }],
+	cutscenes: [{ id: 2, name: 'intro', description: '', camera: { smooth: false, keys: [] }, end: { mode: 'origin' }, actors: [], events: [], start: {}, during: {}, end_hook: {} }],
 	music: [{ id: 5, name: 'theme', category: 'music', sounds: [] }],
 	recipes: [{ name: 'tresor_key', data: {} }],
 	advancements: [{ name: 'find_tresor', data: {} }],

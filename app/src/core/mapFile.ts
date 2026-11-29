@@ -21,6 +21,24 @@ const sound = v.strictObject({
 	attenuation_distance: v.optional(num),
 });
 
+const transition = v.picklist(['linear', 'ease', 'ease_in', 'ease_out', 'ease_in_out']);
+const keyFields = { t: num, x: num, y: num, z: num, rx: num, ry: num, transition };
+const command = v.pipe(v.string(), v.minLength(1), v.regex(/^[^/\r\n][^\r\n]*$/));
+const hook = v.strictObject({ command: v.optional(command) });
+const endTime = v.union([num, v.literal('end')]);
+const actor = v.pipe(v.strictObject({
+	id, name,
+	entity: v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/), v.check((value) => value !== 'minecraft:player')),
+	data: v.optional(v.pipe(v.string(), v.check((value) => value === '' || (value.startsWith('{') && value.endsWith('}')))), ''),
+	from: v.optional(num), to: v.optional(endTime),
+	ai: v.optional(v.boolean(), false), silent: v.optional(v.boolean(), true),
+	invulnerable: v.optional(v.boolean(), true), gravity: v.optional(v.boolean(), true),
+	keys: list(v.strictObject(keyFields)),
+}), v.check((value) => typeof value.to !== 'number' || value.from === undefined || value.to >= value.from));
+const event = v.pipe(v.strictObject({
+	id, name, t: num, to: v.optional(endTime), command: v.optional(command),
+}), v.check((value) => typeof value.to !== 'number' || value.to >= value.t));
+
 const MapSchema = v.strictObject({
 	version: v.literal(1, 'Unsupported map file version: expected "version: 1"'),
 	info: v.optional(v.strictObject({ name: v.string(), minecraftVersion: v.string() })),
@@ -29,19 +47,22 @@ const MapSchema = v.strictObject({
 		x1: num, y1: num, z1: num, x2: num, y2: num, z2: num,
 	})),
 	// Camera keys: t in seconds from the start, x y z = the eyes, rx = yaw, ry = pitch; transition shapes the way to the next key.
-	cutscenes: list(v.strictObject({
+	cutscenes: list(v.pipe(v.strictObject({
 		id, name,
 		description: v.optional(v.string(), ''),
-		smooth: v.optional(v.boolean(), false),
 		end: v.optional(v.variant('mode', [
 			v.strictObject({ mode: v.literal('origin') }),
 			v.strictObject({ mode: v.literal('last') }),
 			v.strictObject({ mode: v.literal('point'), x: num, y: num, z: num, rx: num, ry: num }),
 		]), { mode: 'origin' }),
-		keys: list(v.strictObject({
-			t: num, x: num, y: num, z: num, rx: num, ry: num, transition: v.string(),
-		})),
-	})),
+		camera: v.optional(v.strictObject({
+			smooth: v.optional(v.boolean(), false),
+			keys: list(v.strictObject({ ...keyFields, cut: v.optional(v.boolean(), false) })),
+		}), { smooth: false, keys: [] }),
+		actors: list(actor), events: list(event),
+		start: v.optional(hook, {}), during: v.optional(hook, {}), end_hook: v.optional(hook, {}),
+	}), v.check((value) => new Set(value.actors.map((a) => a.id)).size === value.actors.length &&
+		new Set(value.events.map((e) => e.id)).size === value.events.length))),
 	music: list(v.strictObject({
 		id, name,
 		category: v.picklist(['none', 'ambient', 'block', 'hostile', 'master', 'music',
@@ -71,15 +92,21 @@ export const EYE_HEIGHT = 1.62;
 
 // v1 cutscenes: `points` at the feet, each with the duration to the next one, and `position` 0 (origin) / 1 (last).
 const migrateCutscene = (c: Record<string, unknown>) => {
-	if (!Array.isArray(c.points) || 'keys' in c) return;
-	let t = 0;
-	c.keys = c.points.map((p: Record<string, unknown>) => {
-		const k = { t: Number(t.toFixed(4)), x: p?.x, y: typeof p?.y === 'number' ? Number((p.y + EYE_HEIGHT).toFixed(4)) : p?.y, z: p?.z, rx: p?.rx, ry: p?.ry, transition: p?.transition };
-		t += Number(p?.duration) || 0;
-		return k;
-	});
-	c.end = { mode: c.position === 1 ? 'last' : 'origin' };
-	for (const k of ['points', 'position', 'duration', 'tag']) delete c[k];
+	if (Array.isArray(c.points) && !('keys' in c) && !('camera' in c)) {
+		let t = 0;
+		c.keys = c.points.map((p: Record<string, unknown>) => {
+			const k = { t: Number(t.toFixed(4)), x: p?.x, y: typeof p?.y === 'number' ? Number((p.y + EYE_HEIGHT).toFixed(4)) : p?.y, z: p?.z, rx: p?.rx, ry: p?.ry, transition: p?.transition };
+			t += Number(p?.duration) || 0;
+			return k;
+		});
+		c.end = { mode: c.position === 1 ? 'last' : 'origin' };
+		for (const k of ['points', 'position', 'duration', 'tag']) delete c[k];
+	}
+	if (!('camera' in c) && ('keys' in c || 'smooth' in c)) {
+		c.camera = { smooth: c.smooth ?? false, keys: c.keys ?? [] };
+		delete c.smooth;
+		delete c.keys;
+	}
 };
 
 export function parseMap(text: string): MapData {
