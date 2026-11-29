@@ -35,6 +35,7 @@
 	"MC.gui.selection.option.shape.Curb" : "[Borde]",
 	"MC.gui.selection.option.shape.Wall" : "[Muro]",
 	"MC.gui.selection.option.Wire" : "[De mallas]",
+	"MC.gui.selection.option.shape.Off" : "[Ocultar]",
 	
 	"MC.gui.paintbrush" : "\u270e Dibujo",
 	"MC.gui.paintbrush.brush" : "\u270e Cepillo :",

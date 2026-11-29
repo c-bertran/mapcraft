@@ -35,6 +35,8 @@ execute if score @s MC_Gui matches 33 run function mapcraft_editor:built_in/copy
 execute if score @s MC_Gui matches 34 run scoreboard players set @s MC_FillShape 0
 execute if score @s MC_Gui matches 35 run scoreboard players set @s MC_FillShape 1
 execute if score @s MC_Gui matches 36 run scoreboard players set @s MC_FillShape 2
+execute if score @s MC_Gui matches 34..36 run tag @s remove mapcraft.shape.off
+execute if score @s MC_Gui matches 41 run tag @s add mapcraft.shape.off
 execute if score @s MC_Gui matches 37 run function mapcraft_editor:built_in/trigger/create
 execute if score @s MC_Gui matches 38 run function mapcraft_editor:undo
 execute if score @s MC_Gui matches 39 run function mapcraft_editor:overlay/on

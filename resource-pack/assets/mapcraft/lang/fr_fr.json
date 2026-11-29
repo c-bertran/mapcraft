@@ -35,6 +35,7 @@
 	"MC.gui.selection.option.shape.Curb" : "[Bordure]",
 	"MC.gui.selection.option.shape.Wall" : "[Mur]",
 	"MC.gui.selection.option.Wire" : "[Fil de fer]",
+	"MC.gui.selection.option.shape.Off" : "[Masquer]",
 	
 	"MC.gui.paintbrush" : "\u270e Dessin",
 	"MC.gui.paintbrush.brush" : "\u270e Brosse :",

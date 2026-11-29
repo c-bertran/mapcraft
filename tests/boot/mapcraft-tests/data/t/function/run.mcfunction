@@ -26,6 +26,7 @@ function t:case/cursor_aim
 function t:case/cursor_shape
 function t:case/instant_tp
 function t:case/sel_box
+function t:case/shape_box
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}
 schedule function t:case/editor_guard_keeps 60t
 forceload add 0 20 140 220

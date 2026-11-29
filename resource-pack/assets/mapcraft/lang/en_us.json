@@ -35,6 +35,7 @@
 	"MC.gui.selection.option.shape.Curb" : "[Curb]",
 	"MC.gui.selection.option.shape.Wall" : "[Wall]",
 	"MC.gui.selection.option.Wire" : "[Wire]",
+	"MC.gui.selection.option.shape.Off" : "[Hide]",
 	
 	"MC.gui.paintbrush" : "\u270e Pencil",
 	"MC.gui.paintbrush.brush" : "\u270e Brush :",

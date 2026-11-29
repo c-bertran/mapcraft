@@ -35,6 +35,7 @@
 	"MC.gui.selection.option.shape.Curb" : "[Randstein]",
 	"MC.gui.selection.option.shape.Wall" : "[Wand]",
 	"MC.gui.selection.option.Wire" : "[Eisendraht]",
+	"MC.gui.selection.option.shape.Off" : "[Ausblenden]",
 	
 	"MC.gui.paintbrush" : "\u270e Bleistift",
 	"MC.gui.paintbrush.brush" : "\u270e Pinsel :",
