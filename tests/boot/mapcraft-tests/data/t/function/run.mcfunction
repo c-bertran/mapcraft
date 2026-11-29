@@ -44,4 +44,9 @@ schedule function t:case/undo_do 70t
 schedule function t:case/undo_check 100t
 schedule function t:case/overlay_start 40t
 schedule function t:case/overlay_check 80t
+schedule function t:case/cutscene_start 40t
+schedule function t:case/cutscene_mid 45t
+schedule function t:case/cutscene_end 70t
+forceload add 1000 1000
+schedule function t:case/cutscene_far 90t
 schedule function t:done 200t

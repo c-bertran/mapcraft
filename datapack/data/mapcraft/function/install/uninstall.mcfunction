@@ -20,6 +20,13 @@
 	scoreboard objectives remove MC_Music
 	scoreboard objectives remove MC_MusicTime
 # Cutscene
+	scoreboard objectives remove MC_CutsceneId
+	scoreboard objectives remove MC_CutsceneNum
+	scoreboard objectives remove MC_CutsceneTick
+	scoreboard objectives remove MC_CutsceneLen
+	data remove storage mapcraft:cutscene frames
+	data remove storage mapcraft:cutscene home
+	# v1 objectives
 	scoreboard objectives remove MC_Cutscene
 	scoreboard objectives remove MC_CutsceneSaveX
 	scoreboard objectives remove MC_CutsceneSaveY

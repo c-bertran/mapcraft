@@ -31,9 +31,7 @@
 	scoreboard objectives add MC_Music dummy
 	scoreboard objectives add MC_MusicTime dummy
 # Cutscene
-	scoreboard objectives add MC_Cutscene dummy
-	scoreboard objectives add MC_CutsceneSaveX dummy
-	scoreboard objectives add MC_CutsceneSaveY dummy
-	scoreboard objectives add MC_CutsceneSaveZ dummy
-	scoreboard objectives add MC_CutsceneSaveRx dummy
-	scoreboard objectives add MC_CutsceneSaveRy dummy
+	scoreboard objectives add MC_CutsceneId dummy
+	scoreboard objectives add MC_CutsceneNum dummy
+	scoreboard objectives add MC_CutsceneTick dummy
+	scoreboard objectives add MC_CutsceneLen dummy

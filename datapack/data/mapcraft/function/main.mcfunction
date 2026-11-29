@@ -10,6 +10,7 @@
 	execute as @e[type=player] at @s unless score @s MC_Music = @s MC_Music run scoreboard players set @s MC_Music 0
 	execute as @e[type=player] at @s unless score @s MC_MusicTime = @s MC_MusicTime run scoreboard players set @s MC_MusicTime 0
 	execute as @e[type=player] at @s run function mapcraft:built_in/music/main
-# Player cutscene system
-	execute as @e[tag=Cutscene,tag=!Camera] at @s unless score @s MC_Cutscene = @s MC_Cutscene run scoreboard players set @s MC_Cutscene 0
-	execute as @e[tag=Cutscene,tag=!Camera] at @s run function mapcraft:built_in/cutscene/main
+# Cutscenes: each camera plays its instance (function mapcraft:cutscene/play), then viewers no camera saw are released
+	execute as @e[type=item_display,tag=mapcraft.cutscene.cam] at @s run function mapcraft:built_in/cutscene/tick
+	execute as @a[tag=mapcraft.cutscene.viewer,tag=!mapcraft.cutscene.seen] at @s run function mapcraft:built_in/cutscene/orphan
+	tag @a remove mapcraft.cutscene.seen
