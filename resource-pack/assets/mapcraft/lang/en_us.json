@@ -57,6 +57,11 @@
 	"MC.gui.trigger.cancel" : "[Cancel]",
 	"MC.gui.trigger.edit.cursor" : "Hold the cursor to edit the zone",
 	"MC.overlay.trigger.edit" : "Edit zone",
+	"MC.overlay.trigger.delete" : "Delete zone",
+	"MC.overlay.trigger.delete.confirm" : "Delete zone #%s?",
+	"MC.overlay.trigger.delete.body" : "You can undo it from the app.",
+	"MC.overlay.trigger.delete.yes" : "Delete",
+	"MC.overlay.cancel" : "Cancel",
 
 	"MC.gui.cutscene" : "\u2b21 Cutscene",
 	"MC.gui.cutscene.create" : "\u2712 New cutscene",

@@ -57,6 +57,11 @@
 	"MC.gui.trigger.cancel" : "[Abbrechen]",
 	"MC.gui.trigger.edit.cursor" : "Nimm den Cursor in die Hand, um den Bereich zu bearbeiten",
 	"MC.overlay.trigger.edit" : "Bereich bearbeiten",
+	"MC.overlay.trigger.delete" : "Bereich löschen",
+	"MC.overlay.trigger.delete.confirm" : "Bereich #%s löschen?",
+	"MC.overlay.trigger.delete.body" : "Du kannst es in der App rückgängig machen.",
+	"MC.overlay.trigger.delete.yes" : "Löschen",
+	"MC.overlay.cancel" : "Abbrechen",
 
 	"MC.gui.cutscene" : "\u2b21 Kinematik",
 	"MC.gui.cutscene.create" : "\u2712 Neuen kinematik",
