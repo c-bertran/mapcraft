@@ -85,6 +85,14 @@ describe('mapFile', () => {
 		expect(parseMap(text).cutscenes[0]).toMatchObject({ camera: { smooth: true, keys: [{ cut: false }] }, actors: [], events: [], start: {}, during: {}, end_hook: {} });
 	});
 
+	it('migrates hyphenated easing names in camera and actor keys', () => {
+		const key = (transition: string) => `{ t: 0, x: 0, y: 0, z: 0, rx: 0, ry: 0, transition: ${transition} }`;
+		const text = `version: 1\ncutscenes:\n  - id: 1\n    name: a\n    keys: [${key('ease-in')}, ${key('ease-out')}, ${key('ease-in-out')}]\n    actors: [{ id: 1, name: a, entity: minecraft:pig, keys: [${key('ease-out')}] }]\n`;
+		const scene = parseMap(text).cutscenes[0];
+		expect(scene.camera.keys.map((k) => k.transition)).toEqual(['ease_in', 'ease_out', 'ease_in_out']);
+		expect(scene.actors[0].keys[0].transition).toBe('ease_out');
+	});
+
 	it('validates actor and event constraints', () => {
 		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
 		const valid = parseMap(prefix + '    actors: [{ id: 1, name: guard, entity: minecraft:villager }]\n    events: [{ id: 1, name: bell, t: 1, to: end, command: say hi }]\n').cutscenes[0];

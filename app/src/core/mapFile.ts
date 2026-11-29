@@ -107,6 +107,15 @@ const migrateCutscene = (c: Record<string, unknown>) => {
 		delete c.smooth;
 		delete c.keys;
 	}
+	const tracks = [c.camera, ...(Array.isArray(c.actors) ? c.actors : [])];
+	for (const track of tracks) {
+		if (!track || typeof track !== 'object' || !Array.isArray(track.keys)) continue;
+		for (const key of track.keys) {
+			if (key && typeof key === 'object' && ['ease-in', 'ease-out', 'ease-in-out'].includes(key.transition)) {
+				key.transition = key.transition.replaceAll('-', '_');
+			}
+		}
+	}
 };
 
 export function parseMap(text: string): MapData {
