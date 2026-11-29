@@ -130,6 +130,14 @@ export default defineComponent({
 				if (t) t.onlyOnce = onlyOnce;
 				return;
 			}
+			if (d.ret.command === shell.name && d.ret.data?.type === 'set-zone') {
+				const { id, coordinates: { p1, p2 } } = d.ret.data;
+				const t = triggers.value.find((e) => e.id === id);
+				if (!t) return;
+				Object.assign(t, { x1: p1[0], y1: p1[1], z1: p1[2], x2: p2[0], y2: p2[1], z2: p2[2] });
+				editTrigger({ ...t });
+				return;
+			}
 			if (d.ret.command === shell.name && d.ret.data) {
 				createTrigger({
 					onlyOnce: false,

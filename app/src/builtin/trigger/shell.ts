@@ -12,6 +12,12 @@ export default {
 			if (!/^[0-9]+$/.test(args[3] ?? '') || !/^(true|false)$/.test(args[4] ?? '')) throw new Error('Invalid trigger set-once');
 			return commandFormat(args, { type: 'set-once', id: Number(args[3]), onlyOnce: args[4] === 'true' }, false);
 		}
+		if (args[2] === 'set-zone') {
+			const v = args.slice(3, 10);
+			if (v.length !== 7 || v.some((e) => !/^-?[0-9]+$/.test(e))) throw new Error('Invalid trigger set-zone');
+			const [id, ...p] = v.map(Number);
+			return commandFormat(args, { type: 'set-zone', id, coordinates: { p1: p.slice(0, 3), p2: p.slice(3) } }, false);
+		}
   const points = args.slice(2, 8).map(Number);
   if (points.length !== 6 || points.some((value) => !Number.isFinite(value)))
    throw new Error('Invalid trigger coordinates');

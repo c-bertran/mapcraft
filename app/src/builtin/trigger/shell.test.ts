@@ -24,3 +24,9 @@ it('parses `open <id>` from an overlay label click, for triggers and cutscenes',
 	expect(() => shell.fn(['trigger', 'Steve', 'open', 'x'])).toThrow('Invalid trigger id');
 	expect(() => cutscene.fn(['cutscene', 'Steve', 'open'])).toThrow('Invalid cutscene id');
 });
+
+it('parses `set-zone <id> <x1 y1 z1 x2 y2 z2>` from an in-game zone edit', () => {
+	expect(shell.fn(['trigger', 'Steve', 'set-zone', '4', '-1', '64', '3', '5', '70', '-8']).data).toEqual({ type: 'set-zone', id: 4, coordinates: { p1: [-1, 64, 3], p2: [5, 70, -8] } });
+	expect(() => shell.fn(['trigger', 'Steve', 'set-zone', '4', '1', '2', '3'])).toThrow('Invalid trigger set-zone');
+	expect(() => shell.fn(['trigger', 'Steve', 'set-zone', 'x', '1', '2', '3', '4', '5', '6'])).toThrow('Invalid trigger set-zone');
+});
