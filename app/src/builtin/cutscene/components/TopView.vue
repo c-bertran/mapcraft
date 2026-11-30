@@ -1,5 +1,6 @@
 <template>
-	<div ref="root" class="top">
+	<WorldView v-if="worldView" :cutscene="cutscene" :time="time" :selection="selection" @select="$emit('select', $event)" @top="worldView = false" />
+	<div v-else ref="root" class="top">
 		<svg v-if="view" :viewBox="`${view.x} ${view.z} ${view.w} ${view.h}`" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
 			<image
 				v-if="showRelief && image && imageArea" :href="image"
@@ -38,6 +39,7 @@
 		<McEmpty v-else icon="map" :title="$t('builtin.cutscene.seq.topView')">{{ $t('builtin.cutscene.seq.noKeys') }}</McEmpty>
 
 		<div class="tools">
+			<McButton :size="24" icon="view_in_ar" :label="$t('builtin.cutscene.seq.view3d')" @click="worldView = true" />
 			<McTooltip v-if="showRelief" :text="$t('builtin.cutscene.seq.refresh')">
 				<McButton :size="24" icon="refresh" :loading="loading" :aria-label="$t('builtin.cutscene.seq.refresh')" @click="refresh" />
 			</McTooltip>
@@ -59,6 +61,8 @@ import { mapStore } from '@/store/map';
 import type { Actor, Cutscene, Key, Selection } from '../interface';
 import { reliefArea, renderRelief } from '../relief';
 import { actorColor } from '../timeline';
+import WorldView from './WorldView.vue';
+const worldView = ref(false);
 
 const props = defineProps<{ cutscene: Cutscene, time: number, selection: Selection }>();
 defineEmits<{ select: [selection: Selection] }>();
@@ -72,6 +76,7 @@ onMounted(() => {
 	observer = new ResizeObserver(([entry]) => { size.value = { w: entry.contentRect.width || 600, h: entry.contentRect.height || 300 }; });
 	if (root.value) observer.observe(root.value);
 });
+watch(root, (el, old) => { if (old) observer?.unobserve(old); if (el) observer?.observe(el); });
 onBeforeUnmount(() => observer?.disconnect());
 
 const keys = computed(() => [...props.cutscene.camera.keys, ...props.cutscene.actors.flatMap((a) => a.keys)]);
