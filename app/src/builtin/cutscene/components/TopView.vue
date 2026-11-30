@@ -1,6 +1,7 @@
 <template>
-	<WorldView v-if="worldView" :cutscene="cutscene" :time="time" :selection="selection" @select="$emit('select', $event)" @top="worldView = false" />
-	<div v-else ref="root" class="top">
+	<!-- Once opened, the 3D view stays mounted so its GL context and uploads survive switching back and forth. -->
+	<WorldView v-if="worldOpened" v-show="worldView" :cutscene="cutscene" :time="time" :selection="selection" :world="world" :map-dir="mapDir" @select="$emit('select', $event)" @top="worldView = false" />
+	<div v-show="!worldView" ref="root" class="top">
 		<svg v-if="view" :viewBox="`${view.x} ${view.z} ${view.w} ${view.h}`" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
 			<image
 				v-if="showRelief && image && imageArea" :href="image"
@@ -39,7 +40,7 @@
 		<McEmpty v-else icon="map" :title="$t('builtin.cutscene.seq.topView')">{{ $t('builtin.cutscene.seq.noKeys') }}</McEmpty>
 
 		<div class="tools">
-			<McButton :size="24" icon="view_in_ar" :label="$t('builtin.cutscene.seq.view3d')" @click="worldView = true" />
+			<McButton :size="24" icon="view_in_ar" :label="$t('builtin.cutscene.seq.view3d')" @click="worldView = worldOpened = true" />
 			<McTooltip v-if="showRelief" :text="$t('builtin.cutscene.seq.refresh')">
 				<McButton :size="24" icon="refresh" :loading="loading" :aria-label="$t('builtin.cutscene.seq.refresh')" @click="refresh" />
 			</McTooltip>
@@ -59,10 +60,10 @@ import { McButton, McEmpty, McTooltip } from '@/app/ui';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
 import { mapStore } from '@/store/map';
 import type { Actor, Cutscene, Key, Selection } from '../interface';
-import { reliefArea, renderRelief } from '../relief';
+import { reliefArea, tauriWorld } from '../relief';
 import { actorColor } from '../timeline';
 import WorldView from './WorldView.vue';
-const worldView = ref(false);
+const worldView = ref(false), worldOpened = ref(false);
 
 const props = defineProps<{ cutscene: Cutscene, time: number, selection: Selection }>();
 defineEmits<{ select: [selection: Selection] }>();
@@ -127,32 +128,38 @@ function actorPose(actor: Actor) {
 }
 const isKey = (key: Key) => props.selection.kind === 'key' && props.selection.key === key;
 
-// Relief, read from the world's region files (on by default: it makes the view readable)
+// Relief, read from the world's region files (on by default: it makes the view readable).
+// The world worker lives as long as this panel, so the 3D view reuses its parsed regions and meshes.
+const world = tauriWorld();
+const mapDir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
 const showRelief = ref(true), loading = ref(false), error = ref(''), image = ref('');
+const setImage = (url: string) => { if (image.value) URL.revokeObjectURL(image.value); image.value = url; };
 const area = computed(() => reliefArea(props.cutscene));
 const imageArea = ref<ReturnType<typeof reliefArea>>();
 let timer: ReturnType<typeof setTimeout> | undefined, generation = 0;
-async function loadRelief(refresh = false) {
+async function loadRelief() {
 	const current = area.value, id = ++generation;
-	if (!showRelief.value || !current) { loading.value = false; image.value = ''; return; }
+	if (!showRelief.value || !current) { loading.value = false; setImage(''); return; }
 	loading.value = true; error.value = '';
 	try {
-		const mapDir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-		const result = await renderRelief(mapDir, current, refresh);
-		if (id === generation) { image.value = result; imageArea.value = current; }
+		performance.mark('relief-load');
+		const blob = await world.relief(mapDir, current);
+		performance.measure('relief', 'relief-load');
+		if (id === generation) { setImage(URL.createObjectURL(blob)); imageArea.value = current; }
 	} catch (e) {
-		if (id === generation) { image.value = ''; error.value = String(e); }
+		if (id === generation) { setImage(''); error.value = e instanceof Error ? e.message : String(e); }
 	} finally {
 		if (id === generation) loading.value = false;
 	}
 }
-function refresh() { clearTimeout(timer); void loadRelief(true); }
+// The worker re-reads every region whose mtime changed.
+function refresh() { clearTimeout(timer); void loadRelief(); }
 watch(() => [showRelief.value, JSON.stringify(area.value)] as const, () => {
 	clearTimeout(timer); generation++;
-	if (!showRelief.value) { image.value = ''; loading.value = false; return; }
+	if (!showRelief.value) { setImage(''); loading.value = false; return; }
 	timer = setTimeout(() => void loadRelief(), 250);
 }, { immediate: true });
-onBeforeUnmount(() => { clearTimeout(timer); generation++; });
+onBeforeUnmount(() => { clearTimeout(timer); generation++; setImage(''); world.dispose(); });
 </script>
 
 <style scoped>
