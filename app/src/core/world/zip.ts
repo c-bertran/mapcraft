@@ -13,7 +13,7 @@ export function indexZip(bytes: Uint8Array) {
 	if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== u16(end + 10)) throw new Error('Unsupported multi-disk ZIP');
 	const count = u16(end + 10), directory = u32(end + 16);
 	if (directory + u32(end + 12) !== end) throw new Error('Invalid ZIP central directory');
-	const entries = new Map<string, { local: number; size: number; method: number }>();
+	const entries = new Map<string, { local: number; size: number; full: number; method: number }>();
 	let offset = directory;
 	for (let i = 0; i < count; i++) {
 		if (offset + 46 > end || u32(offset) !== 0x02014b50) throw new Error('Invalid ZIP entry');
@@ -21,7 +21,7 @@ export function indexZip(bytes: Uint8Array) {
 		if (next > end) throw new Error('Invalid ZIP filename');
 		if (u16(offset + 8) & 1) throw new Error('Unsupported encrypted ZIP');
 		const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + length));
-		entries.set(name, { local: u32(offset + 42), size: u32(offset + 20), method: u16(offset + 10) });
+		entries.set(name, { local: u32(offset + 42), size: u32(offset + 20), full: u32(offset + 24), method: u16(offset + 10) });
 		offset = next;
 	}
 	if (offset !== end) throw new Error('Invalid ZIP entry count');
@@ -30,13 +30,13 @@ export function indexZip(bytes: Uint8Array) {
 		read(name: string): Uint8Array | undefined {
 			const entry = entries.get(name);
 			if (!entry) return;
-			const { local, size, method } = entry;
+			const { local, size, full, method } = entry;
 			if (local + 30 > directory || u32(local) !== 0x04034b50) throw new Error('Invalid ZIP local entry');
 			const start = local + 30 + u16(local + 26) + u16(local + 28);
 			if (start + size > directory) throw new Error('Truncated ZIP data');
 			const compressed = bytes.subarray(start, start + size);
 			if (method === 0) return compressed;
-			if (method === 8) return inflateSync(compressed);
+			if (method === 8) return inflateSync(compressed, { out: new Uint8Array(full) });
 			throw new Error(`Unsupported ZIP compression: ${method}`);
 		},
 	};

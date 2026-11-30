@@ -1,5 +1,5 @@
 import { gunzipSync, unzlibSync } from 'fflate';
-import { scanChunk, type Chunk, type State } from './nbt.ts';
+import { scanChunk, sectionValue, type Chunk, type State } from './nbt.ts';
 
 export type Bounds = { x0: number; z0: number; x1: number; z1: number };
 export type Surface = { x0: number; z0: number; w: number; h: number; top: Int16Array; block: string[]; state: (State | undefined)[] };
@@ -9,13 +9,23 @@ const air = new Set(['minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'
 /** Block state at local section index (y * 256 + z * 16 + x). */
 export function stateAt(chunk: Chunk, y: number, index: number): State | undefined {
 	const section = chunk.sections.get(y >> 4);
-	return section?.palette[section.indices ? section.indices[index] : 0];
+	return section?.palette[sectionValue(section, index)];
 }
 
 function validateBounds({ x0, z0, x1, z1 }: Bounds) {
 	if (![x0, z0, x1, z1].every(Number.isInteger) || x1 < x0 || z1 < z0 ||
 		Math.floor(x0 / 512) !== Math.floor(x1 / 512) || Math.floor(z0 / 512) !== Math.floor(z1 / 512)) {
 		throw new Error('Surface bounds must be inside one region');
+	}
+}
+
+// scanChunk keeps nothing from its input, so every chunk inflates into one reused buffer.
+let scratch = new Uint8Array(1 << 21);
+function inflate(data: Uint8Array) {
+	for (;;) {
+		const out = unzlibSync(data, { out: scratch });
+		if (out.length < scratch.length) return out;
+		scratch = new Uint8Array(scratch.length * 2); // maybe truncated: retry larger
 	}
 }
 
@@ -31,24 +41,35 @@ export class Region {
 		this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	}
 
+	payload(slot: number) {
+		const entry = this.bytes.length ? this.view.getUint32(slot * 4) : 0;
+		if (!entry) return;
+		const start = (entry >>> 8) * 4096, sectors = entry & 255;
+		if (start + 5 > this.bytes.length) throw new Error('Invalid chunk offset');
+		const length = this.view.getUint32(start), compression = this.bytes[start + 4];
+		if (length < 1 || length + 4 > sectors * 4096 || start + 4 + length > this.bytes.length) throw new Error('Invalid chunk length');
+		if (compression < 1 || compression > 3) throw new Error(`Unsupported compression: ${compression}`);
+		return { compression, data: this.bytes.subarray(start + 5, start + 4 + length) };
+	}
+
 	chunk(cx: number, cz: number): Chunk | undefined {
 		const slot = (cx & 31) + (cz & 31) * 32;
 		if (this.chunks.has(slot)) return this.chunks.get(slot);
-		let chunk: Chunk | undefined;
-		const entry = this.bytes.length ? this.view.getUint32(slot * 4) : 0;
-		if (entry) {
-			const start = (entry >>> 8) * 4096, sectors = entry & 255;
-			if (start + 5 > this.bytes.length) throw new Error('Invalid chunk offset');
-			const length = this.view.getUint32(start), compression = this.bytes[start + 4];
-			if (length < 1 || length + 4 > sectors * 4096 || start + 4 + length > this.bytes.length) throw new Error('Invalid chunk length');
-			const data = this.bytes.subarray(start + 5, start + 4 + length);
-			if (compression === 1) chunk = scanChunk(gunzipSync(data));
-			else if (compression === 2) chunk = scanChunk(unzlibSync(data));
-			else if (compression === 3) chunk = scanChunk(data);
-			else throw new Error(`Unsupported compression: ${compression}`);
-		}
+		const p = this.payload(slot);
+		const chunk = p && scanChunk(p.compression === 1 ? gunzipSync(p.data) : p.compression === 2 ? inflate(p.data) : p.data);
 		this.chunks.set(slot, chunk);
 		return chunk;
+	}
+
+	/** Scan these chunks ahead with the platform's native, parallel inflate. */
+	async preload(chunks: [number, number][]) {
+		await Promise.all(chunks.map(async ([cx, cz]) => {
+			const slot = (cx & 31) + (cz & 31) * 32, p = this.chunks.has(slot) ? undefined : this.payload(slot);
+			if (!p || p.compression === 3) return;
+			const stream = new Blob([p.data as BlobPart]).stream().pipeThrough(new DecompressionStream(p.compression === 1 ? 'gzip' : 'deflate'));
+			const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+			if (!this.chunks.has(slot)) this.chunks.set(slot, scanChunk(bytes));
+		}));
 	}
 
 	/** Top block per column over inclusive world bounds inside this region. */

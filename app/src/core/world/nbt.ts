@@ -1,5 +1,6 @@
-﻿export type State = { id: string; properties: Record<string, string> };
-export type Section = { palette: State[]; indices?: Uint16Array };
+export type State = { id: string; properties: Record<string, string> };
+/** `data` holds the packed palette indices, unpacked on first use by `sectionIndices`. */
+export type Section = { palette: State[]; data?: DataView; bits: number; indices?: Uint16Array };
 export type Chunk = { sections: Map<number, Section>; top: Int16Array };
 
 const utf8 = new TextDecoder();
@@ -9,7 +10,7 @@ const fixedSize = [0, 1, 2, 4, 8, 4, 8];
 // as unsigned integers, including the occasional entry that crosses bit 32.
 function unpack(data: DataView, count: number, bits: number) {
 	const perWord = Math.floor(64 / bits);
-	if (data.byteLength < Math.ceil(count / perWord) * 8) throw new Error('Truncated packed NBT array');
+	check(data, count, bits);
 	const values = new Uint16Array(count);
 	const mask = (1 << bits) - 1;
 	for (let i = 0, offset = 0; i < count; offset += 8) {
@@ -22,6 +23,27 @@ function unpack(data: DataView, count: number, bits: number) {
 		}
 	}
 	return values;
+}
+
+function check(data: DataView, count: number, bits: number) {
+	if (data.byteLength < Math.ceil(count / Math.floor(64 / bits)) * 8) throw new Error('Truncated packed NBT array');
+}
+
+/** Palette index of every block of a section (y * 256 + z * 16 + x), or undefined for a uniform section. */
+export function sectionIndices(section: Section) {
+	if (!section.indices && section.data) section.indices = unpack(section.data, 4096, section.bits);
+	return section.indices;
+}
+
+/** Palette index of one block without unpacking the whole section. */
+export function sectionValue(section: Section, index: number) {
+	if (section.indices) return section.indices[index];
+	if (!section.data) return 0;
+	const bits = section.bits, perWord = Math.floor(64 / bits), shift = (index % perWord) * bits, offset = Math.floor(index / perWord) * 8;
+	const high = section.data.getUint32(offset), low = section.data.getUint32(offset + 4);
+	let value = shift < 32 ? low >>> shift : high >>> (shift - 32);
+	if (shift < 32 && shift + bits > 32) value |= high << (32 - shift);
+	return value & ((1 << bits) - 1);
 }
 
 class Reader {
@@ -51,6 +73,16 @@ class Reader {
 	string() {
 		const len = this.view.getUint16(this.take(2));
 		const start = this.take(len);
+		// Tag names and block ids are short ASCII: skip TextDecoder for them.
+		if (len < 64) {
+			let out = '';
+			for (let i = start; i < start + len; i++) {
+				const c = this.bytes[i];
+				if (c > 127) return utf8.decode(this.bytes.subarray(start, start + len));
+				out += String.fromCharCode(c);
+			}
+			return out;
+		}
 		return utf8.decode(this.bytes.subarray(start, start + len));
 	}
 	longs() {
@@ -89,8 +121,9 @@ class Reader {
 		else if (type === 10) this.compound((name, tag) => {
 			if (tag === 8 && (name === '' || name === 'id' || name === 'Name')) state.id = this.string();
 			else if (tag === 10 && (name === 'Properties' || name === 'properties')) this.compound((key, value) => {
-				if (value === 8) Object.defineProperty(state.properties, key, { value: this.string(), enumerable: true, configurable: true });
-				else this.skip(value);
+				if (value !== 8) this.skip(value);
+				else if (key === '__proto__') this.string(); // the file is untrusted: never touch the prototype
+				else state.properties[key] = this.string();
 			});
 			else this.skip(tag);
 		});
@@ -112,8 +145,13 @@ class Reader {
 		});
 		if (!palette.length) return;
 		if (palette.length > 4096) throw new Error('Invalid section palette size');
-		const indices = data && palette.length > 1 ? unpack(data, 4096, Math.max(4, Math.ceil(Math.log2(palette.length)))) : undefined;
-		sections.set(y, { palette, indices });
+		const bits = Math.max(4, Math.ceil(Math.log2(palette.length)));
+		if (!data || palette.length < 2) { sections.set(y, { palette, bits }); return; }
+		check(data, 4096, bits);
+		// The chunk buffer is reused by the caller: keep a copy of the packed words only.
+		const copy = new Uint8Array(data.byteLength);
+		copy.set(new Uint8Array(data.buffer, data.byteOffset, data.byteLength));
+		sections.set(y, { palette, bits, data: new DataView(copy.buffer) });
 	}
 }
 
