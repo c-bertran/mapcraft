@@ -1,7 +1,7 @@
 // Vanilla lists (registries.json) and textures (read from the player's client jar on demand, never copied to disk).
 // Reused by the utility, recipe and advancement editors.
 import { readFile } from '@tauri-apps/plugin-fs';
-import { unzipSync } from 'fflate';
+import { indexZip } from './core/world/zip';
 import registries from './core/data/registries.json';
 import { textureOf, type Reader } from './core/textures';
 import { env } from './env';
@@ -30,10 +30,12 @@ export function gameJar(): Promise<GameJar | undefined> {
     try {
       const v = registries.version;
       const bytes = await readFile(`${env.game}/versions/${v}/${v}.jar`);
-      const files = unzipSync(bytes, { filter: (f) => WANT.test(f.name) }); // JSON only, no PNG
+      const index = indexZip(bytes);
+      const files: Record<string, Uint8Array> = {};
+      for (const name of index.names) if (WANT.test(name)) files[name] = index.read(name)!;
       return {
         files,
-        read: (p) => unzipSync(bytes, { filter: (f) => f.name === p })[p], // one PNG, on demand
+        read: index.read,
 
         readJson: <T>(p: string) => (files[p] ? JSON.parse(new TextDecoder().decode(files[p])) as T : undefined)
       };
