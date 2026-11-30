@@ -1,3 +1,4 @@
+import { decodePng } from './png.ts';
 import { blockTint } from './tints.ts';
 
 export type ZipReader = { read(path: string): Uint8Array | undefined };
@@ -76,6 +77,31 @@ function geometry(element: Element, name: FaceName, face: Face, variant: Variant
 	return { vertices, dir: target, cull: face.cullface ? rotatedDirection(names.indexOf(face.cullface),variant) : -1,
 		shade: element.shade === false ? 255 : shades[element.shade_direction_override ? rotatedDirection(names.indexOf(element.shade_direction_override),variant) : target],
 		tinted: (face.tintindex ?? -1) >= 0, texture: face.texture };
+}
+
+/**
+ * One 16×16 RGBA layer per `assets/minecraft/textures/block/*.png` (frame 0 of animations, nearest-neighbour resized),
+ * with its alpha-weighted average colour. Layer 0 is the grey missing texture.
+ */
+export function bakeTextures(zip: ZipReader & { names: Iterable<string> }) {
+	const names = [...zip.names].filter((name) => /^assets\/minecraft\/textures\/block\/[^/]+\.png$/.test(name));
+	const pixels = new Uint8Array((names.length + 1) * 1024), textures: Record<string, Texture> = {};
+	for (let i = 0; i < 1024; i += 4) pixels.set([136, 136, 136, 255], i);
+	names.forEach((name, i) => {
+		let image;
+		try { image = decodePng(zip.read(name)!); } catch { return; } // left on the missing texture
+		const { width, rgba } = image, layer = i + 1, base = layer * 1024;
+		let r = 0, g = 0, b = 0, a = 0, opaque = true;
+		for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+			const from = ((y * width >> 4) * width + (x * width >> 4)) * 4, to = base + (y * 16 + x) * 4, alpha = rgba[from + 3];
+			pixels[to] = rgba[from]; pixels[to + 1] = rgba[from + 1]; pixels[to + 2] = rgba[from + 2]; pixels[to + 3] = alpha;
+			r += rgba[from] * alpha; g += rgba[from + 1] * alpha; b += rgba[from + 2] * alpha; a += alpha;
+			if (alpha < 255) opaque = false;
+		}
+		const average = a ? (Math.round(r / a) << 16) | (Math.round(g / a) << 8) | Math.round(b / a) : missing.average;
+		textures['minecraft:block/' + name.slice(32, -4)] = { layer, average, opaque };
+	});
+	return { pixels, textures };
 }
 
 export function bakeResources(zip: ZipReader, textures: Record<string, Texture>): Baked {

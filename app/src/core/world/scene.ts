@@ -30,15 +30,9 @@ export class Scene {
 		this.meshes.clear();
 	}
 
-	/** Scan every chunk of the area and its one-chunk border ahead, natively and in parallel. */
-	async load({ x0, z0, x1, z1 }: Bounds) {
-		const groups = new Map<string, [number, number][]>();
-		for (let cz = (z0 >> 4) - 1; cz <= (z1 >> 4) + 1; cz++) for (let cx = (x0 >> 4) - 1; cx <= (x1 >> 4) + 1; cx++) {
-			const rr = `${cx >> 5},${cz >> 5}`;
-			if (!groups.has(rr)) groups.set(rr, []);
-			groups.get(rr)!.push([cx, cz]);
-		}
-		await Promise.all([...groups].map(([rr, chunks]) => this.regions.get(rr)?.region.preload(chunks)));
+	/** Scan every chunk of the area and its one-chunk border. */
+	load({ x0, z0, x1, z1 }: Bounds) {
+		for (let cz = (z0 >> 4) - 1; cz <= (z1 >> 4) + 1; cz++) for (let cx = (x0 >> 4) - 1; cx <= (x1 >> 4) + 1; cx++) this.chunk(cx, cz);
 	}
 
 	chunk = (cx: number, cz: number): Chunk | undefined => this.regions.get(`${cx >> 5},${cz >> 5}`)?.region.chunk(cx, cz);
@@ -75,6 +69,20 @@ export class Scene {
 			top[i] = y; ids[i] = id;
 		}
 		return { w, h, top, ids };
+	}
+
+	/** The relief as a 32-bit BMP: no compression to spend time on, and any <img> or <image> shows it. */
+	reliefBmp(area: Bounds) {
+		const { w, h, rgba } = this.relief(area), bmp = new Uint8Array(54 + w * h * 4), view = new DataView(bmp.buffer);
+		bmp[0] = 0x42; bmp[1] = 0x4d;
+		view.setUint32(2, bmp.length, true); view.setUint32(10, 54, true); view.setUint32(14, 40, true);
+		view.setInt32(18, w, true); view.setInt32(22, -h, true); // negative height: rows top-down
+		view.setUint16(26, 1, true); view.setUint16(28, 32, true);
+		for (let i = 0; i < w * h; i++) {
+			const o = 54 + i * 4;
+			bmp[o] = rgba[i * 4 + 2]; bmp[o + 1] = rgba[i * 4 + 1]; bmp[o + 2] = rgba[i * 4]; bmp[o + 3] = rgba[i * 4 + 3];
+		}
+		return bmp;
 	}
 
 	/** One RGBA pixel per column: top block colour, shaded against its north neighbour. */

@@ -61,17 +61,6 @@ export class Region {
 		return chunk;
 	}
 
-	/** Scan these chunks ahead with the platform's native, parallel inflate. */
-	async preload(chunks: [number, number][]) {
-		await Promise.all(chunks.map(async ([cx, cz]) => {
-			const slot = (cx & 31) + (cz & 31) * 32, p = this.chunks.has(slot) ? undefined : this.payload(slot);
-			if (!p || p.compression === 3) return;
-			const stream = new Blob([p.data as BlobPart]).stream().pipeThrough(new DecompressionStream(p.compression === 1 ? 'gzip' : 'deflate'));
-			const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-			if (!this.chunks.has(slot)) this.chunks.set(slot, scanChunk(bytes));
-		}));
-	}
-
 	/** Top block per column over inclusive world bounds inside this region. */
 	surface({ x0, z0, x1, z1 }: Bounds): Surface {
 		validateBounds({ x0, z0, x1, z1 });

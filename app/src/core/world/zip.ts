@@ -25,19 +25,29 @@ export function indexZip(bytes: Uint8Array) {
 		offset = next;
 	}
 	if (offset !== end) throw new Error('Invalid ZIP entry count');
+	/** An entry still compressed: a view into the archive. */
+	function entry(name: string): ZipEntry | undefined {
+		const found = entries.get(name);
+		if (!found) return;
+		const { local, size, full, method } = found;
+		if (local + 30 > directory || u32(local) !== 0x04034b50) throw new Error('Invalid ZIP local entry');
+		const start = local + 30 + u16(local + 26) + u16(local + 28);
+		if (start + size > directory) throw new Error('Truncated ZIP data');
+		return { data: bytes.subarray(start, start + size), full, method };
+	}
 	return {
 		get names() { return entries.keys(); },
+		entry,
 		read(name: string): Uint8Array | undefined {
-			const entry = entries.get(name);
-			if (!entry) return;
-			const { local, size, full, method } = entry;
-			if (local + 30 > directory || u32(local) !== 0x04034b50) throw new Error('Invalid ZIP local entry');
-			const start = local + 30 + u16(local + 26) + u16(local + 28);
-			if (start + size > directory) throw new Error('Truncated ZIP data');
-			const compressed = bytes.subarray(start, start + size);
-			if (method === 0) return compressed;
-			if (method === 8) return inflateSync(compressed, { out: new Uint8Array(full) });
-			throw new Error(`Unsupported ZIP compression: ${method}`);
+			const found = entry(name);
+			return found && unpackEntry(found);
 		},
 	};
+}
+
+export type ZipEntry = { data: Uint8Array; full: number; method: number };
+export function unpackEntry({ data, full, method }: ZipEntry): Uint8Array {
+	if (method === 0) return data;
+	if (method === 8) return inflateSync(data, { out: new Uint8Array(full) });
+	throw new Error(`Unsupported ZIP compression: ${method}`);
 }
