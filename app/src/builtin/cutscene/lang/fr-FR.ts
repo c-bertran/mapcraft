@@ -28,7 +28,7 @@ export default {
 		// top view
 		topView: 'Vue de dessus',
 		legend: 'Nord en haut · une case = un chunk',
-		view3d: 'Vue 3D', view2d: 'Vue 2D', cameraPreview: 'Vue cam?ra', worldHint: 'Glisser pour tourner ? Clic droit ou Maj pour d?placer ? Molette pour zoomer ? Cliquer puis utiliser ZQSD / A E pour voler',
+		view3d: 'Vue 3D', view2d: 'Vue 2D', cameraPreview: 'Vue caméra', worldHint: 'Glisser pour tourner · Clic droit ou Maj pour déplacer · Molette pour zoomer · Cliquer puis utiliser ZQSD / A E pour voler',
 		relief: 'Relief',
 		reliefHint: 'Le monde sur disque peut être en retard sur le jeu. En solo, Échap met en pause et sauvegarde.',
 		reliefCapped: 'Relief limité à 512 × 512 blocs autour des trajets.',
