@@ -31,6 +31,12 @@ Chaque événement exécute une commande en ligne ou un fichier mcfunction ouver
 
 Les fichiers modifiables sont `start.mcfunction`, `during.mcfunction`, `end.mcfunction` et `event/<id>.mcfunction` dans le dossier map-data de la cinématique. Ils sont conservés lors de la régénération. La suppression d'un événement laisse son fichier sur le disque.
 
+## Vue 3D
+
+Choisissez **Vue 3D** au-dessus de la carte pour voir le monde, la trajectoire de la caméra, les trajectoires des acteurs et leurs clés. Sélectionnez une clé ou un acteur dans la vue pour le modifier. Faites glisser pour tourner, avec le bouton droit ou Maj pour déplacer la vue, et utilisez la molette pour zoomer. Cliquez dans la vue puis utilisez les touches physiques W/A/S/D pour vous déplacer horizontalement et Q/E pour monter ou descendre. Choisissez **Vue 2D** pour revenir à la carte.
+
+Utilisez **Vue caméra** pour regarder depuis la caméra de la cinématique à la tête de lecture ; déplacer la vue quitte cet aperçu. La vue 3D lit l'Overworld dans les fichiers de région sauvegardés. Si le monde a changé, sauvegardez-le dans Minecraft (en solo, ouvrez le menu pause avec **Échap**), puis choisissez **Actualiser** dans l'éditeur.
+
 ## Relief
 
 Activez **Relief** au-dessus de la carte pour afficher la surface lue dans les fichiers de région du monde. Elle couvre la zone des clés avec une marge, limitée à 512 × 512 blocs, et utilise actuellement l'Overworld. Les fichiers sur le disque peuvent être en retard sur le jeu : en solo, ouvrez le menu pause avec **Échap** pour sauvegarder, puis utilisez **Actualiser** dans l'éditeur.

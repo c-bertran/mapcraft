@@ -31,6 +31,12 @@ Each event runs either one inline command or an mcfunction file opened with **Op
 
 The editable files are `start.mcfunction`, `during.mcfunction`, `end.mcfunction` and `event/<id>.mcfunction` in the cutscene's map-data folder. They are preserved when the cutscene is regenerated. Deleting an event leaves its file on disk.
 
+## 3D view
+
+Choose **3D view** above the map to see the world, camera path, actor paths and keys. Select a key or actor in the view to edit it. Drag to orbit, right-drag or Shift-drag to pan, and scroll to zoom. Click the view and use W/A/S/D to move horizontally and Q/E to move vertically. Choose **2D view** to return to the map.
+
+Use **Camera view** to look through the cutscene camera at the playhead; moving the view exits camera preview. The 3D view reads the Overworld from saved region files. If the world has changed, save it in Minecraft (in single player, open the pause menu with **Esc**) and choose **Refresh** in the editor.
+
 ## Relief
 
 Enable **Relief** above the map to show the surface read from the world's region files. It covers the keys' area with a margin, limited to 512 × 512 blocks, and currently uses the Overworld. The file on disk can lag behind the running game: in single player, open the pause menu with **Esc** to save, then use **Refresh** in the editor.
