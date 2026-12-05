@@ -23,6 +23,24 @@ By default an actor is present for the whole cutscene, shown by a dashed presenc
 
 Actors must spawn in a loaded chunk. Keep them near the camera, within the viewers' view distance: an actor whose spawn chunk is unloaded is skipped.
 
+### States
+
+Under each actor on the timeline, a **States** row has a **+** button. A state is a time and an SNBT compound. At that tick the generated pack runs `data merge entity @s <data>` on the actor, from the cutscene camera, selecting the actor of that instance by its scores.
+
+The data must be a `{…}` compound and must not set `Tags`, `Pos`, `Rotation` or `UUID`: they would remove the actor's tag or fight the per-tick teleport. The app refuses the file otherwise. A state outside the actor's presence (from/to) is skipped, with a comment line in the generated `each` function. **Preview from a time** (`play_from`) replays the earlier ticks, so the actor shows the last state at or before that time. Undo and redo cover states like any other edit.
+
+| Use | Example state data | Tested |
+| --- | --- | --- |
+| Armor stand pose | `{Pose:{RightArm:[-90f,0f,0f]}}` | Yes, on a 26.3 server |
+| Held item or armor | `{equipment:{mainhand:{id:"minecraft:bell",count:1}}}` | No |
+| Mannequin pose | `{pose:"crouching"}` | No |
+| Talking head | `{item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"mymap:face/open"}}}` | No |
+
+- **Armor stand pose**: values are in degrees for `Head`, `Body`, `LeftArm`, `RightArm`, `LeftLeg` and `RightLeg`. Give the actor `{ShowArms:1b}` in its data. The pose is applied on a server; whether the client shows it snapping or sliding is not checked yet. Expect a snap: one state is one jump.
+- **Held item or armor**: the slots are `head`, `chest`, `legs`, `feet`, `mainhand`, `offhand`, `body` and `saddle`. It loads on the server in the sample map, but has not been tested in game yet.
+- **Mannequin pose**: use it on a `minecraft:mannequin` actor. The poses are `standing`, `crouching`, `swimming`, `fall_flying` and `sleeping`.
+- **Talking head**: use an `item_display` actor whose item uses your own model from your resource pack, with one state per mouth shape. Mapcraft ships no models; `mymap:face/open` is an item model definition in `assets/mymap/items/face/open.json` of your pack.
+
 ## Events
 
 Add an event under **Events** and select it to choose **Once** or **Every tick**. A repeated event runs from its start through its end, inclusive; its end can be “end”. Events after the last camera key do not run.

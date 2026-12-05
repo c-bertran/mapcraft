@@ -23,6 +23,24 @@ Par défaut, un acteur est présent pendant toute la cinématique, ce que montre
 
 Les acteurs doivent apparaître dans un chunk chargé. Gardez-les près de la caméra, dans la distance de vue des spectateurs : un acteur dont le chunk d'apparition est déchargé est ignoré.
 
+### États
+
+Sous chaque acteur de la timeline, une ligne **États** possède un bouton **+**. Un état est un temps et un composé SNBT. À ce tick, le pack généré exécute `data merge entity @s <data>` sur l'acteur, depuis la caméra de la cinématique, en sélectionnant l'acteur de cette instance par ses scores.
+
+Les données doivent être un composé `{…}` et ne doivent pas définir `Tags`, `Pos`, `Rotation` ni `UUID` : elles retireraient l'étiquette de l'acteur ou lutteraient contre la téléportation à chaque tick. Sinon, l'app refuse le fichier. Un état situé hors de la présence de l'acteur (de/à) est ignoré, avec une ligne de commentaire dans la fonction `each` générée. **Prévisualiser depuis un temps** (`play_from`) rejoue les ticks précédents : l'acteur affiche donc le dernier état situé à ce temps ou avant. Annuler et rétablir couvrent les états comme toute autre modification.
+
+| Usage | Données de l'état | Testé |
+| --- | --- | --- |
+| Pose d'armor stand | `{Pose:{RightArm:[-90f,0f,0f]}}` | Oui, sur un serveur 26.3 |
+| Objet tenu ou armure | `{equipment:{mainhand:{id:"minecraft:bell",count:1}}}` | Non |
+| Pose de mannequin | `{pose:"crouching"}` | Non |
+| Tête qui parle | `{item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"mymap:face/open"}}}` | Non |
+
+- **Pose d'armor stand** : les valeurs sont en degrés pour `Head`, `Body`, `LeftArm`, `RightArm`, `LeftLeg` et `RightLeg`. Donnez à l'acteur `{ShowArms:1b}` dans ses données. La pose est appliquée sur un serveur ; on n'a pas encore vérifié si le client la montre d'un coup ou en glissant. Attendez-vous à un saut : un état, un saut.
+- **Objet tenu ou armure** : les emplacements sont `head`, `chest`, `legs`, `feet`, `mainhand`, `offhand`, `body` et `saddle`. Cela se charge sur le serveur dans la map d'exemple, mais n'a pas encore été testé en jeu.
+- **Pose de mannequin** : à utiliser sur un acteur `minecraft:mannequin`. Les poses sont `standing`, `crouching`, `swimming`, `fall_flying` et `sleeping`.
+- **Tête qui parle** : utilisez un acteur `item_display` dont l'objet utilise votre propre modèle du resource pack, avec un état par forme de bouche. Mapcraft ne fournit aucun modèle ; `mymap:face/open` est une définition de modèle d'objet dans `assets/mymap/items/face/open.json` de votre pack.
+
 ## Événements
 
 Ajoutez un événement sous **Événements**, puis sélectionnez **Une fois** ou **À chaque tick**. Un événement répété s'exécute de son début à sa fin incluse ; sa fin peut être « end ». Les événements placés après la dernière clé de caméra ne s'exécutent pas.
