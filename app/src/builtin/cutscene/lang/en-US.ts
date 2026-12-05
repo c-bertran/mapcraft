@@ -15,6 +15,7 @@ export default {
 		saveFail: 'Saving failed',
 		// toolbar
 		first: 'Back to start',
+		undo: 'Undo', redo: 'Redo',
 		play: 'Preview (Space)',
 		pause: 'Pause (Space)',
 		playGame: 'Play in game',

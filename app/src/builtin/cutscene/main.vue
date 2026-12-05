@@ -2,7 +2,7 @@
 <div class="cs-root">
 	<Toolbar
 		v-if="current" :cutscene="current" :playing="playing" :zoom="zoom" :time="time" :duration="duration"
-		@play="playing = !playing" @first="time = 0" @zoom="zoom = $event" @copy="copyPlay" @add-key="addKey()" @options="selection = { kind: 'options' }"
+		@play="playing = !playing" @first="time = 0" @zoom="zoom = $event" @copy="copyPlay" @undo="step(true)" @redo="step(false)" @add-key="addKey()" @options="selection = { kind: 'options' }"
 	/>
 	<McSplitter direction="horizontal" auto-save-id="cutscene.h" class="cs-work">
 		<McSplitterPanel :default-size="15" :min-size="10">
@@ -44,7 +44,7 @@ import { mapStore } from '@/store/map';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { openFunction } from '@/app/editor';
 import { onShellCommand } from '@/app/shellWatch';
-import { onRestore } from '@/app/history';
+import { onRestore, undo, redo } from '@/app/history';
 import { EYE_HEIGHT, type MapData } from '@/app/core/mapFile';
 import type { ipcCommand } from '@/types';
 import shell, { receivePoint } from './shell';
@@ -107,6 +107,7 @@ async function openFile(path: string) { if (!current.value) return; await persis
 function keyboard(e: KeyboardEvent) {
  if (e.key === 'Escape') { armed.value = false; return; }
  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
+ if ((e.ctrlKey || e.metaKey) && !e.altKey && ['z', 'y'].includes(e.key.toLowerCase())) { e.preventDefault(); void step(e.key.toLowerCase() === 'z' && !e.shiftKey); return; }
  if (e.code === 'Space') { e.preventDefault(); playing.value = !playing.value; }
  else if (e.key.toLowerCase() === 'k') addKey();
  else if (e.key === 'Delete') deleteSelection();
@@ -121,7 +122,10 @@ function shellCommand(command: ipcCommand) {
   void persist();
  }
 }
-async function load() { loading = true; try { data.value = await loadMapData(mapDir); current.value = undefined; if (route.query.id) select(Number(route.query.id)); } catch (e) { console.error(e); toast.error(String(e)); } finally { loading = false; } }
+// Flush the debounced save first so the latest edit is its own history step.
+async function step(back: boolean) { clearTimeout(timer); await persist(); try { await (back ? undo : redo)(); } catch (e) { console.error(e); toast.error(String(e)); } }
+// Keeps the open cutscene and the playhead across a reload; a cutscene that no longer exists is dropped.
+async function load() { const id = current.value?.id ?? (route.query.id ? Number(route.query.id) : undefined), t0 = time.value; loading = true; try { data.value = await loadMapData(mapDir); current.value = undefined; if (id !== undefined) { select(id); time.value = Math.min(t0, duration.value); } } catch (e) { console.error(e); toast.error(String(e)); } finally { loading = false; } }
 watch(selection, () => { armed.value = false; });
 watch(() => route.query.id, id => { if (id) select(Number(id)); });
 onBeforeMount(() => { mapDir = store.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, ''); void load(); offShell = onShellCommand(shellCommand); offRestore = onRestore(() => { void load(); }); window.addEventListener('keydown', keyboard); playback = setInterval(() => { if (playing.value) { time.value = Math.min(duration.value, time.value + 0.05); if (time.value >= duration.value) playing.value = false; } }, 50); });

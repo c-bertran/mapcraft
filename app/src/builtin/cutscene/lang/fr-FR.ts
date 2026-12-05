@@ -15,6 +15,7 @@ export default {
 		saveFail: 'Échec de la sauvegarde',
 		// toolbar
 		first: 'Revenir au début',
+		undo: 'Annuler', redo: 'Rétablir',
 		play: 'Aperçu (Espace)',
 		pause: 'Pause (Espace)',
 		playGame: 'Jouer en jeu',
