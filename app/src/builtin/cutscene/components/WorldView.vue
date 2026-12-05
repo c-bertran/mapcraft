@@ -7,7 +7,7 @@
 			<McButton :size="24" icon="videocam" :variant="preview ? 'primary' : 'secondary'" :label="$t('builtin.cutscene.seq.cameraPreview')" :aria-pressed="preview" @click="preview = !preview" />
 			<McTooltip :text="$t('builtin.cutscene.seq.refresh')"><McButton :size="24" icon="refresh" :loading="loading" :aria-label="$t('builtin.cutscene.seq.refresh')" @click="load(true)" /></McTooltip>
 		</div>
-		<div class="notes"><span v-if="error" class="note error">{{ $t('builtin.cutscene.seq.reliefError') }} : {{ error }}</span><span v-else-if="area?.capped" class="note">{{ $t('builtin.cutscene.seq.reliefCapped') }}</span><span class="note">{{ $t('builtin.cutscene.seq.worldHint') }}</span></div>
+		<div class="notes"><span v-if="error" class="note error">{{ $t('builtin.cutscene.seq.reliefError') }} : {{ error }}</span><span class="note">{{ $t('builtin.cutscene.seq.worldHint') }}</span></div>
 	</div>
 </template>
 <script setup lang="ts">
@@ -16,8 +16,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { McButton, McTooltip } from '@/app/ui';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
 import type { Pose } from '@/app/core/gen/cutscene';
+import { chunksNear } from '@/app/core/world/scene';
 import type { Actor, Cutscene, Key, Selection } from '../interface';
-import { reliefArea } from '../relief';
 import { actorColor } from '../timeline';
 import { cameraViewMatrix } from '../world3d';
 import type { WorldClient } from '../world/client';
@@ -27,7 +27,8 @@ const props = defineProps<{ cutscene: Cutscene; time: number; selection: Selecti
 const emit = defineEmits<{ select: [selection: Selection]; top: [] }>();
 const root = ref<HTMLElement>(), canvas = ref<HTMLCanvasElement>(), overlay = ref<HTMLCanvasElement>();
 const preview = ref(false), loading = ref(false), error = ref('');
-const area = computed(() => reliefArea(props.cutscene));
+// Terrain within WINDOW blocks of the point looked at; it follows once that point moves STEP blocks away.
+const WINDOW = 160, STEP = 32;
 const allKeys = computed(() => [...props.cutscene.camera.keys, ...props.cutscene.actors.flatMap((actor) => actor.keys)]);
 const allFrames = computed(() => props.cutscene.camera.keys.length ? frames(props.cutscene) : []);
 const shots = computed(() => {
@@ -43,11 +44,20 @@ const actorPaths = computed(() => props.cutscene.actors.map((actor) => {
 }));
 
 let renderer: ReturnType<typeof worldRenderer> | undefined, frame = 0, width = 1, height = 1, ratio = 1;
-let target = [0, 64, 0], yaw = -45, pitch = 30, distance = 80, generation = 0, loadedTop = -Infinity, first = false, textured = false;
-let colors: Record<string, string> = {}, resize: ResizeObserver | undefined, theme: MutationObserver | undefined, timer: ReturnType<typeof setTimeout> | undefined;
+let target = [0, 64, 0], yaw = -45, pitch = 30, distance = 80, generation = 0, first = false, textured = false;
+let colors: Record<string, string> = {}, resize: ResizeObserver | undefined, theme: MutationObserver | undefined;
+let center: number[] | undefined, follower: ReturnType<typeof setTimeout> | undefined;
 const invalidate = () => { frame ||= requestAnimationFrame(draw); };
 
 function playhead(): Pose | undefined { return allFrames.value[Math.min(allFrames.value.length - 1, Math.max(0, Math.round(props.time * 20)))]; }
+function focus() { const pose = playhead(); return preview.value && pose ? [pose[0], pose[2]] : [target[0], target[2]]; }
+function home() {
+	const keys = allKeys.value;
+	if (!keys.length) return;
+	const xs = keys.map((k) => k.x), zs = keys.map((k) => k.z);
+	target = [(Math.min(...xs) + Math.max(...xs)) / 2, keys.reduce((s, k) => s + k.y, 0) / keys.length, (Math.min(...zs) + Math.max(...zs)) / 2];
+	distance = Math.max(40, Math.min(WINDOW, Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)));
+}
 function viewPose(): Pose {
 	const pose = playhead();
 	if (preview.value && pose) return pose;
@@ -122,6 +132,8 @@ function draw() {
 	}
 	const f = frustum();
 	if (f) line(f, color('--danger'));
+	const [fx, fz] = focus();
+	if (center && !follower && Math.hypot(fx - center[0], fz - center[1]) > STEP) follower = setTimeout(() => { follower = undefined; void load(false); }, 100);
 	if (first && renderer.size()) { first = false; performance.measure('world first frame', 'world-load'); console.debug('[world] first frame', Math.round(performance.now() - start), 'ms'); }
 }
 let start = 0;
@@ -143,18 +155,19 @@ function pick(x: number, y: number) {
 }
 
 async function load(reset: boolean) {
-	const a = area.value, id = ++generation;
-	if (!a || !renderer) return;
+	const id = ++generation;
+	if (!allKeys.value.length || !renderer) return;
 	loading.value = true; error.value = '';
-	const top = Math.ceil(Math.max(...allKeys.value.map((k) => k.y))) + 16;
 	if (reset) { performance.mark('world-load'); start = performance.now(); first = true; }
 	try {
 		if (!textured) { renderer.texture(await props.world.textures()); textured = true; }
-		const points = allKeys.value.map((k) => [k.x, k.z]);
-		const result = await props.world.world(props.mapDir, a, top, points, reset,
-			(mesh) => { if (id === generation) { renderer?.add(mesh); invalidate(); } },
-			() => { if (id === generation) renderer?.clear(); });
-		if (result === 'done' && id === generation) loadedTop = top;
+		center = focus();
+		// Every message is applied, even from a superseded call: the renderer mirrors what the worker counts as sent.
+		await props.world.world(props.mapDir, chunksNear([center], WINDOW), [center], reset, {
+			section: (mesh) => { renderer?.add(mesh); invalidate(); },
+			clear: () => renderer?.clear(),
+			drop: (keys) => { for (const key of keys) renderer?.remove(key); invalidate(); },
+		});
 	} catch (e) {
 		if (id === generation) error.value = e instanceof Error ? e.message : String(e);
 	} finally {
@@ -200,19 +213,8 @@ function readTheme() {
 	invalidate();
 }
 
-// Recentre and reload only when the area moves; a higher key only adds the missing sections on top.
-watch(() => JSON.stringify(area.value), () => {
-	const a = area.value;
-	if (!a) return;
-	target = [(a.x0 + a.x1) / 2, allKeys.value.reduce((s, k) => s + k.y, 0) / allKeys.value.length, (a.z0 + a.z1) / 2];
-	distance = Math.max(40, Math.min(400, Math.max(a.x1 - a.x0, a.z1 - a.z0)));
-	loadedTop = -Infinity;
-	clearTimeout(timer); timer = setTimeout(() => void load(true), 250);
-	invalidate();
-});
-watch(() => Math.ceil(Math.max(...allKeys.value.map((k) => k.y))) + 16, (top) => {
-	if (top > loadedTop && loadedTop > -Infinity) { clearTimeout(timer); timer = setTimeout(() => void load(false), 250); }
-});
+// Another cutscene: look at its paths (the window follows on the next frame).
+watch(() => props.cutscene, () => { home(); invalidate(); });
 watch([() => props.time, () => props.selection, preview, () => props.cutscene], invalidate, { deep: true });
 
 onMounted(() => {
@@ -228,15 +230,11 @@ onMounted(() => {
 	theme = new MutationObserver(readTheme);
 	for (const el of [document.documentElement, document.body]) theme.observe(el, { attributes: true, attributeFilter: ['class', 'style', 'data-theme'] });
 	readTheme();
-	const a = area.value;
-	if (a) {
-		target = [(a.x0 + a.x1) / 2, allKeys.value.reduce((s, k) => s + k.y, 0) / allKeys.value.length, (a.z0 + a.z1) / 2];
-		distance = Math.max(40, Math.min(400, Math.max(a.x1 - a.x0, a.z1 - a.z0)));
-		void load(true);
-	}
+	home();
+	void load(true);
 });
 onBeforeUnmount(() => {
-	generation++; clearTimeout(timer); cancelAnimationFrame(frame);
+	generation++; clearTimeout(follower); cancelAnimationFrame(frame);
 	resize?.disconnect(); theme?.disconnect(); renderer?.dispose(); renderer = undefined;
 });
 </script>

@@ -1,8 +1,7 @@
 // The world pipeline off the UI thread: jar resources, region scans, relief and section meshes.
 // The page only reads files and transfers their bytes here.
 import { bakeResources, bakeTextures, type Texture } from '../../../core/world/baker.ts';
-import type { Bounds } from '../../../core/world/region.ts';
-import { Scene } from '../../../core/world/scene.ts';
+import { chunkBounds, Scene } from '../../../core/world/scene.ts';
 import { indexZip, unpackEntry, type ZipEntry } from '../../../core/world/zip.ts';
 
 export type Request =
@@ -10,13 +9,14 @@ export type Request =
 	| { type: 'textures' }
 	| { type: 'regions'; keys: Record<string, string> }
 	| { type: 'region'; rr: string; key: string; bytes: Uint8Array }
-	| { type: 'relief'; area: Bounds }
-	| { type: 'world'; area: Bounds; y1: number; points: number[][]; reset: boolean };
+	| { type: 'relief'; chunks: number[][] }
+	| { type: 'world'; chunks: number[][]; points: number[][]; reset: boolean };
 type Cached = { pixels: Uint8Array; textures: Record<string, Texture>; json: Record<string, ZipEntry> };
 
 const port = self as unknown as { postMessage(message: unknown, transfer?: Transferable[]): void; onmessage: (e: MessageEvent) => void };
 let cache: Cached | undefined, scene: Scene | undefined, sceneKey = '', current = 0;
-let loaded: { area: string; y0: number; y1: number; sent: Set<string> } | undefined;
+// Sections the page holds, by mesh origin (the renderer's key).
+let loaded: { sent: Set<string> } | undefined;
 
 function db(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
@@ -68,29 +68,34 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 	}
 	case 'textures': return { result: cache?.pixels.slice() };
 	case 'regions': return { result: scene ? scene.missing(data.keys) : Object.keys(data.keys) };
-	case 'region': scene!.setRegion(data.rr, data.key, data.bytes); loaded = undefined; return {};
+	case 'region': if (scene!.setRegion(data.rr, data.key, data.bytes)) loaded = undefined; return {};
 	case 'relief': {
-		scene!.load(data.area);
+		scene!.load(data.chunks);
 		lap('chunks', start); start = performance.now();
-		const blob = new Blob([scene!.reliefBmp(data.area)], { type: 'image/bmp' });
+		const bounds = chunkBounds(data.chunks), only = new Set(data.chunks.map((c) => `${c[0]},${c[1]}`));
+		const blob = new Blob([scene!.reliefBmp(bounds, only)], { type: 'image/bmp' });
 		lap('relief', start);
-		return { result: blob };
+		return { result: { bounds, blob } };
 	}
 	case 'world': {
-		const id = ++current, area = JSON.stringify(data.area);
-		scene!.load(data.area);
+		const id = ++current;
+		scene!.load(data.chunks);
 		lap('chunks', start);
-		if (data.reset || !loaded || loaded.area !== area) {
-			const floor = scene!.floor(data.area);
-			loaded = { area, y0: Math.floor((floor ?? data.y1) - 8), y1: data.y1, sent: new Set() };
+		if (data.reset || !loaded) {
+			loaded = { sent: new Set() };
 			port.postMessage({ type: 'clear', call });
 		}
-		loaded.y1 = Math.max(loaded.y1, data.y1, loaded.y0);
-		const { sent } = loaded;
+		// Up to the highest block, down to a little under the lowest surface: caves would cost 2 to 3 times the quads.
+		const [low, high] = scene!.heights(data.chunks) ?? [0, -1];
+		const { sent } = loaded, list = scene!.sections(data.chunks, low - 8, high, data.points);
+		// Drop what left the window first, so GPU memory stays bounded however far the view travels.
+		const keep = new Set(list.map(([sx, sy, sz]) => `${sx * 16},${sy * 16},${sz * 16}`)), drop = [...sent].filter((key) => !keep.has(key));
+		for (const key of drop) { sent.delete(key); const [x, y, z] = key.split(',').map(Number); scene!.meshes.delete(`${x >> 4},${y >> 4},${z >> 4}`); }
+		if (drop.length) port.postMessage({ type: 'drop', call, keys: drop });
 		let slice = performance.now(), count = 0;
 		start = performance.now();
-		for (const [sx, sy, sz] of scene!.sections(data.area, loaded.y0, loaded.y1, data.points)) {
-			const key = `${sx},${sy},${sz}`;
+		for (const [sx, sy, sz] of list) {
+			const key = `${sx * 16},${sy * 16},${sz * 16}`;
 			if (sent.has(key)) continue;
 			sent.add(key);
 			const mesh = scene!.mesh(sx, sy, sz);

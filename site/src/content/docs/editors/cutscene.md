@@ -39,7 +39,7 @@ Use **Camera view** to look through the cutscene camera at the playhead; moving 
 
 ## Relief
 
-Enable **Relief** above the map to show the surface read from the world's region files. It covers the keys' area with a margin, limited to 512 × 512 blocks, and currently uses the Overworld. The file on disk can lag behind the running game: in single player, open the pause menu with **Esc** to save, then use **Refresh** in the editor.
+Enable **Relief** above the map to show the surface read from the world's region files. It covers 48 blocks on each side of the camera and actor paths, however long they are, and currently uses the Overworld. The file on disk can lag behind the running game: in single player, open the pause menu with **Esc** to save, then use **Refresh** in the editor.
 
 ## End and playback
 
@@ -51,7 +51,7 @@ Run the play function as each player who should watch, replacing the id:
 execute as @a[distance=..10] run function mapcraft:cutscene/play {id:1}
 ~~~
 
-Players who start the same cutscene on the same tick share a camera. They spectate during playback and their previous game mode is restored when they leave. Run the following function as a viewer to stop the cutscene for that player:
+Players who start the same cutscene on the same tick share a camera. They spectate during playback and their previous game mode is restored when they leave. Run the following function as a viewer to stop the cutscene for that player. When no one else watches that playback, it ends at once, with its camera and actors:
 
 ~~~mcfunction
 function mapcraft:cutscene/stop

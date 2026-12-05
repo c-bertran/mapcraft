@@ -31,7 +31,6 @@ export default {
 		view3d: 'Vue 3D', view2d: 'Vue 2D', cameraPreview: 'Vue caméra', worldHint: 'Glisser pour tourner · Clic droit ou Maj pour déplacer · Molette pour zoomer · Cliquer puis utiliser ZQSD / A E pour voler',
 		relief: 'Relief',
 		reliefHint: 'Le monde sur disque peut être en retard sur le jeu. En solo, Échap met en pause et sauvegarde.',
-		reliefCapped: 'Relief limité à 512 × 512 blocs autour des trajets.',
 		reliefError: 'Relief indisponible',
 		refresh: 'Relire le monde',
 		noKeys: 'Ajoutez une clé de caméra pour voir le trajet.',

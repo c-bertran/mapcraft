@@ -72,6 +72,8 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 	return {
 		clear,
 		size: () => tiles.size,
+		/** Free a section by its origin key ("x,y,z" in blocks). */
+		remove(key: string) { const tile = tiles.get(key); if (tile) { remove(tile); tiles.delete(key); } },
 		texture(pixels: Uint8Array) {
 			const layers = pixels.length / 1024;
 			// shortcut: one texture array, so at most MAX_ARRAY_TEXTURE_LAYERS (2048 on desktop GPUs, vanilla needs ~1300); split it if a GPU ever reports less

@@ -1,4 +1,4 @@
-import type { BakedModel, BakedState } from './baker.ts';
+import type { BakedModel, BakedState, FluidModel } from './baker.ts';
 import { sectionIndices, type Chunk } from './nbt.ts';
 
 /**
@@ -68,7 +68,7 @@ function pick(models: BakedModel[], weights: number[], x: number, y: number, z: 
 }
 
 /** Mesh one 16³ section. `table[0]` and missing entries are empty. Faces against an opaque neighbour are skipped. */
-export function meshSection(grid: Uint16Array, table: (BakedState | undefined)[], water: BakedModel | undefined,
+export function meshSection(grid: Uint16Array, table: (BakedState | undefined)[], fluid: FluidModel,
 	ox: number, oy: number, oz: number): SectionMesh | undefined {
 	solid.count = clear.count = 0;
 	const opaque = Uint8Array.from(table, (s) => s?.opaque ? 1 : 0);
@@ -83,7 +83,6 @@ export function meshSection(grid: Uint16Array, table: (BakedState | undefined)[]
 			const models = state.parts[p];
 			if (!models.length) continue;
 			const model = pick(models, state.weights[p], ox + x, oy + y, oz + z);
-			if (model === water) continue;
 			for (const { geometry: g, layer } of model.quads) {
 				if (g.cull >= 0) {
 					const next = grid[cell + step[g.cull]];
@@ -93,10 +92,16 @@ export function meshSection(grid: Uint16Array, table: (BakedState | undefined)[]
 				solid.push(g.vertices, x * 256, y * 256, z * 256, layer, g.tinted ? state.tint : 0, g.shade);
 			}
 		}
-		if (state.water && water) {
-			const above = table[grid[cell + PLANE]];
-			if (above?.water || above?.opaque) continue;
-			for (const { geometry: g, layer } of water.quads) clear.push(g.vertices, x * 256, y * 256, z * 256, layer, WATER_TINT, g.shade);
+		if (state.water || state.lava) {
+			const same = (next: number) => !!next && (state.lava ? table[next]!.lava : table[next]!.water);
+			// Full height under the same fluid, so falls and columns join up. Water is drawn in the translucent pass.
+			const model = fluid(state.lava, same(grid[cell + PLANE]) ? 9 : state.amount), out = state.lava ? solid : clear;
+			// shortcut: one flat height per block, faces between two levels of the same fluid are skipped (a small step can show
+			// a gap); average the corner heights like the game if flowing water ever looks wrong.
+			for (const { geometry: g, layer } of model.quads) {
+				const next = grid[cell + step[g.dir]];
+				if (!opaque[next] && !same(next)) out.push(g.vertices, x * 256, y * 256, z * 256, layer, g.tinted ? WATER_TINT : 0, g.shade);
+			}
 		}
 	}
 	const quads = (solid.count + clear.count) / 4;

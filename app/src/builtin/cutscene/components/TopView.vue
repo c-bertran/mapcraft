@@ -3,12 +3,14 @@
 	<WorldView v-if="worldOpened" v-show="worldView" :cutscene="cutscene" :time="time" :selection="selection" :world="world" :map-dir="mapDir" @select="$emit('select', $event)" @top="worldView = false" />
 	<div v-show="!worldView" ref="root" class="top">
 		<svg v-if="view" :viewBox="`${view.x} ${view.z} ${view.w} ${view.h}`" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
-			<image
-				v-if="showRelief && image && imageArea" :href="image"
-				:x="imageArea.x0" :y="imageArea.z0" :width="imageArea.x1 - imageArea.x0 + 1" :height="imageArea.z1 - imageArea.z0 + 1"
-				preserveAspectRatio="none" class="relief"
-			/>
-			<g class="grid" :class="{ dark: showRelief && image }"><line v-for="gx in grid.xs" :key="`x${gx}`" :x1="gx" :y1="view.z" :x2="gx" :y2="view.z + view.h" /><line v-for="gz in grid.zs" :key="`z${gz}`" :x1="view.x" :y1="gz" :x2="view.x + view.w" :y2="gz" /></g>
+			<template v-if="showRelief">
+				<image
+					v-for="[rr, tile] in tiles" :key="rr" :href="tile.url"
+					:x="tile.bounds.x0" :y="tile.bounds.z0" :width="tile.bounds.x1 - tile.bounds.x0 + 1" :height="tile.bounds.z1 - tile.bounds.z0 + 1"
+					preserveAspectRatio="none" class="relief"
+				/>
+			</template>
+			<g class="grid" :class="{ dark: showRelief && tiles.size }"><line v-for="gx in grid.xs" :key="`x${gx}`" :x1="gx" :y1="view.z" :x2="gx" :y2="view.z + view.h" /><line v-for="gz in grid.zs" :key="`z${gz}`" :x1="view.x" :y1="gz" :x2="view.x + view.w" :y2="gz" /></g>
 			<!-- camera path, broken at cuts -->
 			<polyline v-for="(shot, i) in paths" :key="`s${i}`" :points="shot" class="path" :stroke-width="2.5 * px" />
 			<!-- actors -->
@@ -48,7 +50,6 @@
 		</div>
 		<div class="notes">
 			<span v-if="showRelief && error" class="note error">{{ $t('builtin.cutscene.seq.reliefError') }} : {{ error }}</span>
-			<span v-else-if="showRelief && area?.capped" class="note">{{ $t('builtin.cutscene.seq.reliefCapped') }}</span>
 			<span v-if="view" class="note">{{ $t('builtin.cutscene.seq.legend') }}<template v-if="showRelief"> · {{ $t('builtin.cutscene.seq.reliefHint') }}</template></span>
 		</div>
 	</div>
@@ -58,9 +59,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { McButton, McEmpty, McTooltip } from '@/app/ui';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
+import type { Bounds } from '@/app/core/world/region';
 import { mapStore } from '@/store/map';
 import type { Actor, Cutscene, Key, Selection } from '../interface';
-import { reliefArea, tauriWorld } from '../relief';
+import { corridor, tauriWorld } from '../relief';
 import { actorColor } from '../timeline';
 import WorldView from './WorldView.vue';
 const worldView = ref(false), worldOpened = ref(false);
@@ -132,34 +134,44 @@ const isKey = (key: Key) => props.selection.kind === 'key' && props.selection.ke
 // The world worker lives as long as this panel, so the 3D view reuses its parsed regions and meshes.
 const world = tauriWorld();
 const mapDir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
-const showRelief = ref(true), loading = ref(false), error = ref(''), image = ref('');
-const setImage = (url: string) => { if (image.value) URL.revokeObjectURL(image.value); image.value = url; };
-const area = computed(() => reliefArea(props.cutscene));
-const imageArea = ref<ReturnType<typeof reliefArea>>();
+const showRelief = ref(true), loading = ref(false), error = ref('');
+// One relief image per region the corridor crosses: each shows up as soon as it is ready, replacing its old version in place.
+const tiles = ref(new Map<string, { url: string; bounds: Bounds }>());
+function setTile(rr: string, tile?: { url: string; bounds: Bounds }) {
+	const old = tiles.value.get(rr);
+	if (old) URL.revokeObjectURL(old.url);
+	if (tile) tiles.value.set(rr, tile); else tiles.value.delete(rr);
+}
+const chunks = computed(() => corridor(props.cutscene));
 let timer: ReturnType<typeof setTimeout> | undefined, generation = 0;
 async function loadRelief() {
-	const current = area.value, id = ++generation;
-	if (!showRelief.value || !current) { loading.value = false; setImage(''); return; }
+	const id = ++generation, byRegion = new Map<string, number[][]>();
+	for (const c of chunks.value) { const rr = `${c[0] >> 5},${c[1] >> 5}`; byRegion.set(rr, [...byRegion.get(rr) ?? [], c]); }
+	for (const rr of [...tiles.value.keys()]) if (!byRegion.has(rr)) setTile(rr);
+	if (!byRegion.size) { loading.value = false; return; }
 	loading.value = true; error.value = '';
 	try {
 		performance.mark('relief-load');
-		const blob = await world.relief(mapDir, current);
+		for (const [rr, list] of byRegion) {
+			const { bounds, blob } = await world.relief(mapDir, list);
+			if (id !== generation) return;
+			setTile(rr, { url: URL.createObjectURL(blob), bounds });
+		}
 		performance.measure('relief', 'relief-load');
-		if (id === generation) { setImage(URL.createObjectURL(blob)); imageArea.value = current; }
 	} catch (e) {
-		if (id === generation) { setImage(''); error.value = e instanceof Error ? e.message : String(e); }
+		if (id === generation) error.value = e instanceof Error ? e.message : String(e);
 	} finally {
 		if (id === generation) loading.value = false;
 	}
 }
 // The worker re-reads every region whose mtime changed.
 function refresh() { clearTimeout(timer); void loadRelief(); }
-watch(() => [showRelief.value, JSON.stringify(area.value)] as const, () => {
+watch(() => [showRelief.value, JSON.stringify(chunks.value)] as const, () => {
 	clearTimeout(timer); generation++;
-	if (!showRelief.value) { setImage(''); loading.value = false; return; }
+	if (!showRelief.value) { for (const rr of [...tiles.value.keys()]) setTile(rr); loading.value = false; return; }
 	timer = setTimeout(() => void loadRelief(), 250);
 }, { immediate: true });
-onBeforeUnmount(() => { clearTimeout(timer); generation++; setImage(''); world.dispose(); });
+onBeforeUnmount(() => { clearTimeout(timer); generation++; for (const rr of [...tiles.value.keys()]) setTile(rr); world.dispose(); });
 </script>
 
 <style scoped>

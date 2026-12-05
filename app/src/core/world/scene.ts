@@ -1,10 +1,31 @@
-import { makeResolver, type Baked, type BakedModel, type BakedState } from './baker.ts';
+import { makeResolver, type Baked, type BakedState, type FluidModel } from './baker.ts';
 import { meshSection, sectionGrid, type SectionMesh } from './mesh.ts';
 import { sectionValue, type Chunk, type Section } from './nbt.ts';
 import { Region, type Bounds } from './region.ts';
 
 const air = new Set(['minecraft:air', 'minecraft:cave_air', 'minecraft:void_air']);
 const NONE = -32768;
+
+/** Chunks whose centre lies within `radius` blocks of any (x, z) point, in the order the points reach them. */
+export function chunksNear(points: number[][], radius: number): number[][] {
+	const seen = new Set<string>(), out: number[][] = [], r = (radius + 12) ** 2; // + half a chunk diagonal: keep grazed chunks
+	for (const [x, z] of points) {
+		for (let cz = Math.floor((z - radius) / 16); cz <= Math.floor((z + radius) / 16); cz++) {
+			for (let cx = Math.floor((x - radius) / 16); cx <= Math.floor((x + radius) / 16); cx++) {
+				const key = `${cx},${cz}`;
+				if (seen.has(key) || (cx * 16 + 8 - x) ** 2 + (cz * 16 + 8 - z) ** 2 > r) continue;
+				seen.add(key); out.push([cx, cz]);
+			}
+		}
+	}
+	return out;
+}
+
+/** Block bounds covering a list of chunks. */
+export function chunkBounds(chunks: number[][]): Bounds {
+	const xs = chunks.map((c) => c[0]), zs = chunks.map((c) => c[1]);
+	return { x0: Math.min(...xs) * 16, z0: Math.min(...zs) * 16, x1: Math.max(...xs) * 16 + 15, z1: Math.max(...zs) * 16 + 15 };
+}
 
 /** Regions of one world plus the baked resources: everything both world views read. */
 export class Scene {
@@ -14,25 +35,30 @@ export class Scene {
 	table: (BakedState | undefined)[] = [undefined];
 	indexOf = new Map<BakedState, number>();
 	palettes = new WeakMap<Section, Uint16Array>();
-	water: BakedModel | undefined;
+	fluid: FluidModel;
 
 	constructor(resources: Baked) {
 		this.resolve = makeResolver(resources);
-		this.water = this.resolve('minecraft:water', {}).parts[0]?.[0];
+		this.fluid = resources.fluid;
 	}
 
 	/** Region keys (path + mtime) this scene lacks or holds stale. */
 	missing(keys: Record<string, string>) { return Object.keys(keys).filter((rr) => this.regions.get(rr)?.key !== keys[rr]); }
 
-	/** `bytes` empty when the file doesn't exist. Any change drops every mesh (they read across borders). */
+	/**
+	 * `bytes` empty when the file doesn't exist. Replacing a region drops every mesh (they read across borders) and
+	 * returns true; a region seen for the first time keeps them.
+	 */
 	setRegion(rr: string, key: string, bytes: Uint8Array) {
+		const replaced = this.regions.has(rr);
 		this.regions.set(rr, { key, region: new Region(bytes) });
-		this.meshes.clear();
+		if (replaced) this.meshes.clear();
+		return replaced;
 	}
 
-	/** Scan every chunk of the area and its one-chunk border. */
-	load({ x0, z0, x1, z1 }: Bounds) {
-		for (let cz = (z0 >> 4) - 1; cz <= (z1 >> 4) + 1; cz++) for (let cx = (x0 >> 4) - 1; cx <= (x1 >> 4) + 1; cx++) this.chunk(cx, cz);
+	/** Scan the chunks and their neighbours (meshes and shading read one chunk across). */
+	load(chunks: number[][]) {
+		for (const [cx, cz] of chunks) for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) this.chunk(cx + dx, cz + dz);
 	}
 
 	chunk = (cx: number, cz: number): Chunk | undefined => this.regions.get(`${cx >> 5},${cz >> 5}`)?.region.chunk(cx, cz);
@@ -54,26 +80,29 @@ export class Scene {
 		return ids;
 	};
 
-	/** Top block height and state index per column, row-major from (x0, z0). */
-	surface({ x0, z0, x1, z1 }: Bounds) {
+	/** Top block height and state index per column, row-major from (x0, z0). `only` ("cx,cz") leaves other chunks empty. */
+	surface({ x0, z0, x1, z1 }: Bounds, only?: Set<string>) {
 		const w = x1 - x0 + 1, h = z1 - z0 + 1, top = new Int16Array(w * h).fill(NONE), ids = new Uint16Array(w * h);
-		for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) {
-			const chunk = this.chunk(x >> 4, z >> 4);
+		for (let cz = z0 >> 4; cz <= z1 >> 4; cz++) for (let cx = x0 >> 4; cx <= x1 >> 4; cx++) {
+			if (only && !only.has(`${cx},${cz}`)) continue;
+			const chunk = this.chunk(cx, cz);
 			if (!chunk) continue;
-			const column = (z & 15) * 16 + (x & 15), y = chunk.top[column];
-			if (y === NONE) continue;
-			const palette = this.palette(chunk, y >> 4), section = chunk.sections.get(y >> 4);
-			const id = section && palette![sectionValue(section, (y & 15) * 256 + column)];
-			if (!id) continue;
-			const i = (z - z0) * w + x - x0;
-			top[i] = y; ids[i] = id;
+			for (let z = Math.max(z0, cz * 16); z <= Math.min(z1, cz * 16 + 15); z++) for (let x = Math.max(x0, cx * 16); x <= Math.min(x1, cx * 16 + 15); x++) {
+				const column = (z & 15) * 16 + (x & 15), y = chunk.top[column];
+				if (y === NONE) continue;
+				const palette = this.palette(chunk, y >> 4), section = chunk.sections.get(y >> 4);
+				const id = section && palette![sectionValue(section, (y & 15) * 256 + column)];
+				if (!id) continue;
+				const i = (z - z0) * w + x - x0;
+				top[i] = y; ids[i] = id;
+			}
 		}
 		return { w, h, top, ids };
 	}
 
 	/** The relief as a 32-bit BMP: no compression to spend time on, and any <img> or <image> shows it. */
-	reliefBmp(area: Bounds) {
-		const { w, h, rgba } = this.relief(area), bmp = new Uint8Array(54 + w * h * 4), view = new DataView(bmp.buffer);
+	reliefBmp(area: Bounds, only?: Set<string>) {
+		const { w, h, rgba } = this.relief(area, only), bmp = new Uint8Array(54 + w * h * 4), view = new DataView(bmp.buffer);
 		bmp[0] = 0x42; bmp[1] = 0x4d;
 		view.setUint32(2, bmp.length, true); view.setUint32(10, 54, true); view.setUint32(14, 40, true);
 		view.setInt32(18, w, true); view.setInt32(22, -h, true); // negative height: rows top-down
@@ -86,8 +115,8 @@ export class Scene {
 	}
 
 	/** One RGBA pixel per column: top block colour, shaded against its north neighbour. */
-	relief(area: Bounds) {
-		const { w, h, top, ids } = this.surface(area), rgba = new Uint8ClampedArray(w * h * 4);
+	relief(area: Bounds, only?: Set<string>) {
+		const { w, h, top, ids } = this.surface(area, only), rgba = new Uint8ClampedArray(w * h * 4);
 		for (let i = 0; i < ids.length; i++) {
 			if (!ids[i]) continue;
 			const north = i >= w ? top[i - w] : NONE, color = this.table[ids[i]]!.topColor;
@@ -98,17 +127,17 @@ export class Scene {
 		return { w, h, rgba };
 	}
 
-	/** Lowest surface block of the area, or undefined when nothing is loaded. */
-	floor(area: Bounds) {
-		let low = Infinity;
-		for (const y of this.surface(area).top) if (y !== NONE && y < low) low = y;
-		return Number.isFinite(low) ? low : undefined;
+	/** Lowest and highest heightmap tops of the chunks, or undefined when none is loaded. */
+	heights(chunks: number[][]) {
+		let low = Infinity, high = -Infinity;
+		for (const [cx, cz] of chunks) for (const y of this.chunk(cx, cz)?.top ?? []) if (y !== NONE) { low = Math.min(low, y); high = Math.max(high, y); }
+		return Number.isFinite(low) ? [low, high] : undefined;
 	}
 
-	/** Section coordinates covering the area between y0 and y1, nearest to `points` (x, z pairs) first. */
-	sections({ x0, z0, x1, z1 }: Bounds, y0: number, y1: number, points: number[][]) {
+	/** Section coordinates of the chunks between y0 and y1, nearest to `points` (x, z pairs) first. */
+	sections(chunks: number[][], y0: number, y1: number, points: number[][]) {
 		const out: { s: number[]; d: number }[] = [];
-		for (let sz = z0 >> 4; sz <= z1 >> 4; sz++) for (let sx = x0 >> 4; sx <= x1 >> 4; sx++) {
+		for (const [sx, sz] of chunks) {
 			if (!this.chunk(sx, sz)) continue;
 			let d = Infinity;
 			for (const [px, pz] of points) d = Math.min(d, (sx * 16 + 8 - px) ** 2 + (sz * 16 + 8 - pz) ** 2);
@@ -120,7 +149,7 @@ export class Scene {
 	mesh(sx: number, sy: number, sz: number): SectionMesh | undefined {
 		const key = `${sx},${sy},${sz}`;
 		if (this.meshes.has(key)) return this.meshes.get(key);
-		const mesh = meshSection(sectionGrid(this.chunk, sx, sy, sz, this.palette), this.table, this.water, sx * 16, sy * 16, sz * 16);
+		const mesh = meshSection(sectionGrid(this.chunk, sx, sy, sz, this.palette), this.table, this.fluid, sx * 16, sy * 16, sz * 16);
 		this.meshes.set(key, mesh);
 		return mesh;
 	}

@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseMap } from '../app/src/core/mapFile.ts';
 import { bakeResources, bakeTextures } from '../app/src/core/world/baker.ts';
-import { Scene } from '../app/src/core/world/scene.ts';
+import { chunkBounds, Scene } from '../app/src/core/world/scene.ts';
 import { indexZip } from '../app/src/core/world/zip.ts';
 import registries from '../app/src/core/data/registries.json' with { type: 'json' };
 
@@ -17,6 +17,8 @@ const scene1 = parseMap(readFileSync(join(world, 'mapcraft.yaml'), 'utf8')).cuts
 const keys = [...scene1.camera.keys, ...scene1.actors.flatMap((a) => a.keys)];
 const center = (axis: 'x' | 'z') => Math.floor((Math.min(...keys.map((k) => k[axis])) + Math.max(...keys.map((k) => k[axis]))) / 2);
 const x0 = center('x') - 128, z0 = center('z') - 128, area = { x0, z0, x1: x0 + 255, z1: z0 + 255 };
+const chunks: number[][] = [];
+for (let cz = z0 >> 4; cz <= area.z1 >> 4; cz++) for (let cx = x0 >> 4; cx <= area.x1 >> 4; cx++) chunks.push([cx, cz]);
 
 function time<T>(label: string, task: () => T): T {
 	const start = performance.now(), result = task();
@@ -35,11 +37,11 @@ time('read regions', () => {
 		scene.setRegion(`${rx},${rz}`, path ?? '', path ? readFileSync(path) : new Uint8Array());
 	}
 });
-time('scan chunks', () => scene.load(area));
-time('relief (cold, bmp)', () => scene.reliefBmp(area));
-time('relief (warm, bmp)', () => scene.reliefBmp(area));
-const y0 = scene.floor(area)! - 8, y1 = Math.ceil(Math.max(...keys.map((k) => k.y))) + 16;
-const list = time('list sections', () => scene.sections(area, y0, y1, keys.map((k) => [k.x, k.z])));
+time('scan chunks', () => scene.load(chunks));
+time('relief (cold, bmp)', () => scene.reliefBmp(chunkBounds(chunks)));
+time('relief (warm, bmp)', () => scene.reliefBmp(chunkBounds(chunks)));
+const [low, y1] = scene.heights(chunks)!, y0 = low - 8;
+const list = time('list sections', () => scene.sections(chunks, y0, y1, keys.map((k) => [k.x, k.z])));
 let vertices = 0, quads = 0, slowest = 0;
 time(`mesh ${list.length} sections`, () => {
 	for (const [sx, sy, sz] of list) {

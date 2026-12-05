@@ -39,7 +39,7 @@ Utilisez **Vue caméra** pour regarder depuis la caméra de la cinématique à l
 
 ## Relief
 
-Activez **Relief** au-dessus de la carte pour afficher la surface lue dans les fichiers de région du monde. Elle couvre la zone des clés avec une marge, limitée à 512 × 512 blocs, et utilise actuellement l'Overworld. Les fichiers sur le disque peuvent être en retard sur le jeu : en solo, ouvrez le menu pause avec **Échap** pour sauvegarder, puis utilisez **Actualiser** dans l'éditeur.
+Activez **Relief** au-dessus de la carte pour afficher la surface lue dans les fichiers de région du monde. Elle couvre 48 blocs de chaque côté des trajets de la caméra et des acteurs, quelle que soit leur longueur, et utilise actuellement l'Overworld. Les fichiers sur le disque peuvent être en retard sur le jeu : en solo, ouvrez le menu pause avec **Échap** pour sauvegarder, puis utilisez **Actualiser** dans l'éditeur.
 
 ## Fin et lecture en jeu
 
@@ -51,7 +51,7 @@ Exécutez la fonction de lecture en tant que chaque joueur qui doit regarder, en
 execute as @a[distance=..10] run function mapcraft:cutscene/play {id:1}
 ~~~
 
-Les joueurs qui lancent la même cinématique au même tick partagent une caméra. Ils sont spectateurs pendant la lecture et leur mode de jeu précédent est restauré à leur sortie. Exécutez la fonction suivante en tant que spectateur pour arrêter la cinématique pour ce joueur :
+Les joueurs qui lancent la même cinématique au même tick partagent une caméra. Ils sont spectateurs pendant la lecture et leur mode de jeu précédent est restauré à leur sortie. Exécutez la fonction suivante en tant que spectateur pour arrêter la cinématique pour ce joueur. Si personne d'autre ne regarde cette lecture, elle se termine aussitôt, avec sa caméra et ses acteurs :
 
 ~~~mcfunction
 function mapcraft:cutscene/stop

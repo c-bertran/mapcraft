@@ -6,7 +6,7 @@ import type { Request } from './worker';
 /** File access, injectable so a browser harness can stand in for Tauri. */
 export type WorldIo = { stat(path: string): Promise<{ size: number; mtime: number } | undefined>; read(path: string): Promise<Uint8Array> };
 export type WorldClient = ReturnType<typeof worldClient>;
-type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void; section?: (mesh: SectionMesh) => void; clear?: () => void };
+type Pending = { resolve: (value: unknown) => void; reject: (error: Error) => void; section?: (mesh: SectionMesh) => void; clear?: () => void; drop?: (keys: string[]) => void };
 
 export function worldClient(io: WorldIo, jar: { path: string; version: string }) {
 	const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
@@ -17,6 +17,7 @@ export function worldClient(io: WorldIo, jar: { path: string; version: string })
 		if (!call) return;
 		if (data.type === 'section') call.section?.(data.mesh);
 		else if (data.type === 'clear') call.clear?.();
+		else if (data.type === 'drop') call.drop?.(data.keys);
 		else {
 			pending.delete(data.id);
 			if (data.timings && Object.keys(data.timings).length) console.debug('[world]', data.timings);
@@ -42,13 +43,14 @@ export function worldClient(io: WorldIo, jar: { path: string; version: string })
 		})().catch((e) => { ready = undefined; throw e; });
 		return ready;
 	}
-	/** Hand the worker the region files of the area it lacks, or whose mtime changed. */
-	async function regions(mapDir: string, { x0, z0, x1, z1 }: Bounds) {
+	/** Hand the worker the region files of the chunks (and their neighbours) it lacks, or whose mtime changed. */
+	async function regions(mapDir: string, chunks: number[][]) {
 		const keys: Record<string, string> = {}, paths: Record<string, string> = {};
-		const found: Promise<void>[] = [];
+		const found: Promise<void>[] = [], wanted = new Set<string>();
+		for (const [cx, cz] of chunks) for (const dz of [-1, 1]) for (const dx of [-1, 1]) wanted.add(`${cx + dx >> 5},${cz + dz >> 5}`);
 		// shortcut: overworld only, add a cutscene dimension when someone needs it
-		for (let rz = (z0 >> 4) - 1 >> 5; rz <= (z1 >> 4) + 1 >> 5; rz++) for (let rx = (x0 >> 4) - 1 >> 5; rx <= (x1 >> 4) + 1 >> 5; rx++) {
-			const rr = `${rx},${rz}`, name = `r.${rx}.${rz}.mca`;
+		for (const rr of wanted) {
+			const [rx, rz] = rr.split(','), name = `r.${rx}.${rz}.mca`;
 			// 26.x keeps the overworld under dimensions/; worlds saved by older versions have region/ at the root
 			found.push((async () => {
 				for (const path of [`${mapDir}/dimensions/minecraft/overworld/region/${name}`, `${mapDir}/region/${name}`]) {
@@ -65,27 +67,29 @@ export function worldClient(io: WorldIo, jar: { path: string; version: string })
 			await send({ type: 'region', rr, key: keys[rr], bytes }, {}, [bytes.buffer]);
 		}));
 	}
-	async function prepare(mapDir: string, area: Bounds) {
+	async function prepare(mapDir: string, chunks: number[][]) {
 		performance.mark('world-io');
 		await resources();
-		await regions(mapDir, area);
+		await regions(mapDir, chunks);
 		performance.measure('world io', 'world-io');
 	}
 	return {
-		/** Relief image of the area, one pixel per column. */
-		async relief(mapDir: string, area: Bounds): Promise<Blob> {
-			await prepare(mapDir, area);
-			return send<Blob>({ type: 'relief', area });
+		/** Relief image over the chunks' bounds, one pixel per column, transparent outside the chunks. */
+		async relief(mapDir: string, chunks: number[][]) {
+			await prepare(mapDir, chunks);
+			return send<{ bounds: Bounds; blob: Blob }>({ type: 'relief', chunks });
 		},
 		/** One 16×16 RGBA layer per block texture, for the renderer's texture array. */
 		async textures() { await resources(); return send<Uint8Array>({ type: 'textures' }); },
 		/**
-		 * Stream the section meshes of the area up to y1, nearest to `points` first. Without `reset`, sections already
-		 * streamed are skipped, so raising y1 only sends the new ones. `clear` is called when the worker starts over.
+		 * Stream the section meshes of the chunks, from under their surface to their highest block, nearest to `points` first. Without `reset`, sections already
+		 * streamed are skipped and those outside the chunks are dropped (keys are mesh origins), so moving the window
+		 * only sends the difference. `clear` is called when the worker starts over.
 		 */
-		async world(mapDir: string, area: Bounds, y1: number, points: number[][], reset: boolean, section: (mesh: SectionMesh) => void, clear: () => void) {
-			await prepare(mapDir, area);
-			return send<'done' | 'cancelled'>({ type: 'world', area, y1, points, reset }, { section, clear });
+		async world(mapDir: string, chunks: number[][], points: number[][], reset: boolean,
+			on: { section: (mesh: SectionMesh) => void; clear: () => void; drop: (keys: string[]) => void }) {
+			await prepare(mapDir, chunks);
+			return send<'done' | 'cancelled'>({ type: 'world', chunks, points, reset }, on);
 		},
 		dispose() { worker.terminate(); for (const call of pending.values()) call.reject(new Error('World view closed')); pending.clear(); },
 	};

@@ -18,8 +18,11 @@ type Geometry = { vertices: Int16Array; dir: number; cull: number; shade: number
 export type Quad = { geometry: Geometry; layer: number };
 export type BakedModel = { quads: Quad[]; opaque: boolean; cube: boolean; top: Texture; tintedTop: boolean };
 /** Blockstates and models are baked lazily, when a block first shows up. */
-export type Baked = { definition(name: string): Rule[]; choices(rule: Rule): Choice[]; models: BakedModel[] };
-export type BakedState = { parts: BakedModel[][]; weights: number[][]; opaque: boolean; water: boolean; tint: number; topColor: number };
+export type Baked = { definition(name: string): Rule[]; choices(rule: Rule): Choice[]; models: BakedModel[]; fluid: FluidModel };
+/** A fluid block as a box `amount` ninths high (9 = full, under the same fluid), every face culled by its own side. */
+export type FluidModel = (lava: boolean, amount: number) => BakedModel;
+/** `amount`: fluid height in ninths of a block, 8 for a source or a falling column, less as it flows away. */
+export type BakedState = { parts: BakedModel[][]; weights: number[][]; opaque: boolean; water: boolean; lava: boolean; amount: number; tint: number; topColor: number };
 
 export const directions: Vec[] = [[0,-1,0],[0,1,0],[0,0,-1],[0,0,1],[-1,0,0],[1,0,0]];
 const names: FaceName[] = ['down','up','north','south','west','east'];
@@ -29,6 +32,8 @@ const shades = [128,255,204,204,153,153];
 export const tintColors = [0xffffff,0x91bd59,0x77ab2f,0x80a755,0x619961,0x3f76e4];
 const missing = { layer: 0, average: 0x888888, opaque: false };
 const id = (s: string) => s.includes(':') ? s : 'minecraft:' + s;
+// Always under water, with no waterlogged property.
+const wet = new Set(['minecraft:kelp', 'minecraft:kelp_plant', 'minecraft:seagrass', 'minecraft:tall_seagrass', 'minecraft:bubble_column']);
 const dot = (p: Vec, q: Vec) => p[0]*q[0] + p[1]*q[1] + p[2]*q[2];
 
 function rotate(p: Vec, axis: number, degrees: number, rescale = false): Vec {
@@ -175,18 +180,25 @@ export function bakeResources(zip: ZipReader, textures: Record<string, Texture>)
 		return rules;
 	}
 	const choices = (rule: Rule) => rule.choices ??= rule.apply.map(v=>({model:bake(v),weight:v.weight||1}));
-	// Fluids have empty block models in the client jar.
+	// Fluids have empty block models in the client jar: their block model only carries the relief colour,
+	// the mesher draws them from `fluid` with the height their level and neighbours give.
 	for (const name of ['water','lava']) {
-		const tex = textures[id('block/'+name+'_still')] ?? missing;
-		const element: Element = {from:[0,0,0],to:[16,14,16],faces:{}};
-		const quads = (name==='water' ? ['up'] as FaceName[] : names).map(dir=>{
-			const face: Face = {texture:'',cullface:dir,tintindex:name==='water'?0:-1};
-			return {geometry:geometry(element,dir,face,{model:''}),layer:tex.layer};
-		});
-		const index = models.push({quads,opaque:false,cube:name==='lava',top:tex,tintedTop:name==='water'})-1;
+		const index = models.push({quads:[],opaque:false,cube:false,top:textures[id('block/'+name+'_still')] ?? missing,tintedTop:name==='water'})-1;
 		definitions.set(id(name),[{apply:[],choices:[{model:index,weight:1}]}]);
 	}
-	return {definition,choices,models};
+	const fluids = new Map<string,BakedModel>();
+	const fluid: FluidModel = (lava, amount) => {
+		const key = lava+'/'+amount;
+		let m = fluids.get(key);
+		if (!m) {
+			const name = lava ? 'lava' : 'water', still = textures[id('block/'+name+'_still')] ?? missing, flow = textures[id('block/'+name+'_flow')] ?? still;
+			const element: Element = {from:[0,0,0],to:[16,amount*16/9,16],faces:{}};
+			const quads = names.map((dir,i)=>({geometry:geometry(element,dir,{texture:'',cullface:dir,tintindex:lava?-1:0},{model:''}),layer:(i<2?still:flow).layer}));
+			fluids.set(key,m = {quads,opaque:false,cube:false,top:still,tintedTop:!lava});
+		}
+		return m;
+	};
+	return {definition,choices,models,fluid};
 }
 function matches(when: When, props: Record<string,string>): boolean {
 	return Object.entries(when).every(([k,condition])=>{
@@ -210,8 +222,9 @@ export function makeResolver(resources: Baked) {
 		if (!selected.length && !Object.keys(properties).length && rules.length) selected = [rules[0]];
 		const choices = selected.map(resources.choices);
 		const parts = choices.map(c=>c.map(c=>resources.models[c.model])), weights = choices.map(c=>c.map(c=>c.weight));
-		const top = parts[0]?.[0], tintColor = blockTint(name), water = id(name)==='minecraft:water' || properties.waterlogged==='true';
-		const result = { parts,weights,tint:Math.max(0,tintColors.indexOf(tintColor)),water,opaque:parts.some(p=>p.length && p.every(m=>m.opaque)),
+		const top = parts[0]?.[0], tintColor = blockTint(name), full = id(name), level = Number(properties.level ?? 0);
+		const water = full==='minecraft:water' || properties.waterlogged==='true' || wet.has(full), lava = full==='minecraft:lava';
+		const result = { parts,weights,tint:Math.max(0,tintColors.indexOf(tintColor)),water,lava,amount:level >= 8 ? 8 : 8 - level,opaque:parts.some(p=>p.length && p.every(m=>m.opaque)),
 			topColor:multiply(top?.top.average ?? missing.average,top?.tintedTop ? tintColor : 0xffffff) };
 		cache.set(key,result);
 		return result;

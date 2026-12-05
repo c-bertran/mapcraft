@@ -1,21 +1,24 @@
 import { readFile, stat } from '@tauri-apps/plugin-fs';
 import registries from '@/app/core/data/registries.json';
+import { frames, prepare, sample } from '@/app/core/gen/cutscene';
+import { chunksNear } from '@/app/core/world/scene';
 import { env } from '@/app/env';
 import type { Cutscene } from './interface';
 import { worldClient, type WorldClient } from './world/client';
 
-type Area = { x0: number; z0: number; x1: number; z1: number; capped: boolean };
+/** Blocks of terrain kept on each side of the camera and actor paths in the 2D view. */
+export const CORRIDOR = 48;
 
-export function reliefArea(cutscene: Cutscene): Area | undefined {
-	const keys = [...cutscene.camera.keys, ...cutscene.actors.flatMap((actor) => actor.keys)];
-	if (!keys.length) return;
-	const xs = keys.map((key) => key.x), zs = keys.map((key) => key.z);
-	let x0 = Math.floor(Math.min(...xs)) - 32, x1 = Math.ceil(Math.max(...xs)) + 32;
-	let z0 = Math.floor(Math.min(...zs)) - 32, z1 = Math.ceil(Math.max(...zs)) + 32;
-	const capped = x1 - x0 + 1 > 512 || z1 - z0 + 1 > 512;
-	if (x1 - x0 + 1 > 512) { x0 = Math.floor((x0 + x1 - 511) / 2); x1 = x0 + 511; }
-	if (z1 - z0 + 1 > 512) { z0 = Math.floor((z0 + z1 - 511) / 2); z1 = z0 + 511; }
-	return { x0, z0, x1, z1, capped };
+/** Chunks along the camera and actor paths: the cost follows the path length, not its bounding box. */
+export function corridor(cutscene: Cutscene): number[][] {
+	const points = [...cutscene.camera.keys, ...cutscene.actors.flatMap((actor) => actor.keys)].map((key) => [key.x, key.z]);
+	if (cutscene.camera.keys.length) for (const pose of frames(cutscene)) points.push([pose[0], pose[2]]);
+	for (const actor of cutscene.actors) {
+		if (actor.keys.length < 2) continue;
+		const ks = prepare(actor.keys);
+		for (let i = Math.round(ks[0].t * 20); i <= Math.round(ks.at(-1)!.t * 20); i++) { const p = sample(ks, i / 20, false); points.push([p[0], p[2]]); }
+	}
+	return chunksNear(points, CORRIDOR);
 }
 
 /** The world worker of the open cutscene panel, reading files through Tauri. */

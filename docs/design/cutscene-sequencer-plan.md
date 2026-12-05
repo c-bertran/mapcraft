@@ -300,7 +300,7 @@ Keep everything that exists, and add the following.
   - Water → `0x3F76E4`.
 - **`app/src/builtin/cutscene/relief.ts`** (UI side):
   - It reads `<mapDir>/region/r.<rx>.<rz>.mca` with `@tauri-apps/plugin-fs` `readFile`. Overworld only. `shortcut: overworld only, add a cutscene dimension when someone needs it`.
-  - Area: the bounding box of every camera and actor key, plus 32 blocks, capped at 512 × 512 (show a note when capped).
+  - Area: the chunks within 48 blocks of the camera and actor paths (a corridor, so a long path costs its length, not its bounding box), drawn as one relief image per region.
   - Colours:
     - the average colour of the block's texture, through `textureUrl` from `gameData.ts` and a canvas, trying `<id>_top`, then `<id>`, then `<id>_side`, times the tint;
     - cached per block for the session;
@@ -355,7 +355,7 @@ Run P1 before T4 starts. Run T5 in parallel with T1–T4.
    - an actor appears at `from`, moves smoothly, and disappears at `to` or at the end;
    - a villager actor looks the right way: check whether `tp` turns its head as well as its body, and record the result as a fact;
    - an `item_display` actor moves smoothly;
-   - `/function mapcraft:cutscene/stop` mid-cutscene: the actors disappear when the instance ends;
+   - `/function mapcraft:cutscene/stop` mid-cutscene: the last viewer to stop ends the instance, its camera and actors disappear at once;
    - events fire at their time; `during` runs every tick.
 2. **Phase 2**, `pnpm dev:app`:
    - each splitter drags and keeps its size after a restart;
