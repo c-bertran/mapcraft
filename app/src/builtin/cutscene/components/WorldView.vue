@@ -19,13 +19,13 @@ import { frames, prepare, sample } from '@/app/core/gen/cutscene';
 import { EYE_HEIGHT } from '@/app/core/mapFile';
 import type { Pose } from '@/app/core/gen/cutscene';
 import { chunksNear } from '@/app/core/world/scene';
-import type { Actor, Cutscene, Key, Selection } from '../interface';
+import type { Actor, Cutscene, Key, Rig, Selection } from '../interface';
 import { actorColor } from '../timeline';
-import { cameraViewMatrix, projector, rayPlane, screenRay } from '../world3d';
+import { cameraViewMatrix, projector, rayPlane, rigEdges, screenRay } from '../world3d';
 import type { WorldClient } from '../world/client';
 import { worldRenderer } from '../world/gl';
 
-const props = defineProps<{ cutscene: Cutscene; time: number; selection: Selection; world: WorldClient; mapDir: string }>();
+const props = defineProps<{ cutscene: Cutscene; rigs: Rig[]; time: number; selection: Selection; world: WorldClient; mapDir: string }>();
 const emit = defineEmits<{ select: [selection: Selection]; top: []; addKey: [position: { point: number[]; rotation: number[] }] }>();
 const root = ref<HTMLElement>(), canvas = ref<HTMLCanvasElement>(), overlay = ref<HTMLCanvasElement>();
 const preview = ref(false), loading = ref(false), error = ref('');
@@ -113,8 +113,9 @@ function draw() {
 			ctx.beginPath(); ctx.arc(s[0], s[1], isKey(key) ? 7 : 5, 0, Math.PI * 2);
 			ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = panel; ctx.stroke();
 		}
-		const box = actorBox(actor);
-		if (box) line(box, c, [], c);
+		const box = actorBox(actor), rig = props.rigs.find((r) => r.id === actor.rig);
+		if (box && rig) for (const edge of rigEdges(actor, rig, props.time)) line(edge, c);
+		else if (box) line(box, c, [], c);
 	});
 	for (const key of props.cutscene.camera.keys) {
 		const s = project(key.x, key.y, key.z);

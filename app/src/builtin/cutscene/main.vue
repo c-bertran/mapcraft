@@ -12,7 +12,7 @@
 		<McSplitterPanel :default-size="63" :min-size="30">
 			<McSplitter v-if="current" direction="vertical" auto-save-id="cutscene.v" class="cs-center">
 				<McSplitterPanel :default-size="62" :min-size="15">
-					<TopView :cutscene="current" :time="time" :selection="selection" @select="selection = $event" @add-key="addKey" />
+					<TopView :cutscene="current" :rigs="data?.rigs ?? []" :time="time" :selection="selection" @select="selection = $event" @add-key="addKey" />
 				</McSplitterPanel>
 				<McSplitterHandle />
 				<McSplitterPanel :default-size="38" :min-size="15">

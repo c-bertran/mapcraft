@@ -1,6 +1,6 @@
 <template>
 	<!-- Once opened, the 3D view stays mounted so its GL context and uploads survive switching back and forth. -->
-	<WorldView v-if="worldOpened" v-show="worldView" :cutscene="cutscene" :time="time" :selection="selection" :world="world" :map-dir="mapDir" @select="$emit('select', $event)" @add-key="$emit('addKey', $event)" @top="worldView = false" />
+	<WorldView v-if="worldOpened" v-show="worldView" :cutscene="cutscene" :rigs="rigs" :time="time" :selection="selection" :world="world" :map-dir="mapDir" @select="$emit('select', $event)" @add-key="$emit('addKey', $event)" @top="worldView = false" />
 	<div v-show="!worldView" ref="root" class="top">
 		<svg v-if="view" :viewBox="`${view.x} ${view.z} ${view.w} ${view.h}`" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
 			<template v-if="showRelief">
@@ -61,13 +61,13 @@ import { McButton, McEmpty, McTooltip } from '@/app/ui';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
 import type { Bounds } from '@/app/core/world/region';
 import { mapStore } from '@/store/map';
-import type { Actor, Cutscene, Key, Selection } from '../interface';
+import type { Actor, Cutscene, Key, Rig, Selection } from '../interface';
 import { corridor, tauriWorld } from '../relief';
 import { actorColor } from '../timeline';
 import WorldView from './WorldView.vue';
 const worldView = ref(false), worldOpened = ref(false);
 
-const props = defineProps<{ cutscene: Cutscene, time: number, selection: Selection }>();
+const props = defineProps<{ cutscene: Cutscene, rigs: Rig[], time: number, selection: Selection }>();
 defineEmits<{ select: [selection: Selection]; addKey: [position: { point: number[]; rotation: number[] }] }>();
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 

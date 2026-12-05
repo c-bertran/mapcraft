@@ -70,8 +70,8 @@ type Rig = NonNullable<MapData['rigs']>[number];
 const onumf = (n: number) => `${onum(n)}f`;
 const list3 = (v: readonly number[]) => `[${v.map(onumf).join(',')}]`;
 
-/** The rig part transformations (as SNBT, rounded) of an actor at tick f: bones sampled on their keys, then forward kinematics. */
-function rigPose(a: Actor, rig: Rig, f: number): Map<string, string> {
+/** The rig part transformations of an actor at tick f: bones sampled on their keys, then forward kinematics. */
+export function rigTransforms(a: Actor, rig: Rig, f: number) {
 	const time = f / TPS;
 	const rot = (id: string) => {
 		const ks = (a.bones ?? []).filter((b) => b.part === id).sort((x, y) => x.t - y.t);
@@ -83,9 +83,13 @@ function rigPose(a: Actor, rig: Rig, f: number): Map<string, string> {
 		return boneQuat(l.rx + (r.rx - l.rx) * u, l.ry + (r.ry - l.ry) * u, l.rz + (r.rz - l.rz) * u);
 	};
 	const poses = partPoses(rig, rot);
-	return new Map(rig.parts.map((p) => {
-		const t = partTransform(p, poses.get(p.id)!);
-		return [p.id, `{left_rotation:${list3(t.left_rotation)},right_rotation:[0f,0f,0f,1f],translation:${list3(t.translation)},scale:${list3(t.scale)}}`];
+	return new Map(rig.parts.map((p) => [p.id, partTransform(p, poses.get(p.id)!)]));
+}
+
+/** rigTransforms as SNBT, rounded: equal strings mean the part did not move. */
+function rigPose(a: Actor, rig: Rig, f: number): Map<string, string> {
+	return new Map([...rigTransforms(a, rig, f)].map(([id, t]) => {
+		return [id, `{left_rotation:${list3(t.left_rotation)},right_rotation:[0f,0f,0f,1f],translation:${list3(t.translation)},scale:${list3(t.scale)}}`];
 	}));
 }
 
