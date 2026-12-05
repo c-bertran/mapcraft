@@ -27,6 +27,22 @@ export function chunkBounds(chunks: number[][]): Bounds {
 	return { x0: Math.min(...xs) * 16, z0: Math.min(...zs) * 16, x1: Math.max(...xs) * 16 + 15, z1: Math.max(...zs) * 16 + 15 };
 }
 
+/**
+ * First cell along a ray (unit `dir`) within `max` blocks where `solid` holds: the cell, the normal of the face the ray
+ * entered it by ([0, 0, 0] when it starts inside) and the distance. Amanatides–Woo voxel traversal.
+ */
+export function voxelRay(origin: number[], dir: number[], max: number, solid: (x: number, y: number, z: number) => boolean) {
+	const cell = origin.map(Math.floor), step = dir.map(Math.sign), delta = dir.map((d) => Math.abs(1 / d));
+	const next = origin.map((o, i) => step[i] > 0 ? (cell[i] + 1 - o) * delta[i] : step[i] < 0 ? (o - cell[i]) * delta[i] : Infinity);
+	let t = 0, face = [0, 0, 0];
+	while (t <= max) {
+		if (solid(cell[0], cell[1], cell[2])) return { block: cell, face, t };
+		const i = next[0] < next[1] ? (next[0] < next[2] ? 0 : 2) : (next[1] < next[2] ? 1 : 2);
+		t = next[i]; cell[i] += step[i]; next[i] += delta[i];
+		face = [0, 0, 0]; face[i] = -step[i];
+	}
+}
+
 /** Regions of one world plus the baked resources: everything both world views read. */
 export class Scene {
 	regions = new Map<string, { key: string; region: Region }>();
@@ -62,6 +78,13 @@ export class Scene {
 	}
 
 	chunk = (cx: number, cz: number): Chunk | undefined => this.regions.get(`${cx >> 5},${cz >> 5}`)?.region.chunk(cx, cz);
+
+	/** A block with a model to hit. Water and lava bake to empty models (the mesher draws them apart), so fluids never count. */
+	solid = (x: number, y: number, z: number): boolean => {
+		const chunk = this.chunk(x >> 4, z >> 4), section = chunk?.sections.get(y >> 4);
+		const id = section && this.palette(chunk!, y >> 4)![sectionValue(section, (y & 15) * 256 + (z & 15) * 16 + (x & 15))];
+		return !!id && this.table[id]!.parts.some((part) => part.some((model) => model.quads.length));
+	};
 
 	stateIndex(state: BakedState) {
 		let i = this.indexOf.get(state);

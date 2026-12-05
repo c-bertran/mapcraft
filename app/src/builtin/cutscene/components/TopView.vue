@@ -1,6 +1,6 @@
 <template>
 	<!-- Once opened, the 3D view stays mounted so its GL context and uploads survive switching back and forth. -->
-	<WorldView v-if="worldOpened" v-show="worldView" :cutscene="cutscene" :time="time" :selection="selection" :world="world" :map-dir="mapDir" @select="$emit('select', $event)" @top="worldView = false" />
+	<WorldView v-if="worldOpened" v-show="worldView" :cutscene="cutscene" :time="time" :selection="selection" :world="world" :map-dir="mapDir" @select="$emit('select', $event)" @add-key="$emit('addKey', $event)" @top="worldView = false" />
 	<div v-show="!worldView" ref="root" class="top">
 		<svg v-if="view" :viewBox="`${view.x} ${view.z} ${view.w} ${view.h}`" role="img" :aria-label="$t('builtin.cutscene.seq.topView')">
 			<template v-if="showRelief">
@@ -68,7 +68,7 @@ import WorldView from './WorldView.vue';
 const worldView = ref(false), worldOpened = ref(false);
 
 const props = defineProps<{ cutscene: Cutscene, time: number, selection: Selection }>();
-defineEmits<{ select: [selection: Selection] }>();
+defineEmits<{ select: [selection: Selection]; addKey: [position: { point: number[]; rotation: number[] }] }>();
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 
 // Size of the element, to keep marks and text at a fixed pixel size whatever the zoom

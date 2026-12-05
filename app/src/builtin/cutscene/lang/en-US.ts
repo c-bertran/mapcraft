@@ -28,7 +28,8 @@ export default {
 		// top view
 		topView: 'Top view',
 		legend: 'North up · one square = one chunk',
-		view3d: '3D view', view2d: '2D view', cameraPreview: 'Camera view', worldHint: 'Drag to orbit · Right or Shift drag to pan · Scroll to zoom · Focus and use WASD / Q E to fly',
+		view3d: '3D view', view2d: '2D view', cameraPreview: 'Camera view', worldHint: 'Drag to orbit · Right or Shift drag to pan · Scroll to zoom · Focus and use WASD / Q E to fly · Drag a key to move it, Alt for height · Double-click the terrain to add a key',
+		keyFromView: 'Key from view',
 		relief: 'Relief',
 		reliefHint: 'The world on disk can lag behind the game. In single player, Esc pauses and saves.',
 		reliefError: 'Relief unavailable',
@@ -70,6 +71,7 @@ export default {
 		copy: 'Copy',
 		keysCount: '{keys} keys · {cuts} cut(s)',
 		addKeyAt: 'Key at the playhead',
+		actorNoKeys: 'This actor won’t appear in game until it has at least one key.',
 		time: 'Time',
 		tick: 'tick {n}',
 		position: 'Position',

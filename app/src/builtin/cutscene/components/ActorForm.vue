@@ -18,7 +18,10 @@
 			<div class="cs-label">{{ $t('builtin.cutscene.seq.behaviour') }}</div>
 			<div class="cs-switches"><McSwitch v-for="flag in flags" :key="flag" v-model="actor[flag]" :label="$t(`builtin.cutscene.seq.${flag}`)" /></div>
 		</div>
-		<McButton icon="add" :label="$t('builtin.cutscene.seq.addKeyAt')" @click="$emit('addKey')" />
+		<div>
+			<McButton icon="add" :label="$t('builtin.cutscene.seq.addKeyAt')" @click="$emit('addKey')" />
+			<div v-if="!actor.keys.length" class="cs-hint">{{ $t('builtin.cutscene.seq.actorNoKeys') }}</div>
+		</div>
 	</div>
 </template>
 

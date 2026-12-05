@@ -12,7 +12,7 @@
 		<McSplitterPanel :default-size="63" :min-size="30">
 			<McSplitter v-if="current" direction="vertical" auto-save-id="cutscene.v" class="cs-center">
 				<McSplitterPanel :default-size="62" :min-size="15">
-					<TopView :cutscene="current" :time="time" :selection="selection" @select="selection = $event" />
+					<TopView :cutscene="current" :time="time" :selection="selection" @select="selection = $event" @add-key="addKey" />
 				</McSplitterPanel>
 				<McSplitterHandle />
 				<McSplitterPanel :default-size="38" :min-size="15">
@@ -89,7 +89,7 @@ function addKey(position?: { point: number[], rotation: number[] }) {
  const actor = sel.kind === 'actor' ? sel.actor : sel.kind === 'key' ? sel.actor : undefined;
  const keys = actor ? actor.keys : current.value.camera.keys;
  const previous = keys.at(-1);
- const key: Key = { t: snapToTick(time.value), x: position?.point[0] ?? previous?.x ?? 0, y: position ? position.point[1] - (actor ? EYE_HEIGHT : 0) : previous?.y ?? 0, z: position?.point[2] ?? previous?.z ?? 0, rx: position?.rotation[0] ?? previous?.rx ?? 0, ry: position?.rotation[1] ?? previous?.ry ?? 0, transition: 'linear' };
+ const key: Key = { t: snapToTick(time.value), x: position?.point[0] ?? previous?.x ?? 0, y: position ? Number((position.point[1] - (actor ? EYE_HEIGHT : 0)).toFixed(4)) : previous?.y ?? 0, z: position?.point[2] ?? previous?.z ?? 0, rx: position?.rotation[0] ?? previous?.rx ?? 0, ry: position?.rotation[1] ?? previous?.ry ?? 0, transition: 'linear' };
  if (actor) actor.keys.push(key); else current.value.camera.keys.push({ ...key, cut: false });
  keys.sort((a, b) => a.t - b.t);
  selection.value = { kind: 'key', key: keys.find(k => k.t === key.t && k.x === key.x)!, actor };

@@ -1,9 +1,10 @@
 <template>
-	<div ref="root" class="world" tabindex="0" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="drag = undefined" @wheel.prevent="wheel" @contextmenu.prevent @keydown="fly">
+	<div ref="root" class="world" tabindex="0" @pointerdown="down" @pointermove="move" @pointerup="up" @pointercancel="drag = undefined" @wheel.prevent="wheel" @contextmenu.prevent @keydown="fly" @dblclick="addOnTerrain">
 		<canvas ref="canvas" />
 		<canvas ref="overlay" />
 		<div class="tools">
 			<McButton :size="24" icon="map" :label="$t('builtin.cutscene.seq.view2d')" @click="$emit('top')" />
+			<McButton :size="24" icon="photo_camera" :label="$t('builtin.cutscene.seq.keyFromView')" :disabled="!cameraKey" @click="keyFromView" />
 			<McButton :size="24" icon="videocam" :variant="preview ? 'primary' : 'secondary'" :label="$t('builtin.cutscene.seq.cameraPreview')" :aria-pressed="preview" @click="preview = !preview" />
 			<McTooltip :text="$t('builtin.cutscene.seq.refresh')"><McButton :size="24" icon="refresh" :loading="loading" :aria-label="$t('builtin.cutscene.seq.refresh')" @click="load(true)" /></McTooltip>
 		</div>
@@ -15,16 +16,17 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { McButton, McTooltip } from '@/app/ui';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
+import { EYE_HEIGHT } from '@/app/core/mapFile';
 import type { Pose } from '@/app/core/gen/cutscene';
 import { chunksNear } from '@/app/core/world/scene';
 import type { Actor, Cutscene, Key, Selection } from '../interface';
 import { actorColor } from '../timeline';
-import { cameraViewMatrix } from '../world3d';
+import { cameraViewMatrix, projector, rayPlane, screenRay } from '../world3d';
 import type { WorldClient } from '../world/client';
 import { worldRenderer } from '../world/gl';
 
 const props = defineProps<{ cutscene: Cutscene; time: number; selection: Selection; world: WorldClient; mapDir: string }>();
-const emit = defineEmits<{ select: [selection: Selection]; top: [] }>();
+const emit = defineEmits<{ select: [selection: Selection]; top: []; addKey: [position: { point: number[]; rotation: number[] }] }>();
 const root = ref<HTMLElement>(), canvas = ref<HTMLCanvasElement>(), overlay = ref<HTMLCanvasElement>();
 const preview = ref(false), loading = ref(false), error = ref('');
 // Terrain within WINDOW blocks of the point looked at; it follows once that point moves STEP blocks away.
@@ -64,16 +66,6 @@ function viewPose(): Pose {
 	const y = yaw * Math.PI / 180, p = pitch * Math.PI / 180;
 	return [target[0] + Math.sin(y) * Math.cos(p) * distance, target[1] + Math.sin(p) * distance, target[2] - Math.cos(y) * Math.cos(p) * distance, yaw, pitch];
 }
-// Same projection as the renderer: vertical field of view 70°, near 0.1, far 500.
-function projector(m: Float32Array) {
-	const focal = height / (2 * Math.tan(35 * Math.PI / 180));
-	return (x: number, y: number, z: number): [number, number] | undefined => {
-		const vz = m[2] * x + m[6] * y + m[10] * z + m[14];
-		if (vz >= -0.1 || vz < -500) return;
-		const s = focal / -vz;
-		return [width / 2 + (m[0] * x + m[4] * y + m[8] * z + m[12]) * s, height / 2 - (m[1] * x + m[5] * y + m[9] * z + m[13]) * s];
-	};
-}
 function actorBox(actor: Actor) {
 	if (!actor.keys.length || props.time < (actor.from ?? 0) || props.time > (typeof actor.to === 'number' ? actor.to : Infinity)) return;
 	const [x, y, z] = sample(prepare(actor.keys), props.time, false);
@@ -94,7 +86,7 @@ function draw() {
 	if (!renderer || !overlay.value || !root.value?.offsetParent) return; // hidden behind the 2D view: drawn again when shown
 	const m = cameraViewMatrix(viewPose());
 	renderer.draw(m);
-	const ctx = overlay.value.getContext('2d')!, project = projector(m);
+	const ctx = overlay.value.getContext('2d')!, project = projector(m, width, height);
 	ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 	ctx.clearRect(0, 0, width, height);
 	ctx.lineJoin = ctx.lineCap = 'round';
@@ -138,15 +130,20 @@ function draw() {
 }
 let start = 0;
 
-function pick(x: number, y: number) {
-	const project = projector(cameraViewMatrix(viewPose()));
-	let best: Selection | undefined, bestDistance = 8;
-	const near = (key: Key, selection: Selection) => {
+/** The key drawn within 8 px of (x, y), nearest first. */
+function keyAt(x: number, y: number, project = projector(cameraViewMatrix(viewPose()), width, height)) {
+	let best: { key: Key; actor?: Actor } | undefined, bestDistance = 8;
+	const near = (key: Key, actor?: Actor) => {
 		const s = project(key.x, key.y, key.z), d = s ? Math.hypot(s[0] - x, s[1] - y) : Infinity;
-		if (d <= bestDistance) { bestDistance = d; best = selection; }
+		if (d <= bestDistance) { bestDistance = d; best = { key, actor }; }
 	};
-	for (const key of props.cutscene.camera.keys) near(key, { kind: 'key', key });
-	for (const actor of props.cutscene.actors) for (const key of actor.keys) near(key, { kind: 'key', key, actor });
+	for (const key of props.cutscene.camera.keys) near(key);
+	for (const actor of props.cutscene.actors) for (const key of actor.keys) near(key, actor);
+	return best;
+}
+function pick(x: number, y: number) {
+	const project = projector(cameraViewMatrix(viewPose()), width, height), hit = keyAt(x, y, project);
+	let best: Selection | undefined = hit && { kind: 'key', ...hit };
 	if (!best) for (const actor of props.cutscene.actors) {
 		const box = actorBox(actor)?.map((p) => project(p[0], p[1], p[2])).filter((p) => !!p);
 		if (box?.length && x >= Math.min(...box.map((p) => p[0])) && x <= Math.max(...box.map((p) => p[0])) && y >= Math.min(...box.map((p) => p[1])) && y <= Math.max(...box.map((p) => p[1]))) best = { kind: 'actor', actor };
@@ -175,25 +172,65 @@ async function load(reset: boolean) {
 	}
 }
 
-let drag: { x: number; y: number; moved: number; pan: boolean } | undefined;
+// Key edits round like the inspector inputs (step 0.1); yaw is kept in [-180, 180).
+const round = (v: number) => Math.round(v * 10) / 10, wrap = (deg: number) => ((deg + 180) % 360 + 360) % 360 - 180;
+const local = (e: MouseEvent) => { const r = root.value!.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+type Edit = { key: Key; actor?: Actor; pose: Pose; point: number[]; normal: number[]; offset: number[]; selected?: boolean };
+let drag: { x: number; y: number; moved: number; pan: boolean; edit?: Edit } | undefined;
 function down(e: PointerEvent) {
 	if ((e.target as HTMLElement).closest('.tools')) return;
 	root.value?.focus(); root.value?.setPointerCapture(e.pointerId);
 	drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.shiftKey };
+	const [x, y] = local(e), hit = drag.pan || e.button ? undefined : keyAt(x, y);
+	if (!hit) return;
+	// Dragged in the horizontal plane at the key's height, or with Alt in the vertical plane facing the eye.
+	const pose = viewPose(), { key } = hit, point = [key.x, key.y, key.z], normal = e.altKey ? [key.x - pose[0], 0, key.z - pose[2]] : [0, 1, 0];
+	const { origin, dir } = screenRay(pose, x, y, width, height), at = rayPlane(origin, dir, point, normal);
+	// Without a plane to slide on (eye right above the key with Alt), the drag only selects.
+	drag.edit = { ...hit, pose, point, normal, offset: at ? point.map((v, i) => v - at[i]) : [] };
 }
 function move(e: PointerEvent) {
 	if (!drag) return;
 	const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
 	drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
 	if (drag.moved < 4) return;
+	const edit = drag.edit;
+	if (edit) {
+		if (!edit.selected) { edit.selected = true; emit('select', { kind: 'key', key: edit.key, actor: edit.actor }); }
+		if (!edit.offset.length) return;
+		const [x, y] = local(e), { origin, dir } = screenRay(edit.pose, x, y, width, height), at = rayPlane(origin, dir, edit.point, edit.normal);
+		if (!at) return;
+		const p = at.map((v, i) => round(v + edit.offset[i]));
+		if (edit.normal[1]) { edit.key.x = p[0]; edit.key.z = p[2]; } else edit.key.y = p[1];
+		invalidate();
+		return;
+	}
 	preview.value = false;
 	if (drag.pan) { const a = yaw * Math.PI / 180, s = distance / 500; target = [target[0] + (Math.cos(a) * dx + Math.sin(a) * dy) * s, target[1] + dy * s, target[2] + (Math.sin(a) * dx - Math.cos(a) * dy) * s]; }
 	else { yaw -= dx * .3; pitch = Math.max(-89, Math.min(89, pitch + dy * .3)); }
 	invalidate();
 }
 function up(e: PointerEvent) {
-	if (drag && drag.moved < 4 && e.button === 0) { const r = root.value!.getBoundingClientRect(); pick(e.clientX - r.left, e.clientY - r.top); }
+	if (drag && drag.moved < 4 && e.button === 0) { const [x, y] = local(e); pick(x, y); }
 	drag = undefined;
+}
+/** Double click on the terrain: a key on the selected track at the playhead, through the inspector's add-key path. */
+async function addOnTerrain(e: MouseEvent) {
+	const [x, y] = local(e);
+	if ((e.target as HTMLElement).closest('.tools') || keyAt(x, y)) return;
+	const pose = viewPose(), { origin, dir } = screenRay(pose, x, y, width, height);
+	const hit = await props.world.ray(origin, dir, 500).catch(() => undefined);
+	if (!hit) return;
+	// Feet on the floor of the cell the ray came from, a little off a wall it hit; addKey lifts camera keys to eye height.
+	const at = origin.map((v, i) => v + dir[i] * hit.t + hit.face[i] * .3), feet = hit.block[1] + hit.face[1];
+	const s = props.selection, rotation = s.kind === 'key' ? [s.key.rx, s.key.ry] : [round(wrap(pose[3])), 0];
+	emit('addKey', { point: [round(at[0]), feet + EYE_HEIGHT, round(at[2])], rotation });
+}
+const cameraKey = computed(() => props.selection.kind === 'key' && !props.selection.actor ? props.selection.key : undefined);
+/** The selected camera key takes the eye pose of the view (orbit, fly or camera preview). */
+function keyFromView() {
+	const key = cameraKey.value, [x, y, z, yaw, pitch] = viewPose();
+	if (key) Object.assign(key, { x: round(x), y: round(y), z: round(z), rx: round(wrap(yaw)), ry: round(pitch) });
 }
 function wheel(e: WheelEvent) { preview.value = false; distance = Math.max(2, Math.min(450, distance * Math.exp(e.deltaY * .001))); invalidate(); }
 function fly(e: KeyboardEvent) {

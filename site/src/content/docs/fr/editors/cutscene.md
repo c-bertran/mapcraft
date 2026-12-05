@@ -35,6 +35,8 @@ Les fichiers modifiables sont `start.mcfunction`, `during.mcfunction`, `end.mcfu
 
 Choisissez **Vue 3D** au-dessus de la carte pour voir le monde, la trajectoire de la caméra, les trajectoires des acteurs et leurs clés. Sélectionnez une clé ou un acteur dans la vue pour le modifier. Faites glisser pour tourner, avec le bouton droit ou Maj pour déplacer la vue, et utilisez la molette pour zoomer. Cliquez dans la vue puis utilisez les touches physiques W/A/S/D pour vous déplacer horizontalement et Q/E pour monter ou descendre. Choisissez **Vue 2D** pour revenir à la carte.
 
+Vous pouvez aussi modifier les clés dans la vue 3D. Faites glisser une clé de caméra ou d'acteur pour la déplacer horizontalement à sa hauteur ; maintenez **Alt** pendant le glissement pour changer sa hauteur. Double-cliquez sur le terrain pour ajouter une clé à la tête de lecture sur la piste sélectionnée (la caméra, ou l'acteur sélectionné) : les clés d'acteur se posent sur le bloc, les clés de caméra se placent à hauteur des yeux au-dessus. Pour cadrer un plan, sélectionnez une clé de caméra, déplacez la vue, puis choisissez **Clé depuis la vue** pour enregistrer la position et l'angle de la vue dans cette clé.
+
 Utilisez **Vue caméra** pour regarder depuis la caméra de la cinématique à la tête de lecture ; déplacer la vue quitte cet aperçu. La vue 3D lit l'Overworld dans les fichiers de région sauvegardés. Si le monde a changé, sauvegardez-le dans Minecraft (en solo, ouvrez le menu pause avec **Échap**), puis choisissez **Actualiser** dans l'éditeur.
 
 ## Relief

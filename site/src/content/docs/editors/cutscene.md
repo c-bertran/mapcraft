@@ -35,6 +35,8 @@ The editable files are `start.mcfunction`, `during.mcfunction`, `end.mcfunction`
 
 Choose **3D view** above the map to see the world, camera path, actor paths and keys. Select a key or actor in the view to edit it. Drag to orbit, right-drag or Shift-drag to pan, and scroll to zoom. Click the view and use W/A/S/D to move horizontally and Q/E to move vertically. Choose **2D view** to return to the map.
 
+You can also edit keys in the 3D view. Drag a camera or actor key to move it horizontally at its height; hold **Alt** while dragging to change its height instead. Double-click the terrain to add a key at the playhead to the selected track (the camera, or the selected actor): actor keys stand on the block, camera keys sit at eye height above it. To frame a shot, select a camera key, move the view, then choose **Key from view** to store the view position and angle in that key.
+
 Use **Camera view** to look through the cutscene camera at the playhead; moving the view exits camera preview. The 3D view reads the Overworld from saved region files. If the world has changed, save it in Minecraft (in single player, open the pause menu with **Esc**) and choose **Refresh** in the editor.
 
 ## Relief

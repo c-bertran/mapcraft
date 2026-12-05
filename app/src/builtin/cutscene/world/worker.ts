@@ -1,7 +1,7 @@
 // The world pipeline off the UI thread: jar resources, region scans, relief and section meshes.
 // The page only reads files and transfers their bytes here.
 import { bakeResources, bakeTextures, type Texture } from '../../../core/world/baker.ts';
-import { chunkBounds, Scene } from '../../../core/world/scene.ts';
+import { chunkBounds, Scene, voxelRay } from '../../../core/world/scene.ts';
 import { indexZip, unpackEntry, type ZipEntry } from '../../../core/world/zip.ts';
 
 export type Request =
@@ -10,7 +10,8 @@ export type Request =
 	| { type: 'regions'; keys: Record<string, string> }
 	| { type: 'region'; rr: string; key: string; bytes: Uint8Array }
 	| { type: 'relief'; chunks: number[][] }
-	| { type: 'world'; chunks: number[][]; points: number[][]; reset: boolean };
+	| { type: 'world'; chunks: number[][]; points: number[][]; reset: boolean }
+	| { type: 'ray'; origin: number[]; dir: number[]; max: number };
 type Cached = { pixels: Uint8Array; textures: Record<string, Texture>; json: Record<string, ZipEntry> };
 
 const port = self as unknown as { postMessage(message: unknown, transfer?: Transferable[]): void; onmessage: (e: MessageEvent) => void };
@@ -77,6 +78,7 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 		lap('relief', start);
 		return { result: { bounds, blob } };
 	}
+	case 'ray': return { result: scene && voxelRay(data.origin, data.dir, data.max, scene.solid) };
 	case 'world': {
 		const id = ++current;
 		scene!.load(data.chunks);

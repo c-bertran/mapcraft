@@ -91,6 +91,8 @@ export function worldClient(io: WorldIo, jar: { path: string; version: string })
 			await prepare(mapDir, chunks);
 			return send<'done' | 'cancelled'>({ type: 'world', chunks, points, reset }, on);
 		},
+		/** First loaded block with a model along the ray (unit `dir`), fluids skipped: the block, the normal of the face hit, the distance. */
+		ray(origin: number[], dir: number[], max: number) { return send<{ block: number[]; face: number[]; t: number } | undefined>({ type: 'ray', origin, dir, max }); },
 		dispose() { worker.terminate(); for (const call of pending.values()) call.reject(new Error('World view closed')); pending.clear(); },
 	};
 }
