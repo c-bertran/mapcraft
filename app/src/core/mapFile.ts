@@ -41,7 +41,30 @@ const face = v.pipe(v.strictObject({
 	eyes: v.optional(v.strictObject({ part, open: model, closed: model })),
 	lips: v.optional(v.strictObject({ part, closed: model, open: model, wide: model })),
 }), v.check((value) => !value.blink || value.eyes !== undefined, 'Auto blink needs the eyes models'));
-const facePart = (f: v.InferOutput<typeof face>) => [...f.keys, f.eyes, f.lips].some((p) => p?.part !== undefined);
+const faceParts = (f: v.InferOutput<typeof face>) => [...f.keys, f.eyes, f.lips].filter((p) => p !== undefined).map((p) => p.part);
+
+const vec3 = v.tuple([num, num, num]);
+const partId = v.pipe(v.string(), v.regex(/^[a-z0-9_]+$/));
+// A rig part shows a vanilla block (block_display) or an item with an optional item model (item_display). Pivot, offset and
+// scale are in blocks, in the rig space: feet at 0 0 0, facing +Z. The model's lower corner sits at pivot + offset at rest.
+const rigPart = v.pipe(v.strictObject({
+	id: partId, parent: v.optional(partId),
+	block: v.optional(model), item: v.optional(model), model: v.optional(model),
+	pivot: vec3, offset: v.optional(vec3), scale: v.optional(vec3),
+}), v.check((value) => (value.block === undefined) !== (value.item === undefined), 'A rig part needs exactly one of block or item'),
+v.check((value) => value.model === undefined || value.item !== undefined, 'A rig part model needs an item'));
+const rig = v.pipe(v.strictObject({ id, name, parts: v.pipe(v.array(rigPart), v.minLength(1)) }),
+	v.check((value) => new Set(value.parts.map((p) => p.id)).size === value.parts.length, 'Rig part ids must be unique'),
+	v.check((value) => value.parts.every((p) => p.parent === undefined || value.parts.some((q) => q.id === p.parent)), 'A rig part names a missing parent'),
+	v.check((value) => value.parts.every((p) => {
+		const seen = new Set<string>();
+		for (let q: typeof p | undefined = p; q?.parent !== undefined; q = value.parts.find((r) => r.id === q!.parent)) {
+			if (seen.has(q.id)) return false;
+			seen.add(q.id);
+		}
+		return true;
+	}), 'Rig parts must not be their own parent'));
+type Rig = v.InferOutput<typeof rig>;
 const actor = v.pipe(v.strictObject({
 	id, name,
 	entity: v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/), v.check((value) => value !== 'minecraft:player')),
@@ -53,8 +76,21 @@ const actor = v.pipe(v.strictObject({
 	// t in seconds from the cutscene start: the actor runs `data merge entity @s <data>` at that tick
 	states: v.optional(v.array(v.strictObject({ t: v.pipe(num, v.minValue(0)), data: stateData }))),
 	face: v.optional(face),
+	// rig: id of a top-level rig, whose parts ride the actor; bones rotate a part (degrees, applied Z, then X, then Y) around its pivot
+	rig: v.optional(id),
+	bones: v.optional(v.array(v.strictObject({ t: v.pipe(num, v.minValue(0)), part: partId, rx: num, ry: num, rz: num, transition: v.optional(transition, 'linear') }))),
 }), v.check((value) => typeof value.to !== 'number' || value.from === undefined || value.to >= value.from),
-v.check((value) => !value.face || (value.entity === 'minecraft:item_display' && !facePart(value.face)), 'A face needs an item_display actor, without parts'));
+v.check((value) => value.rig !== undefined || !value.face || (value.entity === 'minecraft:item_display' && faceParts(value.face).every((p) => p === undefined)), 'A face needs an item_display actor, without parts'),
+v.check((value) => value.rig === undefined || !value.face || faceParts(value.face).every((p) => p !== undefined), 'A face on a rig actor names a part'),
+v.check((value) => value.rig !== undefined || !value.bones?.length, 'Bones need a rig'));
+// Every rig an actor names exists, and its bones and face name parts of that rig (face parts are item parts).
+const rigRefs = (map: { rigs?: Rig[], cutscenes: { actors: v.InferOutput<typeof actor>[] }[] }) => map.cutscenes.every((c) => c.actors.every((a) => {
+	if (a.rig === undefined) return true;
+	const r = (map.rigs ?? []).find((x) => x.id === a.rig);
+	if (!r) return false;
+	const item = (id?: string) => r.parts.some((p) => p.id === id && p.item !== undefined);
+	return (a.bones ?? []).every((b) => r.parts.some((p) => p.id === b.part)) && (!a.face || faceParts(a.face).every(item));
+}));
 const event = v.pipe(v.strictObject({
 	id, name, t: num, to: v.optional(endTime), command: v.optional(command),
 }), v.check((value) => typeof value.to !== 'number' || value.to >= value.t));
@@ -73,7 +109,7 @@ const sceneSound = v.strictObject({
 	at: v.optional(v.union([v.literal("camera"), id]), "camera"),
 });
 
-const MapSchema = v.strictObject({
+const MapSchema = v.pipe(v.strictObject({
 	version: v.literal(1, 'Unsupported map file version: expected "version: 1"'),
 	info: v.optional(v.strictObject({ name: v.string(), minecraftVersion: v.string() })),
 	triggers: list(v.strictObject({
@@ -100,6 +136,7 @@ const MapSchema = v.strictObject({
 		new Set((value.dialogue ?? []).map((d) => d.id)).size === (value.dialogue ?? []).length &&
 		new Set((value.sounds ?? []).map((s) => s.id)).size === (value.sounds ?? []).length),
 	v.check((value) => (value.dialogue ?? []).every((d) => d.actor === undefined || value.actors.some((a) => a.id === d.actor)), 'A dialogue line names a missing actor'))),
+	rigs: v.optional(v.pipe(v.array(rig), v.check((value) => new Set(value.map((r) => r.id)).size === value.length, 'Rig ids must be unique'))),
 	music: list(v.strictObject({
 		id, name,
 		category: v.picklist(['none', 'ambient', 'block', 'hostile', 'master', 'music',
@@ -111,7 +148,7 @@ const MapSchema = v.strictObject({
 	})),
 	recipes: list(named),
 	advancements: list(named),
-});
+}), v.check((value) => rigRefs(value), 'An actor names a missing rig, or a part its rig does not have (face parts must be item parts)'));
 
 export type MapData = v.InferOutput<typeof MapSchema>;
 

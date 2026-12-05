@@ -137,6 +137,27 @@ describe('mapFile', () => {
 		expect(() => parseMap(prefix + head({ lips }) + line(2))).toThrow(/missing actor/);
 	});
 
+	it('validates rigs and the rig, bones and face parts of an actor', () => {
+		const parts = [
+			{ id: 'body', block: 'minecraft:stone', pivot: [0, 0.8, 0], offset: [-0.4, 0, -0.25], scale: [0.8, 1.2, 0.5] },
+			{ id: 'head', parent: 'body', item: 'minecraft:paper', model: 'my:head', pivot: [0, 2, 0] },
+		];
+		const file = (rigParts: object[], actor: object = {}) => `version: 1\nrigs: ${JSON.stringify([{ id: 1, name: 'Golem', parts: rigParts }])}\ncutscenes:\n  - id: 1\n    name: a\n    actors: ${JSON.stringify([{ id: 1, name: 'g', entity: 'minecraft:item_display', rig: 1, ...actor }])}\n`;
+		const bones = [{ t: 0, part: 'head', rx: -80, ry: 0, rz: 10, transition: 'ease_out' }];
+		const map = parseMap(file(parts, { bones, face: { keys: [{ t: 1, part: 'head', model: 'my:head_open' }] } }));
+		expect(map.rigs?.[0].parts).toEqual(parts);
+		expect(map.cutscenes[0].actors[0].bones).toEqual(bones);
+		expect(parseMap('version: 1\n').rigs).toBeUndefined();
+		for (const bad of [
+			file([{ ...parts[0], item: 'minecraft:paper' }]), file([{ ...parts[0], block: undefined }]), file([{ ...parts[0], model: 'my:x' }]),
+			file([parts[0], { ...parts[1], parent: 'arm' }]), file([parts[0], { ...parts[0] }]), file([{ ...parts[0], id: 'Body' }]),
+			file([{ ...parts[0], parent: 'head' }, parts[1]]), file([{ ...parts[0], parent: 'body' }]),
+			file(parts, { rig: 2 }), file(parts, { bones: [{ ...bones[0], part: 'arm' }] }),
+			file(parts, { face: { keys: [{ t: 1, model: 'my:x' }] } }), file(parts, { face: { keys: [{ t: 1, part: 'body', model: 'my:x' }] } }),
+		]) expect(() => parseMap(bad)).toThrow(MapFileError);
+		expect(() => parseMap(`version: 1\ncutscenes:\n  - id: 1\n    name: a\n    actors: [{ id: 1, name: g, entity: minecraft:pig, bones: ${JSON.stringify(bones)} }]\n`)).toThrow(/Bones need a rig/);
+	});
+
 	it('round-trips dialogue and loads files without it', () => {
 		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
 		expect(parseMap(prefix).cutscenes[0].dialogue).toBeUndefined();
