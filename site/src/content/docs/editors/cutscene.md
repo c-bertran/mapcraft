@@ -57,7 +57,28 @@ Mapcraft ships no face models. In your resource pack, make one item model defini
 
 The expected set is `closed`, `open` and `wide` for the mouth, and `eyes` and `eyes_closed` for the eyes; any ids work, these are the defaults the form proposes. The simplest setup is one model per shape covering the whole face: the eyes and mouth share one model at a time.
 
-The server accepts the swap and keeps the item (boot test on 26.3). Not tested in game yet: how the swap looks (instant, no flicker) and how fast the lips read. Rig parts (separate eyes and mouth parts) are not available yet.
+The server accepts the swap and keeps the item (boot test on 26.3). Not tested in game yet: how the swap looks (instant, no flicker) and how fast the lips read. On a rig actor (see Rigs below) the face works on its **Item** parts: each face entry picks a part. Eyes and mouth can be separate parts, so blinking continues during a line when they are on different parts.
+
+### Rigs
+
+A rig is a set of parts (blocks or items) that move together as one character, driven by bones. Click **Rigs** in the sequencer toolbar to open the dialog. On the left, the list of rigs: add, rename or delete one (a rig used by an actor cannot be deleted). On the right, a table of its **Parts**:
+
+- **Id**: lowercase letters, digits and `_`.
+- **Parent**: another part, or none. Children follow their parent.
+- **Kind**: **Block** is a vanilla block (a `block_display`, no assets). **Item** is an item id plus an optional **Item model** from your resource pack (an `item_display`).
+- **Pivot**, **Offset** and **Scale**: x y z, in blocks. Rig space has the feet at 0 0 0, facing +Z. At rest, a part's model lower corner sits at pivot + offset, with the given scale.
+
+Renaming a part updates the actors that use it.
+
+On an actor, pick the rig in the **Rig** select. The actor's entity is then replaced by an invisible `item_display` that carries the parts as passengers, so they follow its position and yaw.
+
+Under the actor, a **Bones** row holds the keys. A bone key is a time, a part, **Rotation** rx / ry / rz in degrees (applied Z, then X, then Y, around the part's pivot; children follow their parent) and the way to the next key. The generator samples the bones every 4 ticks and lets the client interpolate between samples (`interpolation_duration` 4), so a part on a long chain moves on a chord between samples, not exactly on the arc. Only parts that move get a command. The 3D view shows each part as a box at the playhead.
+
+The parts are removed with the actor: at the end of its presence, at the end of the cutscene, or on cleanup.
+
+Block parts need no assets. Item parts with a model need your resource pack (`assets/<ns>/items/<path>.json`, as for faces). Mapcraft ships no rig models and does not import Blockbench files. The sample map has a block-only golem waving an arm.
+
+Tested on a 26.3 server: the parts ride the actor and are removed with it. Seen in game (probe): the parts slide and turn with the root. Not tested in game yet: the bone interpolation timing (`start_interpolation`), how item parts line up (they use the `none` display mode) and the look of a waving arm.
 
 ## Events
 

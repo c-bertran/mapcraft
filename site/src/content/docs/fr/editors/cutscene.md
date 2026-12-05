@@ -57,7 +57,28 @@ Mapcraft ne fournit aucun modèle de visage. Dans votre resource pack, créez un
 
 L'ensemble attendu est `closed`, `open` et `wide` pour la bouche, `eyes` et `eyes_closed` pour les yeux ; n'importe quels ids conviennent, ce sont les valeurs par défaut proposées par le formulaire. Le plus simple est un modèle par forme couvrant tout le visage : les yeux et la bouche partagent un seul modèle à la fois.
 
-Le serveur accepte le changement et conserve l'objet (test de démarrage sur 26.3). Pas encore testé en jeu : l'aspect du changement (instantané, sans scintillement) et la vitesse à laquelle les lèvres se lisent. Les pièces de rig (yeux et bouche en pièces séparées) ne sont pas encore disponibles.
+Le serveur accepte le changement et conserve l'objet (test de démarrage sur 26.3). Pas encore testé en jeu : l'aspect du changement (instantané, sans scintillement) et la vitesse à laquelle les lèvres se lisent. Sur un acteur à rig (voir Rigs plus bas), le visage agit sur ses parties **Objet** : chaque entrée de visage choisit une partie. Les yeux et la bouche peuvent être des parties séparées : le clignement continue alors pendant une réplique quand ils sont sur des parties différentes.
+
+### Rigs
+
+Un rig est un ensemble de parties (blocs ou objets) qui bougent ensemble comme un seul personnage, pilotées par des os. Cliquez sur **Rigs** dans la barre d'outils du séquenceur pour ouvrir le dialogue. À gauche, la liste des rigs : ajoutez, renommez ou supprimez un rig (un rig utilisé par un acteur ne peut pas être supprimé). À droite, un tableau de ses **Parties** :
+
+- **Id** : lettres minuscules, chiffres et `_`.
+- **Parent** : une autre partie, ou aucune. Les enfants suivent leur parent.
+- **Type** : **Bloc** est un bloc vanilla (un `block_display`, sans asset). **Objet** est un id d'objet avec un **Modèle d'objet** facultatif de votre resource pack (un `item_display`).
+- **Pivot**, **Décalage** et **Échelle** : x y z, en blocs. Le repère du rig place les pieds en 0 0 0, face à +Z. Au repos, le coin inférieur du modèle d'une partie se trouve à pivot + décalage, avec l'échelle indiquée.
+
+Renommer une partie met à jour les acteurs qui l'utilisent.
+
+Sur un acteur, choisissez le rig dans la liste **Rig**. L'entité de l'acteur est alors remplacée par un `item_display` invisible qui porte les parties comme passagers : elles suivent sa position et son orientation (yaw).
+
+Sous l'acteur, une ligne **Os** contient les clés. Une clé d'os est un temps, une partie, une **Rotation** rx / ry / rz en degrés (appliquée en Z, puis X, puis Y, autour du pivot de la partie ; les enfants suivent leur parent) et la façon de rejoindre la clé suivante. Le générateur échantillonne les os tous les 4 ticks et laisse le client interpoler entre les échantillons (`interpolation_duration` 4) : une partie au bout d'une longue chaîne se déplace donc sur une corde entre deux échantillons, pas exactement sur l'arc. Seules les parties qui bougent reçoivent une commande. La vue 3D montre chaque partie sous forme de boîte à la tête de lecture.
+
+Les parties sont retirées avec l'acteur : à la fin de sa présence, à la fin de la cinématique ou lors du nettoyage.
+
+Les parties en bloc n'ont besoin d'aucun asset. Les parties en objet avec un modèle ont besoin de votre resource pack (`assets/<ns>/items/<chemin>.json`, comme pour les visages). Mapcraft ne fournit aucun modèle de rig et n'importe pas les fichiers Blockbench. La map d'exemple contient un golem tout en blocs qui agite un bras.
+
+Testé sur un serveur 26.3 : les parties suivent l'acteur et sont retirées avec lui. Vu en jeu (sonde) : les parties glissent et tournent avec la racine. Pas encore testé en jeu : le timing de l'interpolation des os (`start_interpolation`), l'alignement des parties en objet (elles utilisent le mode d'affichage `none`) et l'aspect d'un bras qui s'agite.
 
 ## Événements
 
