@@ -26,14 +26,21 @@ const keyFields = { t: num, x: num, y: num, z: num, rx: num, ry: num, transition
 const command = v.pipe(v.string(), v.minLength(1), v.regex(/^[^/\r\n][^\r\n]*$/));
 const hook = v.strictObject({ command: v.optional(command) });
 const endTime = v.union([num, v.literal('end')]);
+const snbt = (value: string) => value.startsWith('{') && value.endsWith('}');
+// A state is merged into the live actor: these keys would drop its tag or fight the per-tick tp.
+// shortcut: also matches the keys nested deeper than the top level, upgrade to an SNBT scan if a real case needs them.
+const stateData = v.pipe(v.string(), v.check(snbt, 'State data must be an SNBT compound {…}'),
+	v.check((value) => !/[{,]\s*["']?(Tags|Pos|Rotation|UUID)["']?\s*:/.test(value), 'State data must not set Tags, Pos, Rotation or UUID'));
 const actor = v.pipe(v.strictObject({
 	id, name,
 	entity: v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/), v.check((value) => value !== 'minecraft:player')),
-	data: v.optional(v.pipe(v.string(), v.check((value) => value === '' || (value.startsWith('{') && value.endsWith('}')))), ''),
+	data: v.optional(v.pipe(v.string(), v.check((value) => value === '' || snbt(value))), ''),
 	from: v.optional(num), to: v.optional(endTime),
 	ai: v.optional(v.boolean(), false), silent: v.optional(v.boolean(), true),
 	invulnerable: v.optional(v.boolean(), true), gravity: v.optional(v.boolean(), true),
 	keys: list(v.strictObject(keyFields)),
+	// t in seconds from the cutscene start: the actor runs `data merge entity @s <data>` at that tick
+	states: v.optional(v.array(v.strictObject({ t: v.pipe(num, v.minValue(0)), data: stateData }))),
 }), v.check((value) => typeof value.to !== 'number' || value.from === undefined || value.to >= value.from));
 const event = v.pipe(v.strictObject({
 	id, name, t: num, to: v.optional(endTime), command: v.optional(command),

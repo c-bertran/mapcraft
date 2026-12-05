@@ -109,6 +109,17 @@ describe('mapFile', () => {
 		]) expect(() => parseMap(prefix + bad + '\n')).toThrow(MapFileError);
 	});
 
+	it('round-trips actor states and loads actors without them', () => {
+		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n    actors:\n      - { id: 1, name: a, entity: minecraft:armor_stand';
+		expect(parseMap(`${prefix} }\n`).cutscenes[0].actors[0].states).toBeUndefined();
+		const states = [{ t: 2, data: '{Pose:{RightArm:[-90f,0f,0f]}}' }, { t: 0, data: '{equipment:{mainhand:{id:"minecraft:bell",count:1}}}' }];
+		expect(parseMap(`${prefix}, states: ${JSON.stringify(states)} }\n`).cutscenes[0].actors[0].states).toEqual(states);
+		for (const data of ['Pose:{}', '', '{Tags:["x"]}', '{Invisible:1b,Pos:[0d,0d,0d]}', '{"Rotation":[0f,0f]}', '{UUID:[I;1,2,3,4]}']) {
+			expect(() => parseMap(`${prefix}, states: ${JSON.stringify([{ t: 1, data }])} }\n`)).toThrow(MapFileError);
+		}
+		expect(() => parseMap(`${prefix}, states: [{ t: -1, data: '{}' }] }\n`)).toThrow(MapFileError);
+	});
+
 	it('round-trips dialogue and loads files without it', () => {
 		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
 		expect(parseMap(prefix).cutscenes[0].dialogue).toBeUndefined();
