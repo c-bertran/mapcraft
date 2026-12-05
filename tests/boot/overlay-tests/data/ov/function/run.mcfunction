@@ -4,8 +4,8 @@ execute if score #n ov matches 14 run say PASS:overlay_trigger
 execute unless score #n ov matches 14 run say FAIL:overlay_trigger
 function mapcraft_editor_data:overlay/cutscene/1
 execute store result score #n ov if entity @e[tag=mapcraft.ov.cutscene.1]
-execute if score #n ov matches 20 run say PASS:overlay_cutscene
-execute unless score #n ov matches 20 run say FAIL:overlay_cutscene
+execute if score #n ov matches 23 run say PASS:overlay_cutscene
+execute unless score #n ov matches 23 run say FAIL:overlay_cutscene
 # Point dialog: label ids are cutscene*1000 + key number; the dialog code 1000000000 + id*10 + 3 teleports to key 2 (eye height 75 - 1.62)
 summon marker 100.5 70.0 100.5 {Tags:["ov_p"]}
 execute as @e[tag=ov_p] run function mapcraft_editor_data:overlay/cutscene/k1002_dialog

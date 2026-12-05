@@ -1,0 +1,1 @@
+execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches 4 run data merge entity @s {item:{components:{"minecraft:item_model":"mapcraft:test/face_open"}}}

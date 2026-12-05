@@ -19,7 +19,9 @@ export const fixture: MapData = {
 		{ t: 0, x: 4.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
 	] }, { id: 3, name: 'pose', entity: 'minecraft:armor_stand', data: '{ShowArms:1b}', ai: false, silent: true, invulnerable: true, gravity: true, keys: [
 		{ t: 0, x: 5.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
-	], states: [{ t: 0.1, data: '{Pose:{RightArm:[-90f,0f,0f]}}' }] }], start: {}, during: {}, end_hook: {}, events: [
+	], states: [{ t: 0.1, data: '{Pose:{RightArm:[-90f,0f,0f]}}' }] }, { id: 4, name: 'face', entity: 'minecraft:item_display', data: '{item:{id:"minecraft:paper",count:1}}', ai: false, silent: true, invulnerable: true, gravity: true, keys: [
+			{ t: 0, x: 6.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
+		], face: { keys: [{ t: 0.15, model: 'mapcraft:test/face_open' }], blink: 0 } }], start: {}, during: {}, end_hook: {}, events: [
 		{ id: 1, name: 'once', t: 0.1, command: 'scoreboard players add #once MC_CutsceneTick 1' },
 		{ id: 2, name: 'span', t: 0.1, to: 0.3, command: 'scoreboard players add #span MC_CutsceneTick 1' },
 	] }],

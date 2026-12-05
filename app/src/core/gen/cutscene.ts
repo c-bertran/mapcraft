@@ -1,4 +1,5 @@
 import { EYE_HEIGHT, type MapData } from '../mapFile.ts';
+import { faceChanges } from './face.ts';
 import { segment } from './geometry.ts';
 import type { Vec3 } from './geometry.ts';
 
@@ -141,6 +142,8 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 				if (t < from || t > to) each.push(`# Actor ${a.id} state at ${st.t} s is outside its window`);
 				else atTick(t, `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches ${a.id} run data merge entity @s ${st.data}`);
 			}
+			const lines = (c.dialogue ?? []).filter((d) => Math.round(d.t * TPS) <= last);
+			for (const [t, model] of faceChanges(a, lines, from, to)) atTick(t, `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches ${a.id} run data merge entity @s {item:{components:{"minecraft:item_model":"${model}"}}}`);
 			const flags = [!a.ai && 'NoAI:1b', a.silent && 'Silent:1b', a.invulnerable && 'Invulnerable:1b', !a.gravity && 'NoGravity:1b', 'PersistenceRequired:1b', a.entity.endsWith('_display') && 'teleport_duration:3'].filter(Boolean).join(',');
 			files[`${dir}/actor/${a.id}/spawn.mcfunction`] = [
 				...(a.data ? [`data merge entity @s ${a.data}`] : []), `data merge entity @s {${flags}}`,

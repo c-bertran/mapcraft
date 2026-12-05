@@ -85,6 +85,12 @@ describe('cutscene generator', () => {
 		expect(Object.values(files).join('\n')).not.toContain('{Marker:1b}');
 	});
 
+	it('swaps the item model of a face actor on its key tick and flags that frame', () => {
+		const files = generate(fixture).datapack;
+		expect(files[`${d}/77/tick/3.mcfunction`]).toBe('execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches 4 run data merge entity @s {item:{components:{"minecraft:item_model":"mapcraft:test/face_open"}}}\n');
+		expect(files[`${d}/77/init.mcfunction`]).toMatch(/\[(\{p:"[^"]*"(,e:1b)?\},){3}\{p:"[^"]*",e:1b\}/); // frame 3 is flagged
+	});
+
 	it('rounds the length to whole ticks', () => {
 		const c = { ...map.cutscenes[0], camera: { smooth: false, keys: [{ ...k, cut: false, t: 0, x: 0, y: 0, z: 0 }, { ...k, cut: false, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] } };
 		expect(frames(c)).toHaveLength(7);
