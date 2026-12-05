@@ -49,7 +49,7 @@ describe('cutscene generator', () => {
 
 	it('emits dialogue lines for each display, escaping the text', () => {
 		const line = { id: 1, t: 0.1, text: 'He said "hi" \\ \n bye', duration: 1 };
-		const gen = (dialogue: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], dialogue: dialogue as never }] }).datapack;
+		const gen = (dialogue: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], actors: fixture.cutscenes[0].actors.slice(0, 2), dialogue: dialogue as never }] }).datapack;
 		const at2 = (dialogue: object[]) => gen(dialogue)[`${d}/77/tick/2.mcfunction`];
 		const who = 'execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId run';
 		expect(at2([{ ...line, speaker: 'Bob', display: 'chat' }])).toBe(`${who} tellraw @s "Bob: He said \\"hi\\" \\\\ bye"\n`);
@@ -64,13 +64,25 @@ describe('cutscene generator', () => {
 
 	it('plays sounds to each viewer, from the camera or from an actor', () => {
 		const s = { id: 1, t: 0.1, sound: 'minecraft:block.bell.use', source: 'block' as const, volume: 0.8, pitch: 1.5 };
-		const at2 = (sounds: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], sounds: sounds as never }] }).datapack[`${d}/77/tick/2.mcfunction`];
+		const at2 = (sounds: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], actors: fixture.cutscenes[0].actors.slice(0, 2), sounds: sounds as never }] }).datapack[`${d}/77/tick/2.mcfunction`];
 		const viewer = '@a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId';
 		expect(at2([{ ...s, at: 'camera' }])).toBe(`execute as ${viewer} at @s run playsound minecraft:block.bell.use block @s ~ ~ ~ 0.8 1.5
 `);
 		expect(at2([{ ...s, at: 1 }])).toBe(`execute as @e[tag=mapcraft.cutscene.actor,scores={MC_CutsceneNum=77,MC_CutsceneActor=1}] if score @s MC_CutsceneId = #id MC_CutsceneId at @s as ${viewer} run playsound minecraft:block.bell.use block @s ~ ~ ~ 0.8 1.5
 `);
 		expect(at2([{ ...s, at: 99 }])).toBeUndefined();
+	});
+
+	it('merges an actor state after its spawn line, and drops one outside its window', () => {
+		const gen = (states: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], actors: fixture.cutscenes[0].actors.map((a) => a.id === 3 ? { ...a, states: states as never } : a) }] }).datapack;
+		const line = (data: string) => `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches 3 run data merge entity @s ${data}`;
+		const files = gen([{ t: 0, data: '{CustomNameVisible:1b}' }, { t: 0.1, data: '{Small:1b}' }, { t: 5, data: '{Marker:1b}' }]);
+		const t0 = files[`${d}/77/tick/0.mcfunction`].split('\n');
+		expect(t0.findIndex((l) => l.includes('summon minecraft:armor_stand'))).toBeLessThan(t0.indexOf(line('{CustomNameVisible:1b}')));
+		expect(files[`${d}/77/tick/2.mcfunction`]).toBe(line('{Small:1b}') + '\n');
+		expect(files[`${d}/77/init.mcfunction`]).toMatch(/\[\{p:"[^"]*",e:1b\},\{p:"[^"]*"\},\{p:"[^"]*",e:1b\}/); // the state tick is a flagged frame
+		expect(files[`${d}/77/each.mcfunction`]).toContain('# Actor 3 state at 5 s is outside its window');
+		expect(Object.values(files).join('\n')).not.toContain('{Marker:1b}');
 	});
 
 	it('rounds the length to whole ticks', () => {

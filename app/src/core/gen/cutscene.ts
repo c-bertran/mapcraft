@@ -124,6 +124,8 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		const ticks = new Map<number, string[]>();
 		const atTick = (t: number, line: string) => { const lines = ticks.get(t) ?? []; lines.push(line); ticks.set(t, lines); };
 		const actorFrames: string[] = [];
+		const command = (h: { command?: string }, file: string) => h.command ?? `function mapcraft-data:cutscene/${c.id}/${file}`;
+		const each = [`execute if score #t MC_CutsceneTick matches 0..${last} run ${command(c.during, 'during')}`];
 		for (const a of c.actors) {
 			if (!a.keys.length) continue;
 			const ks = prepare(a.keys);
@@ -134,6 +136,11 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			actorFrames.push(`data modify storage mapcraft:cutscene actors.c${c.id}.a${a.id} set value [${af.map((p) => `{p:"${fmt(p)}"}`).join(',')}]`);
 			const p = af[0];
 			atTick(from, `execute positioned ${p.slice(0, 3).map((n) => onum(n)).join(' ')} rotated ${onum(p[3], 2)} ${onum(p[4], 2)} summon ${a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
+			for (const st of a.states ?? []) {
+				const t = Math.round(st.t * TPS);
+				if (t < from || t > to) each.push(`# Actor ${a.id} state at ${st.t} s is outside its window`);
+				else atTick(t, `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches ${a.id} run data merge entity @s ${st.data}`);
+			}
 			const flags = [!a.ai && 'NoAI:1b', a.silent && 'Silent:1b', a.invulnerable && 'Invulnerable:1b', !a.gravity && 'NoGravity:1b', 'PersistenceRequired:1b', a.entity.endsWith('_display') && 'teleport_duration:3'].filter(Boolean).join(',');
 			files[`${dir}/actor/${a.id}/spawn.mcfunction`] = [
 				...(a.data ? [`data merge entity @s ${a.data}`] : []), `data merge entity @s {${flags}}`,
@@ -142,8 +149,6 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 				'scoreboard players set @s MC_CutsceneTick 0', `scoreboard players set @s MC_CutsceneLen ${af.length - 1}`,
 			].join('\n') + '\n';
 		}
-		const command = (h: { command?: string }, file: string) => h.command ?? `function mapcraft-data:cutscene/${c.id}/${file}`;
-		const each = [`execute if score #t MC_CutsceneTick matches 0..${last} run ${command(c.during, 'during')}`];
 		for (const e of c.events) {
 			const file = `event/${e.id}`;
 			files[`${dir}/${file}.mcfunction`] = `# Cutscene ${c.id} event ${e.id}: runs as each viewer\n`;

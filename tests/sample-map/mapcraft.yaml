@@ -38,6 +38,8 @@ cutscenes:
         keys:
           - { t: 1, x: 101, y: 70, z: 101, rx: 0, ry: 0, transition: ease }
           - { t: 6, x: 110, y: 70, z: 110, rx: 90, ry: 0, transition: linear }
+        states:
+          - { t: 2, data: '{equipment:{mainhand:{id:"minecraft:bell",count:1}}}' }
     start: { command: 'say start' }
     during: {}
     end_hook: {}
