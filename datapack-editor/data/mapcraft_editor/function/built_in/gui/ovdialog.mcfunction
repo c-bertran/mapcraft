@@ -1,4 +1,5 @@
-# MC_Gui >= 100000 from an overlay dialog: code = 100000 + id*10 + action (1 once on, 2 once off, 3 edit zone, 4 teleport, 5 ask to delete, 6 delete)
+execute if score @s MC_Gui matches 1000000000.. run return run function mapcraft_editor:built_in/gui/ovdialog_cutscene
+# MC_Gui 100000..999999999 from an overlay dialog (>= 1000000000: ovdialog_cutscene): code = 100000 + id*10 + action (1 once on, 2 once off, 3 edit zone, 4 teleport, 5 ask to delete, 6 delete)
 scoreboard players set #10 mapcraft.state 10
 scoreboard players operation #ova mapcraft.state = @s MC_Gui
 scoreboard players operation #ova mapcraft.state %= #10 mapcraft.state

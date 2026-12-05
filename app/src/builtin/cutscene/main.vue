@@ -47,7 +47,7 @@ import { onShellCommand } from '@/app/shellWatch';
 import { onRestore, undo, redo } from '@/app/history';
 import { EYE_HEIGHT, type MapData } from '@/app/core/mapFile';
 import type { ipcCommand } from '@/types';
-import shell, { receivePoint } from './shell';
+import shell, { applyPointEdit, receivePoint } from './shell';
 import type { Actor, Cutscene, Event, Key, Selection } from './interface';
 import { snapToTick } from './timeline';
 import CutsceneList from './components/CutsceneList.vue';
@@ -120,6 +120,13 @@ function shellCommand(command: ipcCommand) {
  if (command.ret.command !== shell.name || !command.ret.data) return;
  if (command.ret.data.type === 'create') { createRequest.value++; return; }
  if (command.ret.data.type === 'open') { void router.replace({ query: { id: String(command.ret.data.id) } }); return; }
+ if (command.ret.data.type === 'delete-point' || command.ret.data.type === 'move-point') {
+  const { id, index, tick, coordinates } = command.ret.data, scene = data.value?.cutscenes.find(c => c.id === id);
+  if (!scene || !applyPointEdit(scene, { type: command.ret.data.type, id, index, tick }, coordinates)) { toast.error(t('builtin.cutscene.seq.pointStale')); return; }
+  selection.value = { kind: 'options' };
+  void persist();
+  return;
+ }
  if (command.ret.data.type === 'add-point' && current.value) {
   selection.value = receivePoint(current.value, selection.value, time.value, command.ret.data.coordinates, armed.value);
   armed.value = false;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseMap } from '@/app/core/mapFile';
-import { receivePoint } from './shell';
+import shell, { applyPointEdit, receivePoint } from './shell';
 
 const scene = () => parseMap(`version: 1
 cutscenes:
@@ -44,5 +44,27 @@ describe('in-game cutscene point', () => {
 		expect(actor.keys).toHaveLength(1);
 		expect(actor.keys[0].t).toBe(0.5);
 		expect(actor.keys[0].y).toBeCloseTo(78.38);
+	});
+});
+
+describe('in-game point dialog verbs', () => {
+	const run = (line: string) => (shell.fn(line.split(' ')) as any).data;
+	it('parses delete-point and move-point', () => {
+		expect(run('cutscene p delete-point 1 2 40 sync:3')).toEqual({ type: 'delete-point', id: 1, index: 2, tick: 40 });
+		expect(run('cutscene p move-point 1 2 40 10.5d 70.0d 30.5d 90.0f 15.0f sync:3'))
+			.toMatchObject({ type: 'move-point', id: 1, index: 2, tick: 40, coordinates: { point: [10.5, 70, 30.5], rotation: [90, 15] } });
+		expect(() => run('cutscene p delete-point 1 0 40')).toThrow();
+		expect(() => run('cutscene p move-point 1 1 40 1d 2d')).toThrow();
+	});
+
+	it('deletes and moves the key at that index and tick, and refuses a stale one', () => {
+		const c = scene();
+		expect(applyPointEdit(c, { type: 'move-point', id: 1, index: 1, tick: 40 }, position)).toBe(true);
+		expect(c.camera.keys[0]).toMatchObject({ t: 2, x: 10, y: 70, z: 30, rx: 90, transition: 'ease' });
+		expect(applyPointEdit(c, { type: 'delete-point', id: 1, index: 1, tick: 20 })).toBe(false);
+		expect(applyPointEdit(c, { type: 'delete-point', id: 1, index: 2, tick: 40 })).toBe(false);
+		expect(c.camera.keys).toHaveLength(1);
+		expect(applyPointEdit(c, { type: 'delete-point', id: 1, index: 1, tick: 40 })).toBe(true);
+		expect(c.camera.keys).toHaveLength(0);
 	});
 });

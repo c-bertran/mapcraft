@@ -62,6 +62,10 @@
 	"MC.overlay.trigger.delete.body" : "Puedes deshacerlo desde la app.",
 	"MC.overlay.trigger.delete.yes" : "Eliminar",
 	"MC.overlay.cancel" : "Cancelar",
+	"MC.overlay.cutscene.delete" : "Delete this point",
+	"MC.overlay.cutscene.move" : "Move it to my position",
+	"MC.overlay.cutscene.tp" : "Teleport me to it",
+	"MC.overlay.cutscene.play" : "Preview from it",
 
 	"MC.gui.cutscene" : "\u2b21 Cinemática",
 	"MC.gui.cutscene.create" : "\u2712 Nuevo  Cinemática",

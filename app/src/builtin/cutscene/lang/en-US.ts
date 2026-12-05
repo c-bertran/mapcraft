@@ -13,6 +13,7 @@ export default {
 		emptyHint: 'Create one to start.',
 		noneSelected: 'Pick a cutscene in the list.',
 		saveFail: 'Saving failed',
+		pointStale: 'The key changed since the overlay was drawn: edit not applied',
 		// toolbar
 		first: 'Back to start',
 		undo: 'Undo', redo: 'Redo',

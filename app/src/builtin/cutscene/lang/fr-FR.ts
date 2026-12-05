@@ -13,6 +13,7 @@ export default {
 		emptyHint: 'Créez-en une pour commencer.',
 		noneSelected: 'Choisissez une cinématique dans la liste.',
 		saveFail: 'Échec de la sauvegarde',
+		pointStale: 'La clé a changé depuis l’affichage du calque : modification ignorée',
 		// toolbar
 		first: 'Revenir au début',
 		undo: 'Annuler', redo: 'Rétablir',

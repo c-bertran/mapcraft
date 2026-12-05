@@ -62,6 +62,10 @@ Use **Camera view** to look through the cutscene camera at the playhead; moving 
 
 Enable **Relief** above the map to show the surface read from the world's region files. It covers 48 blocks on each side of the camera and actor paths, however long they are, and currently uses the Overworld. The file on disk can lag behind the running game: in single player, open the pause menu with **Esc** to save, then use **Refresh** in the editor.
 
+## Editing keys in game
+
+With editing on in game, each camera key shows a label (number and time). Right-click a label to open a dialog: **Delete this point**, **Move it to my position** (your eyes and rotation), **Teleport me to it**, or **Preview from it** (plays the cutscene from that key's time). Delete and move are written to the map by the app, which then reloads the game; if the key changed in the app since the overlay was drawn, the app refuses the edit.
+
 ## End and playback
 
 In the cutscene options, choose whether a viewer returns to their original position, stays at the last camera position, or moves to a specified position. A specified end position is at the player's feet.

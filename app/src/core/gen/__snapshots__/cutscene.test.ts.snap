@@ -3,19 +3,54 @@
 exports[`cutscene generator > overlay snapshot 1`] = `
 {
   "data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:0.025,y:63.975,z:0.0,sx:1.0,sy:0.05,sz:0.05,qx:0.0,qy:-0.7071,qz:0.0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.1"}
-function mapcraft_editor:overlay/spawn/label {x:0.0,y:64.5,z:0.0,text:"1 · 0 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}
+function mapcraft_editor:overlay/spawn/label {x:0.0,y:64.5,z:0.0,text:"1 · 0 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscenekey",id:1001}
 function mapcraft_editor:overlay/spawn/bar {x:0.0,y:63.975,z:-0.025,sx:10.0,sy:0.05,sz:0.05,qx:0.0,qy:0.0,qz:0.0,qw:1.0,color:16746496,tag:"mapcraft.ov.cutscene.1"}
 function mapcraft_editor:overlay/spawn/bar {x:10.025,y:63.975,z:0.0,sx:1.0,sy:0.05,sz:0.05,qx:0.0,qy:-0.7071,qz:0.0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.1"}
-function mapcraft_editor:overlay/spawn/label {x:10.0,y:64.5,z:0.0,text:"2 · 1 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}
+function mapcraft_editor:overlay/spawn/label {x:10.0,y:64.5,z:0.0,text:"2 · 1 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscenekey",id:1002}
 function mapcraft_editor:overlay/spawn/bar {x:10.0112,y:63.975,z:-0.0224,sx:22.3607,sy:0.05,sz:0.05,qx:0.0,qy:-0.2298,qz:0.0,qw:0.9732,color:16746496,tag:"mapcraft.ov.cutscene.1"}
 function mapcraft_editor:overlay/spawn/bar {x:30.025,y:63.975,z:10.0,sx:1.0,sy:0.05,sz:0.05,qx:0.0,qy:-0.7071,qz:0.0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.1"}
-function mapcraft_editor:overlay/spawn/label {x:30.0,y:64.5,z:10.0,text:"3 · 2 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}
+function mapcraft_editor:overlay/spawn/label {x:30.0,y:64.5,z:10.0,text:"3 · 2 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscenekey",id:1003}
 ",
   "data/mapcraft_editor_data/function/overlay/cutscene/2.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:0.025,y:-0.025,z:0.0,sx:1.0,sy:0.05,sz:0.05,qx:0.0,qy:-0.7071,qz:0.0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.2"}
-function mapcraft_editor:overlay/spawn/label {x:0.0,y:0.5,z:0.0,text:"1 · 0 s",tag:"mapcraft.ov.cutscene.2",kind:"cutscene",id:2}
+function mapcraft_editor:overlay/spawn/label {x:0.0,y:0.5,z:0.0,text:"1 · 0 s",tag:"mapcraft.ov.cutscene.2",kind:"cutscenekey",id:2001}
 ",
   "data/mapcraft_editor_data/function/overlay/cutscene/4.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:0.025,y:-0.025,z:0.0,sx:1.0,sy:0.05,sz:0.05,qx:0.0,qy:-0.7071,qz:0.0,qw:0.7071,color:16777215,tag:"mapcraft.ov.cutscene.4"}
-function mapcraft_editor:overlay/spawn/label {x:0.0,y:0.5,z:0.0,text:"1 · 0 s",tag:"mapcraft.ov.cutscene.4",kind:"cutscene",id:4}
+function mapcraft_editor:overlay/spawn/label {x:0.0,y:0.5,z:0.0,text:"1 · 0 s",tag:"mapcraft.ov.cutscene.4",kind:"cutscenekey",id:4001}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k1001_dialog.mcfunction": "function mapcraft_editor:overlay/dialog/cutscene {title:"intro · point 1 · 0 s",c1:1000010011,c2:1000010012,c3:1000010013,c4:1000010014}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k1001_do.mcfunction": "execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {c:1,n:1,t:0}
+execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {c:1,n:1,t:0}
+execute if score #ova mapcraft.state matches 3 run tp @s 0.0 62.38 0.0 0.0 0.0
+execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:1,t:0}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k1002_dialog.mcfunction": "function mapcraft_editor:overlay/dialog/cutscene {title:"intro · point 2 · 1 s",c1:1000010021,c2:1000010022,c3:1000010023,c4:1000010024}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k1002_do.mcfunction": "execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {c:1,n:2,t:20}
+execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {c:1,n:2,t:20}
+execute if score #ova mapcraft.state matches 3 run tp @s 10.0 62.38 0.0 0.0 0.0
+execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:1,t:20}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k1003_dialog.mcfunction": "function mapcraft_editor:overlay/dialog/cutscene {title:"intro · point 3 · 2 s",c1:1000010031,c2:1000010032,c3:1000010033,c4:1000010034}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k1003_do.mcfunction": "execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {c:1,n:3,t:40}
+execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {c:1,n:3,t:40}
+execute if score #ova mapcraft.state matches 3 run tp @s 30.0 62.38 10.0 0.0 0.0
+execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:1,t:40}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k2001_dialog.mcfunction": "function mapcraft_editor:overlay/dialog/cutscene {title:"lonely · point 1 · 0 s",c1:1000020011,c2:1000020012,c3:1000020013,c4:1000020014}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k2001_do.mcfunction": "execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {c:2,n:1,t:0}
+execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {c:2,n:1,t:0}
+execute if score #ova mapcraft.state matches 3 run tp @s 0.0 -1.62 0.0 0.0 0.0
+execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:2,t:0}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k4001_dialog.mcfunction": "function mapcraft_editor:overlay/dialog/cutscene {title:"to · point 1 · 0 s",c1:1000040011,c2:1000040012,c3:1000040013,c4:1000040014}
+",
+  "data/mapcraft_editor_data/function/overlay/cutscene/k4001_do.mcfunction": "execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {c:4,n:1,t:0}
+execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {c:4,n:1,t:0}
+execute if score #ova mapcraft.state matches 3 run tp @s 0.0 -1.62 0.0 0.0 0.0
+execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:4,t:0}
 ",
   "data/mapcraft_editor_data/function/overlay/cutscene/tick.mcfunction": "execute positioned 0.0 64.0 0.0 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.cutscene.1,distance=..64] run function mapcraft_editor_data:overlay/cutscene/1
 execute positioned 0.0 0.0 0.0 if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=mapcraft.ov.cutscene.2,distance=..64] run function mapcraft_editor_data:overlay/cutscene/2

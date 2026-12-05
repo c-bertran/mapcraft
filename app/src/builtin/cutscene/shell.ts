@@ -24,6 +24,17 @@ export function receivePoint(cutscene: Cutscene, selection: Selection, time: num
 	return { kind: 'key', key: cameraKey };
 }
 
+// In-game edits of a camera key (overlay point dialog). The key is the index-th by time (1-based, the overlay label number) and must still
+// sit on the tick the overlay was drawn with: the file may have changed since. Returns whether the edit was applied.
+export type PointEdit = { type: 'delete-point' | 'move-point'; id: number; index: number; tick: number };
+export function applyPointEdit(cutscene: Cutscene, edit: PointEdit, position?: { point: number[]; rotation: number[] }): boolean {
+	const key = [...cutscene.camera.keys].sort((a, b) => a.t - b.t)[edit.index - 1];
+	if (!key || Math.round(key.t * 20) !== edit.tick) return false;
+	if (edit.type === 'delete-point') cutscene.camera.keys.splice(cutscene.camera.keys.indexOf(key), 1);
+	else if (position) receivePoint(cutscene, { kind: 'key', key }, key.t, position, true);
+	return true;
+}
+
 export default {
 	name: 'cutscene',
 	builtin: true,
@@ -44,12 +55,15 @@ export default {
 				},
 			}, false);
 		case 'delete-point':
-			return commandFormat(args, {
-				type: args[2],
-				coordinates: {
-					point: [stof(args[3]), stof(args[4]), stof(args[5])]
-				},
-			}, false);
+		case 'move-point': {
+			const n = args.slice(3, 6);
+			if (n.length !== 3 || n.some((v) => !/^[0-9]+$/.test(v)) || Number(n[1]) < 1) throw new Error('Invalid cutscene point');
+			const edit = { type: args[2], id: Number(n[0]), index: Number(n[1]), tick: Number(n[2]) };
+			if (args[2] === 'delete-point') return commandFormat(args, edit, false);
+			const v = args.slice(6, 11).map(stof);
+			if (v.length !== 5 || v.some((e) => !Number.isFinite(e))) throw new Error('Invalid cutscene point');
+			return commandFormat(args, { ...edit, coordinates: { point: v.slice(0, 3), rotation: v.slice(3) } }, false);
+		}
 		default:
 			return commandFormat(args, {
 				error: 'command not exist'

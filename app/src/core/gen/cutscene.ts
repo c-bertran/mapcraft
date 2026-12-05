@@ -213,7 +213,21 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 		}
 		const yaw = k.rx * Math.PI / 180, pitch = k.ry * Math.PI / 180; // look dir: yaw 0 = +Z, pitch + = down
 		lines.push(bar(a, [k.x - Math.sin(yaw) * Math.cos(pitch), k.y - Math.sin(pitch), k.z + Math.cos(yaw) * Math.cos(pitch)], COLOR_DIR));
-		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(k.x)},y:${onum(k.y + 0.5)},z:${onum(k.z)},text:"${i + 1} · ${Number(k.t.toFixed(2))} s",tag:"${tag}",kind:"cutscene",id:${c.id}}`);
+		// The point label carries cutscene*1000 + key number (1..999): left click opens the cutscene, right click its point dialog.
+		const pid = c.id * 1000 + i + 1, tk = Math.round(k.t * TPS);
+		const point = i < 999;
+		lines.push(`function mapcraft_editor:overlay/spawn/label {x:${onum(k.x)},y:${onum(k.y + 0.5)},z:${onum(k.z)},text:"${i + 1} · ${Number(k.t.toFixed(2))} s",tag:"${tag}",kind:"${point ? "cutscenekey" : "cutscene"}",id:${point ? pid : c.id}}`);
+		if (!point) return;
+		// MC_Gui codes 1000000000 + pid*10 + action (1 delete, 2 move to the player, 3 teleport, 4 preview), see built_in/gui/ovdialog_cutscene
+		const code = 1000000000 + pid * 10, args = `c:${c.id},n:${i + 1},t:${tk}`;
+		const title = `${c.name.replace(/["\\\r\n]/g, " ").trim()} · point ${i + 1} · ${Number(k.t.toFixed(2))} s`;
+		editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
+		editor[`${overlay}/k${pid}_do.mcfunction`] = [
+			`execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {${args}}`,
+			`execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {${args}}`,
+			`execute if score #ova mapcraft.state matches 3 run tp @s ${onum(k.x)} ${onum(k.y - EYE_HEIGHT)} ${onum(k.z)} ${onum(k.rx, 2)} ${onum(k.ry, 2)}`,
+			`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tk}}`,
+		].join("\n") + "\n";
 	});
 	const colors = [0x33aaff, 0x66cc66, 0xcc66ff, 0xffff55];
 	c.actors.forEach((actor, i) => {

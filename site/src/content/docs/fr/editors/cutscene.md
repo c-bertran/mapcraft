@@ -62,6 +62,10 @@ Utilisez **Vue caméra** pour regarder depuis la caméra de la cinématique à l
 
 Activez **Relief** au-dessus de la carte pour afficher la surface lue dans les fichiers de région du monde. Elle couvre 48 blocs de chaque côté des trajets de la caméra et des acteurs, quelle que soit leur longueur, et utilise actuellement l'Overworld. Les fichiers sur le disque peuvent être en retard sur le jeu : en solo, ouvrez le menu pause avec **Échap** pour sauvegarder, puis utilisez **Actualiser** dans l'éditeur.
 
+## Modifier les clés en jeu
+
+Avec l'édition activée en jeu, chaque clé de caméra affiche une étiquette (numéro et temps). Faites un clic droit sur une étiquette pour ouvrir un dialogue : **Supprimer ce point**, **Le déplacer à ma position** (vos yeux et votre rotation), **Me téléporter dessus** ou **Prévisualiser depuis ici** (lit la cinématique à partir du temps de cette clé). La suppression et le déplacement sont écrits dans la carte par l'app, qui recharge ensuite le jeu ; si la clé a changé dans l'app depuis l'affichage du calque, l'app refuse la modification.
+
 ## Fin et lecture en jeu
 
 Dans les options de la cinématique, choisissez si le spectateur retourne à sa position d'origine, reste à la dernière position de la caméra ou rejoint une position donnée. Une position de fin donnée correspond aux pieds du joueur.
