@@ -10,6 +10,11 @@ execute if entity @e[type=item_display,tag=mapcraft.cutscene.cam,tag=mapcraft.cu
 execute unless entity @e[type=item_display,tag=mapcraft.cutscene.cam,tag=mapcraft.cutscene.n77,scores={MC_CutsceneTick=4}] run say FAIL:cutscene_from_tick
 execute unless score #t_x MC_Calc matches 25 run say FAIL:cutscene_from_camera
 execute unless score #t_a MC_Calc matches 55 run say FAIL:cutscene_from_actor
+# the state of actor 3 at tick 2 was applied by the catch-up
+scoreboard players set #t_s MC_Calc 0
+execute store result score #t_s MC_Calc run data get entity @e[tag=mapcraft.cutscene.actor,scores={MC_CutsceneActor=3},limit=1] Pose.RightArm[0]
+execute if score #t_s MC_Calc matches -90 run say PASS:cutscene_from_state
+execute unless score #t_s MC_Calc matches -90 run say FAIL:cutscene_from_state
 execute as @e[type=item_display,tag=mapcraft.cutscene.cam,tag=mapcraft.cutscene.n77,limit=1] at @s run function t:case/cutscene_from_stop
 # t=9: actor 2 ended at tick 4 and is not spawned, actor 1 is there
 scoreboard players set #cs MC_Calc 9
