@@ -53,6 +53,12 @@ Exécutez la fonction de lecture en tant que chaque joueur qui doit regarder, en
 execute as @a[distance=..10] run function mapcraft:cutscene/play {id:1}
 ~~~
 
+Pour démarrer à un tick donné plutôt qu'au début, utilisez play_from. La caméra et les acteurs sont aussitôt à cette image, les acteurs dont la présence s'est terminée avant n'apparaissent pas, les événements antérieurs sont ignorés et ceux qui couvrent ce tick démarrent immédiatement. Un tick négatif vaut 0, et un tick après la fin termine la lecture aussitôt. Chaque appel a sa propre caméra : les joueurs ne la partagent pas :
+
+~~~mcfunction
+execute as @a[distance=..10] run function mapcraft:cutscene/play_from {id:1,t:100}
+~~~
+
 Les joueurs qui lancent la même cinématique au même tick partagent une caméra. Ils sont spectateurs pendant la lecture et leur mode de jeu précédent est restauré à leur sortie. Exécutez la fonction suivante en tant que spectateur pour arrêter la cinématique pour ce joueur. Si personne d'autre ne regarde cette lecture, elle se termine aussitôt, avec sa caméra et ses acteurs :
 
 ~~~mcfunction

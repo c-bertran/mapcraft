@@ -15,6 +15,8 @@ export const fixture: MapData = {
 	] }, actors: [{ id: 1, name: 'actor', entity: 'minecraft:item_display', data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [
 		{ t: 0, x: 3.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
 		{ t: 0.4, x: 7.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
+	] }, { id: 2, name: 'short', entity: 'minecraft:item_display', data: '', ai: false, silent: true, invulnerable: true, gravity: true, to: 0.2, keys: [
+		{ t: 0, x: 4.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
 	] }], start: {}, during: {}, end_hook: {}, events: [
 		{ id: 1, name: 'once', t: 0.1, command: 'scoreboard players add #once MC_CutsceneTick 1' },
 		{ id: 2, name: 'span', t: 0.1, to: 0.3, command: 'scoreboard players add #span MC_CutsceneTick 1' },

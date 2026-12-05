@@ -55,4 +55,5 @@ schedule function t:case/cutscene_end 70t
 forceload add 1000 1000
 schedule function t:case/cutscene_far 90t
 schedule function t:case/cutscene_unloaded 110t
+schedule function t:case/cutscene_from 130t
 schedule function t:done 200t

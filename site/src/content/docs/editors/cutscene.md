@@ -53,6 +53,12 @@ Run the play function as each player who should watch, replacing the id:
 execute as @a[distance=..10] run function mapcraft:cutscene/play {id:1}
 ~~~
 
+To start at a given tick instead of the beginning, use play_from. The camera and the actors are at that frame at once, actors whose presence ended before it do not appear, events before it are skipped, and events that span it start immediately. A negative tick is 0, and a tick past the end ends the playback at once. Each call has its own camera, so players do not share it:
+
+~~~mcfunction
+execute as @a[distance=..10] run function mapcraft:cutscene/play_from {id:1,t:100}
+~~~
+
 Players who start the same cutscene on the same tick share a camera. They spectate during playback and their previous game mode is restored when they leave. Run the following function as a viewer to stop the cutscene for that player. When no one else watches that playback, it ends at once, with its camera and actors:
 
 ~~~mcfunction
