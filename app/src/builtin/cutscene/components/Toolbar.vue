@@ -24,6 +24,7 @@
 		<span class="cs-grow" />
 		<McTooltip :text="$t('builtin.cutscene.seq.zoomOut')"><McButton variant="ghost" :size="24" icon="remove" :aria-label="$t('builtin.cutscene.seq.zoomOut')" @click="setZoom(zoom / 1.25)" /></McTooltip>
 		<McTooltip :text="$t('builtin.cutscene.seq.zoomIn')"><McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.zoomIn')" @click="setZoom(zoom * 1.25)" /></McTooltip>
+		<McButton :size="24" icon="accessibility_new" :label="$t('builtin.cutscene.seq.rigs')" @click="$emit('rigs')" />
 		<McButton :size="24" icon="tune" :label="$t('builtin.cutscene.seq.options')" @click="$emit('options')" />
 	</div>
 </template>
@@ -34,7 +35,7 @@ import type { Cutscene } from '../interface';
 import { clamp } from '../timeline';
 
 defineProps<{ cutscene: Cutscene, playing: boolean, zoom: number, time: number, duration: number }>();
-const emit = defineEmits<{ play: [], first: [], copy: [fromPlayhead: boolean], addKey: [], undo: [], redo: [], options: [], zoom: [value: number] }>();
+const emit = defineEmits<{ play: [], first: [], copy: [fromPlayhead: boolean], addKey: [], undo: [], redo: [], options: [], rigs: [], zoom: [value: number] }>();
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const setZoom = (value: number) => emit('zoom', clamp(value, 20, 300));
 </script>

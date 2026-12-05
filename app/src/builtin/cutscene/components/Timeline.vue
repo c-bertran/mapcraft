@@ -70,7 +70,7 @@
 						/>
 					</div>
 				</div>
-				<div v-if="actor.entity === 'minecraft:item_display'" class="tl-row">
+				<div v-if="actor.entity === 'minecraft:item_display' || actor.rig !== undefined" class="tl-row">
 					<button type="button" class="tl-name tl-sub2" :class="{ on: selection.kind === 'face' && selection.actor === actor }" :style="{ '--c': actorColor(a) }" @click="$emit('select', { kind: 'face', actor })">
 						<span class="tl-text">{{ $t('builtin.cutscene.seq.face') }}</span>
 						<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.addFaceKey')" :title="$t('builtin.cutscene.seq.addFaceKey')" @click.stop="$emit('addFaceKey', actor)" />
@@ -83,6 +83,21 @@
 							type="button" class="tl-key" :class="{ sel: selection.kind === 'faceKey' && selection.key === key }" :style="{ left: `${x(key.t)}px`, '--c': actorColor(a) }"
 							:aria-label="`${actor.name} · ${$t('builtin.cutscene.seq.faceKey')} ${i + 1}`"
 							@pointerdown.stop="drag($event, key, actor.face?.keys, { kind: 'faceKey', key, actor })"
+						/>
+					</div>
+				</div>
+				<div v-if="actor.rig !== undefined" class="tl-row">
+					<div class="tl-name tl-sub2 tl-static" :style="{ '--c': actorColor(a) }">
+						<span class="tl-text">{{ $t('builtin.cutscene.seq.bones') }}</span>
+						<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.addBone')" :title="$t('builtin.cutscene.seq.addBone')" @click="$emit('addBone', actor)" />
+					</div>
+					<div class="tl-lane" :style="lane">
+						<div class="tl-after" :style="after" />
+						<button
+							v-for="(bone, i) in actor.bones ?? []" :key="i"
+							type="button" class="tl-key" :class="{ sel: selection.kind === 'bone' && selection.bone === bone }" :style="{ left: `${x(bone.t)}px`, '--c': actorColor(a) }"
+							:aria-label="`${actor.name} · ${$t('builtin.cutscene.seq.bone')} ${bone.part}`" :title="bone.part"
+							@pointerdown.stop="drag($event, bone, actor.bones, { kind: 'bone', bone, actor })"
 						/>
 					</div>
 				</div>
@@ -176,11 +191,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McButton, McIcon } from '@/app/ui';
-import type { Actor, Cutscene, State, Dialogue, Event, FaceKey, Key, SceneSound, Selection } from '../interface';
+import type { Actor, Cutscene, State, Dialogue, Bone, Event, FaceKey, Key, SceneSound, Selection } from '../interface';
 import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, SOUND_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
 
 const props = defineProps<{ cutscene: Cutscene, time: number, zoom: number, selection: Selection }>();
-const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addState: [actor: Actor], addFaceKey: [actor: Actor], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
+const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addState: [actor: Actor], addFaceKey: [actor: Actor], addBone: [actor: Actor], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
 
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const x = (t: number) => timeToX(t, props.zoom);
@@ -225,7 +240,7 @@ function scrub(e: PointerEvent) {
 }
 
 // Drag on the time axis, snapped to the tick; keys are sorted again on drop
-function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound | State | FaceKey, keys: { t: number }[] | undefined, selection: Selection) {
+function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound | State | FaceKey | Bone, keys: { t: number }[] | undefined, selection: Selection) {
 	emit('select', selection);
 	const start = e.clientX, original = item.t;
 	const move = (p: PointerEvent) => { item.t = clamp(snapToTick(original + (p.clientX - start) / props.zoom), 0, Math.max(duration.value + (keys ? 5 : 0), original)); };
