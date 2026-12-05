@@ -44,6 +44,14 @@ const dialogue = v.strictObject({
 	display: v.picklist(['subtitle', 'title', 'chat']),
 });
 
+const sceneSound = v.strictObject({
+	id, t: v.pipe(num, v.minValue(0)),
+	sound: v.pipe(v.string(), v.regex(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/)),
+	source: v.optional(v.picklist(["master", "music", "record", "weather", "block", "hostile", "neutral", "player", "ambient", "voice"]), "master"),
+	volume: v.optional(v.pipe(num, v.minValue(0)), 1), pitch: v.optional(v.pipe(num, v.minValue(0.5), v.maxValue(2)), 1),
+	at: v.optional(v.union([v.literal("camera"), id]), "camera"),
+});
+
 const MapSchema = v.strictObject({
 	version: v.literal(1, 'Unsupported map file version: expected "version: 1"'),
 	info: v.optional(v.strictObject({ name: v.string(), minecraftVersion: v.string() })),
@@ -64,11 +72,12 @@ const MapSchema = v.strictObject({
 			smooth: v.optional(v.boolean(), false),
 			keys: list(v.strictObject({ ...keyFields, cut: v.optional(v.boolean(), false) })),
 		}), { smooth: false, keys: [] }),
-		actors: list(actor), events: list(event), dialogue: v.optional(v.array(dialogue)),
+		actors: list(actor), events: list(event), dialogue: v.optional(v.array(dialogue)), sounds: v.optional(v.array(sceneSound)),
 		start: v.optional(hook, {}), during: v.optional(hook, {}), end_hook: v.optional(hook, {}),
 	}), v.check((value) => new Set(value.actors.map((a) => a.id)).size === value.actors.length &&
 		new Set(value.events.map((e) => e.id)).size === value.events.length &&
-		new Set((value.dialogue ?? []).map((d) => d.id)).size === (value.dialogue ?? []).length))),
+		new Set((value.dialogue ?? []).map((d) => d.id)).size === (value.dialogue ?? []).length &&
+		new Set((value.sounds ?? []).map((s) => s.id)).size === (value.sounds ?? []).length))),
 	music: list(v.strictObject({
 		id, name,
 		category: v.picklist(['none', 'ambient', 'block', 'hostile', 'master', 'music',

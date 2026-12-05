@@ -41,6 +41,15 @@ Add a line under **Dialogue** to show text to the viewers. Drag its bar to move 
 
 Quotes and backslashes in the text are escaped for you. Lines after the last camera key are not shown.
 
+## Sounds
+
+Add a sound under **Sounds** to play it at a given time; its marker is a single point on the timeline, with no duration. Drag it to move it, snapped to a tick. In the inspector set the sound event (for example `minecraft:entity.villager.ambient`; ids from the map's resource pack work too), the time, the source (the volume slider category), the volume and the pitch (0.5 to 2).
+
+- **Camera**: each viewer hears the sound at their own position.
+- **An actor**: the sound comes from that actor's position at that moment. If the actor is not present at that tick (it has not appeared yet, or has left), the sound is skipped.
+
+Sounds after the last camera key are not played.
+
 ## 3D view
 
 Choose **3D view** above the map to see the world, camera path, actor paths and keys. Select a key or actor in the view to edit it. Drag to orbit, right-drag or Shift-drag to pan, and scroll to zoom. Click the view and use W/A/S/D to move horizontally and Q/E to move vertically. Choose **2D view** to return to the map.

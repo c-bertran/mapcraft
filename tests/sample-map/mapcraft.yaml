@@ -48,6 +48,9 @@ cutscenes:
       - { id: 1, t: 0.5, speaker: Guard, text: 'Halt, "traveller"!', duration: 2, display: subtitle }
       - { id: 2, t: 1, speaker: Guard, text: Welcome to the village., duration: 2, display: title }
       - { id: 3, t: 2, text: 'The gates open.', duration: 1, display: chat }
+    sounds:
+      - { id: 1, t: 1.5, sound: "minecraft:block.bell.use", source: block, volume: 1, pitch: 1, at: camera }
+      - { id: 2, t: 2, sound: "minecraft:entity.villager.ambient", source: neutral, volume: 0.8, pitch: 1.2, at: 1 }
 music:
   - id: 1
     name: village_theme

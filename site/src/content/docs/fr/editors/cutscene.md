@@ -41,6 +41,15 @@ Ajoutez une réplique sous **Dialogue** pour afficher du texte aux spectateurs. 
 
 Les guillemets et les antislashs du texte sont échappés pour vous. Les répliques après la dernière clé de caméra ne sont pas affichées.
 
+## Sons
+
+Ajoutez un son sous **Sons** pour le jouer à un moment donné ; son repère est un simple point sur la ligne de temps, sans durée. Faites-le glisser pour le déplacer, aligné sur un tick. Dans l’inspecteur, réglez l’évènement sonore (par exemple `minecraft:entity.villager.ambient` ; les ids du resource pack de la map fonctionnent aussi), l’heure, la source (la catégorie du curseur de volume), le volume et la hauteur (0,5 à 2).
+
+- **Caméra** : chaque spectateur entend le son à sa propre position.
+- **Un acteur** : le son vient de la position de cet acteur à ce moment. Si l’acteur n’est pas présent à ce tick (pas encore apparu, ou déjà parti), le son est ignoré.
+
+Les sons après la dernière clé de caméra ne sont pas joués.
+
 ## Vue 3D
 
 Choisissez **Vue 3D** au-dessus de la carte pour voir le monde, la trajectoire de la caméra, les trajectoires des acteurs et leurs clés. Sélectionnez une clé ou un acteur dans la vue pour le modifier. Faites glisser pour tourner, avec le bouton droit ou Maj pour déplacer la vue, et utilisez la molette pour zoomer. Cliquez dans la vue puis utilisez les touches physiques W/A/S/D pour vous déplacer horizontalement et Q/E pour monter ou descendre. Choisissez **Vue 2D** pour revenir à la carte.

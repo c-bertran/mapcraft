@@ -93,6 +93,15 @@ export function dialogueCommands(d: Dialogue, ticksLong: number): string[] {
 	return [`title @s actionbar ${line}`];
 }
 
+type SceneSound = NonNullable<Cutscene["sounds"]>[number];
+// Runs as the cutscene camera. Camera: each viewer hears it where they stand; actor: it comes from that actor of this instance (skipped if it is not there).
+export function soundCommand(s: SceneSound, c: Cutscene): string {
+	const viewer = "@a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId";
+	const play = `playsound ${s.sound} ${s.source} @s ~ ~ ~ ${s.volume} ${s.pitch}`;
+	if (s.at === "camera") return `execute as ${viewer} at @s run ${play}`;
+	return `execute as @e[tag=mapcraft.cutscene.actor,scores={MC_CutsceneNum=${c.id},MC_CutsceneActor=${s.at}}] if score @s MC_CutsceneId = #id MC_CutsceneId at @s as ${viewer} run ${play}`;
+}
+
 function leave(c: Cutscene): string {
 	const cam = '@e[type=item_display,tag=mapcraft.cutscene.this,limit=1]';
 	if (c.end.mode === 'origin') return 'function mapcraft:built_in/cutscene/home/load';
@@ -151,6 +160,12 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			// The action bar fades after a few seconds: repeat it on every tick of the span (each runs as the viewer).
 			if (d.display === 'subtitle') each.push(`execute if score #t MC_CutsceneTick matches ${start}..${Math.min(last, start + ticksLong - 1)} run ${body[0]}`);
 			else for (const line of body) atTick(start, `execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId run ${line}`);
+		}
+		for (const s of c.sounds ?? []) {
+			const start = Math.round(s.t * TPS);
+			if (start > last) each.push(`# Sound ${s.id} is after the cutscene end`);
+			else if (s.at !== "camera" && !c.actors.some((a) => a.id === s.at)) each.push(`# Sound ${s.id} uses a missing actor`);
+			else atTick(start, soundCommand(s, c));
 		}
 		for (const [t, lines] of ticks) files[`${dir}/tick/${t}.mcfunction`] = lines.join('\n') + '\n';
 		const cuts = new Set(c.camera.keys.filter((k) => k.cut).map((k) => Math.round(k.t * TPS)));

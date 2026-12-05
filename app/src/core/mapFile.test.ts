@@ -117,6 +117,18 @@ describe('mapFile', () => {
 		for (const bad of [{ ...lines[1], display: 'toast' }, { ...lines[1], duration: -1 }, { ...lines[1], id: 1 }]) expect(() => parseMap(`${prefix}    dialogue: ${JSON.stringify([lines[0], bad])}\n`)).toThrow(MapFileError);
 	});
 
+	it('round-trips sounds, fills defaults and loads files without them', () => {
+		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
+		expect(parseMap(prefix).cutscenes[0].sounds).toBeUndefined();
+		const full = { id: 1, t: 1, sound: 'minecraft:block.bell.use', source: 'block', volume: 0.5, pitch: 2, at: 3 };
+		expect(parseMap(`${prefix}    sounds: ${JSON.stringify([full])}
+`).cutscenes[0].sounds).toEqual([full]);
+		expect(parseMap(`${prefix}    sounds: [{ id: 2, t: 0, sound: mypack:boom }]
+`).cutscenes[0].sounds).toEqual([{ id: 2, t: 0, sound: 'mypack:boom', source: 'master', volume: 1, pitch: 1, at: 'camera' }]);
+		for (const bad of [{ ...full, id: 2, source: 'loud' }, { ...full, id: 2, pitch: 2.5 }, { ...full, id: 2, pitch: 0.4 }, { ...full, id: 2, sound: 'Bad Id' }, { ...full, id: 2, at: 'nowhere' }, { ...full, id: 1 }]) expect(() => parseMap(`${prefix}    sounds: ${JSON.stringify([full, bad])}
+`)).toThrow(MapFileError);
+	});
+
 	it('rejects a point end without its position', () => {
 		expect(() => parseMap('version: 1\ncutscenes:\n  - { id: 1, name: a, end: { mode: point, x: 1 } }\n')).toThrow(MapFileError);
 	});

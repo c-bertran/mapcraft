@@ -62,6 +62,17 @@ describe('cutscene generator', () => {
 		expect(bar[`${d}/77/tick/2.mcfunction`]).toBeUndefined();
 	});
 
+	it('plays sounds to each viewer, from the camera or from an actor', () => {
+		const s = { id: 1, t: 0.1, sound: 'minecraft:block.bell.use', source: 'block' as const, volume: 0.8, pitch: 1.5 };
+		const at2 = (sounds: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], sounds: sounds as never }] }).datapack[`${d}/77/tick/2.mcfunction`];
+		const viewer = '@a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId';
+		expect(at2([{ ...s, at: 'camera' }])).toBe(`execute as ${viewer} at @s run playsound minecraft:block.bell.use block @s ~ ~ ~ 0.8 1.5
+`);
+		expect(at2([{ ...s, at: 1 }])).toBe(`execute as @e[tag=mapcraft.cutscene.actor,scores={MC_CutsceneNum=77,MC_CutsceneActor=1}] if score @s MC_CutsceneId = #id MC_CutsceneId at @s as ${viewer} run playsound minecraft:block.bell.use block @s ~ ~ ~ 0.8 1.5
+`);
+		expect(at2([{ ...s, at: 99 }])).toBeUndefined();
+	});
+
 	it('rounds the length to whole ticks', () => {
 		const c = { ...map.cutscenes[0], camera: { smooth: false, keys: [{ ...k, cut: false, t: 0, x: 0, y: 0, z: 0 }, { ...k, cut: false, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] } };
 		expect(frames(c)).toHaveLength(7);

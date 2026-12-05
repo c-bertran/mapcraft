@@ -116,6 +116,25 @@
 				</div>
 			</div>
 
+			<!-- sounds -->
+			<div class="tl-row tl-group">
+				<div class="tl-name">
+					<span>{{ $t('builtin.cutscene.seq.sounds') }}</span>
+					<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.addSound')" :title="$t('builtin.cutscene.seq.addSound')" @click="$emit('addSound')" />
+				</div>
+				<div class="tl-lane" :style="lane" />
+			</div>
+			<div v-for="s in cutscene.sounds ?? []" :key="s.id" class="tl-row">
+				<button type="button" class="tl-name tl-sub" :class="{ on: isSound(s) }" @click="$emit('select', { kind: 'sound', sound: s })"><McIcon name="volume_up" /><span class="tl-text">{{ s.sound }}</span></button>
+				<div class="tl-lane" :style="lane">
+					<div class="tl-after" :style="after" />
+					<button
+						type="button" class="tl-flag" :class="{ sel: isSound(s) }" :style="{ left: `${x(s.t)}px`, top: '3px', bottom: '3px', color: SOUND_COLOR }"
+						@pointerdown.stop="drag($event, s, undefined, { kind: 'sound', sound: s })"
+					><McIcon name="volume_up" /></button>
+				</div>
+			</div>
+
 			<div class="tl-playhead" :style="{ left: `calc(var(--nw) + ${x(time)}px)` }" />
 		</div>
 	</div>
@@ -124,11 +143,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McButton, McIcon } from '@/app/ui';
-import type { Cutscene, Dialogue, Event, Key, Selection } from '../interface';
-import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
+import type { Cutscene, Dialogue, Event, Key, SceneSound, Selection } from '../interface';
+import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, SOUND_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
 
 const props = defineProps<{ cutscene: Cutscene, time: number, zoom: number, selection: Selection }>();
-const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addEvent: [span: boolean], addDialogue: [], zoom: [value: number] }>();
+const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
 
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const x = (t: number) => timeToX(t, props.zoom);
@@ -158,6 +177,7 @@ const ruler = computed(() => {
 const isKey = (key: Key) => props.selection.kind === 'key' && props.selection.key === key;
 const isEvent = (event?: Event) => props.selection.kind === 'event' && props.selection.event === event;
 const isDialogue = (line: Dialogue) => props.selection.kind === 'dialogue' && props.selection.dialogue === line;
+const isSound = (s: SceneSound) => props.selection.kind === 'sound' && props.selection.sound === s;
 const isFixed = (fixed: 'start' | 'during' | 'end_hook') => props.selection.kind === 'fixed' && props.selection.fixed === fixed;
 
 function scrub(e: PointerEvent) {
@@ -170,7 +190,7 @@ function scrub(e: PointerEvent) {
 }
 
 // Drag on the time axis, snapped to the tick; keys are sorted again on drop
-function drag(e: PointerEvent, item: Key | Event | Dialogue, keys: Key[] | undefined, selection: Selection) {
+function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound, keys: Key[] | undefined, selection: Selection) {
 	emit('select', selection);
 	const start = e.clientX, original = item.t;
 	const move = (p: PointerEvent) => { item.t = clamp(snapToTick(original + (p.clientX - start) / props.zoom), 0, Math.max(duration.value + (keys ? 5 : 0), original)); };
@@ -232,6 +252,7 @@ function wheel(e: WheelEvent) {
 .tl-grip{position:absolute;top:0;bottom:0;right:0;width:6px;cursor:ew-resize}
 .tl-ev.sel{outline:2px solid var(--focus)}
 .tl-flag{position:absolute;top:3px;bottom:52%;display:flex;align-items:center;padding:0;border:0;background:none;color:var(--text);font:inherit;cursor:ew-resize;z-index:1}
+.tl-flag.sel{outline:2px solid var(--focus)}
 .tl-flag.low{top:52%;bottom:3px}
 .tl-flag.fixed{cursor:pointer}
 .tl-flag.flip{transform:translateX(-100%)}
