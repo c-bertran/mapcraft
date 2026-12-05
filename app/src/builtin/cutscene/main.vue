@@ -41,7 +41,8 @@ import { useI18n } from 'vue-i18n';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
 import { McEmpty, McSplitter, McSplitterPanel, McSplitterHandle, useToast } from '@/app/ui';
 import { mapStore } from '@/store/map';
-import { loadMapData, saveMapData } from '@/app/mapData';
+import { userStore } from '@/store/user';
+import { loadMapData, queueRequest, saveMapData } from '@/app/mapData';
 import { openFunction } from '@/app/editor';
 import { onShellCommand } from '@/app/shellWatch';
 import { onRestore, undo, redo } from '@/app/history';
@@ -106,7 +107,13 @@ function deleteSelection() {
  selection.value = { kind: 'options' };
 }
 async function copy(text: string) { try { await writeText(text); toast.info(t('builtin.cutscene.seq.copied')); } catch (e) { toast.error(String(e)); } }
-function copyPlay() { if (current.value) void copy(`function mapcraft:cutscene/play {id:${current.value.id}}`); }
+// Save (flush the debounce), queue the one-shot request for the next load, and keep the clipboard as a fallback.
+async function copyPlay(fromPlayhead = false) {
+ const c = current.value; if (!c) return;
+ const tick = fromPlayhead ? Math.round(time.value * 20) : 0;
+ clearTimeout(timer); queueRequest(c.id, tick, userStore().minecraftUsername ?? undefined); await persist();
+ try { await writeText(tick > 0 ? `function mapcraft:cutscene/play_from {id:${c.id},t:${tick}}` : `function mapcraft:cutscene/play {id:${c.id}}`); toast.info(t('builtin.cutscene.seq.reloadToPlay')); } catch (e) { toast.error(String(e)); }
+}
 async function openFile(path: string) { if (!current.value) return; await persist(); try { await openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/${current.value.id}/${path}.mcfunction`); } catch (e) { toast.error(String(e)); } }
 function keyboard(e: KeyboardEvent) {
  if (e.key === 'Escape') { armed.value = false; return; }

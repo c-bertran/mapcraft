@@ -9,7 +9,10 @@
 		</McTooltip>
 		<span class="cs-time">{{ fmt(time) }} / {{ fmt(duration) }} s</span>
 		<McTooltip :text="$t('builtin.cutscene.seq.playGameHint')">
-			<McButton variant="primary" :size="24" icon="sports_esports" :label="$t('builtin.cutscene.seq.playGame')" @click="$emit('copy')" />
+			<McButton variant="primary" :size="24" icon="sports_esports" :label="$t('builtin.cutscene.seq.playGame')" @click="$emit('copy', false)" />
+		</McTooltip>
+		<McTooltip :text="$t('builtin.cutscene.seq.playFromHint')">
+			<McButton :size="24" icon="skip_next" :aria-label="$t('builtin.cutscene.seq.playFrom')" @click="$emit('copy', true)" />
 		</McTooltip>
 		<span class="cs-vsep" />
 		<McTooltip :text="$t('builtin.cutscene.seq.undo')" shortcut="Ctrl+Z"><McButton variant="ghost" :size="24" icon="undo" :aria-label="$t('builtin.cutscene.seq.undo')" @click="$emit('undo')" /></McTooltip>
@@ -31,7 +34,7 @@ import type { Cutscene } from '../interface';
 import { clamp } from '../timeline';
 
 defineProps<{ cutscene: Cutscene, playing: boolean, zoom: number, time: number, duration: number }>();
-const emit = defineEmits<{ play: [], first: [], copy: [], addKey: [], undo: [], redo: [], options: [], zoom: [value: number] }>();
+const emit = defineEmits<{ play: [], first: [], copy: [fromPlayhead: boolean], addKey: [], undo: [], redo: [], options: [], zoom: [value: number] }>();
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const setZoom = (value: number) => emit('zoom', clamp(value, 20, 300));
 </script>

@@ -11,7 +11,7 @@ Add camera keys at the playhead with the camera row's **+** button or **K**. Sel
 
 Enable **Cut** on a camera key to begin a new shot: the camera holds its previous key until that time, then jumps to the cut key. **Smooth path** curves the camera path within each shot.
 
-Click or drag on the ruler to move the playhead. Use **Space** or the play button to preview the path, and **Delete** to remove a selected key, actor or event. Zoom with the − / + buttons or Ctrl + mouse wheel. The preview is in the editor. Undo and Redo are in the toolbar, with **Ctrl+Z** and **Ctrl+Shift+Z** or **Ctrl+Y**. **Play in game** copies a command to the clipboard.
+Click or drag on the ruler to move the playhead. Use **Space** or the play button to preview the path, and **Delete** to remove a selected key, actor or event. Zoom with the − / + buttons or Ctrl + mouse wheel. The preview is in the editor. Undo and Redo are in the toolbar, with **Ctrl+Z** and **Ctrl+Shift+Z** or **Ctrl+Y**. **Play in game** and **Play from the playhead in game** save the map and ask the game to run the cutscene (from the playhead for the second) the next time the packs load: reload in game with the GUI Reload button or `/reload`. The request runs once, for the player set in the options, or for everyone in creative or spectator mode if none is set. The matching command is also copied to the clipboard.
 
 To use your position from the game, select a key and choose **Take my in-game position** in the inspector. The next point sent from the cutscene tool replaces that key's position and rotation; **Esc** cancels. If no key is armed, the next in-game point adds a key at the playhead on the selected track.
 

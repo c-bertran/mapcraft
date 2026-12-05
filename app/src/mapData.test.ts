@@ -19,7 +19,7 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 	},
 }));
 
-import { saveMapData, loadMapData, noteSync } from './mapData';
+import { saveMapData, loadMapData, noteSync, queueRequest } from './mapData';
 
 const E = '/m/datapacks/mapcraft-editor-data';
 const OV = 'data/mapcraft_editor_data/function/overlay';
@@ -42,6 +42,20 @@ describe('saveMapData editor output', () => {
 		await saveMapData('/m', await loadMapData('/m'));
 		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('scoreboard players set #applied MC_Sync 7');
 		expect(JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/load.json`)!)).toEqual({ replace: false, values: ['mapcraft_editor_data:sync'] });
+	});
+
+	it('writes a play request once, for the player or for creative and spectator, and none on the next save', async () => {
+		const R = `${E}/data/mapcraft_editor_data/function/request.mcfunction`;
+		queueRequest(3, 40, 'Steve');
+		await saveMapData('/m', await loadMapData('/m'));
+		expect(state.files.get(R)).toMatch(/^function mapcraft_editor:sync\/request \{n:\d{10},/);
+		expect(state.files.get(R)).toContain('run:"execute as @a[name=Steve] run function mapcraft:cutscene/play_from {id:3,t:40}"}');
+		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('schedule function mapcraft_editor_data:request 1t replace');
+		await saveMapData('/m', await loadMapData('/m'));
+		expect(state.files.get(R)).not.toContain('sync/request');
+		queueRequest(4, 0, 'a b');
+		await saveMapData('/m', await loadMapData('/m'));
+		expect(state.files.get(R)).toContain('run:"execute as @a[gamemode=!survival,gamemode=!adventure] run function mapcraft:cutscene/play {id:4}"');
 	});
 
 	it('writes an empty tick list without editor output and wipes the owned folder', async () => {

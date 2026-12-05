@@ -61,6 +61,17 @@ export const setBeforeSave = (fn: typeof beforeSave): void => { beforeSave = fn;
 let syncSeen = 0;
 export const noteSync = (n: number): void => { syncSeen = Math.max(syncSeen, n); };
 
+// One-shot "play in game" request: the next save writes it into the editor pack (run on the next load), the save after writes none.
+// Target: the exact player name when it is a valid Minecraft name, else everyone in creative or spectator (the overlay's "editing" rule).
+let request: { id: number, t: number, player?: string } | undefined;
+export const queueRequest = (id: number, t: number, player?: string): void => { request = { id, t: Math.max(0, Math.round(t)), player: player && /^\w{3,16}$/.test(player.trim()) ? player.trim() : undefined }; };
+export function requestFunction(r: typeof request, n: number): string {
+	if (!r) return '# no request\n';
+	const target = r.player ? `@a[name=${r.player}]` : '@a[gamemode=!survival,gamemode=!adventure]';
+	const play = r.t > 0 ? `play_from {id:${r.id},t:${r.t}}` : `play {id:${r.id}}`;
+	return `function mapcraft_editor:sync/request {n:${n},run:"execute as ${target} run function mapcraft:cutscene/${play}"}\n`;
+}
+
 let pendingWrite: Promise<void> = Promise.resolve();
 export function withMapDataLock<T>(fn: () => Promise<T>): Promise<T> {
 	const result = pendingWrite.then(fn);
@@ -100,7 +111,10 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	// Written by the writer, never a generator; an empty list still loads on a server.
 	const ticks = Object.keys(editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
 	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
-	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add MC_Sync dummy\nscoreboard players set #applied MC_Sync ${syncSeen}\n`;
+	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add MC_Sync dummy\nscoreboard players set #applied MC_Sync ${syncSeen}\nschedule function mapcraft_editor_data:request 1t replace\n`;
+		// Scheduled one tick after the load so every runtime function exists; n = Unix seconds, strictly increasing for a person clicking.
+		editor['data/mapcraft_editor_data/function/request.mcfunction'] = requestFunction(request, Math.floor(Date.now() / 1000));
+		request = undefined;
 	editor['data/minecraft/tags/function/load.json'] = JSON.stringify({ replace: false, values: ['mapcraft_editor_data:sync'] });
 	const prev = beforeSave && recordHistory ? await loadMapData(mapDir) : undefined;
 	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });
