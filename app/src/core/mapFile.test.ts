@@ -120,6 +120,23 @@ describe('mapFile', () => {
 		expect(() => parseMap(`${prefix}, states: [{ t: -1, data: '{}' }] }\n`)).toThrow(MapFileError);
 	});
 
+	it('validates an actor face and the speaking actor of a dialogue line', () => {
+		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n    actors:\n';
+		const head = (face: object, entity = 'minecraft:item_display') => `      - { id: 1, name: h, entity: ${entity}, face: ${JSON.stringify(face)} }\n`;
+		const eyes = { open: 'my:eyes', closed: 'my:eyes_closed' };
+		const lips = { closed: 'my:closed', open: 'my:open', wide: 'my:wide' };
+		const face = parseMap(prefix + head({ keys: [{ t: 1, model: 'my:wide' }], blink: 4, eyes, lips })).cutscenes[0].actors[0].face;
+		expect(face).toEqual({ keys: [{ t: 1, model: 'my:wide' }], blink: 4, eyes, lips });
+		expect(parseMap(prefix + head({})).cutscenes[0].actors[0].face).toEqual({ keys: [], blink: 0 });
+		for (const bad of [
+			head({ blink: 4 }), head({ lips }, 'minecraft:armor_stand'), head({ eyes: { ...eyes, part: 'head' } }),
+			head({ keys: [{ t: 0, model: 'Bad Model' }] }), head({ lips: { closed: 'my:closed' } }),
+		]) expect(() => parseMap(prefix + bad)).toThrow(MapFileError);
+		const line = (actor: number) => `    dialogue: [{ id: 1, t: 0, actor: ${actor}, text: hi, duration: 1, display: chat }]\n`;
+		expect(parseMap(prefix + head({ lips }) + line(1)).cutscenes[0].dialogue?.[0].actor).toBe(1);
+		expect(() => parseMap(prefix + head({ lips }) + line(2))).toThrow(/missing actor/);
+	});
+
 	it('round-trips dialogue and loads files without it', () => {
 		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
 		expect(parseMap(prefix).cutscenes[0].dialogue).toBeUndefined();

@@ -31,6 +31,17 @@ const snbt = (value: string) => value.startsWith('{') && value.endsWith('}');
 // shortcut: also matches the keys nested deeper than the top level, upgrade to an SNBT scan if a real case needs them.
 const stateData = v.pipe(v.string(), v.check(snbt, 'State data must be an SNBT compound {…}'),
 	v.check((value) => !/[{,]\s*["']?(Tags|Pos|Rotation|UUID)["']?\s*:/.test(value), 'State data must not set Tags, Pos, Rotation or UUID'));
+const model = v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/));
+// A rig part id; a plain item_display actor has no parts.
+const part = v.optional(v.pipe(v.string(), v.regex(/^[a-z0-9_]+$/)));
+// Item model swaps on the actor: keys by hand, auto blink every `blink` seconds (0 = off), lips from its dialogue lines.
+const face = v.pipe(v.strictObject({
+	keys: list(v.strictObject({ t: v.pipe(num, v.minValue(0)), part, model })),
+	blink: v.optional(v.pipe(num, v.minValue(0)), 0),
+	eyes: v.optional(v.strictObject({ part, open: model, closed: model })),
+	lips: v.optional(v.strictObject({ part, closed: model, open: model, wide: model })),
+}), v.check((value) => !value.blink || value.eyes !== undefined, 'Auto blink needs the eyes models'));
+const facePart = (f: v.InferOutput<typeof face>) => [...f.keys, f.eyes, f.lips].some((p) => p?.part !== undefined);
 const actor = v.pipe(v.strictObject({
 	id, name,
 	entity: v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/), v.check((value) => value !== 'minecraft:player')),
@@ -41,13 +52,16 @@ const actor = v.pipe(v.strictObject({
 	keys: list(v.strictObject(keyFields)),
 	// t in seconds from the cutscene start: the actor runs `data merge entity @s <data>` at that tick
 	states: v.optional(v.array(v.strictObject({ t: v.pipe(num, v.minValue(0)), data: stateData }))),
-}), v.check((value) => typeof value.to !== 'number' || value.from === undefined || value.to >= value.from));
+	face: v.optional(face),
+}), v.check((value) => typeof value.to !== 'number' || value.from === undefined || value.to >= value.from),
+v.check((value) => !value.face || (value.entity === 'minecraft:item_display' && !facePart(value.face)), 'A face needs an item_display actor, without parts'));
 const event = v.pipe(v.strictObject({
 	id, name, t: num, to: v.optional(endTime), command: v.optional(command),
 }), v.check((value) => typeof value.to !== 'number' || value.to >= value.t));
 
 const dialogue = v.strictObject({
-	id, t: num, speaker: v.optional(v.string()), text: v.string(), duration: v.pipe(num, v.minValue(0)),
+	// actor: id of the actor who speaks the line; its face lips move for the duration
+	id, t: num, speaker: v.optional(v.string()), actor: v.optional(id), text: v.string(), duration: v.pipe(num, v.minValue(0)),
 	display: v.picklist(['subtitle', 'title', 'chat']),
 });
 
@@ -84,7 +98,8 @@ const MapSchema = v.strictObject({
 	}), v.check((value) => new Set(value.actors.map((a) => a.id)).size === value.actors.length &&
 		new Set(value.events.map((e) => e.id)).size === value.events.length &&
 		new Set((value.dialogue ?? []).map((d) => d.id)).size === (value.dialogue ?? []).length &&
-		new Set((value.sounds ?? []).map((s) => s.id)).size === (value.sounds ?? []).length))),
+		new Set((value.sounds ?? []).map((s) => s.id)).size === (value.sounds ?? []).length),
+	v.check((value) => (value.dialogue ?? []).every((d) => d.actor === undefined || value.actors.some((a) => a.id === d.actor)), 'A dialogue line names a missing actor'))),
 	music: list(v.strictObject({
 		id, name,
 		category: v.picklist(['none', 'ambient', 'block', 'hostile', 'master', 'music',
