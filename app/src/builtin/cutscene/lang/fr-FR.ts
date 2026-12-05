@@ -54,6 +54,15 @@ export default {
 		everyTick: 'chaque tick',
 		endLabel: 'fin',
 		cutMark: 'coupe',
+		// actor states
+		state: 'État',
+		states: 'États',
+		addState: "Ajouter un changement d'état",
+		stateData: "Données de l'entité (SNBT)",
+		stateHint: "Fusionné dans l'acteur avec data merge entity à cet instant. Tags, Pos, Rotation et UUID sont interdits.",
+		stateNotCompound: 'Doit être un compound entre { et }.',
+		stateForbidden: 'Tags, Pos, Rotation et UUID sont interdits.',
+		stateExamples: 'Exemples (pas encore vérifiés en jeu)',
 		// dialogue
 		dialogue: 'Dialogue',
 		addDialogue: 'Ajouter une réplique',

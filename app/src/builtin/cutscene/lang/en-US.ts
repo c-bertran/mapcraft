@@ -54,6 +54,15 @@ export default {
 		everyTick: 'every tick',
 		endLabel: 'end',
 		cutMark: 'cut',
+		// actor states
+		state: 'State',
+		states: 'States',
+		addState: 'Add a state change',
+		stateData: 'Entity data (SNBT)',
+		stateHint: 'Merged into the actor with data merge entity at this time. Tags, Pos, Rotation and UUID are not allowed.',
+		stateNotCompound: 'Must be a compound between { and }.',
+		stateForbidden: 'Tags, Pos, Rotation and UUID are not allowed.',
+		stateExamples: 'Examples (not verified in game yet)',
 		// dialogue
 		dialogue: 'Dialogue',
 		addDialogue: 'Add a dialogue line',

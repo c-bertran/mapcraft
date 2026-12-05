@@ -37,23 +37,40 @@
 				</div>
 				<div class="tl-lane" :style="lane" />
 			</div>
-			<div v-for="(actor, a) in cutscene.actors" :key="actor.id" class="tl-row">
-				<button type="button" class="tl-name tl-sub" :class="{ on: selection.kind === 'actor' && selection.actor === actor }" :style="{ '--c': actorColor(a) }" @click="$emit('select', { kind: 'actor', actor })">
-					<span class="tl-dot" /><span class="tl-text">{{ actor.name }}</span><small>{{ actor.entity.replace('minecraft:', '') }}</small>
-				</button>
-				<div class="tl-lane" :style="lane">
-					<div class="tl-after" :style="after" />
-					<div class="tl-bar" :class="{ dflt: actor.from === undefined && actor.to === undefined }" :style="{ ...bar(actor.from ?? 0, actor.to), '--c': actorColor(a) }" />
-					<template v-for="(key, i) in actor.keys" :key="i">
-						<div v-if="i" class="tl-seg" :style="{ left: `${x(actor.keys[i - 1].t)}px`, width: `${x(key.t - actor.keys[i - 1].t)}px`, '--c': actorColor(a) }" />
-						<button
-							type="button" class="tl-key" :class="{ sel: isKey(key) }" :style="{ left: `${x(key.t)}px`, '--c': actorColor(a) }"
-							:aria-label="`${actor.name} · ${$t('builtin.cutscene.seq.key')} ${i + 1}`"
-							@pointerdown.stop="drag($event, key, actor.keys, { kind: 'key', key, actor })"
-						/>
-					</template>
+			<template v-for="(actor, a) in cutscene.actors" :key="actor.id">
+				<div class="tl-row">
+					<button type="button" class="tl-name tl-sub" :class="{ on: selection.kind === 'actor' && selection.actor === actor }" :style="{ '--c': actorColor(a) }" @click="$emit('select', { kind: 'actor', actor })">
+						<span class="tl-dot" /><span class="tl-text">{{ actor.name }}</span><small>{{ actor.entity.replace('minecraft:', '') }}</small>
+					</button>
+					<div class="tl-lane" :style="lane">
+						<div class="tl-after" :style="after" />
+						<div class="tl-bar" :class="{ dflt: actor.from === undefined && actor.to === undefined }" :style="{ ...bar(actor.from ?? 0, actor.to), '--c': actorColor(a) }" />
+						<template v-for="(key, i) in actor.keys" :key="i">
+							<div v-if="i" class="tl-seg" :style="{ left: `${x(actor.keys[i - 1].t)}px`, width: `${x(key.t - actor.keys[i - 1].t)}px`, '--c': actorColor(a) }" />
+							<button
+								type="button" class="tl-key" :class="{ sel: isKey(key) }" :style="{ left: `${x(key.t)}px`, '--c': actorColor(a) }"
+								:aria-label="`${actor.name} · ${$t('builtin.cutscene.seq.key')} ${i + 1}`"
+								@pointerdown.stop="drag($event, key, actor.keys, { kind: 'key', key, actor })"
+							/>
+						</template>
+					</div>
 				</div>
-			</div>
+				<div class="tl-row">
+					<div class="tl-name tl-sub2 tl-static" :style="{ '--c': actorColor(a) }">
+						<span class="tl-text">{{ $t('builtin.cutscene.seq.states') }}</span>
+						<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.addState')" :title="$t('builtin.cutscene.seq.addState')" @click="$emit('addState', actor)" />
+					</div>
+					<div class="tl-lane" :style="lane">
+						<div class="tl-after" :style="after" />
+						<button
+							v-for="(state, i) in actor.states ?? []" :key="i"
+							type="button" class="tl-key" :class="{ sel: isState(state) }" :style="{ left: `${x(state.t)}px`, '--c': actorColor(a) }"
+							:aria-label="`${actor.name} · ${$t('builtin.cutscene.seq.state')} ${i + 1}`"
+							@pointerdown.stop="drag($event, state, actor.states, { kind: 'state', state, actor })"
+						/>
+					</div>
+				</div>
+			</template>
 
 			<!-- events -->
 			<div class="tl-row tl-group">
@@ -143,11 +160,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McButton, McIcon } from '@/app/ui';
-import type { Cutscene, Dialogue, Event, Key, SceneSound, Selection } from '../interface';
+import type { Actor, Cutscene, State, Dialogue, Event, Key, SceneSound, Selection } from '../interface';
 import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, SOUND_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
 
 const props = defineProps<{ cutscene: Cutscene, time: number, zoom: number, selection: Selection }>();
-const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
+const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addState: [actor: Actor], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
 
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const x = (t: number) => timeToX(t, props.zoom);
@@ -175,6 +192,7 @@ const ruler = computed(() => {
 });
 
 const isKey = (key: Key) => props.selection.kind === 'key' && props.selection.key === key;
+const isState = (state: State) => props.selection.kind === 'state' && props.selection.state === state;
 const isEvent = (event?: Event) => props.selection.kind === 'event' && props.selection.event === event;
 const isDialogue = (line: Dialogue) => props.selection.kind === 'dialogue' && props.selection.dialogue === line;
 const isSound = (s: SceneSound) => props.selection.kind === 'sound' && props.selection.sound === s;
@@ -190,7 +208,7 @@ function scrub(e: PointerEvent) {
 }
 
 // Drag on the time axis, snapped to the tick; keys are sorted again on drop
-function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound, keys: Key[] | undefined, selection: Selection) {
+function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound | State, keys: { t: number }[] | undefined, selection: Selection) {
 	emit('select', selection);
 	const start = e.clientX, original = item.t;
 	const move = (p: PointerEvent) => { item.t = clamp(snapToTick(original + (p.clientX - start) / props.zoom), 0, Math.max(duration.value + (keys ? 5 : 0), original)); };
@@ -221,13 +239,14 @@ function wheel(e: WheelEvent) {
 .tl-inner{position:relative;min-height:100%}
 .tl-row{display:flex;height:var(--h);border-bottom:1px solid var(--border)}
 .tl-tall{height:calc(var(--h) * 1.8)}
-.tl-name{position:sticky;left:0;z-index:3;width:var(--nw);flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;background:var(--bg-panel);border:0;border-right:1px solid var(--border);color:var(--text);font:inherit;font-size:var(--fs-sm);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.tl-name{position:sticky;left:0;z-index:3;box-sizing:border-box;width:var(--nw);flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;background:var(--bg-panel);border:0;border-right:1px solid var(--border);color:var(--text);font:inherit;font-size:var(--fs-sm);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
 .tl-name:hover{background:var(--bg-hover)}
 .tl-name.on{background:var(--bg-selected)}
 .tl-name .ms{font-size:16px;color:var(--text-muted)}
 .tl-name small{color:var(--text-faint);overflow:hidden;text-overflow:ellipsis}
 .tl-static{cursor:default}.tl-static:hover{background:var(--bg-panel)}
 .tl-sub{padding-left:22px}
+.tl-sub2{padding-left:36px;justify-content:space-between}
 .tl-text{overflow:hidden;text-overflow:ellipsis}
 .tl-mono{font-family:var(--font-mono)}
 .tl-dot{width:8px;height:8px;border-radius:2px;background:var(--c);flex:none}
