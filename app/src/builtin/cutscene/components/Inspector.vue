@@ -9,8 +9,10 @@
 			<CameraForm v-else-if="selection.kind === 'camera'" :cutscene="cutscene" @add-key="$emit('addKey')" />
 			<KeyForm v-else-if="selection.kind === 'key'" :key-value="selection.key" :camera="!selection.actor" :armed="armed" @arm="$emit('arm')" />
 			<ActorForm v-else-if="selection.kind === 'actor'" :actor="selection.actor" @add-key="$emit('addKey')" />
+			<FaceForm v-else-if="selection.kind === 'face'" :actor="selection.actor" />
+			<FaceKeyForm v-else-if="selection.kind === 'faceKey'" :face-key="selection.key" :actor="selection.actor" />
 			<StateForm v-else-if="selection.kind === 'state'" :state="selection.state" />
-			<DialogueForm v-else-if="selection.kind === 'dialogue'" :line="selection.dialogue" />
+			<DialogueForm v-else-if="selection.kind === 'dialogue'" :cutscene="cutscene" :line="selection.dialogue" />
 			<SoundForm v-else-if="selection.kind === 'sound'" :cutscene="cutscene" :sound="selection.sound" />
 			<EventForm v-else-if="selection.kind === 'event'" :cutscene="cutscene" :event="selection.event" @open="$emit('open', $event)" />
 			<EventForm v-else :cutscene="cutscene" :fixed="selection.fixed" @open="$emit('open', $event)" />
@@ -27,6 +29,8 @@ import CutsceneForm from './CutsceneForm.vue';
 import CameraForm from './CameraForm.vue';
 import KeyForm from './KeyForm.vue';
 import ActorForm from './ActorForm.vue';
+import FaceForm from './FaceForm.vue';
+import FaceKeyForm from './FaceKeyForm.vue';
 import StateForm from './StateForm.vue';
 import DialogueForm from './DialogueForm.vue';
 import SoundForm from './SoundForm.vue';
@@ -37,14 +41,16 @@ const props = defineProps<{ cutscene: Cutscene, selection: Selection, armed: boo
 defineEmits<{ addKey: [], delete: [], open: [path: string], arm: [], copy: [command: string] }>();
 const { t } = useI18n();
 
-const deletable = computed(() => ['key', 'actor', 'state', 'event', 'dialogue', 'sound'].includes(props.selection.kind));
-const icon = computed(() => ({ options: 'tune', camera: 'videocam', key: 'diamond', actor: 'person', state: 'tune', event: 'flag', dialogue: 'chat', sound: 'volume_up', fixed: 'flag' })[props.selection.kind]);
+const deletable = computed(() => ['key', 'actor', 'state', 'faceKey', 'event', 'dialogue', 'sound'].includes(props.selection.kind));
+const icon = computed(() => ({ options: 'tune', camera: 'videocam', key: 'diamond', actor: 'person', state: 'tune', face: 'face', faceKey: 'face', event: 'flag', dialogue: 'chat', sound: 'volume_up', fixed: 'flag' })[props.selection.kind]);
 const title = computed(() => {
 	const s = props.selection;
 	if (s.kind === 'options') return t('builtin.cutscene.seq.cutscene');
 	if (s.kind === 'camera') return t('builtin.cutscene.seq.camera');
 	if (s.kind === 'actor') return s.actor.name;
 	if (s.kind === 'state') return `${s.actor.name} · ${t('builtin.cutscene.seq.state')}`;
+	if (s.kind === 'face') return `${s.actor.name} · ${t('builtin.cutscene.seq.face')}`;
+	if (s.kind === 'faceKey') return `${s.actor.name} · ${t('builtin.cutscene.seq.faceKey')}`;
 	if (s.kind === 'event') return s.event.name;
 	if (s.kind === 'sound') return t('builtin.cutscene.seq.sound');
 	if (s.kind === 'dialogue') return t('builtin.cutscene.seq.dialogue');

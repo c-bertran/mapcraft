@@ -70,6 +70,22 @@
 						/>
 					</div>
 				</div>
+				<div v-if="actor.entity === 'minecraft:item_display'" class="tl-row">
+					<button type="button" class="tl-name tl-sub2" :class="{ on: selection.kind === 'face' && selection.actor === actor }" :style="{ '--c': actorColor(a) }" @click="$emit('select', { kind: 'face', actor })">
+						<span class="tl-text">{{ $t('builtin.cutscene.seq.face') }}</span>
+						<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.addFaceKey')" :title="$t('builtin.cutscene.seq.addFaceKey')" @click.stop="$emit('addFaceKey', actor)" />
+					</button>
+					<div class="tl-lane" :style="lane">
+						<div class="tl-after" :style="after" />
+						<div v-for="line in lipLines(actor)" :key="line.id" class="tl-bar tl-lips" :style="{ left: `${x(line.t)}px`, width: `${x(line.duration)}px`, '--c': actorColor(a) }">{{ $t('builtin.cutscene.seq.lipsBar') }}</div>
+						<button
+							v-for="(key, i) in actor.face?.keys ?? []" :key="i"
+							type="button" class="tl-key" :class="{ sel: selection.kind === 'faceKey' && selection.key === key }" :style="{ left: `${x(key.t)}px`, '--c': actorColor(a) }"
+							:aria-label="`${actor.name} · ${$t('builtin.cutscene.seq.faceKey')} ${i + 1}`"
+							@pointerdown.stop="drag($event, key, actor.face?.keys, { kind: 'faceKey', key, actor })"
+						/>
+					</div>
+				</div>
 			</template>
 
 			<!-- events -->
@@ -160,11 +176,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McButton, McIcon } from '@/app/ui';
-import type { Actor, Cutscene, State, Dialogue, Event, Key, SceneSound, Selection } from '../interface';
+import type { Actor, Cutscene, State, Dialogue, Event, FaceKey, Key, SceneSound, Selection } from '../interface';
 import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, SOUND_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
 
 const props = defineProps<{ cutscene: Cutscene, time: number, zoom: number, selection: Selection }>();
-const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addState: [actor: Actor], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
+const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addState: [actor: Actor], addFaceKey: [actor: Actor], addEvent: [span: boolean], addDialogue: [], addSound: [], zoom: [value: number] }>();
 
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const x = (t: number) => timeToX(t, props.zoom);
@@ -173,6 +189,7 @@ const width = computed(() => Math.ceil(Math.max(duration.value + 3, 14)) * props
 const lane = computed(() => ({ width: `${width.value}px` }));
 const after = computed(() => ({ left: `${x(duration.value)}px` }));
 const cameraKeys = computed(() => [...props.cutscene.camera.keys].sort((a, b) => a.t - b.t));
+const lipLines = (actor: Actor) => (props.cutscene.dialogue ?? []).filter((line) => line.actor === actor.id);
 const spans = computed(() => props.cutscene.events.filter((e) => e.to !== undefined));
 const bar = (from: number, to: number | 'end' | undefined) => {
 	const end = typeof to === 'number' ? to : duration.value;
@@ -208,7 +225,7 @@ function scrub(e: PointerEvent) {
 }
 
 // Drag on the time axis, snapped to the tick; keys are sorted again on drop
-function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound | State, keys: { t: number }[] | undefined, selection: Selection) {
+function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound | State | FaceKey, keys: { t: number }[] | undefined, selection: Selection) {
 	emit('select', selection);
 	const start = e.clientX, original = item.t;
 	const move = (p: PointerEvent) => { item.t = clamp(snapToTick(original + (p.clientX - start) / props.zoom), 0, Math.max(duration.value + (keys ? 5 : 0), original)); };
@@ -266,6 +283,7 @@ function wheel(e: WheelEvent) {
 .tl-cut{position:absolute;top:1px;bottom:1px;border-left:2px solid var(--danger)}
 .tl-cut i{position:absolute;left:3px;bottom:0;font:600 10px var(--font-ui);font-style:normal;color:var(--danger)}
 .tl-bar{position:absolute;top:5px;bottom:5px;padding:0 6px;border-radius:4px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 65%,transparent);color:var(--text);font:inherit;font-size:var(--fs-cap);text-align:left;white-space:nowrap;overflow:hidden}
+.tl-lips{pointer-events:none;opacity:.6;display:flex;align-items:center;font-size:10.5px}
 .tl-bar.dflt{border-style:dashed}
 .tl-ev{cursor:pointer}
 .tl-grip{position:absolute;top:0;bottom:0;right:0;width:6px;cursor:ew-resize}

@@ -1,6 +1,8 @@
 <template>
 	<div class="cs-pad">
 		<McInput v-model="line.speaker" :label="$t('builtin.cutscene.seq.speaker')" :placeholder="$t('builtin.cutscene.seq.speakerHint')" />
+		<McSelect :model-value="String(line.actor ?? 'none')" :options="actors" :label="$t('builtin.cutscene.seq.speakingActor')" @update:model-value="setActor" />
+		<div class="cs-hint">{{ $t('builtin.cutscene.seq.speakingActorHint') }}</div>
 		<McInput v-model="line.text" :label="$t('builtin.cutscene.seq.text')" :rows="3" :help="$t('builtin.cutscene.seq.textHint')" />
 		<div class="cs-cols" style="--n:2">
 			<McInput v-model.number="line.t" :label="$t('builtin.cutscene.seq.when')" type="number" :min="0" :step="0.05" suffix="s" />
@@ -18,10 +20,12 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { McInput, McSegmented } from '@/app/ui';
-import type { Dialogue } from '../interface';
+import { McInput, McSegmented, McSelect } from '@/app/ui';
+import type { Cutscene, Dialogue } from '../interface';
 
-defineProps<{ line: Dialogue }>();
+const props = defineProps<{ cutscene: Cutscene, line: Dialogue }>();
 const { t } = useI18n();
+const actors = computed(() => [{ value: 'none', label: t('builtin.cutscene.seq.noActor') }, ...props.cutscene.actors.map((a) => ({ value: String(a.id), label: a.name }))]);
+function setActor(value: string | string[]) { if (value === 'none') delete props.line.actor; else props.line.actor = Number(value); }
 const displays = computed(() => (['subtitle', 'title', 'chat'] as const).map((value) => ({ value, label: t(`builtin.cutscene.seq.show_${value}`) })));
 </script>

@@ -26,3 +26,6 @@ export const DIALOGUE_COLOR = 'var(--kind-trg)';
 export const SOUND_COLOR = 'var(--kind-adv)';
 const ACTOR_COLORS = ['var(--accent)', 'var(--kind-trg)', 'var(--kind-adv)', 'var(--kind-rec)'];
 export const actorColor = (index: number): string => ACTOR_COLORS[index % ACTOR_COLORS.length];
+
+// Item model id of a face, same rule as the map schema
+export const isModelId = (id: string) => /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id);

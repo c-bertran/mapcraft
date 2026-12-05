@@ -28,7 +28,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { McButton, McCombobox, McInput, McSegmented, McSwitch } from '@/app/ui';
+import { McButton, McCallout, McCombobox, McInput, McSegmented, McSwitch } from '@/app/ui';
 import { gameList } from '@/app/gameData';
 import type { Actor } from '../interface';
 
