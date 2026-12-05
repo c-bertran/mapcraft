@@ -49,6 +49,7 @@ schedule function t:case/cutscene_start 40t
 schedule function t:case/cutscene_mid 45t
 schedule function t:case/cutscene_state 46t
 schedule function t:case/cutscene_face 47t
+schedule function t:case/cutscene_rig 49t
 schedule function t:case/cutscene_sequencer_observe 41t
 schedule function t:case/cutscene_sequencer_check 70t
 schedule function t:case/cutscene_each 72t
