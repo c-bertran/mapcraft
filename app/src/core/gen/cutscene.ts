@@ -2,6 +2,7 @@ import { EYE_HEIGHT, type MapData } from '../mapFile.ts';
 import { faceChanges } from './face.ts';
 import { segment } from './geometry.ts';
 import type { Vec3 } from './geometry.ts';
+import { boneQuat, partPoses, partTransform } from './rig.ts';
 
 // The runtime player (datapack mapcraft:built_in/cutscene) only applies what this computes: one absolute
 // camera pose per tick, stored as frames, plus small per-cutscene functions it calls by name.
@@ -11,6 +12,7 @@ type CameraKey = Cutscene['camera']['keys'][number];
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 
 const TPS = 20;
+const STEP = 4; // ticks between two bone lines; each one interpolates over the next STEP ticks
 const base = 'data/mapcraft-data/function/cutscene';
 const overlay = 'data/mapcraft_editor_data/function/overlay/cutscene';
 const COLOR_PATH = 0xff8800; // orange
@@ -35,7 +37,7 @@ const curves: Record<string, Curve> = {
 	'ease-out': bezier(0, 0, 0.58, 1), 'ease-in-out': bezier(0.42, 0, 0.58, 1),
 };
 const linear: Curve = (t) => t;
-const curveOf = (transition: string): Curve => curves[transition.replace(/_/g, '-')] ?? linear;
+export const curveOf = (transition: string): Curve => curves[transition.replace(/_/g, '-')] ?? linear;
 
 const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
 
@@ -61,6 +63,30 @@ export function sample(ks: Key[], time: number, smooth: boolean): Pose {
 	const pose = p1.map((_, n) => smooth ? catmull(p0[n], p1[n], p2[n], p3[n], u) : p1[n] + (p2[n] - p1[n]) * u) as Pose;
 	pose[4] = Math.min(90, Math.max(-90, pose[4]));
 	return pose;
+}
+
+type Actor = Cutscene['actors'][number];
+type Rig = NonNullable<MapData['rigs']>[number];
+const onumf = (n: number) => `${onum(n)}f`;
+const list3 = (v: readonly number[]) => `[${v.map(onumf).join(',')}]`;
+
+/** The rig part transformations (as SNBT, rounded) of an actor at tick f: bones sampled on their keys, then forward kinematics. */
+function rigPose(a: Actor, rig: Rig, f: number): Map<string, string> {
+	const time = f / TPS;
+	const rot = (id: string) => {
+		const ks = (a.bones ?? []).filter((b) => b.part === id).sort((x, y) => x.t - y.t);
+		if (!ks.length) return boneQuat(0, 0, 0);
+		let i = 0;
+		while (i < ks.length - 1 && ks[i + 1].t <= time) i++;
+		const l = ks[i], r = ks[i + 1] ?? l, span = r.t - l.t;
+		const u = curveOf(l.transition)(span > 0 ? Math.min(1, Math.max(0, (time - l.t) / span)) : 1);
+		return boneQuat(l.rx + (r.rx - l.rx) * u, l.ry + (r.ry - l.ry) * u, l.rz + (r.rz - l.rz) * u);
+	};
+	const poses = partPoses(rig, rot);
+	return new Map(rig.parts.map((p) => {
+		const t = partTransform(p, poses.get(p.id)!);
+		return [p.id, `{left_rotation:${list3(t.left_rotation)},right_rotation:[0f,0f,0f,1f],translation:${list3(t.translation)},scale:${list3(t.scale)}}`];
+	}));
 }
 
 const fmt = (p: Pose) => `${onum(p[0])} ${onum(p[1])} ${onum(p[2])} ${onum(p[3], 2)} ${onum(p[4], 2)}`;
@@ -135,21 +161,46 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			if (from > to) continue;
 			const af = Array.from({ length: to - from + 1 }, (_, i) => sample(ks, (from + i) / TPS, false));
 			actorFrames.push(`data modify storage mapcraft:cutscene actors.c${c.id}.a${a.id} set value [${af.map((p) => `{p:"${fmt(p)}"}`).join(',')}]`);
+			const rig = a.rig === undefined ? undefined : map.rigs?.find((r) => r.id === a.rig);
+			const entity = rig ? 'minecraft:item_display' : a.entity;
 			const p = af[0];
-			atTick(from, `execute positioned ${p.slice(0, 3).map((n) => onum(n)).join(' ')} rotated ${onum(p[3], 2)} ${onum(p[4], 2)} summon ${a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
+			atTick(from, `execute positioned ${p.slice(0, 3).map((n) => onum(n)).join(' ')} rotated ${onum(p[3], 2)} ${onum(p[4], 2)} summon ${entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
 			for (const st of a.states ?? []) {
 				const t = Math.round(st.t * TPS);
 				if (t < from || t > to) each.push(`# Actor ${a.id} state at ${st.t} s is outside its window`);
 				else atTick(t, `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches ${a.id} run data merge entity @s ${st.data}`);
 			}
 			const lines = (c.dialogue ?? []).filter((d) => Math.round(d.t * TPS) <= last);
-			for (const [t, model] of faceChanges(a, lines, from, to)) atTick(t, `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches ${a.id} run data merge entity @s {item:{components:{"minecraft:item_model":"${model}"}}}`);
-			const flags = [!a.ai && 'NoAI:1b', a.silent && 'Silent:1b', a.invulnerable && 'Invulnerable:1b', !a.gravity && 'NoGravity:1b', 'PersistenceRequired:1b', a.entity.endsWith('_display') && 'teleport_duration:3'].filter(Boolean).join(',');
+			const who = `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches ${a.id}`;
+			// A rig actor has one face channel per item part, reached through the passengers of its root.
+			for (const part of rig ? rig.parts.filter((q) => q.item !== undefined).map((q) => q.id) : [undefined])
+				for (const [t, model] of faceChanges(a, lines, from, to, part)) atTick(t, `${who}${part === undefined ? '' : ` on passengers if entity @s[tag=mapcraft.cutscene.p.${part}]`} run data merge entity @s {item:{components:{"minecraft:item_model":"${model}"}}}`);
+			const parts = rig ? rigPose(a, rig, from) : undefined;
+			if (rig && parts) {
+				const emitted = new Map(parts);
+				for (let s = from + 1; s < to; s += STEP) {
+					for (const [pid, tf] of rigPose(a, rig, Math.min(s + STEP, to))) {
+						if (emitted.get(pid) === tf) continue;
+						emitted.set(pid, tf);
+						atTick(s, `${who} on passengers if entity @s[tag=mapcraft.cutscene.p.${pid}] run data merge entity @s {transformation:${tf},interpolation_duration:${STEP},start_interpolation:0}`);
+					}
+				}
+				for (const q of rig.parts) {
+					const shown = q.block !== undefined ? `block_state:"${q.block}"` : `item:{id:"${q.item}",count:1${q.model ? `,components:{"minecraft:item_model":"${q.model}"}` : ''}},item_display:"none"`;
+					files[`${dir}/actor/${a.id}/part/${q.id}.mcfunction`] = [
+						`data merge entity @s {${shown},transformation:${parts.get(q.id)},interpolation_duration:0}`,
+						'tag @s add mapcraft.cutscene.part', `tag @s add mapcraft.cutscene.p.${q.id}`,
+						'ride @s mount @e[tag=mapcraft.cutscene.rig.new,limit=1]',
+					].join('\n') + '\n';
+				}
+			}
+			const flags = [!a.ai && 'NoAI:1b', a.silent && 'Silent:1b', a.invulnerable && 'Invulnerable:1b', !a.gravity && 'NoGravity:1b', 'PersistenceRequired:1b', entity.endsWith('_display') && 'teleport_duration:3'].filter(Boolean).join(',');
 			files[`${dir}/actor/${a.id}/spawn.mcfunction`] = [
 				...(a.data ? [`data merge entity @s ${a.data}`] : []), `data merge entity @s {${flags}}`,
 				'tag @s add mapcraft.cutscene.actor', 'scoreboard players operation @s MC_CutsceneId = #id MC_CutsceneId',
 				`scoreboard players set @s MC_CutsceneNum ${c.id}`, `scoreboard players set @s MC_CutsceneActor ${a.id}`,
 				'scoreboard players set @s MC_CutsceneTick 0', `scoreboard players set @s MC_CutsceneLen ${af.length - 1}`,
+				...(rig ? ['tag @s add mapcraft.cutscene.rig.new', ...rig.parts.map((q) => `execute summon minecraft:${q.block !== undefined ? 'block' : 'item'}_display run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/part/${q.id}`), 'tag @s remove mapcraft.cutscene.rig.new'] : []),
 			].join('\n') + '\n';
 		}
 		for (const e of c.events) {

@@ -41,22 +41,23 @@ export function blinkTicks(blink: number, from: number, to: number, seed: number
 	return out;
 }
 
-/** Item model to show at each tick of the actor's window: blinks, then lips of its dialogue lines, then the keys, which always win. */
-export function faceChanges(a: Actor, lines: Dialogue[], from: number, to: number): Map<number, string> {
+/** Item model to show at each tick of the actor's window: blinks, then lips of its dialogue lines, then the keys, which always win. Only the entries on rig part `part` count (undefined: the part-less ones). */
+export function faceChanges(a: Actor, lines: Dialogue[], from: number, to: number, part?: string): Map<number, string> {
 	const face = a.face, all = new Map<number, string>();
 	if (!face) return all;
 	const spans: [number, number][] = [];
-	if (face.lips) for (const d of lines) {
+	const lips = face.lips?.part === part ? face.lips : undefined, eyes = face.eyes?.part === part ? face.eyes : undefined;
+	if (lips) for (const d of lines) {
 		if (d.actor !== a.id) continue;
 		const start = Math.round(d.t * TPS), ticks = Math.round(d.duration * TPS);
 		spans.push([start, start + ticks]);
-		for (const s of lipShapes(d.text, start, ticks)) all.set(s.t, face.lips[s.shape]);
+		for (const s of lipShapes(d.text, start, ticks)) all.set(s.t, lips[s.shape]);
 	}
-	if (face.eyes) for (const b of blinkTicks(face.blink, from, to, a.id)) {
-		if (spans.some(([s, e]) => b <= e && s <= b + BLINK)) continue;
-		all.set(b, face.eyes.closed).set(b + BLINK, face.eyes.open);
+	if (eyes) for (const b of blinkTicks(face.blink, from, to, a.id)) {
+		if (lips && spans.some(([s, e]) => b <= e && s <= b + BLINK)) continue;
+		all.set(b, eyes.closed).set(b + BLINK, eyes.open);
 	}
-	for (const k of face.keys) all.set(Math.round(k.t * TPS), k.model);
+	for (const k of face.keys) if (k.part === part) all.set(Math.round(k.t * TPS), k.model);
 	const out = new Map<number, string>();
 	let last: string | undefined;
 	for (const [t, model] of [...all].sort((x, y) => x[0] - y[0])) {

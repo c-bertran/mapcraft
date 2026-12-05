@@ -91,6 +91,24 @@ describe('cutscene generator', () => {
 		expect(files[`${d}/77/init.mcfunction`]).toMatch(/\[(\{p:"[^"]*"(,e:1b)?\},){3}\{p:"[^"]*",e:1b\}/); // frame 3 is flagged
 	});
 
+	it('summons a rig actor as an invisible root whose parts ride it', () => {
+		const files = generate(fixture).datapack;
+		expect(files[`${d}/77/tick/4.mcfunction`]).toContain('summon minecraft:item_display run function mapcraft-data:cutscene/77/actor/5/spawn');
+		const spawn = files[`${d}/77/actor/5/spawn.mcfunction`].split('\n');
+		expect(spawn.slice(-5, -1)).toEqual(['tag @s add mapcraft.cutscene.rig.new', 'execute summon minecraft:block_display run function mapcraft-data:cutscene/77/actor/5/part/body', 'execute summon minecraft:block_display run function mapcraft-data:cutscene/77/actor/5/part/arm', 'tag @s remove mapcraft.cutscene.rig.new']);
+		expect(files[`${d}/77/actor/5/part/body.mcfunction`]).toBe([
+			'data merge entity @s {block_state:"minecraft:stone",transformation:{left_rotation:[0.0f,0.0f,0.0f,1.0f],right_rotation:[0f,0f,0f,1f],translation:[-0.3f,0.0f,-0.2f],scale:[0.6f,1.0f,0.4f]},interpolation_duration:0}',
+			'tag @s add mapcraft.cutscene.part', 'tag @s add mapcraft.cutscene.p.body', 'ride @s mount @e[tag=mapcraft.cutscene.rig.new,limit=1]', '',
+		].join('\n'));
+	});
+
+	it('moves a bone every 4 ticks over 4 ticks, and only the parts that move', () => {
+		const files = generate(fixture).datapack;
+		expect(files[`${d}/77/tick/5.mcfunction`]).toBe('execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches 5 on passengers if entity @s[tag=mapcraft.cutscene.p.arm] run data merge entity @s {transformation:{left_rotation:[-0.7071f,0.0f,0.0f,0.7071f],right_rotation:[0f,0f,0f,1f],translation:[0.3f,0.8f,0.8f],scale:[0.2f,0.8f,0.2f]},interpolation_duration:4,start_interpolation:0}\n'); // from tick 4 the arm turns to -90 deg about x, reached at tick 9
+		expect(Object.values(files).join('\n')).not.toContain('p.body]');
+		expect(files[`${d}/77/tick/9.mcfunction`]).toBeUndefined(); // already at -90
+	});
+
 	it('rounds the length to whole ticks', () => {
 		const c = { ...map.cutscenes[0], camera: { smooth: false, keys: [{ ...k, cut: false, t: 0, x: 0, y: 0, z: 0 }, { ...k, cut: false, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] } };
 		expect(frames(c)).toHaveLength(7);

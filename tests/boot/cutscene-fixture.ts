@@ -8,6 +8,10 @@ import type { MapData } from '../../app/src/core/mapFile.ts';
 
 export const fixture: MapData = {
 	version: 1, triggers: [], music: [], recipes: [], advancements: [],
+	rigs: [{ id: 1, name: 'probe', parts: [
+		{ id: 'body', block: 'minecraft:stone', pivot: [0, 0, 0], offset: [-0.3, 0, -0.2], scale: [0.6, 1, 0.4] },
+		{ id: 'arm', parent: 'body', block: 'minecraft:red_wool', pivot: [0.4, 0.9, 0], offset: [-0.1, -0.8, -0.1], scale: [0.2, 0.8, 0.2] },
+	] }],
 	cutscenes: [{ id: 77, name: 'boot', description: '', end: { mode: 'origin' }, camera: { smooth: false, keys: [
 		{ t: 0, x: 2.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear', cut: false },
 		{ t: 0.25, x: 7.5, y: -59, z: 3.5, rx: 45, ry: 0, transition: 'linear', cut: true },
@@ -21,7 +25,12 @@ export const fixture: MapData = {
 		{ t: 0, x: 5.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
 	], states: [{ t: 0.1, data: '{Pose:{RightArm:[-90f,0f,0f]}}' }] }, { id: 4, name: 'face', entity: 'minecraft:item_display', data: '{item:{id:"minecraft:paper",count:1}}', ai: false, silent: true, invulnerable: true, gravity: true, keys: [
 			{ t: 0, x: 6.5, y: -59, z: 3.5, rx: 0, ry: 0, transition: 'linear' },
-		], face: { keys: [{ t: 0.15, model: 'mapcraft:test/face_open' }], blink: 0 } }], start: {}, during: {}, end_hook: {}, events: [
+		], face: { keys: [{ t: 0.15, model: 'mapcraft:test/face_open' }], blink: 0 } }, { id: 5, name: 'rig', entity: 'minecraft:item_display', data: '', ai: false, silent: true, invulnerable: true, gravity: true, rig: 1, from: 0.2, keys: [
+			{ t: 0, x: 7.5, y: -59, z: 5.5, rx: 0, ry: 0, transition: 'linear' },
+		], bones: [
+			{ t: 0, part: 'arm', rx: 0, ry: 0, rz: 0, transition: 'linear' },
+			{ t: 0.4, part: 'arm', rx: -90, ry: 0, rz: 0, transition: 'linear' },
+		] }], start: {}, during: {}, end_hook: {}, events: [
 		{ id: 1, name: 'once', t: 0.1, command: 'scoreboard players add #once MC_CutsceneTick 1' },
 		{ id: 2, name: 'span', t: 0.1, to: 0.3, command: 'scoreboard players add #span MC_CutsceneTick 1' },
 	] }],

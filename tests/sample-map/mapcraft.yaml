@@ -12,6 +12,14 @@ triggers:
     x2: 104
     y2: 67
     z2: 102
+rigs:
+  - id: 1
+    name: Golem
+    parts:
+      - { id: body, block: 'minecraft:iron_block', pivot: [0, 1, 0], offset: [-0.4, -0.4, -0.25], scale: [0.8, 1.2, 0.5] }
+      - { id: head, parent: body, block: 'minecraft:carved_pumpkin', pivot: [0, 1.6, 0], offset: [-0.25, 0, -0.25], scale: [0.5, 0.5, 0.5] }
+      - { id: arm_l, parent: body, block: 'minecraft:iron_block', pivot: [-0.5, 1.4, 0], offset: [-0.25, -0.9, -0.15], scale: [0.25, 1, 0.3] }
+      - { id: arm_r, parent: body, block: 'minecraft:iron_block', pivot: [0.5, 1.4, 0], offset: [0, -0.9, -0.15], scale: [0.25, 1, 0.3] }
 cutscenes:
   - id: 1
     name: Intro flyover
@@ -54,6 +62,21 @@ cutscenes:
           blink: 2
           eyes: { open: 'mymap:face/eyes', closed: 'mymap:face/eyes_closed' }
           lips: { closed: 'mymap:face/closed', open: 'mymap:face/open', wide: 'mymap:face/wide' }
+      - id: 3
+        name: Golem
+        entity: minecraft:item_display
+        rig: 1
+        from: 1
+        to: 6
+        keys:
+          - { t: 1, x: 106.5, y: 70, z: 101.5, rx: 0, ry: 0, transition: linear }
+        bones:
+          - { t: 1, part: arm_r, rx: 0, ry: 0, rz: 0, transition: ease_in_out }
+          - { t: 2, part: arm_r, rx: 0, ry: 0, rz: 150, transition: ease_in_out }
+          - { t: 3, part: arm_r, rx: 0, ry: 0, rz: 110, transition: ease_in_out }
+          - { t: 4, part: arm_r, rx: 0, ry: 0, rz: 150, transition: ease_in_out }
+          - { t: 5, part: arm_r, rx: 0, ry: 0, rz: 110, transition: ease_in_out }
+          - { t: 6, part: arm_r, rx: 0, ry: 0, rz: 0, transition: ease_in_out }
     start: { command: 'say start' }
     during: {}
     end_hook: {}

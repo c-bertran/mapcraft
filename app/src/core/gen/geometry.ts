@@ -24,12 +24,20 @@ export function boxEdges(x1: number, y1: number, z1: number, x2: number, y2: num
 	return bars;
 }
 
+/** Hamilton product a*b: b applies first. */
+export const quatMul = (a: Quat, b: Quat): Quat => [
+	a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+	a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+	a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+	a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+];
+
 const norm = (q: Quat): Quat => {
 	const n = Math.hypot(...q);
 	return [q[0] / n, q[1] / n, q[2] / n, q[3] / n];
 };
 
-const rotate = (q: Quat, v: Vec3): Vec3 => {
+export const rotate = (q: Quat, v: Vec3): Vec3 => {
 	const [x, y, z, w] = q;
 	// v' = v + 2w(u x v) + 2 u x (u x v), u = (x,y,z)
 	const c1: Vec3 = [y * v[2] - z * v[1], z * v[0] - x * v[2], x * v[1] - y * v[0]];
