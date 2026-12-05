@@ -83,6 +83,16 @@ function cameraShots(c: Cutscene): CameraKey[][] {
 	return shots.map((shot) => prepare(shot));
 }
 
+// One line of text as a JSON text component: JSON.stringify escapes quotes, backslashes and control characters; newlines become spaces.
+const component = (text: string) => JSON.stringify(text.replace(/\s*[\r\n]+\s*/g, ' '));
+type Dialogue = NonNullable<Cutscene['dialogue']>[number];
+export function dialogueCommands(d: Dialogue, ticksLong: number): string[] {
+	const line = component(d.speaker ? `${d.speaker}: ${d.text}` : d.text);
+	if (d.display === 'chat') return [`tellraw @s ${line}`];
+	if (d.display === 'title') return [`title @s times 5 ${ticksLong} 5`, `title @s subtitle ${component(d.text)}`, `title @s title ${component(d.speaker ?? '')}`];
+	return [`title @s actionbar ${line}`];
+}
+
 function leave(c: Cutscene): string {
 	const cam = '@e[type=item_display,tag=mapcraft.cutscene.this,limit=1]';
 	if (c.end.mode === 'origin') return 'function mapcraft:built_in/cutscene/home/load';
@@ -132,6 +142,15 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			if (start > last) { each.push(`# Event ${e.id} is after the cutscene end`); continue; }
 			if (e.to === undefined) atTick(start, `execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId at @s run ${command(e, file)}`);
 			else each.push(`execute if score #t MC_CutsceneTick matches ${start}..${Math.min(last, e.to === 'end' ? last : Math.round(e.to * TPS))} run ${command(e, file)}`);
+		}
+		for (const d of c.dialogue ?? []) {
+			const start = Math.round(d.t * TPS);
+			if (start > last) { each.push(`# Dialogue ${d.id} is after the cutscene end`); continue; }
+			const ticksLong = Math.max(1, Math.round(d.duration * TPS));
+			const body = dialogueCommands(d, ticksLong);
+			// The action bar fades after a few seconds: repeat it on every tick of the span (each runs as the viewer).
+			if (d.display === 'subtitle') each.push(`execute if score #t MC_CutsceneTick matches ${start}..${Math.min(last, start + ticksLong - 1)} run ${body[0]}`);
+			else for (const line of body) atTick(start, `execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId run ${line}`);
 		}
 		for (const [t, lines] of ticks) files[`${dir}/tick/${t}.mcfunction`] = lines.join('\n') + '\n';
 		const cuts = new Set(c.camera.keys.filter((k) => k.cut).map((k) => Math.round(k.t * TPS)));

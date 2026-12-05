@@ -9,6 +9,7 @@
 			<CameraForm v-else-if="selection.kind === 'camera'" :cutscene="cutscene" @add-key="$emit('addKey')" />
 			<KeyForm v-else-if="selection.kind === 'key'" :key-value="selection.key" :camera="!selection.actor" :armed="armed" @arm="$emit('arm')" />
 			<ActorForm v-else-if="selection.kind === 'actor'" :actor="selection.actor" @add-key="$emit('addKey')" />
+			<DialogueForm v-else-if="selection.kind === 'dialogue'" :line="selection.dialogue" />
 			<EventForm v-else-if="selection.kind === 'event'" :cutscene="cutscene" :event="selection.event" @open="$emit('open', $event)" />
 			<EventForm v-else :cutscene="cutscene" :fixed="selection.fixed" @open="$emit('open', $event)" />
 		</div>
@@ -24,6 +25,7 @@ import CutsceneForm from './CutsceneForm.vue';
 import CameraForm from './CameraForm.vue';
 import KeyForm from './KeyForm.vue';
 import ActorForm from './ActorForm.vue';
+import DialogueForm from './DialogueForm.vue';
 import EventForm from './EventForm.vue';
 import './cutscene.css';
 
@@ -31,14 +33,15 @@ const props = defineProps<{ cutscene: Cutscene, selection: Selection, armed: boo
 defineEmits<{ addKey: [], delete: [], open: [path: string], arm: [], copy: [command: string] }>();
 const { t } = useI18n();
 
-const deletable = computed(() => ['key', 'actor', 'event'].includes(props.selection.kind));
-const icon = computed(() => ({ options: 'tune', camera: 'videocam', key: 'diamond', actor: 'person', event: 'flag', fixed: 'flag' })[props.selection.kind]);
+const deletable = computed(() => ['key', 'actor', 'event', 'dialogue'].includes(props.selection.kind));
+const icon = computed(() => ({ options: 'tune', camera: 'videocam', key: 'diamond', actor: 'person', event: 'flag', dialogue: 'chat', fixed: 'flag' })[props.selection.kind]);
 const title = computed(() => {
 	const s = props.selection;
 	if (s.kind === 'options') return t('builtin.cutscene.seq.cutscene');
 	if (s.kind === 'camera') return t('builtin.cutscene.seq.camera');
 	if (s.kind === 'actor') return s.actor.name;
 	if (s.kind === 'event') return s.event.name;
+	if (s.kind === 'dialogue') return t('builtin.cutscene.seq.dialogue');
 	if (s.kind === 'fixed') return s.fixed === 'end_hook' ? 'end' : s.fixed;
 	const keys = s.actor?.keys ?? props.cutscene.camera.keys;
 	return t('builtin.cutscene.seq.keyOf', { track: s.actor?.name ?? t('builtin.cutscene.seq.camera'), n: keys.indexOf(s.key as never) + 1 });

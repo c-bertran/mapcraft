@@ -44,6 +44,10 @@ cutscenes:
     events:
       - { id: 1, name: Bell, t: 2, command: 'say bell' }
       - { id: 2, name: Particles, t: 3, to: end }
+    dialogue:
+      - { id: 1, t: 0.5, speaker: Guard, text: 'Halt, "traveller"!', duration: 2, display: subtitle }
+      - { id: 2, t: 1, speaker: Guard, text: Welcome to the village., duration: 2, display: title }
+      - { id: 3, t: 2, text: 'The gates open.', duration: 1, display: chat }
 music:
   - id: 1
     name: village_theme

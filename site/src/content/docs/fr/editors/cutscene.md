@@ -11,7 +11,7 @@ Ajoutez des clés de caméra à la tête de lecture avec le bouton **+** de la l
 
 Activez **Coupe** sur une clé de caméra pour commencer un nouveau plan : la caméra reste sur la clé précédente jusqu'à cet instant, puis saute à la clé de coupe. **Trajet lissé** courbe la trajectoire de la caméra à l'intérieur de chaque plan.
 
-Cliquez ou faites glisser sur la règle pour déplacer la tête de lecture. Utilisez **Espace** ou le bouton de lecture pour prévisualiser la trajectoire, et **Suppr** pour retirer une clé, un acteur ou un événement sélectionné. Zoomez avec les boutons − / + ou Ctrl + molette. La prévisualisation se fait dans l'éditeur ; **Jouer en jeu** copie une commande dans le presse-papiers.
+Cliquez ou faites glisser sur la règle pour déplacer la tête de lecture. Utilisez **Espace** ou le bouton de lecture pour prévisualiser la trajectoire, et **Suppr** pour retirer une clé, un acteur ou un événement sélectionné. Zoomez avec les boutons − / + ou Ctrl + molette. La prévisualisation se fait dans l'éditeur. Annuler et Rétablir sont dans la barre d’outils, avec **Ctrl+Z** et **Ctrl+Maj+Z** ou **Ctrl+Y**. **Jouer en jeu** copie une commande dans le presse-papiers.
 
 Pour utiliser votre position en jeu, sélectionnez une clé puis choisissez **Prendre ma position en jeu** dans l'inspecteur. Le prochain point envoyé depuis l'outil de cinématique remplace la position et la rotation de cette clé ; **Échap** annule l'attente. Si aucune clé n'est armée, le prochain point en jeu ajoute une clé à la tête de lecture sur la piste sélectionnée.
 
@@ -30,6 +30,16 @@ Ajoutez un événement sous **Événements**, puis sélectionnez **Une fois** ou
 Chaque événement exécute une commande en ligne ou un fichier mcfunction ouvert avec **Ouvrir dans l'éditeur**. Saisissez une commande sur une seule ligne, sans barre oblique initiale. Les commandes et fonctions s'exécutent en tant que chaque spectateur. Les événements fixes **start**, **during** et **end** proposent les mêmes choix : ils s'exécutent respectivement quand un spectateur commence, à chaque tick et quand ce spectateur quitte la cinématique. Leur temps est fixe et ils ne peuvent pas être supprimés.
 
 Les fichiers modifiables sont `start.mcfunction`, `during.mcfunction`, `end.mcfunction` et `event/<id>.mcfunction` dans le dossier map-data de la cinématique. Ils sont conservés lors de la régénération. La suppression d'un événement laisse son fichier sur le disque.
+
+## Dialogue
+
+Ajoutez une réplique sous **Dialogue** pour afficher du texte aux spectateurs. Faites glisser sa barre pour la déplacer, ou son bord droit pour changer sa durée ; les deux s’alignent sur un tick. Dans l’inspecteur, réglez un locuteur facultatif (affiché avant le texte, sous la forme `Nom : texte`), le texte (les retours à la ligne deviennent des espaces), l’heure de départ, la durée et l’affichage :
+
+- **Barre d’action** : répété à chaque tick pendant la durée.
+- **Titre** : le locuteur est le titre et le texte est le sous-titre, affichés pendant la durée (avec un fondu de 0,25 s à l’entrée et à la sortie).
+- **Chat** : un message dans le chat à l’heure de départ.
+
+Les guillemets et les antislashs du texte sont échappés pour vous. Les répliques après la dernière clé de caméra ne sont pas affichées.
 
 ## Vue 3D
 

@@ -109,6 +109,14 @@ describe('mapFile', () => {
 		]) expect(() => parseMap(prefix + bad + '\n')).toThrow(MapFileError);
 	});
 
+	it('round-trips dialogue and loads files without it', () => {
+		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
+		expect(parseMap(prefix).cutscenes[0].dialogue).toBeUndefined();
+		const lines = [{ id: 1, t: 1, speaker: 'Bob', text: 'a "b"', duration: 2, display: 'chat' }, { id: 2, t: 3, text: 'c', duration: 1, display: 'subtitle' }];
+		expect(parseMap(`${prefix}    dialogue: ${JSON.stringify(lines)}\n`).cutscenes[0].dialogue).toEqual(lines);
+		for (const bad of [{ ...lines[1], display: 'toast' }, { ...lines[1], duration: -1 }, { ...lines[1], id: 1 }]) expect(() => parseMap(`${prefix}    dialogue: ${JSON.stringify([lines[0], bad])}\n`)).toThrow(MapFileError);
+	});
+
 	it('rejects a point end without its position', () => {
 		expect(() => parseMap('version: 1\ncutscenes:\n  - { id: 1, name: a, end: { mode: point, x: 1 } }\n')).toThrow(MapFileError);
 	});

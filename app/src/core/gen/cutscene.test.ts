@@ -47,6 +47,21 @@ describe('cutscene generator', () => {
 		expect(sample(ks, 0.5, false)[3]).toBe(180);
 	});
 
+	it('emits dialogue lines for each display, escaping the text', () => {
+		const line = { id: 1, t: 0.1, text: 'He said "hi" \\ \n bye', duration: 1 };
+		const gen = (dialogue: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], events: [], dialogue: dialogue as never }] }).datapack;
+		const at2 = (dialogue: object[]) => gen(dialogue)[`${d}/77/tick/2.mcfunction`];
+		const who = 'execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId run';
+		expect(at2([{ ...line, speaker: 'Bob', display: 'chat' }])).toBe(`${who} tellraw @s "Bob: He said \\"hi\\" \\\\ bye"\n`);
+		const title = at2([{ ...line, speaker: 'Bob', display: 'title' }]);
+		expect(title).toContain(`${who} title @s times 5 20 5`);
+		expect(title).toContain('title @s title "Bob"');
+		expect(at2([{ ...line, display: 'title' }])).toContain('title @s title ""');
+		const bar = gen([{ ...line, display: 'subtitle' }]);
+		expect(bar[`${d}/77/each.mcfunction`]).toContain('matches 2..10 run title @s actionbar "He said');
+		expect(bar[`${d}/77/tick/2.mcfunction`]).toBeUndefined();
+	});
+
 	it('rounds the length to whole ticks', () => {
 		const c = { ...map.cutscenes[0], camera: { smooth: false, keys: [{ ...k, cut: false, t: 0, x: 0, y: 0, z: 0 }, { ...k, cut: false, t: 0.1 + 0.2, x: 1, y: 0, z: 0 }] } };
 		expect(frames(c)).toHaveLength(7);

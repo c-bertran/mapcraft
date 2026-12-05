@@ -22,5 +22,6 @@ export function stackLabels<T extends InstantLabel>(labels: readonly T[], pixels
 // Track colours (CSS tokens): the camera, then actors in turn, events
 export const CAMERA_COLOR = 'var(--kind-cut)';
 export const EVENT_COLOR = 'var(--gold)';
+export const DIALOGUE_COLOR = 'var(--kind-trg)';
 const ACTOR_COLORS = ['var(--accent)', 'var(--kind-trg)', 'var(--kind-adv)', 'var(--kind-rec)'];
 export const actorColor = (index: number): string => ACTOR_COLORS[index % ACTOR_COLORS.length];

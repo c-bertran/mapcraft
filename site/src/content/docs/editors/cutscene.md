@@ -11,7 +11,7 @@ Add camera keys at the playhead with the camera row's **+** button or **K**. Sel
 
 Enable **Cut** on a camera key to begin a new shot: the camera holds its previous key until that time, then jumps to the cut key. **Smooth path** curves the camera path within each shot.
 
-Click or drag on the ruler to move the playhead. Use **Space** or the play button to preview the path, and **Delete** to remove a selected key, actor or event. Zoom with the − / + buttons or Ctrl + mouse wheel. The preview is in the editor; **Play in game** copies a command to the clipboard.
+Click or drag on the ruler to move the playhead. Use **Space** or the play button to preview the path, and **Delete** to remove a selected key, actor or event. Zoom with the − / + buttons or Ctrl + mouse wheel. The preview is in the editor. Undo and Redo are in the toolbar, with **Ctrl+Z** and **Ctrl+Shift+Z** or **Ctrl+Y**. **Play in game** copies a command to the clipboard.
 
 To use your position from the game, select a key and choose **Take my in-game position** in the inspector. The next point sent from the cutscene tool replaces that key's position and rotation; **Esc** cancels. If no key is armed, the next in-game point adds a key at the playhead on the selected track.
 
@@ -30,6 +30,16 @@ Add an event under **Events** and select it to choose **Once** or **Every tick**
 Each event runs either one inline command or an mcfunction file opened with **Open in editor**. Enter an inline command on one line without a leading slash. Commands and functions run as each viewer. The fixed **start**, **during** and **end** events use the same content choices: they run when a viewer starts, on every tick, and when that viewer leaves, respectively. Their timing is fixed and they cannot be deleted.
 
 The editable files are `start.mcfunction`, `during.mcfunction`, `end.mcfunction` and `event/<id>.mcfunction` in the cutscene's map-data folder. They are preserved when the cutscene is regenerated. Deleting an event leaves its file on disk.
+
+## Dialogue
+
+Add a line under **Dialogue** to show text to the viewers. Drag its bar to move it, or its right edge to change its duration; both snap to a tick. In the inspector set an optional speaker (shown before the text, as `Name: text`), the text (line breaks become spaces), the start time, the duration and the display:
+
+- **Action bar**: repeated on every tick for the duration.
+- **Title**: the speaker is the title and the text is the subtitle, shown for the duration (with a 0.25 s fade in and out).
+- **Chat**: one chat message at the start time.
+
+Quotes and backslashes in the text are escaped for you. Lines after the last camera key are not shown.
 
 ## 3D view
 

@@ -97,6 +97,25 @@
 				</div>
 			</div>
 
+			<!-- dialogue -->
+			<div class="tl-row tl-group">
+				<div class="tl-name">
+					<span>{{ $t('builtin.cutscene.seq.dialogue') }}</span>
+					<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.cutscene.seq.addDialogue')" :title="$t('builtin.cutscene.seq.addDialogue')" @click="$emit('addDialogue')" />
+				</div>
+				<div class="tl-lane" :style="lane" />
+			</div>
+			<div v-for="line in cutscene.dialogue ?? []" :key="line.id" class="tl-row">
+				<button type="button" class="tl-name tl-sub" :class="{ on: isDialogue(line) }" @click="$emit('select', { kind: 'dialogue', dialogue: line })"><McIcon name="chat" /><span class="tl-text">{{ line.speaker ? `${line.speaker}: ` : '' }}{{ line.text }}</span></button>
+				<div class="tl-lane" :style="lane">
+					<div class="tl-after" :style="after" />
+					<div
+						class="tl-bar tl-ev" :class="{ sel: isDialogue(line) }" :style="{ left: `${x(line.t)}px`, width: `${x(line.duration)}px`, '--c': DIALOGUE_COLOR }"
+						@pointerdown.stop="drag($event, line, undefined, { kind: 'dialogue', dialogue: line })"
+					>{{ line.text }}<i class="tl-grip" @pointerdown.stop="resize($event, line)" /></div>
+				</div>
+			</div>
+
 			<div class="tl-playhead" :style="{ left: `calc(var(--nw) + ${x(time)}px)` }" />
 		</div>
 	</div>
@@ -105,11 +124,11 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McButton, McIcon } from '@/app/ui';
-import type { Cutscene, Event, Key, Selection } from '../interface';
-import { CAMERA_COLOR, EVENT_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
+import type { Cutscene, Dialogue, Event, Key, Selection } from '../interface';
+import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
 
 const props = defineProps<{ cutscene: Cutscene, time: number, zoom: number, selection: Selection }>();
-const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addEvent: [span: boolean], zoom: [value: number] }>();
+const emit = defineEmits<{ time: [value: number], select: [value: Selection], addActor: [], addEvent: [span: boolean], addDialogue: [], zoom: [value: number] }>();
 
 const fmt = (t: number) => String(Number(t.toFixed(2)));
 const x = (t: number) => timeToX(t, props.zoom);
@@ -138,6 +157,7 @@ const ruler = computed(() => {
 
 const isKey = (key: Key) => props.selection.kind === 'key' && props.selection.key === key;
 const isEvent = (event?: Event) => props.selection.kind === 'event' && props.selection.event === event;
+const isDialogue = (line: Dialogue) => props.selection.kind === 'dialogue' && props.selection.dialogue === line;
 const isFixed = (fixed: 'start' | 'during' | 'end_hook') => props.selection.kind === 'fixed' && props.selection.fixed === fixed;
 
 function scrub(e: PointerEvent) {
@@ -150,11 +170,21 @@ function scrub(e: PointerEvent) {
 }
 
 // Drag on the time axis, snapped to the tick; keys are sorted again on drop
-function drag(e: PointerEvent, item: Key | Event, keys: Key[] | undefined, selection: Selection) {
+function drag(e: PointerEvent, item: Key | Event | Dialogue, keys: Key[] | undefined, selection: Selection) {
 	emit('select', selection);
 	const start = e.clientX, original = item.t;
 	const move = (p: PointerEvent) => { item.t = clamp(snapToTick(original + (p.clientX - start) / props.zoom), 0, Math.max(duration.value + (keys ? 5 : 0), original)); };
 	const end = () => { keys?.sort((a, b) => a.t - b.t); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); };
+	window.addEventListener('pointermove', move);
+	window.addEventListener('pointerup', end);
+}
+
+// Drag the right edge of a dialogue bar to set its duration, snapped to the tick
+function resize(e: PointerEvent, line: Dialogue) {
+	emit('select', { kind: 'dialogue', dialogue: line });
+	const start = e.clientX, original = line.duration;
+	const move = (p: PointerEvent) => { line.duration = Math.max(0.05, snapToTick(original + (p.clientX - start) / props.zoom)); };
+	const end = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); };
 	window.addEventListener('pointermove', move);
 	window.addEventListener('pointerup', end);
 }
@@ -199,6 +229,7 @@ function wheel(e: WheelEvent) {
 .tl-bar{position:absolute;top:5px;bottom:5px;padding:0 6px;border-radius:4px;background:color-mix(in srgb,var(--c) 18%,transparent);border:1px solid color-mix(in srgb,var(--c) 65%,transparent);color:var(--text);font:inherit;font-size:var(--fs-cap);text-align:left;white-space:nowrap;overflow:hidden}
 .tl-bar.dflt{border-style:dashed}
 .tl-ev{cursor:pointer}
+.tl-grip{position:absolute;top:0;bottom:0;right:0;width:6px;cursor:ew-resize}
 .tl-ev.sel{outline:2px solid var(--focus)}
 .tl-flag{position:absolute;top:3px;bottom:52%;display:flex;align-items:center;padding:0;border:0;background:none;color:var(--text);font:inherit;cursor:ew-resize;z-index:1}
 .tl-flag.low{top:52%;bottom:3px}

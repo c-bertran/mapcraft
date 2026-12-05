@@ -18,7 +18,7 @@
 				<McSplitterPanel :default-size="38" :min-size="15">
 					<Timeline
 						:cutscene="current" :time="time" :zoom="zoom" :selection="selection"
-						@time="time = $event" @zoom="zoom = $event" @select="selection = $event" @add-actor="addActor" @add-event="addEvent"
+						@time="time = $event" @zoom="zoom = $event" @select="selection = $event" @add-actor="addActor" @add-event="addEvent" @add-dialogue="addDialogue"
 					/>
 				</McSplitterPanel>
 			</McSplitter>
@@ -83,6 +83,7 @@ function create(name: string) {
 function remove(id: number) { if (!data.value) return; data.value.cutscenes = data.value.cutscenes.filter(c => c.id !== id); if (current.value?.id === id) current.value = undefined; }
 function addActor() { if (!current.value) return; const actor: Actor = { id: Math.max(0, ...current.value.actors.map(a => a.id)) + 1, name: t('builtin.cutscene.seq.actor'), entity: 'minecraft:armor_stand', data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [] }; current.value.actors.push(actor); selection.value = { kind: 'actor', actor: current.value.actors.at(-1)! }; }
 function addEvent(span = false) { if (!current.value) return; const event: Event = { id: Math.max(0, ...current.value.events.map(e => e.id)) + 1, name: t('builtin.cutscene.seq.event'), t: snapToTick(time.value), ...(span ? { to: 'end' as const } : {}) }; current.value.events.push(event); selection.value = { kind: 'event', event: current.value.events.at(-1)! }; }
+function addDialogue() { if (!current.value) return; const list = current.value.dialogue ??= []; list.push({ id: Math.max(0, ...list.map(d => d.id)) + 1, t: snapToTick(time.value), text: t('builtin.cutscene.seq.dialogueText'), duration: 3, display: 'subtitle' }); selection.value = { kind: 'dialogue', dialogue: list.at(-1)! }; }
 function addKey(position?: { point: number[], rotation: number[] }) {
  if (!current.value) return;
  const sel = selection.value;
@@ -99,6 +100,7 @@ function deleteSelection() {
  if (sel.kind === 'key') { const keys = sel.actor?.keys ?? current.value.camera.keys; const i = keys.indexOf(sel.key as never); if (i >= 0) keys.splice(i, 1); }
  if (sel.kind === 'actor') current.value.actors = current.value.actors.filter(a => a !== sel.actor);
  if (sel.kind === 'event') current.value.events = current.value.events.filter(e => e !== sel.event);
+ if (sel.kind === 'dialogue') current.value.dialogue = current.value.dialogue?.filter(d => d !== sel.dialogue);
  selection.value = { kind: 'options' };
 }
 async function copy(text: string) { try { await writeText(text); toast.info(t('builtin.cutscene.seq.copied')); } catch (e) { toast.error(String(e)); } }
