@@ -41,3 +41,33 @@ The desktop UI, in-game interaction and gallery appearance have not been manuall
 - Push branch `v3` when ready. Configure release or updater secrets and signing keys outside this workflow; do not commit them.
 - Update the site references to the `mapcraft_editor:` targeted-block and cursor functions, and deploy the site when ready.
 - Perform any remaining release checks, including a large export, platform-specific audio, the last v1 update and server shutdown as appropriate.
+
+## Phase C: cutscene follow-ups (2026-12-05)
+
+Backlog and decisions: `docs/design/cutscene-followups-plan.md`.
+
+Delivered:
+- **C1 Undo/redo** in the sequencer (`5859eb2`): Ctrl+Z, Ctrl+Shift+Z or Ctrl+Y, and toolbar buttons. It reuses the global map history.
+- **C2 `play_from {id,t}`** in the runtime (`cc0ab1b`): it starts at tick t on its own camera. Actors are caught up, and the one-shot events before t are skipped.
+- **C5 Dialogue track** (`d5c3ff5`) and **C6 Audio track** (`b4987a7`): optional `dialogue` and `sounds` fields. Edited like events.
+- **C3 In-game point dialog** (`1c5d375`): right-click a camera point to delete it, move it to me, teleport to it, or preview from it. The app refuses stale edits.
+- **C4 App → game request** (`f5e79b2`): Play in game and Play from the playhead write a one-shot request. The game runs it once, on the next reload.
+- **C7 Animation track**: a design proposal only (`7d34d07`, `docs/design/cutscene-animation-design.md`).
+- User fix `325f8d8`: the scoreboard is now named `MC_Sync`. Convention: `MC_<Name>`.
+
+Checks:
+- 187 unit tests and lint pass.
+- FUNC: 85 PASS, 0 FAIL. SAMPLE, OVERLAY and RUNTIME boot OK.
+- The app build passes.
+
+Not built:
+- the animation track, which waits for the user's choice of first slice in the C7 doc §6 and §8;
+- a true push from the app to the game: in singleplayer only OS key injection could do it, and that is the user's decision;
+- dialog points for actor keys.
+
+User TODOs: the in-game checks listed in `.cache/build/state-v3.md`:
+- undo;
+- `play_from` and the reload request;
+- the point dialog;
+- dialogue and sounds;
+- the smooth-camera probe (`probe:display*`).
