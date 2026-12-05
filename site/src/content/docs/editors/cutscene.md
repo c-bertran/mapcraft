@@ -41,6 +41,24 @@ The data must be a `{…}` compound and must not set `Tags`, `Pos`, `Rotation` o
 - **Mannequin pose**: use it on a `minecraft:mannequin` actor. The poses are `standing`, `crouching`, `swimming`, `fall_flying` and `sleeping`.
 - **Talking head**: use an `item_display` actor whose item uses your own model from your resource pack, with one state per mouth shape. Mapcraft ships no models; `mymap:face/open` is an item model definition in `assets/mymap/items/face/open.json` of your pack.
 
+### Face
+
+On an `item_display` actor, a **Face** row appears under **States**. Set the item in the actor's data first, for example `{item:{id:"minecraft:paper",count:1}}`. The face swaps the item's `minecraft:item_model` component with `data merge` at the right ticks. Click the row's name to edit the face; **+** adds a face key (a time and a model id) at the playhead. Faint "lips" bars show the dialogue lines this actor speaks.
+
+- **Blink every**: seconds between blinks, 0 = off. A blink lasts 3 ticks with the closed-eyes model, with a small fixed jitter so it is not metronomic; it is the same at every generation. It needs the **Eyes** models (open, closed). There is no blink during a dialogue line, since one model is shown at a time.
+- **Lips**: models for closed, open and wide. During each dialogue line whose **Speaking actor** is this actor, the mouth follows the letters of the text: `a` and `o` are wide, `e`, `i`, `u` and `y` are open, other letters and spaces are closed. The shapes are spread over the line's duration, at least 2 ticks each, then the mouth closes. Accents read as their base letter, so French and English behave the same. It reads as "talking", not as lip sync.
+- **Face keys**: a key always wins over a blink or a lip shape on the same tick, and stays until the next change.
+
+Mapcraft ships no face models. In your resource pack, make one item model definition per shape, `assets/<ns>/items/<path>.json`, of type `minecraft:model` pointing at your model, plus that model JSON and its texture. For `mymap:face/open`, `assets/mymap/items/face/open.json` is:
+
+~~~json
+{"model":{"type":"minecraft:model","model":"mymap:item/face/open"}}
+~~~
+
+The expected set is `closed`, `open` and `wide` for the mouth, and `eyes` and `eyes_closed` for the eyes; any ids work, these are the defaults the form proposes. The simplest setup is one model per shape covering the whole face: the eyes and mouth share one model at a time.
+
+The server accepts the swap and keeps the item (boot test on 26.3). Not tested in game yet: how the swap looks (instant, no flicker) and how fast the lips read. Rig parts (separate eyes and mouth parts) are not available yet.
+
 ## Events
 
 Add an event under **Events** and select it to choose **Once** or **Every tick**. A repeated event runs from its start through its end, inclusive; its end can be “end”. Events after the last camera key do not run.
@@ -51,7 +69,7 @@ The editable files are `start.mcfunction`, `during.mcfunction`, `end.mcfunction`
 
 ## Dialogue
 
-Add a line under **Dialogue** to show text to the viewers. Drag its bar to move it, or its right edge to change its duration; both snap to a tick. In the inspector set an optional speaker (shown before the text, as `Name: text`), the text (line breaks become spaces), the start time, the duration and the display:
+Add a line under **Dialogue** to show text to the viewers. Drag its bar to move it, or its right edge to change its duration; both snap to a tick. In the inspector set an optional speaker (shown before the text, as `Name: text`), an optional **Speaking actor** (the actor whose lips move, see Face above), the text (line breaks become spaces), the start time, the duration and the display:
 
 - **Action bar**: repeated on every tick for the duration.
 - **Title**: the speaker is the title and the text is the subtitle, shown for the duration (with a 0.25 s fade in and out).

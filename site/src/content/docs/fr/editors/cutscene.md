@@ -41,6 +41,24 @@ Les données doivent être un composé `{…}` et ne doivent pas définir `Tags`
 - **Pose de mannequin** : à utiliser sur un acteur `minecraft:mannequin`. Les poses sont `standing`, `crouching`, `swimming`, `fall_flying` et `sleeping`.
 - **Tête qui parle** : utilisez un acteur `item_display` dont l'objet utilise votre propre modèle du resource pack, avec un état par forme de bouche. Mapcraft ne fournit aucun modèle ; `mymap:face/open` est une définition de modèle d'objet dans `assets/mymap/items/face/open.json` de votre pack.
 
+### Visage
+
+Sur un acteur `item_display`, une ligne **Visage** apparaît sous **États**. Réglez d'abord l'objet dans les données de l'acteur, par exemple `{item:{id:"minecraft:paper",count:1}}`. Le visage change le composant `minecraft:item_model` de l'objet avec `data merge` aux bons ticks. Cliquez sur le nom de la ligne pour modifier le visage ; **+** ajoute une clé de visage (un temps et un id de modèle) à la tête de lecture. De discrètes barres « lèvres » montrent les répliques que cet acteur prononce.
+
+- **Clignement toutes les** : secondes entre deux clignements, 0 = désactivé. Un clignement dure 3 ticks avec le modèle yeux fermés, avec une petite variation fixe pour ne pas être métronomique ; elle est identique à chaque génération. Il faut les modèles **Yeux** (ouvert, fermé). Pas de clignement pendant une réplique, car un seul modèle est affiché à la fois.
+- **Lèvres** : modèles fermé, ouvert et large. Pendant chaque réplique dont l'**Acteur qui parle** est cet acteur, la bouche suit les lettres du texte : `a` et `o` sont larges, `e`, `i`, `u` et `y` sont ouvertes, les autres lettres et les espaces sont fermés. Les formes sont réparties sur la durée de la réplique, au moins 2 ticks chacune, puis la bouche se ferme. Les accents se lisent comme leur lettre de base : le français et l'anglais se comportent donc de la même façon. Cela donne l'impression de « parler », pas une synchronisation labiale.
+- **Clés de visage** : une clé l'emporte toujours sur un clignement ou une forme de lèvres au même tick, et reste jusqu'au changement suivant.
+
+Mapcraft ne fournit aucun modèle de visage. Dans votre resource pack, créez une définition de modèle d'objet par forme, `assets/<ns>/items/<chemin>.json`, de type `minecraft:model` pointant vers votre modèle, plus le JSON de ce modèle et sa texture. Pour `mymap:face/open`, `assets/mymap/items/face/open.json` contient :
+
+~~~json
+{"model":{"type":"minecraft:model","model":"mymap:item/face/open"}}
+~~~
+
+L'ensemble attendu est `closed`, `open` et `wide` pour la bouche, `eyes` et `eyes_closed` pour les yeux ; n'importe quels ids conviennent, ce sont les valeurs par défaut proposées par le formulaire. Le plus simple est un modèle par forme couvrant tout le visage : les yeux et la bouche partagent un seul modèle à la fois.
+
+Le serveur accepte le changement et conserve l'objet (test de démarrage sur 26.3). Pas encore testé en jeu : l'aspect du changement (instantané, sans scintillement) et la vitesse à laquelle les lèvres se lisent. Les pièces de rig (yeux et bouche en pièces séparées) ne sont pas encore disponibles.
+
 ## Événements
 
 Ajoutez un événement sous **Événements**, puis sélectionnez **Une fois** ou **À chaque tick**. Un événement répété s'exécute de son début à sa fin incluse ; sa fin peut être « end ». Les événements placés après la dernière clé de caméra ne s'exécutent pas.
@@ -51,7 +69,7 @@ Les fichiers modifiables sont `start.mcfunction`, `during.mcfunction`, `end.mcfu
 
 ## Dialogue
 
-Ajoutez une réplique sous **Dialogue** pour afficher du texte aux spectateurs. Faites glisser sa barre pour la déplacer, ou son bord droit pour changer sa durée ; les deux s’alignent sur un tick. Dans l’inspecteur, réglez un locuteur facultatif (affiché avant le texte, sous la forme `Nom : texte`), le texte (les retours à la ligne deviennent des espaces), l’heure de départ, la durée et l’affichage :
+Ajoutez une réplique sous **Dialogue** pour afficher du texte aux spectateurs. Faites glisser sa barre pour la déplacer, ou son bord droit pour changer sa durée ; les deux s’alignent sur un tick. Dans l’inspecteur, réglez un locuteur facultatif (affiché avant le texte, sous la forme `Nom : texte`), un **Acteur qui parle** facultatif (l’acteur dont les lèvres bougent, voir Visage plus haut), le texte (les retours à la ligne deviennent des espaces), l’heure de départ, la durée et l’affichage :
 
 - **Barre d’action** : répété à chaque tick pendant la durée.
 - **Titre** : le locuteur est le titre et le texte est le sous-titre, affichés pendant la durée (avec un fondu de 0,25 s à l’entrée et à la sortie).
