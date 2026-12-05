@@ -100,7 +100,7 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	// Written by the writer, never a generator; an empty list still loads on a server.
 	const ticks = Object.keys(editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
 	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
-	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add mapcraft.sync dummy\nscoreboard players set #applied mapcraft.sync ${syncSeen}\n`;
+	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add MC_Sync dummy\nscoreboard players set #applied MC_Sync ${syncSeen}\n`;
 	editor['data/minecraft/tags/function/load.json'] = JSON.stringify({ replace: false, values: ['mapcraft_editor_data:sync'] });
 	const prev = beforeSave && recordHistory ? await loadMapData(mapDir) : undefined;
 	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });

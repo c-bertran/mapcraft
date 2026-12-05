@@ -122,5 +122,5 @@
 # Tell the app (log bridge) the pack reloaded; as @a so each player gets the line with their own name
 	execute as @a run tellraw @s [{"translate":"MC.command.editor","fallback":"/mapcraft editor %s","with":[{"selector":"@s"}]},{"text":" reloaded "},{"score":{"name":"#generation","objective":"mapcraft.overlay"}}]
 # In-game edits reload once the app wrote them (sync/*); mapcraft_editor_data:sync sets #applied on load, one tick later we compare
-	scoreboard objectives add mapcraft.sync dummy
+	scoreboard objectives add MC_Sync dummy
 	schedule function mapcraft_editor:sync/after 1t

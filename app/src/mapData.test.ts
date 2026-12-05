@@ -40,7 +40,7 @@ describe('saveMapData editor output', () => {
 		noteSync(7);
 		noteSync(5);
 		await saveMapData('/m', await loadMapData('/m'));
-		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('scoreboard players set #applied mapcraft.sync 7');
+		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('scoreboard players set #applied MC_Sync 7');
 		expect(JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/load.json`)!)).toEqual({ replace: false, values: ['mapcraft_editor_data:sync'] });
 	});
 
