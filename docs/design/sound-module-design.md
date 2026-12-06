@@ -160,9 +160,9 @@ Recommendation: **folders + kind**. No tags.
   2. Optional, per the import sheet: downmix to mono (`sfx`, `voice` default on), trim silence under −50 dB at both ends
      (Godot's threshold), normalize to a target per kind.
   3. Encode Ogg Vorbis in a Web Worker with a WASM build of libvorbis + libogg (BSD), quality 5 by default (setting).
-  Candidate packages: `@audio/encode-ogg` (MIT wrapper, Ogg only) or `wasm-media-encoders` (MIT wrapper; its Ogg WASM is
-  ~440 KiB, but the package also ships an LGPL LAME build). To settle at implementation: licence files, size, and
-  that it builds under Vite 8 (worker + `.wasm` asset).
+  Chosen: `@audio/encode-ogg` 1.3.2 (MIT wrapper, Ogg only, libvorbis WASM). A probe (`.cache/probe/encoder/`) encoded
+  1 s of mono PCM that `music-metadata` read back as Vorbis I; under Vite 8 the worker bundles the WASM (≈ 611 kB chunk).
+  `wasm-media-encoders` was dropped: it also ships an LGPL LAME build.
 - Limits: decodable formats depend on the webview (WebView2 handles wav/mp3/flac/ogg; macOS and Linux webviews are
   **unverified**, an undecodable file is refused with the reason). A long track takes seconds to encode: the import sheet
   shows per-file progress and stays cancellable.
@@ -220,7 +220,7 @@ pitch applied (`playbackRate` with `preservesPitch = false`), preview mixer mute
 | `sound/music/pop` | — | Back to the saved list (from the start of its current track). |
 | `sound/ambience/play` | `{id}` | Starts a looping ambience on the ambience channel. |
 | `sound/ambience/stop` | — | Stops it. |
-| `sound/areas` | `{on: 1b\|0b}` | Enables or pauses area music/ambience for `@s` (a cutscene or a boss fight turns it off). |
+| `sound/areas/off`, `sound/areas/on` | — | Pauses or resumes area music/ambience for `@s` (a cutscene or a boss fight turns it off). Two functions instead of one macro: no macro needed. |
 
 `sound` arguments are paths without the namespace so that macros build function ids
 (`$function mapcraft-data:sound/$(sound)/play`, through a `call` guard as cutscenes do: a missing function fails only
@@ -383,6 +383,15 @@ Slice 3: discs, waveform/loudness/normalize.
 playsound over vanilla music (do both play?); loop restart gap; `attenuation_distance` 32 vs playsound volume 2; a
 stereo `sfx` emitted 10 blocks away keeps its volume (F2); a file encoded by the WASM encoder plays.
 
+**Status (2026-12-06)**: slices 1 and 2 are implemented in one go (schema v2, generator, runtime, UI, encoder,
+`dialogue.voice`). Shortcuts left, to pick up later:
+- `say` shows the action bar once, not for the whole line.
+- Cutscenes do not turn areas off by themselves: call `sound/areas/off` in the cutscene's start hook.
+- No discs/jukeboxes and no loudness check (slice 3); the waveform is drawn.
+- Areas are edited in a table, not on a map.
+- `pop` restarts the saved list from its first track, not from its current one.
+- The Ctrl+K finder is the app palette, which indexes sounds by path.
+
 ## 9. Open questions
 
-None (2026-12-06). Mockups done, C chosen (S-D9). Next: the first slice, in its own session.
+None (2026-12-06). Mockups done, C chosen (S-D9).

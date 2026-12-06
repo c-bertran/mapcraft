@@ -51,7 +51,7 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 |---|---|---|
 | **Trigger** | In game, create a trigger zone with the cursor menu | The app jumps to Trigger with the zone's coordinates. Walk into the zone and it fires. Test "only once" too. |
 | **Cutscene** | In game, create a cutscene and add 3 points | The points appear in the app. Start the cutscene in game: the camera moves, then you are put back where you started, in the same game mode. |
-| **Music** | Add an `.ogg` file and set its category and subtitle | It plays in the app. In game, `/playsound` with the new sound works, and the subtitle shows. |
+| **Sound** | Import a wav, an mp3 and an `.ogg` (with *Mono* and *Trim*); set a subtitle; make a list and an area on a trigger; give a cutscene line a voice | Each plays in the app and the pads draw variants. In game, `function mapcraft:sound/play {sound:"<path>"}` plays it with its subtitle; entering the area starts its music; the cutscene plays the voice at the actor. With *Mute vanilla music*, no vanilla music plays. |
 | **Recipe** | Make 1 shaped, 1 shapeless, 1 furnace, 1 stonecutter and 1 smithing recipe | Each one works in the right block in game. |
 | **Advancement** | Make a small tree of 3 advancements with different criteria | They show under `L` in game, and each unlocks when you do its action. |
 | **Utility** | Browse blocks and items, then search one | Textures show. If not, check that 26.3 was started once (step 2). |
@@ -65,7 +65,7 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 - [ ] On the map home page, check the map name, bridge status and editor cards. Compare the counts with the elements in each editor and use the cards to open them.
 - [ ] With the game running, check the status bar shows the bridge, player and Minecraft version. Save a change: the saved time and pending-change count update. Run `/reload`: the reload status catches up. Stop the game and check the bridge reports it is disconnected.
 - [ ] Open the command palette with **Ctrl+K**. Search for an existing element, select it with the arrow keys and Enter, and check the editor opens on it. Reopen the palette and close it with Escape. Press **?** for the shortcut sheet, then test **G** followed by **T**, **C**, **S**, **R**, **P**, **U**, and **,** to open the corresponding editor or Settings.
-- [ ] Change an element and press **Ctrl+Z**: the previous value returns and an undo toast appears. Press **Ctrl+Shift+Z**: the change returns and a redo toast appears. Delete a trigger: it disappears without a confirmation, and the toast's **Undo** restores it. Delete a music entry: its confirmation still appears.
+- [ ] Change an element and press **Ctrl+Z**: the previous value returns and an undo toast appears. Press **Ctrl+Shift+Z**: the change returns and a redo toast appears. Delete a trigger: it disappears without a confirmation, and the toast's **Undo** restores it. Delete a sound: the toast’s **Undo** restores it; deleting an orphan file asks first.
 - [ ] In Recipes, choose **New recipe** and try the crafting 2×2, crafting 3×3, cooking, stonecutter and smithing station cards. Each new recipe appears in the shared list with its station icon, and selecting it shows only the controls for that station. Save, reload and check representative recipes in game.
 - [ ] Make a normal save and generate the datapack: no start or success toast appears. Cause a safe failure, such as choosing an inaccessible destination for an export, and check that the error is visible.
 - [ ] Open a cutscene in the editor, then use the status-bar companion button. Check the narrow window stays on top beside Minecraft, shows the bridge and pending reload gap, and offers **Generate**. Add a cutscene point in game: it appears in the live list and in the still-open cutscene. Return to the main window and check its previous size, position and editor are restored.
@@ -82,7 +82,7 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 ## 5c. UI migration checks (v3)
 
 - [ ] In `pnpm dev:app`, open `/dev/ui` and compare the controls in both themes with `docs/design/mapcraft-ui.html`; labels, states and keyboard focus are visible.
-- [ ] In both OS themes, use the converted Settings, Music, Cutscene, Trigger, Advancement and Utility editors. Check buttons, menus, tabs, splitters and dialogs with mouse and keyboard; invalid input shows a readable error, and selections remain visible.
+- [ ] In both OS themes, use the converted Settings, Sound, Cutscene, Trigger, Advancement and Utility editors. Check buttons, menus, tabs, splitters and dialogs with mouse and keyboard; invalid input shows a readable error, and selections remain visible.
 - [ ] In an advancement criterion, expand nested sections, search a registry selector, enter unique tags and edit numeric ranges. Save, reopen and check values are retained. In Utility, search items and copy an identifier; textures load and the clipboard receives the chosen identifier.
 
 ## 6. Export
@@ -107,7 +107,7 @@ pnpm dev:site
 
 ## 9. Other systems (later)
 
-Repeat steps 3 to 6 on **Linux** and **macOS**. On macOS, also check that `.ogg` plays in the Music editor.
+Repeat steps 3 to 6 on **Linux** and **macOS**. On macOS, also check that `.ogg` plays and that an import converts in the Sound editor.
 
 ## Bugs
 

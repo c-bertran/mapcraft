@@ -31,7 +31,7 @@ export default defineConfig({
         { ...t('Build', 'Construction'), slug: 'build' },
         {
           ...t('Editors', 'Outils'),
-          items: ['trigger', 'music', 'cutscene', 'recipe', 'utility', 'advancement'].map((s) => ({ slug: `editors/${s}` })),
+          items: ['trigger', 'sound', 'cutscene', 'recipe', 'utility', 'advancement'].map((s) => ({ slug: `editors/${s}` })),
         },
         {
           ...t('Datapack commands', 'Commandes du pack de données'),
