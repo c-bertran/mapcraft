@@ -20,6 +20,9 @@ Read with: `.agents/skills/mapcraft-dev/project.md`, `docs/prompts/datapack.md`,
 - **S-D7** No compatibility API: the runtime moves to **`MC_Sound*`** scores; `MC_Music`, `MC_MusicTime`, `RepeatMusic`
   are removed.
 - **S-D8** Muting the vanilla music is a **toggle in the builtin, off by default**.
+- **S-D9** UI: mockup **C** (one workshop per kind: Music = area map + list, Voice = editable script, sfx / ambience /
+  UI = pads, Ctrl+K finder), plus an **"All" tab** taken from B (filterable table, bulk actions) and the **sectioned
+  inspector** of A. See `docs/design/sound-mockups/c-par-usage.html`.
 
 ## 0. What exists (read in the code, HEAD `6abd5d8`)
 
@@ -369,10 +372,11 @@ Builtin `music` → **`sound`** (route `/sound`, folder `app/src/builtin/sound/`
 | WASM encoder: decode, mono, trim, normalize, encode in a worker | M | new dependency (licence, size, Vite worker + wasm); webview decoding on macOS/Linux | the encoded files play in game |
 
 **Recommended first slice** (one job, L): schema `version: 2` + rename; sounds.json with lang subtitles and the
-vanilla-music toggle; the new UI (tree, inspector, variants, batch import with grouping and the WASM encoder, preview,
+vanilla-music toggle; the new UI (S-D9: the "All" tab, inspector, variants, batch import with grouping and the WASM encoder, preview,
 checks for codec, channels, length, size; problems panel; used-by and rename rewrite); generated `play`/`emit`/`stop`;
 cutscene sound picker; the runtime moved to `MC_Sound*` with single-track `music/play`/`stop` and loop.
-Slice 2: lists, queue, push/pop, intro, areas on triggers, ambiences, `say` + `dialogue.voice`.
+Slice 2: lists, queue, push/pop, intro, areas on triggers, ambiences, `say` + `dialogue.voice`; the Music and Voice
+workshops and the pads.
 Slice 3: discs, waveform/loudness/normalize.
 
 **User TODO (client checks)**: an Opus `.ogg` fails to play; `replace:true, sounds:[]` silences `music.game`; a `music`
@@ -381,4 +385,4 @@ stereo `sfx` emitted 10 blocks away keeps its volume (F2); a file encoded by the
 
 ## 9. Open questions
 
-None (2026-12-06). Next: step 2, UI mockups in `docs/design/sound-mockups/`.
+None (2026-12-06). Mockups done, C chosen (S-D9). Next: the first slice, in its own session.
