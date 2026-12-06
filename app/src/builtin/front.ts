@@ -8,8 +8,8 @@ import cutscenePack from './cutscene/package.json';
 import cutsceneLang from './cutscene/lang';
 import cutsceneShell from './cutscene/shell';
 
-import musicPack from './music/package.json';
-import musicLang from './music/lang';
+import soundPack from './sound/package.json';
+import soundLang from './sound/lang';
 
 import recipePack from './recipe/package.json';
 import recipeLang from './recipe/lang';
@@ -54,7 +54,7 @@ export const getBuiltin = (name: string): list | undefined => {
 
 addBuiltin(advancementPack, advancementLang);
 addBuiltin(cutscenePack, cutsceneLang, cutsceneShell);
-addBuiltin(musicPack, musicLang);
+addBuiltin(soundPack, soundLang);
 addBuiltin(recipePack, recipeLang);
 addBuiltin(triggerPack, triggerLang, triggerShell);
 addBuiltin(utilityPack, utilityLang);

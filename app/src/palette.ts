@@ -15,7 +15,7 @@ export interface Entry {
 export interface Editor { name: string, path: string, icon: string }
 
 // `G` then the key goes to the editor with that path (`,` is the settings page).
-export const GO_KEYS: Record<string, string> = { t: 'trigger', c: 'cutscene', s: 'music', r: 'recipe', p: 'advancement', u: 'utility', ',': 'options' };
+export const GO_KEYS: Record<string, string> = { t: 'trigger', c: 'cutscene', s: 'sound', r: 'recipe', p: 'advancement', u: 'utility', ',': 'options' };
 const keyOf = (path: string) => Object.entries(GO_KEYS).find(([, p]) => p === path)?.[0];
 
 export interface BuildOptions {
@@ -38,7 +38,7 @@ export function buildEntries({ editors, map, t, undo = false }: BuildOptions): E
 	}
 	if (map) {
 		const els: [string, { id?: number, name: string }[], 'id' | 'name'][] = [
-			['trigger', map.triggers, 'id'], ['cutscene', map.cutscenes, 'id'], ['music', map.music, 'id'],
+			['trigger', map.triggers, 'id'], ['cutscene', map.cutscenes, 'id'], ['sound', map.sounds.events.map((e) => ({ id: e.id, name: e.path })), 'id'],
 			['recipe', map.recipes, 'name'], ['advancement', map.advancements, 'name'],
 		];
 		for (const [path, list, by] of els) {

@@ -1,11 +1,11 @@
 {
   "private": true,
-  "name": "music",
-  "icon": "music_note",
-  "description": "music plugin",
+  "name": "sound",
+  "icon": "graphic_eq",
+  "description": "sound plugin",
   "license": "MIT",
   "version": "1.0.0",
-	"type": "module",
+  "type": "module",
   "author": {
     "email": "hello@mapcraft.app",
     "name": "Mapcraft"
@@ -17,6 +17,6 @@
   "keywords": [
     "builtin",
     "mapcraft",
-    "music"
+    "sound"
   ]
 }

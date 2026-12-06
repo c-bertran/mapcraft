@@ -20,7 +20,7 @@ export default {
 		action: 'Action',
 		trigger: 'Déclencheur',
 		cutscene: 'Cinématique',
-		music: 'Musique',
+		sound: 'Son',
 		recipe: 'Recette',
 		advancement: 'Progrès',
 		utility: 'Utilitaire'

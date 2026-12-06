@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { buildEntries, rank, type Entry } from './palette';
 import type { MapData } from './core/mapFile';
 
-const editors = ['trigger', 'cutscene', 'music', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
+const editors = ['trigger', 'cutscene', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
 const t = (k: string) => k;
 const map: MapData = {
-	version: 1,
+	version: 2,
 	triggers: [{ id: 3, name: 'salle_tresor', onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }],
 	cutscenes: [{ id: 2, name: 'intro', description: '', camera: { smooth: false, keys: [] }, end: { mode: 'origin' }, actors: [], events: [], start: {}, during: {}, end_hook: {} }],
-	music: [{ id: 5, name: 'theme', category: 'music', sounds: [] }],
+	sounds: { settings: { mute_vanilla_music: false }, events: [{ id: 5, path: 'music/theme', kind: 'music', variants: [] }], lists: [], areas: [] },
 	recipes: [{ name: 'tresor_key', data: {} }],
 	advancements: [{ name: 'find_tresor', data: {} }],
 };
@@ -19,7 +19,7 @@ describe('buildEntries', () => {
 	it('routes elements to their editor', () => {
 		const target = (id: string) => all.find((x) => x.id === id)?.target;
 		expect(target('trigger:3')).toEqual({ path: '/trigger', query: { id: '3' } });
-		expect(target('music:5')).toEqual({ path: '/music', query: { id: '5' } });
+		expect(target('sound:5')).toEqual({ path: '/sound', query: { id: '5' } });
 		expect(target('recipe:tresor_key')).toEqual({ path: '/recipe', query: { name: 'tresor_key' } });
 		expect(target('advancement:find_tresor')).toEqual({ path: '/advancement', query: { name: 'find_tresor' } });
 	});

@@ -20,8 +20,8 @@ export default [
 		component: () => import('@/builtin/cutscene/main.vue')
 	},
 	{
-		path: getNormName('music'),
-		component: () => import('@/builtin/music/main.vue')
+		path: getNormName('sound'),
+		component: () => import('@/builtin/sound/main.vue')
 	},
 	{
 		path: getNormName('recipe'),
