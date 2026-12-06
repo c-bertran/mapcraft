@@ -7,6 +7,19 @@ then UI mockups (step 2) after the user's go.
 Read with: `.agents/skills/mapcraft-dev/project.md`, `docs/prompts/datapack.md`, `docs/design/cutscene-followups-plan.md`
 (C-D5: cutscene dialogue and audio tracks).
 
+## Decisions (the user, 2026-12-06)
+
+- **S-D1** `mapcraft.yaml` goes to **`version: 2`**, with **no migration**: a `version: 1` file is refused with a clear
+  message, as a legacy `mapcraft.db` map is (§7.2).
+- **S-D2** The builtin is named **`sound`** (route `/sound`): Minecraft's own word (`sounds.json`, `playsound`).
+- **S-D3** A rename never leaves an alias event behind.
+- **S-D4** Voice text: see §5.4 (explained to the user, answer pending).
+- **S-D5** Music and ambience areas sit on **trigger boxes only**. No biome areas.
+- **S-D6** A **WASM Vorbis encoder** is added: the app converts, downmixes and normalizes on import (§4.2).
+- **S-D7** No compatibility API: the runtime moves to **`MC_Sound*`** scores; `MC_Music`, `MC_MusicTime`, `RepeatMusic`
+  are removed.
+- **S-D8** Muting the vanilla music is a **toggle in the builtin, off by default**.
+
 ## 0. What exists (read in the code, HEAD `6abd5d8`)
 
 - **Data** (`app/src/core/mapFile.ts:140`): `music[{id, name, category, replace?, subtitle?, duration?, sounds[{name, type?,
@@ -58,10 +71,10 @@ Legend: **Take** as is · **Simpler** (how) · **Out** (why).
 |---|---|
 | FileSystem dock: tree of resources, drag and drop, move/rename keeps references ([first look at the editor](https://docs.godotengine.org/en/stable/getting_started/introduction/first_look_at_the_editor.html)) | **Take.** The tree is the sound path (`music/`, `voice/guard/`…). Move and rename rewrite every reference in `mapcraft.yaml`. |
 | "View Owners…" (who uses this resource) | **Take** as a *Used by* list: cutscenes (tracks, dialogue), music lists, areas; user `.mcfunction` files are **searched and listed**, never rewritten. |
-| Import dock: per-file settings, reimport ([importing audio samples](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html)) | **Simpler.** No import step: the `.ogg` is copied as is. Per-file facts are shown (length, channels, codec, rate, size, loudness). *Replace file* keeps the event and its references. |
+| Import dock: per-file settings, reimport ([importing audio samples](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_audio_samples.html)) | **Simpler.** One import sheet for the whole batch (format, mono, trim, normalize, quality), applied once: Mapcraft keeps only the resulting `.ogg`, not the source, so there is no reimport. Per-file facts are shown (length, channels, codec, rate, size, loudness). *Replace file* keeps the event and its references. |
 | Import: Loop, Loop Offset (Ogg has a loop begin only) | **Simpler.** `loop` on music and ambiences, done by the runtime (restart at the end). No loop offset (playsound cannot seek, F4): an optional **intro** sound plays once, then the loop sound. |
 | Import: BPM, Beat Count, Bar Beats | **Out** for now (Godot itself marks them unused outside interactive music). See *AudioStreamInteractive*. |
-| WAV import: Force Mono, Max Rate, Trim, Normalize | **Simpler.** No encoder in the app (§4.2): the app **detects** stereo where mono is needed, silence at the ends, loudness outliers, and says what to fix in an audio tool. Volume can only be lowered (F1, F4). |
+| WAV import: Force Mono, Max Rate, Trim, Normalize | **Take**, as import options of the WASM encoder (S-D6, §4.2): *Mono* (on by default for `sfx` and `voice`), *Trim silence*, *Normalize* (to a loudness target per kind). Max rate and 8-bit: **Out** (Vorbis quality covers it). |
 | Advanced import dialog: waveform, loop preview | **Take** the waveform and preview (decoded in the webview); loop preview = play the end then the start. |
 | Inspector of an AudioStream | **Take.** One inspector for the selected sound event: kind, source, subtitle, loop/intro, variants. |
 | Audio buses: volume, mute, solo, bypass, effects, sends ([audio buses](https://docs.godotengine.org/en/stable/tutorials/audio/audio_buses.html)) | **Simpler.** A bus = a Minecraft **source** (F4), whose volume is the *player's* option slider, not the map's. The bottom panel keeps a **preview mixer** (one strip per kind: volume, mute, solo) that only affects preview in the app. Effects and sends: **Out** ([audio effects](https://docs.godotengine.org/en/stable/tutorials/audio/audio_effects.html)): no in-game DSP; pitch is the only transform. |
@@ -108,22 +121,20 @@ Recommendation: **folders + kind**. No tags.
 
 - Event id: `mapcraft:<path>`, path `[a-z0-9_.-]` segments joined by `/` (same rule as files, F1). The sounds.json key is
   `<path>`. Files live in `assets/mapcraft/sounds/<path-of-the-file>.ogg`.
-- Each entry keeps an integer `id ≥ 1` (project rule: scores and function names). Music and ambience runtime scores hold
-  it; migrated entries keep their old id, so `scoreboard players set @s MC_Music 1` keeps working.
+- Each entry keeps an integer `id ≥ 1` (project rule: scores and function names). Music and ambience runtime scores hold it.
 - **Rename / move** (path change): rewrite `cutscenes[].sounds[].sound`, `cutscenes[].dialogue[].voice`, music lists and
   areas in the same save (one undo step, `history.ts`), move the files, then list the hits in user `.mcfunction` files
   (`execute.mcfunction` of triggers, cutscene events) with *copy the new id*. Never edit user files.
-- Optional `alias` on rename: keep the old event as `type: event` pointing to the new one (F1), so old commands still play.
-  Off by default (open question 3).
+- No alias is kept (S-D3): the old id stops existing at once.
 
 ### 3.5 Vanilla sounds
 
 - Overrides: an entry may target a **vanilla event** (`minecraft:block.bell.use`, `minecraft:music.game`) with `replace`.
   This is the only case where `replace` matters, so the UI shows it only there.
-- **Vanilla music** setting (`keep` | `mute`): `mute` writes the 32 `minecraft:music.*` events (F9) with `replace:true,
-  sounds:[]` in `assets/minecraft/sounds.json` of the map pack. Whether an empty list silences is a client TODO; the
-  fallback is one silent `.ogg`. A data-pack route also exists (override `dimension_type/overworld` without
-  `background_music`, F10) but it touches world registries: not chosen.
+- **Mute vanilla music** (S-D8): a toggle in the builtin, **off by default**. On, it writes the 32 `minecraft:music.*`
+  events (F9) with `replace:true, sounds:[]` in `assets/minecraft/sounds.json` of the map pack. Whether an empty list
+  silences is a client TODO; the fallback is one silent `.ogg`. The data-pack route (override `dimension_type/overworld`
+  without `background_music`, F10) touches world registries: not chosen.
 - Pickers (cutscene tracks) also list the 1991 vanilla `sound_event` ids from `registries.json`, searched, never loaded whole.
 
 ## 4. Files
@@ -138,22 +149,28 @@ Recommendation: **folders + kind**. No tags.
 
 ### 4.2 Formats and conversion
 
-- Accepted: `.ogg` whose codec is **Vorbis** (`music-metadata` gives `format.codec`). An Opus `.ogg` is refused with
-  the reason (F3: to confirm in a client).
-- Other formats (wav, mp3, flac, m4a): refused, with the fix. The webview can **decode** them but nothing in the app can
-  **encode** Vorbis (no browser API; `MediaRecorder` writes Opus). A Vorbis encoder in WASM or `ffmpeg` through
-  `tauri-plugin-shell` would be a new dependency: open question 6. The message gives both ways:
-  *Audacity: File → Export → Ogg Vorbis, quality 5, Mono for sound effects*, or
-  `ffmpeg -i in.wav -c:a libvorbis -q:a 5 -ac 1 out.ogg` (drop `-ac 1` for music).
+- An `.ogg` whose codec is **Vorbis** (`music-metadata` gives `format.codec`) and that needs no change is **copied as is**
+  (no quality loss).
+- Everything else is **converted** (S-D6): wav, mp3, flac, Opus `.ogg` (F3), and any file the import options change.
+  1. Decode in the webview (`AudioContext.decodeAudioData`) to PCM float.
+  2. Optional, per the import sheet: downmix to mono (`sfx`, `voice` default on), trim silence under −50 dB at both ends
+     (Godot's threshold), normalize to a target per kind.
+  3. Encode Ogg Vorbis in a Web Worker with a WASM build of libvorbis + libogg (BSD), quality 5 by default (setting).
+  Candidate packages: `@audio/encode-ogg` (MIT wrapper, Ogg only) or `wasm-media-encoders` (MIT wrapper; its Ogg WASM is
+  ~440 KiB, but the package also ships an LGPL LAME build). To settle at implementation: licence files, size, and
+  that it builds under Vite 8 (worker + `.wasm` asset).
+- Limits: decodable formats depend on the webview (WebView2 handles wav/mp3/flac/ogg; macOS and Linux webviews are
+  **unverified**, an undecodable file is refused with the reason). A long track takes seconds to encode: the import sheet
+  shows per-file progress and stays cancellable.
 
 ### 4.3 What the app reads from each file
 
 - **Length** (`format.duration`): the event's length = its longest variant; music lists and voice lines use it.
 - **Channels** (`format.numberOfChannels`): a stereo file in an event used positionally (`emit`, cutscene `at: actor`,
-  an area emitter, kind `sfx`) is flagged: it will not fade with distance (F2).
+  an area emitter, kind `sfx`) is flagged: it will not fade with distance (F2). The fix offered is *Make mono*.
 - **Waveform** and **loudness** (peak, RMS; LUFS-like with K-weighting if cheap): decoded with `decodeAudioData`.
   Windows WebView2 decodes Vorbis; macOS/Linux webviews are unverified, so the waveform is optional and degrades to a bar.
-  A file much louder than the median of its kind is flagged, and the fix offered is the event volume (only lowering).
+  A file much louder or quieter than the median of its kind is flagged; the fix offered is *Normalize* (re-encodes it).
 - **Silence** at start/end over 200 ms: flagged for loops and voice lines (a gap you will hear).
 - **Size**: per file, per folder, total pack size in the status bar; `stream`/`preload` hints for files over 1 MB.
 
@@ -180,7 +197,7 @@ pitch applied (`playbackRate` with `preservesPitch = false`), preview mixer mute
   have no channel: fire and forget.
 - **No fades, no crossfade, no seek** (F4: volume and position are fixed when a sound starts). A switch is stop + start,
   now or at the end of the current track. *Resume* restarts the track from its start (or from its loop part).
-- Loop = restart when `MC_MusicTime` reaches the length in ticks (±1 tick). Gapless loops are a client TODO.
+- Loop = restart when `MC_SoundMusicTime` reaches the length in ticks (±1 tick). Gapless loops are a client TODO.
 
 ### 5.2 Public API (`function mapcraft:sound/…`)
 
@@ -216,13 +233,12 @@ that line). Each generated `sound/<path>/` folder holds `play`, `emit`, and for 
   (an optional *spawn* list, Godot `autoplay`). A change switches at the end of the track, or now if the area says so.
 - **Ambiences**: looping, global (stereo, heard the same wherever the player stands) or **emitted** from the area centre or a point
   (mono, fades with distance; re-emitted at each loop, so a player who walks in mid-loop hears it from the next loop).
-- **Native areas** (later, optional): paint a data-pack biome with `audio/background_music` (F8, F10). The client then
-  handles music per player with its own `music_volume` fade, which is the only fade Minecraft offers. Costs: 4-block
-  cells (F11), a world-registry change (possible experimental screen), vanilla delays, unverified client behaviour.
+- No biome areas (S-D5): F8 and F10 stay as facts, unused.
 
 ### 5.4 Voice lines
 
-- A `voice` event may carry `text` and `speaker` (for `sound/say` outside cutscenes).
+- **Pending (S-D4).** Proposal: a `voice` event may carry `text` and `speaker`, so that `sound/say` shows the line outside
+  cutscenes (a trigger, an NPC, an advancement) without retyping it.
 - Cutscene `dialogue[]` gains an optional `voice` (sound id string). The generator plays it at the line's tick, from the
   line's `actor` if set (positional), else at each viewer. Picking a voice in the UI fills `duration` from its length
   and `text` from the voice text when the line is empty. Lips (`face.lips`) already follow the line's duration.
@@ -236,19 +252,20 @@ client's own playback. It does not replace the music channel (not per player, no
 
 ### 5.6 What changes in the runtime
 
-- Keep `MC_Music`, `MC_MusicTime`, `RepeatMusic`, and `MC_Music = -1` as a documented **compatibility** API (migrated ids
-  are unchanged). New scores: `MC_MusicEnd` (length in ticks of the current track), `MC_MusicList`, `MC_MusicStep`,
-  `MC_MusicSaved` (push/pop), `MC_Amb`, `MC_AmbTime`, `MC_AmbEnd`, `MC_SoundArea`.
-- Per tick, each player does **one comparison per channel** (`MC_MusicTime >= MC_MusicEnd`) instead of one line per
+- `MC_Music`, `MC_MusicTime`, `RepeatMusic` and `built_in/music/` are **removed** (S-D7), with their lines in
+  `install`/`uninstall` and `mapcraft:main`. New scores, all `MC_Sound*`: `MC_SoundMusic` (music or list id),
+  `MC_SoundMusicTime`, `MC_SoundMusicEnd` (length in ticks of the current track), `MC_SoundMusicStep` (index in the list),
+  `MC_SoundMusicNext` (queued), `MC_SoundMusicSaved` (push/pop), `MC_SoundAmb`, `MC_SoundAmbTime`, `MC_SoundAmbEnd`,
+  `MC_SoundArea`, `MC_SoundAreasOff`.
+- Per tick, each player does **one comparison per channel** (`MC_SoundMusicTime >= MC_SoundMusicEnd`) instead of one line per
   music: the dispatcher runs only at track boundaries. Area tests every 10 ticks.
 - Stopping the music channel runs `stopsound @s music` and `stopsound @s record`, the ambience channel
   `stopsound @s ambient`, instead of today's 10 sources; `stop_all` is a single `stopsound @s` (no source = everything, F5).
-- Generated folders: `data/mapcraft-data/function/sound/` (replaces `function/music/`, which the writer must still wipe
-  once for migrated maps) and `data/mapcraft-data/jukebox_song/`.
+- Generated folders: `data/mapcraft-data/function/sound/` (replaces `function/music/`) and `data/mapcraft-data/jukebox_song/`.
 
 ## 6. Links with the other modules
 
-- **Cutscenes**: `sounds[].sound` stays a free string (old files load unchanged). The field becomes a **picker**
+- **Cutscenes**: `sounds[].sound` stays a string (`ns:path`), so vanilla sounds still work. The field becomes a **picker**
   (map sounds first, then vanilla, then free text); picking copies the event's default source. `dialogue[].voice` is new
   and optional (§5.4). The timeline can draw a sound clip with its real length and waveform.
   Cutscene playback turns areas off for viewers (`sound/areas {on:0b}`) and back on at the end: optional per cutscene,
@@ -264,10 +281,10 @@ client's own playback. It does not replace the music channel (not per player, no
 ### 7.1 New section
 
 ```yaml
-version: 1
+version: 2
 sounds:
   settings:
-    vanilla_music: mute          # keep | mute (default keep)
+    mute_vanilla_music: false    # the builtin toggle (S-D8), default false
     spawn_music: 3               # optional: music or list id when in no area
   events:
     - id: 1                      # integer >= 1, unique across events and lists
@@ -309,29 +326,22 @@ area music/ambience name existing entries, area `trigger` names an existing trig
 `subtitle` stays plain text in the yaml: the generator writes the translation key and the lang entries (fixes today's
 raw-text subtitle).
 
-### 7.2 Migration from `music:`
+### 7.2 Version 2, no migration (S-D1)
 
-Mapping per entry: `id` kept; `path` = old `name` (so the event id `mapcraft:<name>` and the files do not move);
-`kind` from `category` (`music`/`record` → music, `ambient` → ambience, `voice` → voice, else sfx); `source` = category
-(`none` → `master`); `subtitle`, `replace` kept (`replace` dropped on `mapcraft:` paths, where it had no effect);
-`length` = `duration`; `variants` = `sounds` with `name` → `file` (namespace stripped) or `event` when `type: event`;
-`loop` false (today's loop is a runtime tag, still honoured).
-
-Two ways:
-- **A. Keep `version: 1`, migrate in `parseMap`** (`migrateMusic`, as `migrateCutscene` does): a file with `music:` and no
-  `sounds:` is converted before validation; the next save writes `sounds:`. One code path, no prompt, lossless.
-- **B. `version: 2`**: the loader accepts 1 and 2, converts 1 → 2, saves 2. Clearer signal, but the version check, the
-  sample, every test fixture and the error message change for one section.
-
-Recommendation: **A**, as for cutscenes. In both cases an older Mapcraft cannot open the saved file (strict schema),
-which is the same as for any new section. **The user decides.**
+- `version: v.literal(2, 'Unsupported map file version: expected "version: 2"')`; the `music:` section is gone.
+- A `version: 1` file is refused before anything is written, with a message that names the change (the user
+  recreates the map's sounds; cutscenes, triggers and the rest are copied by hand into a v2 file if needed). No
+  `migrateMusic`. `migrateCutscene` (v1 cutscene points) stays only if the user wants it; with v2 it can go too.
+- `loadMapData` creates `version: 2` for a new map. The sample map, `mapFile.test.ts` fixtures, the version check in
+  every test and the doc pages move to 2. The `.ogg` files of an old map stay in its resource pack and show up as
+  **orphans** (§4.5), so they can be reassigned instead of lost.
 
 ### 7.3 The rename
 
 Builtin `music` → **`sound`** (route `/sound`, folder `app/src/builtin/sound/`, icon `graphic_eq`, menu *Sounds* /
 *Sons*). Touches: `builtin/front.ts`, `builtin/routes.ts`, `palette.ts` (`GO_KEYS.s`, index), `pages/Main.vue` (the
 "music has no s" special case disappears: the section is `sounds`), `i18n/*/components/palette.ts`, `mapData.ts`
-(generator entry, owned folders `function/sound`, `function/music`, `jukebox_song`), `scripts/gen-sample.ts`,
+(generator entry, owned folders `function/sound` and `jukebox_song`), `scripts/gen-sample.ts`,
 `core/gen/music.ts` → `sound.ts` (+ test, snapshots), `mapFile.ts` (+ test), `palette.test.ts`, `history.test.ts`,
 `tests/sample-map/mapcraft.yaml`, site `editors/music.md` → `editors/sound.md` (en, fr) and `site/astro.config.*`,
 `.agents/skills/mapcraft-dev/project.md` (contract line), `docs/design/datapack-split.md`.
@@ -340,7 +350,7 @@ Builtin `music` → **`sound`** (route `/sound`, folder `app/src/builtin/sound/`
 
 | Function | Effort | Risks | Only a client can tell |
 |---|---|---|---|
-| Schema `sounds:` + migration + rename | M | many touch points (§7.3) | — |
+| Schema `sounds:` + `version: 2` + rename | M | many touch points (§7.3) | — |
 | sounds.json + lang subtitles + vanilla overrides | S | one bad entry kills the whole file (F1): strict validation | subtitles show; `replace` + empty list silences |
 | Tree, inspector, variants, batch import, grouping | M | — | — |
 | Codec/channel/length checks, size | S | — | Opus `.ogg` really fails |
@@ -352,29 +362,20 @@ Builtin `music` → **`sound`** (route `/sound`, folder `app/src/builtin/sound/`
 | Cutscene picker + `dialogue.voice` | S | — | voice at actor is positional (mono) |
 | Jukebox discs | S | — | disc plays and stops at length |
 | Vanilla music mute | S | — | no vanilla music after mute |
-| Native biome areas | L | world registries, experimental screen, 4-block cells | everything (F10) |
-| Conversion (encoder) | M | new dependency | — |
+| WASM encoder: decode, mono, trim, normalize, encode in a worker | M | new dependency (licence, size, Vite worker + wasm); webview decoding on macOS/Linux | the encoded files play in game |
 
-**Recommended first slice** (one job, M–L): schema + migration + rename; sounds.json with lang subtitles and the
-vanilla-music mute; the new UI (tree, inspector, variants, batch import with grouping, preview, checks for codec,
-channels, length, size; problems panel; used-by and rename rewrite); generated `play`/`emit`/`stop`; cutscene sound
-picker. The runtime music channel keeps working through the compatibility scores.
-Slice 2: music channel rewrite (lists, queue, push/pop, intro, loop), areas, ambiences, `say` + `dialogue.voice`.
-Slice 3: discs, waveform/loudness, native areas if wanted.
+**Recommended first slice** (one job, L): schema `version: 2` + rename; sounds.json with lang subtitles and the
+vanilla-music toggle; the new UI (tree, inspector, variants, batch import with grouping and the WASM encoder, preview,
+checks for codec, channels, length, size; problems panel; used-by and rename rewrite); generated `play`/`emit`/`stop`;
+cutscene sound picker; the runtime moved to `MC_Sound*` with single-track `music/play`/`stop` and loop.
+Slice 2: lists, queue, push/pop, intro, areas on triggers, ambiences, `say` + `dialogue.voice`.
+Slice 3: discs, waveform/loudness/normalize.
 
 **User TODO (client checks)**: an Opus `.ogg` fails to play; `replace:true, sounds:[]` silences `music.game`; a `music`
 playsound over vanilla music (do both play?); loop restart gap; `attenuation_distance` 32 vs playsound volume 2; a
-stereo `sfx` emitted 10 blocks away keeps its volume (F2); biome background music with delay 0 (probe pack
-`.cache/probe/sound`, `fillbiome ~-8 ~-8 ~-8 ~8 ~8 ~8 probe:village`; needs the sound in a resource pack).
+stereo `sfx` emitted 10 blocks away keeps its volume (F2); a file encoded by the WASM encoder plays.
 
 ## 9. Open questions
 
-1. Migration: **A** (`version: 1` + `migrateMusic`) or **B** (`version: 2`)?
-2. Name: builtin `sound` (route `/sound`), or `audio`?
-3. Rename of a sound: rewrite yaml references only (recommended), and also keep an **alias** event for old commands?
-4. Voice text: in the cutscene line only (today), or also on the voice event for `sound/say` (proposed)?
-5. Music areas: on trigger boxes with the runtime test (recommended), and native biome areas later, or never?
-6. Conversion of wav/mp3: refuse with instructions (recommended), or add `ffmpeg` detection (`tauri-plugin-shell`) or a
-   WASM Vorbis encoder?
-7. Keep `MC_Music` / `RepeatMusic` as a public compatibility API, or document only `function mapcraft:sound/…`?
-8. Vanilla music: `mute` by default for new maps?
+1. S-D4, voice text on the voice event (§5.4): yes or no?
+2. S-D1: a v1 file is refused outright; should `migrateCutscene` (v1 cutscene points) be removed with it?
