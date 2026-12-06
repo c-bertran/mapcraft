@@ -1,0 +1,138 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquette C · un atelier par type</title><link rel="stylesheet" href="shared.css">
+<style>
+.ktabs{display:flex;align-self:stretch;gap:2px}
+.ktabs button{border:0;background:transparent;font:inherit;font-size:var(--fs-sm);color:var(--text-muted);padding:0 12px;cursor:pointer;display:flex;align-items:center;gap:6px;border-bottom:2px solid transparent}
+.ktabs button.on{color:var(--text);border-bottom-color:var(--c);font-weight:500}
+.ktabs button small{color:var(--text-faint);font-family:var(--font-mono);font-size:10.5px}
+#view{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+/* voices: script */
+.script{flex:1;overflow:auto;background:var(--bg-panel)}
+.who{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg-sunken);border-bottom:1px solid var(--border);font-weight:600;font-size:var(--fs-sm)}
+.av{width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--k-voice) 25%,transparent);color:var(--k-voice);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex:none}
+.line{display:grid;grid-template-columns:24px minmax(0,1fr) 120px 64px 180px;gap:10px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--border);cursor:pointer}
+.line:hover{background:var(--bg-hover)}.line.on{background:var(--bg-selected)}
+.line .txt{font-size:14px;line-height:1.35}
+.line .id{font-family:var(--font-mono);font-size:10.5px;color:var(--text-faint)}
+.line .mw{height:22px}
+.line.todo .mw{border:1px dashed var(--border-strong);border-radius:4px;font-size:11px;color:var(--text-faint);display:flex;align-items:center;justify-content:center}
+/* pads */
+.pads{flex:1;overflow:auto;padding:10px 12px;background:var(--bg-app)}
+.pads h5{margin:12px 0 6px;font-size:var(--fs-cap);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);font-weight:500;display:flex;align-items:center;gap:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.padc{background:var(--bg-panel);border:1px solid var(--border);border-radius:6px;padding:6px 8px;cursor:pointer;position:relative;border-top:3px solid var(--c)}
+.padc:hover{border-color:var(--border-strong)}.padc.on{outline:2px solid var(--focus);outline-offset:-1px}
+.padc .n{font-family:var(--font-mono);font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.padc .mw{height:24px;margin:4px 0}
+.padc .meta{display:flex;gap:4px;align-items:center;font-size:10.5px;color:var(--text-faint)}
+.dots{display:flex;gap:2px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--c);opacity:.5}.dots i.hit{opacity:1;box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 40%,transparent)}
+/* music */
+.mapbox{position:relative;flex:1;min-height:0}
+.zcard{position:absolute;right:10px;top:10px;width:270px;background:var(--bg-elevated);box-shadow:var(--shadow-pop);border-radius:8px;padding:10px}
+.lib2{width:250px;flex:none}
+</style></head><body>
+<div class="mock-note"><b>Maquette C · un atelier par type</b> · chaque type de son a sa vue : carte des zones, script des voix, pads de bruitages · données d'exemple, rien n'est enregistré · <a href="index.html">toutes les maquettes</a> · Espace : écouter · Ctrl+K : trouver un son</div>
+<div class="bar"><span class="title">Sons</span><div class="sep"></div><div class="ktabs" id="kt"></div><div class="grow"></div>
+ <button class="btn" id="findBtn"></button><label id="vanilla"></label><button class="btn primary" id="imp"></button></div>
+<div class="main"><section id="view"></section><aside class="panel right" id="insp" style="width:320px;flex:none"></aside></div>
+<script src="shared.js"></script><script>
+const { S, ico, esc } = MS;
+imp.innerHTML = ico.import + 'Importer…'; findBtn.innerHTML = ico.search + 'Trouver <span class="faint" style="font-size:10.5px">Ctrl+K</span>'; MS.vanillaToggle(vanilla);
+const C = { tab: 'voice', voiceBy: 'speaker', hit: {} };
+const tabsDef = [['music', 'Musique'], ['voice', 'Voix'], ['sfx', 'Bruitages'], ['ambience', 'Ambiances'], ['ui', 'Interface'], ['prob', 'Problèmes']];
+function drawTabs() {
+  kt.innerHTML = tabsDef.map(([k, l]) => `<button class="${C.tab === k ? 'on' : ''}" data-k="${k}" style="--c:${MS.KINDS[k]?.c ?? 'var(--danger)'}">${k === 'prob' ? ico.warn : MS.kdot(k)}${l} <small>${k === 'prob' ? MS.problemCount().all : MS.events.filter((e) => e.kind === k).length}</small></button>`).join('');
+  kt.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { C.tab = b.dataset.k; const first = MS.events.find((e) => e.kind === C.tab); if (first && MS.ev(S.sel)?.kind !== C.tab) S.sel = first.id; drawTabs(); drawView(); MS.emit('sel'); });
+}
+// ---- voices: the script ----
+function voiceView() {
+  const voices = MS.events.filter((e) => e.kind === 'voice');
+  const groups = new Map();
+  if (C.voiceBy === 'speaker') for (const e of voices) { const k = e.speaker || 'Narrateur'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
+  else for (const c of MS.cutscenes) groups.set('🎬 ' + c.name, c.dialogue.map((d) => MS.byPath(d.voice) ?? { missingPath: d.voice, t: d.t }));
+  const line = (e) => {
+    if (e.missingPath) return `<div class="line" style="color:var(--danger)"><span>${ico.warn}</span><div><div class="txt">Voix inconnue</div><div class="id">mapcraft:${esc(e.missingPath)}</div></div><span></span><span></span><button class="btn xs">Choisir un son…</button></div>`;
+    const uses = MS.usedBy(e).filter((u) => u.type === 'cutscene');
+    return `<div class="line ${e.id === S.sel ? 'on' : ''}" data-id="${e.id}">${MS.playBtn(e.id)}<div><div class="txt" contenteditable="plaintext-only" spellcheck="true">${esc(e.text)}</div><div class="id">${esc(e.path)}</div></div>
+      <div class="mw" data-mw="${e.id}"></div><span class="mono faint" style="font-size:11px;text-align:right">${MS.fmt(MS.len(e))}</span>
+      <div class="row" style="flex-wrap:wrap;gap:3px">${uses.map((u) => `<span class="chip" title="${esc(u.where)}">${ico.film}${esc(u.label.split(' · ')[0])} · ${esc(u.where.split(' · ')[0])}</span>`).join('') || '<span class="faint" style="font-size:11px">hors cinématique</span>'}</div></div>`;
+  };
+  view.innerHTML = `<div class="ph"><span>Script · ${voices.length} répliques</span><span class="row"><span style="text-transform:none;letter-spacing:0" class="hint">Grouper</span><div class="seg"><button class="${C.voiceBy === 'speaker' ? 'on' : ''}" data-by="speaker">par personnage</button><button class="${C.voiceBy === 'cutscene' ? 'on' : ''}" data-by="cutscene">par cinématique</button></div></span></div>
+    <div class="script">${[...groups].map(([who, evs]) => `<div class="who"><span class="av">${esc(who.replace('🎬 ', '')[0])}</span>${esc(who)}<span class="faint" style="font-weight:400">${evs.length}</span><span class="grow"></span>${C.voiceBy === 'speaker' ? `<button class="btn xs">${ico.plus}Réplique</button>` : ''}</div>${evs.map(line).join('')}
+      ${who === 'Garde' ? `<div class="line todo"><span class="faint">${ico.mic}</span><div><div class="txt faint" contenteditable="plaintext-only">Alerte ! Fermez les portes !</div><div class="id">voice/garde/alerte · pas encore enregistrée</div></div><div class="mw">déposer l'audio</div><span></span><span class="chip warn">sans audio : texte seul</span></div>` : ''}`).join('')}</div>`;
+  view.querySelectorAll('[data-mw]').forEach((m) => MS.wave(m, MS.ev(Number(m.dataset.mw)), { n: 40, h: 22 }));
+  view.querySelectorAll('[data-by]').forEach((b) => b.onclick = () => { C.voiceBy = b.dataset.by; drawView(); });
+  view.querySelectorAll('.line[data-id]').forEach((l) => l.addEventListener('click', () => { if (S.sel !== Number(l.dataset.id)) MS.select(Number(l.dataset.id)); }));
+  view.querySelectorAll('[contenteditable]').forEach((t) => t.oninput = () => { const id = t.closest('[data-id]')?.dataset.id; if (id) MS.ev(Number(id)).text = t.textContent; });
+}
+// ---- sound effects / ui / ambiences: pads ----
+function padView(kind) {
+  const evs = MS.events.filter((e) => e.kind === kind);
+  const groups = new Map(); for (const e of evs) { const f = MS.folder(e); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(e); }
+  const card = (e) => {
+    const hit = C.hit[e.id];
+    const amb = kind === 'ambience' ? MS.areas.filter((a) => a.ambience === e.path).map((a) => MS.trig(a.trigger).name) : [];
+    return `<div class="padc ${e.id === S.sel ? 'on' : ''}" data-id="${e.id}" style="--c:${MS.KINDS[e.kind].c}" title="Clic : jouer une variante au hasard">
+      <div class="row"><span class="n" style="flex:1">${esc(MS.name(e))}</span>${e.variants.some((v) => v.missing) ? '<span class="chip err">!</span>' : MS.stereo(e) && kind === 'sfx' ? '<span class="chip warn" title="stéréo">st</span>' : ''}</div>
+      <div class="mw" data-mw="${e.id}"></div>
+      <div class="meta">${e.variants.length > 1 ? `<span class="dots">${e.variants.map((_, i) => `<i class="${hit === i ? 'hit' : ''}"></i>`).join('')}</span>` : ''}<span>${MS.fmt(MS.len(e))}</span>
+        ${kind === 'ambience' ? `<span>· ${e.loop ? 'boucle' : 'une fois'} · ${MS.stereo(e) ? 'globale' : 'émise ' + e.range + ' b'}</span>` : `<span>· ${e.source}</span>`}<span class="grow"></span>${MS.usedBy(e).length ? `<span title="utilisé">● ${MS.usedBy(e).length}</span>` : '<span>inutilisé</span>'}</div>
+      ${amb.length ? `<div class="meta" style="margin-top:3px">${ico.box}${esc(amb.join(', '))}</div>` : ''}</div>`;
+  };
+  view.innerHTML = `<div class="ph"><span>${MS.KINDS[kind].plural} · ${evs.length}</span><span class="hint" style="text-transform:none;letter-spacing:0">clic : écouter une variante tirée au poids · glisser des fichiers sur un groupe pour importer</span></div>
+    <div class="pads">${[...groups].map(([f, list]) => `<h5>${ico.folder}${esc(f === 'vanilla' ? 'minecraft (remplacés)' : f)} <span class="faint">${list.length}</span></h5><div class="grid" data-f="${f}">${list.map(card).join('')}<div class="padc" style="--c:var(--border-strong);border-style:dashed;display:flex;align-items:center;justify-content:center;color:var(--text-faint);min-height:70px" data-new="${f}">${ico.plus} Importer ici</div></div>`).join('')}</div>`;
+  view.querySelectorAll('[data-mw]').forEach((m) => MS.wave(m, MS.ev(Number(m.dataset.mw)), { n: 36, h: 24 }));
+  view.querySelectorAll('.padc[data-id]').forEach((p) => p.addEventListener('click', (x) => {
+    x.stopPropagation(); const id = Number(p.dataset.id); const e = MS.ev(id);
+    MS.select(id); MS.randomVariant(id); C.hit[id] = S.variant; drawView();
+  }));
+  view.querySelectorAll('[data-new]').forEach((p) => p.onclick = () => MS.importDialog(p.dataset.new));
+}
+// ---- music: zones map + list ----
+function musicView() {
+  const a = MS.areas.find((x) => x.id === S.area);
+  const t = MS.trig(a.trigger);
+  view.innerHTML = `<div class="main" style="flex:1">
+    <div class="panel lib2 col"><div class="ph"><span>Listes</span><button class="btn xs ghost">${ico.plus}</button></div><div class="tree" id="lp" style="flex:none"></div>
+      <div class="ph" style="border-top:1px solid var(--border)"><span>Morceaux</span></div><div class="tree" style="overflow:auto">${MS.events.filter((e) => e.kind === 'music').map((e) => `<div class="tn ${e.id === S.sel ? 'on' : ''}" data-id="${e.id}" style="padding-left:8px">${MS.playBtn(e.id)}<span class="nm mono">${esc(MS.name(e))}</span>${e.intro ? '<span class="chip">intro</span>' : ''}<small>${MS.fmt(MS.len(e))}</small></div>`).join('')}</div>
+      <div class="pad" style="border-top:1px solid var(--border)"><div class="field" style="margin:0"><span class="l">Hors zone (spawn)</span><select>${MS.musicOptions(MS.settings.spawnMusic)}</select></div></div></div>
+    <div class="col" style="flex:1"><div class="ph"><span>Carte sonore · zones sur les triggers</span><span class="hint" style="text-transform:none;letter-spacing:0">couleur = ce qui joue dans la zone</span></div>
+      <div class="mapbox"><div id="mp" style="position:absolute;inset:0 290px 0 0"></div>
+        <div class="zcard"><div class="row" style="margin-bottom:8px">${ico.box}<b>${esc(t.name)}</b><span class="mono faint">trigger #${t.id}</span></div>
+          <div class="field"><span class="l">Musique</span><select id="zm">${MS.musicOptions(a.music)}</select></div>
+          <div class="field"><span class="l">Ambiance</span><select>${MS.ambOptions(a.ambience)}</select></div>
+          <div class="row fill"><div class="field"><span class="l">Priorité</span><input class="mono" value="${a.priority}"></div><div class="field"><span class="l">Bascule</span><select><option ${a.now ? '' : 'selected'}>fin de piste</option><option ${a.now ? 'selected' : ''}>immédiate</option></select></div></div>
+          <div class="hint">Les zones se chevauchent : la plus haute priorité gagne. Sortie de toutes les zones : musique hors zone.</div></div></div>
+      <div style="height:200px;flex:none;border-top:1px solid var(--border);background:var(--bg-panel);overflow:auto" id="le"></div></div></div>`;
+  MS.mapView(mp); MS.listPicker(lp);
+  if (typeof a.music === 'number') S.list = a.music;
+  MS.listEditor(le);
+  view.querySelectorAll('.tn[data-id]').forEach((n) => n.addEventListener('click', (x) => { if (!x.target.closest('button')) MS.select(Number(n.dataset.id)); }));
+}
+function probView() {
+  view.innerHTML = `<div class="ph"><span>Problèmes</span><span class="hint" style="text-transform:none;letter-spacing:0">vérifiés à chaque enregistrement ; les erreurs bloquent l'export (un sounds.json invalide est ignoré en entier par le jeu)</span></div><div style="flex:1;overflow:auto;background:var(--bg-panel)" id="pl"></div>`;
+  MS.problemList(pl);
+}
+function drawView() { ({ voice: voiceView, music: musicView, prob: probView }[C.tab] ?? (() => padView(C.tab)))(); MS.syncWaves(); }
+// ---- quick finder (Ctrl+K) ----
+function finder() {
+  const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.alignItems = 'flex-start'; scrim.style.paddingTop = '90px';
+  scrim.innerHTML = `<div class="dlg" style="width:560px"><div class="body" style="padding:8px"><div class="search"><span>${ico.search}</span><input id="fq" placeholder="Nom, réplique, sous-titre, dossier…" style="height:30px;font-size:14px"></div><div id="fr" style="max-height:360px;overflow:auto;margin-top:6px"></div></div></div>`;
+  document.body.append(scrim);
+  const fq = scrim.querySelector('#fq'), fr = scrim.querySelector('#fr');
+  const draw = () => { S.q = fq.value; const r = MS.events.filter(MS.match).slice(0, 12); S.q = '';
+    fr.innerHTML = r.map((e) => `<div class="tn" data-id="${e.id}" style="height:30px;padding-left:6px">${MS.playBtn(e.id)}${MS.kdot(e.kind)}<span class="nm mono">${esc(e.path)}</span><span class="faint" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;margin-left:8px">${esc(e.text || e.subtitle)}</span></div>`).join('');
+    fr.querySelectorAll('[data-id]').forEach((n) => n.addEventListener('click', (x) => { if (x.target.closest('button')) return; const e = MS.ev(Number(n.dataset.id)); C.tab = e.kind; scrim.remove(); drawTabs(); drawView(); MS.select(e.id); })); };
+  fq.oninput = draw; scrim.onclick = (x) => { if (x.target === scrim) scrim.remove(); }; draw(); fq.focus();
+  return fq;
+}
+findBtn.onclick = finder; imp.onclick = () => MS.importDialog();
+document.addEventListener('keydown', (x) => {
+  if ((x.ctrlKey || x.metaKey) && x.key === 'k') { x.preventDefault(); finder(); }
+  if (x.code === 'Space' && !x.target.closest('input,textarea,select,[contenteditable]')) { x.preventDefault(); MS.toggle(S.sel, S.variant); }
+});
+MS.on((why) => { if (why === 'sel' || why === 'edit') { drawTabs(); if (C.tab !== 'sfx' && C.tab !== 'ui' && C.tab !== 'ambience') drawView(); } if (why === 'area') drawView(); });
+// C: hash "#tab=sfx" opens a workshop; "#find=porte" opens the finder
+for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k === 'tab') { C.tab = v; const f = MS.events.find((e) => e.kind === v); if (f) S.sel = f.id; }
+drawTabs(); drawView(); MS.inspector(insp, { closed: ['cmd'] });
+setTimeout(() => { const f = new URLSearchParams(location.hash.slice(1)).get('find'); if (f !== null) { const fq = finder(); fq.value = f; fq.oninput(); } }, 80);
+</script></body></html>

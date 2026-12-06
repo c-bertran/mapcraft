@@ -1,0 +1,129 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Maquette B · bibliothèque</title><link rel="stylesheet" href="shared.css">
+<style>
+.bar .tabs{border:0;padding:0;align-self:stretch;min-height:0}
+.rail{width:200px;flex:none;padding:6px 0}
+.rail h5{margin:10px 12px 4px;font-size:var(--fs-cap);text-transform:uppercase;letter-spacing:.06em;color:var(--text-faint);font-weight:500}
+.rail .tn{padding-left:12px}
+#lib td.w{width:74px}#lib .mini{width:66px}#lib td,#lib th{padding:0 4px}
+#lib td.nm2{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#lib td.nm2 .p{color:var(--text-faint)}
+.bulk{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--info-soft);border-bottom:1px solid var(--border);font-size:var(--fs-sm);flex:none}
+.drawer{width:330px;flex:none;display:flex;flex-direction:column}
+.dhead{padding:10px 12px;border-bottom:1px solid var(--border)}
+.dhead .wv{height:44px;margin-top:8px}
+.dpane{flex:1;overflow:auto;padding:10px 12px}
+.dropov{position:absolute;inset:8px;border:2px dashed var(--accent);border-radius:8px;background:color-mix(in srgb,var(--info-soft) 85%,transparent);display:none;align-items:center;justify-content:center;font-size:15px;color:var(--accent);z-index:5}
+.dropov.on{display:flex}
+</style></head><body>
+<div class="mock-note"><b>Maquette B · bibliothèque</b> · un tableau dense de tous les sons, filtres à gauche, détail à droite · données d'exemple, rien n'est enregistré · <a href="index.html">toutes les maquettes</a> · Espace : écouter · ↑↓ : son suivant</div>
+<div class="bar"><span class="title">Sons</span>
+ <div class="tabs" data-tabs="top"><button data-tab="lib" class="on">Bibliothèque</button><button data-tab="lists">Listes musicales</button><button data-tab="areas">Zones</button></div>
+ <div class="grow"></div><label id="vanilla"></label><div class="sep"></div>
+ <div class="search" style="width:240px"><span id="sico"></span><input id="q" placeholder="Nom, dossier, réplique, sous-titre…"></div>
+ <button class="btn primary" id="imp"></button></div>
+<div class="main" data-pane="top:lib">
+ <aside class="panel rail" id="rail"></aside>
+ <section class="col" style="flex:1;position:relative">
+  <div class="bulk" id="bulk" style="display:none"></div>
+  <div class="tbl" id="lib" style="flex:1"></div>
+  <div class="dropov" id="dropov">Déposez pour importer : conversion en Ogg Vorbis, regroupement en variantes</div>
+ </section>
+ <aside class="panel right drawer" id="drawer"></aside>
+</div>
+<div class="main" data-pane="top:lists" style="display:none">
+ <aside class="panel" style="width:220px;flex:none"><div class="ph"><span>Listes</span></div><div class="tree" id="lp"></div>
+  <div class="pad"><div class="field"><span class="l">Musique par défaut (hors zone)</span><select id="spawn"></select><span class="hint">Jouée au spawn et quand le joueur sort de toutes les zones.</span></div></div></aside>
+ <section class="col" style="flex:1;background:var(--bg-panel)"><div class="ph"><span>Liste sélectionnée</span><span class="hint" style="text-transform:none;letter-spacing:0">AudioStreamPlaylist de Godot : ordre, boucle, silence ; pas de fondu</span></div><div id="le" style="overflow:auto"></div>
+  <div class="ph" style="border-top:1px solid var(--border)"><span>Disques de jukebox</span></div><div class="tbl" id="discs"></div></section>
+</div>
+<div class="main" data-pane="top:areas" style="display:none">
+ <section class="col" style="flex:1"><div class="ph"><span>Carte des triggers</span><span class="hint" style="text-transform:none;letter-spacing:0">couleur = liste jouée · cliquer une zone</span></div><div id="map" style="flex:1"></div></section>
+ <aside class="panel right col" style="width:640px;flex:none"><div class="ph"><span>Zones sonores</span><span class="hint" style="text-transform:none;letter-spacing:0">la priorité la plus haute gagne quand des zones se chevauchent</span></div><div class="tbl" id="at"></div>
+  <div class="pad" id="areaHelp"></div></aside>
+</div>
+<script src="shared.js"></script><script>
+const { S, ico, esc } = MS;
+imp.innerHTML = ico.import + 'Importer…'; sico.outerHTML = ico.search; MS.vanillaToggle(vanilla);
+const R = { folder: null, smart: null, checked: new Set(), tab: 'general' };
+const smart = {
+  unused: { label: 'Non utilisés', test: (e) => !MS.usedBy(e).length },
+  problem: { label: 'Avec un problème', test: (e) => MS.problems().some((p) => p.e === e) },
+  stereo: { label: 'Stéréo', test: (e) => MS.stereo(e) },
+  stream: { label: 'Longs (stream)', test: (e) => e.variants.some((v) => v.stream) },
+};
+const visible = () => MS.events.filter((e) => MS.match(e) && (!R.folder || MS.folder(e) === R.folder || MS.folder(e).startsWith(R.folder + '/')) && (!R.smart || smart[R.smart].test(e)));
+function drawRail() {
+  const n = (f) => MS.events.filter(f).length;
+  const tops = [...new Set(MS.events.map((e) => MS.folder(e).split('/').slice(0, 2).join('/')))].sort();
+  rail.innerHTML = `<h5>Types</h5><div class="tn ${!S.kindFilter ? 'on' : ''}" data-k="">Tous<small>${MS.events.length}</small></div>
+    ${Object.entries(MS.KINDS).map(([k, d]) => `<div class="tn ${S.kindFilter === k ? 'on' : ''}" data-k="${k}">${MS.kdot(k)}${d.plural}<small>${n((e) => e.kind === k)}</small></div>`).join('')}
+    <h5>Dossiers</h5>${tops.map((f) => `<div class="tn ${R.folder === f ? 'on' : ''}" data-f="${f}" style="padding-left:${12 + (f.split('/').length - 1) * 12}px">${ico.folder}<span class="nm">${f === 'vanilla' ? 'minecraft' : esc(f)}</span><small>${n((e) => MS.folder(e).startsWith(f))}</small></div>`).join('')}
+    <h5>Filtres</h5>${Object.entries(smart).map(([k, d]) => `<div class="tn ${R.smart === k ? 'on' : ''}" data-s="${k}">${k === 'problem' ? ico.warn : ico.search}<span class="nm">${d.label}</span><small>${n(d.test)}</small></div>`).join('')}
+    <h5>Pack</h5><div class="pad muted" style="padding-top:0;font-size:12px">${MS.kb(MS.totalKb())} · ${MS.events.length} événements<br><span class="faint">2 fichiers orphelins (2,6 Mo)</span></div>`;
+  rail.querySelectorAll('[data-k]').forEach((x) => x.onclick = () => { S.kindFilter = x.dataset.k || null; drawAll(); });
+  rail.querySelectorAll('[data-f]').forEach((x) => x.onclick = () => { R.folder = R.folder === x.dataset.f ? null : x.dataset.f; drawAll(); });
+  rail.querySelectorAll('[data-s]').forEach((x) => x.onclick = () => { R.smart = R.smart === x.dataset.s ? null : x.dataset.s; drawAll(); });
+}
+function drawTable() {
+  const rows = []; let last = null;
+  const probs = MS.problems();
+  for (const e of visible().sort((a, b) => MS.folder(a).localeCompare(MS.folder(b)) || a.path.localeCompare(b.path))) {
+    const f = MS.folder(e);
+    if (f !== last) { rows.push(`<tr class="grp"><td></td><td colspan="10">${ico.folder} ${f === 'vanilla' ? 'minecraft (sons vanilla remplacés)' : esc(f)}</td></tr>`); last = f; }
+    const p = probs.filter((x) => x.e === e); const u = MS.usedBy(e).length;
+    rows.push(`<tr class="${e.id === S.sel ? 'on' : ''}" data-id="${e.id}"><td style="width:24px"><input type="checkbox" ${R.checked.has(e.id) ? 'checked' : ''}></td><td style="width:28px">${MS.playBtn(e.id)}</td>
+      <td class="nm2 mono">${esc(MS.name(e))}</td><td>${MS.kchip(e.kind)}</td>
+      <td class="muted" style="max-width:150px;overflow:hidden;text-overflow:ellipsis">${esc(e.kind === 'voice' ? (e.speaker ? e.speaker + ' : ' : '') + e.text : e.subtitle)}</td>
+      <td class="num">${MS.fmt(MS.len(e))}</td><td class="num">${e.variants.length > 1 ? '×' + e.variants.length : ''}</td>
+      <td style="font-size:11px" class="${MS.stereo(e) ? '' : 'faint'}">${MS.stereo(e) ? 'stéréo' : 'mono'}</td><td class="num">${MS.kb(MS.size(e))}</td>
+      <td class="num" title="${u} usage(s)">${u || '<span class="faint">—</span>'}</td>
+      <td class="w"><div class="mini" data-mini="${e.id}"></div></td>
+      <td style="width:26px">${p.length ? `<span class="chip ${p.some((x) => x.level === 'err') ? 'err' : 'warn'}" title="${esc(p.map((x) => x.what).join('\n'))}">!</span>` : ''}</td></tr>`);
+  }
+  lib.innerHTML = `<table><thead><tr><th></th><th></th><th>Nom</th><th>Type</th><th>Sous-titre / réplique</th><th style="text-align:right">Durée</th><th style="text-align:right">Var.</th><th>Canaux</th><th style="text-align:right">Taille</th><th style="text-align:right" title="Utilisé par">Util.</th><th>Forme</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="12" class="empty">Aucun son ne correspond</td></tr>'}</tbody></table>`;
+  lib.querySelectorAll('[data-mini]').forEach((m) => MS.wave(m, MS.ev(Number(m.dataset.mini)), { n: 30, h: 18 }));
+  lib.querySelectorAll('tr[data-id]').forEach((r) => r.addEventListener('click', (x) => {
+    const id = Number(r.dataset.id);
+    if (x.target.type === 'checkbox') { x.target.checked ? R.checked.add(id) : R.checked.delete(id); drawBulk(); return; }
+    if (x.target.closest('.mini')) return;
+    MS.select(id);
+  }));
+}
+function drawBulk() {
+  bulk.style.display = R.checked.size ? 'flex' : 'none';
+  bulk.innerHTML = `<b>${R.checked.size} sélectionnés</b><select style="width:140px"><option>Changer le type…</option>${Object.values(MS.KINDS).map((d) => `<option>${d.label}</option>`).join('')}</select>
+    <button class="btn xs">${ico.folder}Déplacer vers…</button><button class="btn xs">Regrouper en un son à variantes</button><button class="btn xs">Normaliser</button><button class="btn xs">Passer en mono</button><span class="grow"></span><button class="btn xs danger">Supprimer</button><button class="btn xs ghost" id="unc">Désélectionner</button>`;
+  bulk.querySelector('#unc').onclick = () => { R.checked.clear(); drawBulk(); drawTable(); };
+}
+function drawDrawer() {
+  const e = MS.ev(S.sel); if (!e) { drawer.innerHTML = '<div class="empty">Choisissez un son</div>'; return; }
+  const u = MS.usedBy(e);
+  const tabs = [['general', 'Général'], ['variants', `Variantes ${e.variants.length}`], ['used', `Utilisé par ${u.length}`], ['cmd', 'Commandes']];
+  const body = { general: MS.sections.general(e) + (e.kind === 'voice' ? '<div class="hr" style="height:1px;background:var(--border);margin:10px 0"></div>' + MS.sections.dialogue(e) : '') + '<div style="height:1px;background:var(--border);margin:10px 0"></div>' + MS.sections.playback(e),
+    variants: MS.sections.variants(e) + '<div class="l" style="margin:12px 0 4px">Fichier sélectionné</div>' + MS.sections.file(e),
+    used: MS.sections.usedBy(e) + '<div class="hint" style="margin-top:10px">Renommer ou déplacer ce son met à jour les cinématiques, listes et zones. Les fichiers .mcfunction sont seulement listés.</div>',
+    cmd: MS.sections.commands(e) }[R.tab];
+  drawer.innerHTML = `<div class="dhead"><div class="row">${MS.kchip(e.kind)}<b class="mono" style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(MS.full(e))}</b></div>
+    <div class="wv" id="dw"></div><div class="row" style="margin-top:6px">${MS.playBtn(e.id, S.variant)}<span class="time" data-ptime></span><span class="grow"></span>${e.variants.length > 1 ? `<button class="btn xs" id="rnd">${ico.dice}Variante au hasard</button>` : ''}</div></div>
+    <div class="tabs">${tabs.map(([k, l]) => `<button class="${R.tab === k ? 'on' : ''}" data-t="${k}">${l}</button>`).join('')}</div><div class="dpane">${body}</div>`;
+  MS.wave(dw, e, { variant: S.variant, n: 110, h: 44 });
+  drawer.querySelectorAll('[data-t]').forEach((b) => b.onclick = () => { R.tab = b.dataset.t; drawDrawer(); });
+  drawer.querySelector('#rnd')?.addEventListener('click', () => MS.randomVariant(e.id));
+  MS.bindInspector(drawer); MS.syncWaves();
+}
+function drawAll() { drawRail(); drawTable(); drawDrawer(); }
+q.oninput = () => { S.q = q.value; drawRail(); drawTable(); };
+imp.onclick = () => MS.importDialog();
+const col = lib.parentElement;
+col.ondragover = (x) => { x.preventDefault(); dropov.classList.add('on'); }; dropov.ondragleave = () => dropov.classList.remove('on'); dropov.ondrop = (x) => { x.preventDefault(); dropov.classList.remove('on'); MS.importDialog(); };
+document.addEventListener('keydown', (x) => {
+  if (x.target.closest('input,textarea,select')) return;
+  if (x.code === 'Space') { x.preventDefault(); MS.toggle(S.sel, S.variant); }
+  if (x.code === 'ArrowDown' || x.code === 'ArrowUp') { x.preventDefault(); const v = visible().sort((a, b) => MS.folder(a).localeCompare(MS.folder(b)) || a.path.localeCompare(b.path)); const i = v.findIndex((e) => e.id === S.sel); const n = v[Math.max(0, Math.min(v.length - 1, i + (x.code === 'ArrowDown' ? 1 : -1)))]; if (n) MS.select(n.id); }
+});
+MS.on((why) => { if (why === 'sel' || why === 'edit') { drawTable(); drawDrawer(); } if (why === 'variant') drawDrawer(); });
+spawn.innerHTML = MS.musicOptions(MS.settings.spawnMusic);
+discs.innerHTML = `<table><thead><tr><th>Musique</th><th>Texte du disque</th><th>Comparateur</th><th>Commande</th></tr></thead><tbody>${MS.events.filter((e) => e.kind === 'music').map((e) => `<tr><td class="mono"><label class="check" style="margin:0"><input type="checkbox" ${e.disc ? 'checked' : ''}> ${esc(MS.name(e))}</label></td><td>${e.disc ? `<input value="${esc(e.disc.description)}">` : '<span class="faint">—</span>'}</td><td>${e.disc ? `<input class="mono" value="${e.disc.comparator}" style="width:40px">` : ''}</td><td>${e.disc ? `<button class="btn xs" data-copy='give @s music_disc_cat[jukebox_playable="mapcraft-data:${e.path}"]'>${ico.copy}give</button>` : ''}</td></tr>`).join('')}</tbody></table>`;
+areaHelp.innerHTML = `<div class="hint">Une zone réutilise la boîte d'un trigger : la carte et le contour en jeu sont ceux du trigger. Le runtime teste toutes les 10 ticks dans quelle zone est chaque joueur. Une cinématique coupe les zones pendant sa lecture (<code>sound/areas {on:0b}</code>).</div>`;
+drawAll(); MS.listPicker(lp); MS.listEditor(le); MS.mapView(map); MS.areaTable(at); MS.tabs(document);
+</script></body></html>
