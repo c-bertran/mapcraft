@@ -29,6 +29,22 @@ So the `music` builtin becomes a module for **every sound in a map**: music, voi
 
 **Don't write app code in this conversation.**
 
+**The model is Godot.** Do what Godot does for audio, slightly simpler, but just as complete.
+- Study how Godot handles audio and take what fits a Minecraft map:
+  - the audio import dock (loop, loop points, per-file import settings);
+  - the FileSystem dock and the inspector of an audio resource;
+  - the **Audio buses** panel (buses, volume, mute/solo, effects);
+  - `AudioStreamPlayer` / `AudioStreamPlayer2D/3D` (global versus positional playback, attenuation, max distance);
+  - `AudioStreamRandomizer` (variants, random pitch and volume);
+  - `AudioStreamPlaylist` and `AudioStreamInteractive` (playlists, transitions between clips).
+  Cite the Godot docs page for each idea you take.
+- **For each Godot feature**, say in the design document whether Mapcraft:
+  - takes it as is;
+  - takes a simpler form, and how;
+  - leaves it out because Minecraft can't do it (for example real-time effects, if no in-game equivalent exists).
+- "Simpler" means fewer concepts and fewer clicks for the same result. It never means leaving out something a map maker
+  needs.
+
 ## What exists today (read the code to confirm, don't trust this summary blindly)
 
 - **UI** `app/src/builtin/music/`:
@@ -122,6 +138,8 @@ answers before step 2.
   - the Reka UI kit in `app/src/ui/`;
   - the rebuilt cutscene editor;
   - the user's direction: sober chrome, follow the OS, **Godot-like density**.
+- At least one mockup follows **Godot's editor layout** closely: a file tree, an inspector, and a bottom audio panel
+  (buses or playlists). The other mockups explore lighter options, still just as complete.
 - Mockups use **realistic sample data**: a story map with about 40 sounds (themes, voice lines in French, footsteps,
   doors, ambiences).
 - They show the main flows:
