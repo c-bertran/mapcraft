@@ -29,8 +29,12 @@
 .mapbox{position:relative;flex:1;min-height:0}
 .zcard{position:absolute;right:10px;top:10px;width:270px;background:var(--bg-elevated);box-shadow:var(--shadow-pop);border-radius:8px;padding:10px}
 .lib2{width:250px;flex:none}
+/* all: table from B */
+.bulk{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--info-soft);border-bottom:1px solid var(--border);font-size:var(--fs-sm);flex:none}
+.ph .chip{line-height:20px;font:inherit;font-size:11px}.ph .chip.on{background:var(--bg-selected);color:var(--text);border-color:var(--accent)}
+#lib td,#lib th{padding:0 6px}
 </style></head><body>
-<div class="mock-note"><b>Maquette C · un atelier par type</b> · chaque type de son a sa vue : carte des zones, script des voix, pads de bruitages · données d'exemple, rien n'est enregistré · <a href="index.html">toutes les maquettes</a> · Espace : écouter · Ctrl+K : trouver un son</div>
+<div class="mock-note"><b>Maquette C · un atelier par type (retenue, S-D9)</b> · « Tous » = le tableau de B, puis une vue par type : carte des zones, script des voix, pads ; inspecteur à sections de A · données d'exemple, rien n'est enregistré · <a href="index.html">toutes les maquettes</a> · Espace : écouter · Ctrl+K : trouver un son</div>
 <div class="bar"><span class="title">Sons</span><div class="sep"></div><div class="ktabs" id="kt"></div><div class="grow"></div>
  <button class="btn" id="findBtn"></button><label id="vanilla"></label><button class="btn primary" id="imp"></button></div>
 <div class="main"><section id="view"></section><aside class="panel right" id="insp" style="width:320px;flex:none"></aside></div>
@@ -38,9 +42,9 @@
 const { S, ico, esc } = MS;
 imp.innerHTML = ico.import + 'Importer…'; findBtn.innerHTML = ico.search + 'Trouver <span class="faint" style="font-size:10.5px">Ctrl+K</span>'; MS.vanillaToggle(vanilla);
 const C = { tab: 'voice', voiceBy: 'speaker', hit: {} };
-const tabsDef = [['music', 'Musique'], ['voice', 'Voix'], ['sfx', 'Bruitages'], ['ambience', 'Ambiances'], ['ui', 'Interface'], ['prob', 'Problèmes']];
+const tabsDef = [['all', 'Tous'], ['music', 'Musique'], ['voice', 'Voix'], ['sfx', 'Bruitages'], ['ambience', 'Ambiances'], ['ui', 'Interface'], ['prob', 'Problèmes']];
 function drawTabs() {
-  kt.innerHTML = tabsDef.map(([k, l]) => `<button class="${C.tab === k ? 'on' : ''}" data-k="${k}" style="--c:${MS.KINDS[k]?.c ?? 'var(--danger)'}">${k === 'prob' ? ico.warn : MS.kdot(k)}${l} <small>${k === 'prob' ? MS.problemCount().all : MS.events.filter((e) => e.kind === k).length}</small></button>`).join('');
+  kt.innerHTML = tabsDef.map(([k, l]) => `<button class="${C.tab === k ? 'on' : ''}" data-k="${k}" style="--c:${MS.KINDS[k]?.c ?? (k === 'all' ? 'var(--accent)' : 'var(--danger)')}">${k === 'prob' ? ico.warn : k === 'all' ? ico.list : MS.kdot(k)}${l} <small>${k === 'prob' ? MS.problemCount().all : MS.events.filter((e) => k === 'all' || e.kind === k).length}</small></button>`).join('');
   kt.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => { C.tab = b.dataset.k; const first = MS.events.find((e) => e.kind === C.tab); if (first && MS.ev(S.sel)?.kind !== C.tab) S.sel = first.id; drawTabs(); drawView(); MS.emit('sel'); });
 }
 // ---- voices: the script ----
@@ -112,7 +116,60 @@ function probView() {
   view.innerHTML = `<div class="ph"><span>Problèmes</span><span class="hint" style="text-transform:none;letter-spacing:0">vérifiés à chaque enregistrement ; les erreurs bloquent l'export (un sounds.json invalide est ignoré en entier par le jeu)</span></div><div style="flex:1;overflow:auto;background:var(--bg-panel)" id="pl"></div>`;
   MS.problemList(pl);
 }
-function drawView() { ({ voice: voiceView, music: musicView, prob: probView }[C.tab] ?? (() => padView(C.tab)))(); MS.syncWaves(); }
+// ---- all sounds: the table from B (filters, bulk actions) ----
+const A = { q: '', kind: '', folder: '', smart: '', checked: new Set() };
+const smart = {
+  unused: ['Non utilisés', (e) => !MS.usedBy(e).length],
+  problem: ['Avec un problème', (e) => MS.problems().some((p) => p.e === e)],
+  stereo: ['Stéréo', (e) => MS.stereo(e)],
+};
+const allRows = () => MS.events.filter((e) => (!A.kind || e.kind === A.kind) && (!A.folder || MS.folder(e).startsWith(A.folder))
+  && (!A.smart || smart[A.smart][1](e)) && (!A.q || (e.path + ' ' + e.subtitle + ' ' + e.text + ' ' + e.speaker).toLowerCase().includes(A.q.toLowerCase())))
+  .sort((a, b) => MS.folder(a).localeCompare(MS.folder(b)) || a.path.localeCompare(b.path));
+function allView() {
+  const tops = [...new Set(MS.events.map((e) => MS.folder(e).split('/').slice(0, 2).join('/')))].sort();
+  view.innerHTML = `<div class="ph" style="gap:6px;text-transform:none;letter-spacing:0">
+      <div class="search" style="width:240px"><span>${ico.search}</span><input id="aq" placeholder="Nom, dossier, réplique, sous-titre…" value="${esc(A.q)}"></div>
+      <select id="ak" style="width:120px"><option value="">Tous les types</option>${Object.entries(MS.KINDS).map(([k, d]) => `<option value="${k}" ${A.kind === k ? 'selected' : ''}>${d.plural}</option>`).join('')}</select>
+      <select id="af" style="width:150px"><option value="">Tous les dossiers</option>${tops.map((f) => `<option ${A.folder === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
+      ${Object.entries(smart).map(([k, [l]]) => `<button class="chip ${A.smart === k ? 'on' : ''}" data-s="${k}" style="cursor:pointer">${l}</button>`).join('')}
+      <span class="grow"></span><span class="faint" style="font-size:11px">${MS.kb(MS.totalKb())} · ${MS.events.length} sons</span></div>
+    <div class="bulk" id="bulk"></div><div class="tbl" id="lib" style="flex:1;background:var(--bg-panel)"></div>`;
+  aq.oninput = () => { A.q = aq.value; drawAllTable(); };
+  ak.onchange = () => { A.kind = ak.value; drawAllTable(); };
+  af.onchange = () => { A.folder = af.value; drawAllTable(); };
+  view.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { A.smart = A.smart === b.dataset.s ? '' : b.dataset.s; allView(); });
+  drawAllTable();
+}
+function drawAllTable() {
+  const probs = MS.problems(); const rows = []; let last = null;
+  for (const e of allRows()) {
+    const f = MS.folder(e);
+    if (f !== last) { rows.push(`<tr class="grp"><td></td><td colspan="10">${ico.folder} ${f === 'vanilla' ? 'minecraft (sons vanilla remplacés)' : esc(f)}</td></tr>`); last = f; }
+    const p = probs.filter((x) => x.e === e); const u = MS.usedBy(e).length;
+    rows.push(`<tr class="${e.id === S.sel ? 'on' : ''}" data-id="${e.id}"><td style="width:24px"><input type="checkbox" ${A.checked.has(e.id) ? 'checked' : ''}></td><td style="width:28px">${MS.playBtn(e.id)}</td>
+      <td class="mono" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${esc(MS.name(e))}</td><td>${MS.kchip(e.kind)}</td>
+      <td class="muted" style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(e.kind === 'voice' ? (e.speaker ? e.speaker + ' : ' : '') + e.text : e.subtitle)}</td>
+      <td class="num">${MS.fmt(MS.len(e))}</td><td class="num">${e.variants.length > 1 ? '×' + e.variants.length : ''}</td>
+      <td style="font-size:11px" class="${MS.stereo(e) ? '' : 'faint'}">${MS.stereo(e) ? 'stéréo' : 'mono'}</td><td class="num">${MS.kb(MS.size(e))}</td>
+      <td class="num">${u || '<span class="faint">—</span>'}</td>
+      <td style="width:26px">${p.length ? `<span class="chip ${p.some((x) => x.level === 'err') ? 'err' : 'warn'}" title="${esc(p.map((x) => x.what).join('\n'))}">!</span>` : ''}</td></tr>`);
+  }
+  lib.innerHTML = `<table><thead><tr><th></th><th></th><th>Nom</th><th>Type</th><th>Sous-titre / réplique</th><th style="text-align:right">Durée</th><th style="text-align:right">Var.</th><th>Canaux</th><th style="text-align:right">Taille</th><th style="text-align:right" title="Utilisé par">Util.</th><th></th></tr></thead><tbody>${rows.join('') || '<tr><td colspan="11" class="empty">Aucun son ne correspond</td></tr>'}</tbody></table>`;
+  lib.querySelectorAll('tr[data-id]').forEach((r) => r.addEventListener('click', (x) => {
+    const id = Number(r.dataset.id);
+    if (x.target.type === 'checkbox') { x.target.checked ? A.checked.add(id) : A.checked.delete(id); drawBulk(); return; }
+    if (!x.target.closest('button')) MS.select(id);
+  }));
+  drawBulk();
+}
+function drawBulk() {
+  bulk.style.display = A.checked.size ? 'flex' : 'none';
+  bulk.innerHTML = `<b>${A.checked.size} sélectionnés</b><select style="width:140px"><option>Changer le type…</option>${Object.values(MS.KINDS).map((d) => `<option>${d.label}</option>`).join('')}</select>
+    <button class="btn xs">${ico.folder}Déplacer vers…</button><button class="btn xs">Regrouper en un son à variantes</button><button class="btn xs">Normaliser</button><button class="btn xs">Passer en mono</button><span class="grow"></span><button class="btn xs danger">Supprimer</button><button class="btn xs ghost" id="unc">Désélectionner</button>`;
+  bulk.querySelector('#unc').onclick = () => { A.checked.clear(); drawAllTable(); };
+}
+function drawView() { ({ all: allView, voice: voiceView, music: musicView, prob: probView }[C.tab] ?? (() => padView(C.tab)))(); MS.syncWaves(); }
 // ---- quick finder (Ctrl+K) ----
 function finder() {
   const scrim = document.createElement('div'); scrim.className = 'scrim'; scrim.style.alignItems = 'flex-start'; scrim.style.paddingTop = '90px';
@@ -130,7 +187,7 @@ document.addEventListener('keydown', (x) => {
   if ((x.ctrlKey || x.metaKey) && x.key === 'k') { x.preventDefault(); finder(); }
   if (x.code === 'Space' && !x.target.closest('input,textarea,select,[contenteditable]')) { x.preventDefault(); MS.toggle(S.sel, S.variant); }
 });
-MS.on((why) => { if (why === 'sel' || why === 'edit') { drawTabs(); if (C.tab !== 'sfx' && C.tab !== 'ui' && C.tab !== 'ambience') drawView(); } if (why === 'area') drawView(); });
+MS.on((why) => { if (why === 'sel' || why === 'edit') { drawTabs(); if (C.tab === 'all') drawAllTable(); else if (C.tab !== 'sfx' && C.tab !== 'ui' && C.tab !== 'ambience') drawView(); } if (why === 'area') drawView(); });
 // C: hash "#tab=sfx" opens a workshop; "#find=porte" opens the finder
 for (const [k, v] of new URLSearchParams(location.hash.slice(1))) if (k === 'tab') { C.tab = v; const f = MS.events.find((e) => e.kind === v); if (f) S.sel = f.id; }
 drawTabs(); drawView(); MS.inspector(insp, { closed: ['cmd'] });
