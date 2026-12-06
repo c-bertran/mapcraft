@@ -3,11 +3,11 @@ import { generate } from './trigger';
 import type { MapData } from '../mapFile';
 
 const map: MapData = {
-	version: 1, triggers: [
+	version: 2, triggers: [
 		{ id: 1, name: 'gate', onlyOnce: true, x1: 100, y1: 64, z1: 100, x2: 104, y2: 67, z2: 102 },
 		{ id: 2, name: 'door', onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 },
 	],
-	cutscenes: [], music: [], recipes: [], advancements: [],
+	cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [],
 };
 
 describe('trigger generator', () => {

@@ -103,7 +103,7 @@ describe('world installation and export', () => {
 		expect(strFromU8(state.files.get('/packs/Mapcraft_map/assets/minecraft/textures/custom.png')!)).toBe('mine');
 	});
 	it('refuses broken YAML, v1 maps and a map named like the default pack before writing anything', async () => {
-		set('/saves/map/mapcraft.yaml', 'version: 2');
+		set('/saves/map/mapcraft.yaml', 'version: 3');
 		await expect(installWorld('/saves/map')).rejects.toThrow(/line/);
 		expect(state.writes).toBe(0);
 		set('/saves/map/mapcraft.yaml', 'version: 1'); set('/saves/map/mapcraft.db', 'v1');

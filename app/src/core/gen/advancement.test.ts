@@ -10,7 +10,7 @@ const node = (name: string, trigger: string, conditions: unknown) => ({
 });
 
 const map: MapData = {
-	version: 1, triggers: [], cutscenes: [], music: [], recipes: [],
+	version: 2, triggers: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [],
 	advancements: [{
 		name: 'My Quest',
 		data: {

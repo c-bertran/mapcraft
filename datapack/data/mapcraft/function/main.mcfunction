@@ -6,10 +6,10 @@
 	execute as @e[type=player] at @s unless score @s MC_Trigger = @s MC_Trigger run function mapcraft:built_in/trigger/player_gen
 # Player trigger system
 	execute as @e[type=player] at @s run function mapcraft:built_in/trigger/main
-# Player music system
-	execute as @e[type=player] at @s unless score @s MC_Music = @s MC_Music run scoreboard players set @s MC_Music 0
-	execute as @e[type=player] at @s unless score @s MC_MusicTime = @s MC_MusicTime run scoreboard players set @s MC_MusicTime 0
-	execute as @e[type=player] at @s run function mapcraft:built_in/music/main
+# Player sound system: music and ambience channels, areas every 10 ticks (#t cycles 0..9)
+	scoreboard players add #t MC_Sound 1
+	execute if score #t MC_Sound matches 10.. run scoreboard players set #t MC_Sound 0
+	execute as @e[type=player] at @s run function mapcraft:built_in/sound/tick
 # Cutscenes: each camera plays its instance (function mapcraft:cutscene/play), then viewers no camera saw are released
 	execute as @e[type=item_display,tag=mapcraft.cutscene.cam] at @s run function mapcraft:built_in/cutscene/tick
 	execute as @a[tag=mapcraft.cutscene.viewer,tag=!mapcraft.cutscene.seen] at @s run function mapcraft:built_in/cutscene/orphan

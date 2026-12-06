@@ -16,9 +16,19 @@
 	scoreboard objectives remove MC_Trigger
 	scoreboard objectives remove MC_LastTrigger
 	scoreboard objectives remove MC_SaveTrigger
-# Music
-	scoreboard objectives remove MC_Music
-	scoreboard objectives remove MC_MusicTime
+# Sound
+	scoreboard objectives remove MC_Sound
+	scoreboard objectives remove MC_SoundMusic
+	scoreboard objectives remove MC_SoundMusicTime
+	scoreboard objectives remove MC_SoundMusicEnd
+	scoreboard objectives remove MC_SoundMusicStep
+	scoreboard objectives remove MC_SoundMusicNext
+	scoreboard objectives remove MC_SoundMusicSaved
+	scoreboard objectives remove MC_SoundAmb
+	scoreboard objectives remove MC_SoundAmbTime
+	scoreboard objectives remove MC_SoundAmbEnd
+	scoreboard objectives remove MC_SoundArea
+	scoreboard objectives remove MC_SoundAreasOff
 # Cutscene
 	scoreboard objectives remove MC_CutsceneId
 	scoreboard objectives remove MC_CutsceneNum

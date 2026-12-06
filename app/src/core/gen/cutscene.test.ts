@@ -7,13 +7,13 @@ import { parseMap } from '../mapFile';
 
 const k = { rx: 0, ry: 0, transition: 'linear' as const };
 const map = parseMap(JSON.stringify({
-	version: 1, triggers: [], music: [], recipes: [], advancements: [],
+	version: 2, triggers: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [],
 	cutscenes: [
-		{ id: 1, name: 'intro', description: '', smooth: false, end: { mode: 'origin' },
-			keys: [{ ...k, t: 0, x: 0, y: 64, z: 0 }, { ...k, t: 1, x: 10, y: 64, z: 0, transition: 'ease_in_out' }, { ...k, t: 2, x: 30, y: 64, z: 10 }] },
-		{ id: 2, name: 'lonely', description: '', smooth: false, end: { mode: 'last' }, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] },
-		{ id: 3, name: 'empty', description: '', smooth: false, end: { mode: 'origin' }, keys: [] },
-		{ id: 4, name: 'to', description: '', smooth: false, end: { mode: 'point', x: 5, y: 64, z: -3, rx: 90, ry: 0 }, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] },
+		{ id: 1, name: 'intro', description: '', end: { mode: 'origin' }, camera: { smooth: false,
+			keys: [{ ...k, t: 0, x: 0, y: 64, z: 0 }, { ...k, t: 1, x: 10, y: 64, z: 0, transition: 'ease_in_out' }, { ...k, t: 2, x: 30, y: 64, z: 10 }] } },
+		{ id: 2, name: 'lonely', description: '', end: { mode: 'last' }, camera: { smooth: false, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] } },
+		{ id: 3, name: 'empty', description: '', end: { mode: 'origin' }, camera: { smooth: false, keys: [] } },
+		{ id: 4, name: 'to', description: '', end: { mode: 'point', x: 5, y: 64, z: -3, rx: 90, ry: 0 }, camera: { smooth: false, keys: [{ ...k, t: 0, x: 0, y: 0, z: 0 }] } },
 	],
 }));
 const d = 'data/mapcraft-data/function/cutscene';
@@ -60,6 +60,16 @@ describe('cutscene generator', () => {
 		const bar = gen([{ ...line, display: 'subtitle' }]);
 		expect(bar[`${d}/77/each.mcfunction`]).toContain('matches 2..10 run title @s actionbar "He said');
 		expect(bar[`${d}/77/tick/2.mcfunction`]).toBeUndefined();
+	});
+
+	it('shows a voice line with the text of its sound and plays it from the speaking actor', () => {
+		const sounds = { ...fixture.sounds, events: [{ id: 1, path: 'voice/bob/hi', kind: 'voice' as const, speaker: 'Bob', text: 'Hi', length: 0.5, variants: [{ file: 'voice/bob/hi' }] }] };
+		const gen = (line: object) => generate({ ...fixture, sounds, cutscenes: [{ ...fixture.cutscenes[0], events: [], actors: fixture.cutscenes[0].actors.slice(0, 2), dialogue: [{ id: 1, t: 0.1, voice: 'voice/bob/hi', ...line } as never] }] }).datapack;
+		const viewer = '@a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId';
+		const fromActor = gen({ display: 'subtitle', actor: 1 });
+		expect(fromActor[`${d}/77/each.mcfunction`]).toContain('matches 2..10 run title @s actionbar "Bob: Hi"');
+		expect(fromActor[`${d}/77/tick/2.mcfunction`]).toContain(`at @s as ${viewer} run playsound mapcraft:voice/bob/hi voice @s ~ ~ ~ 1 1`);
+		expect(gen({ display: 'chat' })[`${d}/77/tick/2.mcfunction`]).toBe(`execute as ${viewer} run tellraw @s "Bob: Hi"\nexecute as ${viewer} at @s run playsound mapcraft:voice/bob/hi voice @s ~ ~ ~ 1 1\n`);
 	});
 
 	it('plays sounds to each viewer, from the camera or from an actor', () => {

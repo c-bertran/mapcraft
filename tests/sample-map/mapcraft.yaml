@@ -1,4 +1,4 @@
-version: 1
+version: 2
 info:
   name: Sample Map
   minecraftVersion: "26.3"
@@ -85,25 +85,28 @@ cutscenes:
       - { id: 2, name: Particles, t: 3, to: end }
     dialogue:
       - { id: 1, t: 0.5, speaker: Guard, text: 'Halt, "traveller"!', duration: 2, display: subtitle }
-      - { id: 2, t: 1, speaker: Guard, actor: 2, text: Welcome to the village., duration: 2, display: title }
+      - { id: 2, t: 1, voice: voice/guard/welcome, actor: 2, display: title }
       - { id: 3, t: 2, text: 'The gates open.', duration: 1, display: chat }
     sounds:
       - { id: 1, t: 1.5, sound: "minecraft:block.bell.use", source: block, volume: 1, pitch: 1, at: camera }
       - { id: 2, t: 2, sound: "minecraft:entity.villager.ambient", source: neutral, volume: 0.8, pitch: 1.2, at: 1 }
-music:
-  - id: 1
-    name: village_theme
-    category: music
-    replace: false
-    subtitle: Village theme
-    duration: 42.5
-    sounds:
-      - name: mapcraft:music/village
-        type: file
-        volume: 0.8
-        pitch: 1
-        weight: 1
-        stream: true
+sounds:
+  settings:
+    mute_vanilla_music: true
+    spawn_music: 20
+  events:
+    - { id: 1, path: music/village, kind: music, subtitle: Village theme, intro: music/village_intro, loop: true, length: 42.5, variants: [{ file: music/village, volume: 0.8, stream: true }] }
+    - { id: 2, path: music/village_intro, kind: music, length: 4, variants: [{ file: music/village_intro }] }
+    - { id: 3, path: music/market, kind: music, length: 30, variants: [{ file: music/market, stream: true }] }
+    - { id: 4, path: amb/fire, kind: ambience, loop: true, length: 12, variants: [{ file: amb/fire }] }
+    - { id: 5, path: sfx/step/gravel, kind: sfx, source: player, range: 12, subtitle: Footsteps, variants: [{ file: sfx/step/gravel_01 }, { file: sfx/step/gravel_02, weight: 2, pitch: 0.95 }, { event: minecraft:block.gravel.step }] }
+    - { id: 6, path: voice/guard/welcome, kind: voice, speaker: Guard, text: 'Welcome to the village, "traveller".', length: 2.2, variants: [{ file: voice/guard/welcome }] }
+    - { id: 7, path: ui/click, kind: ui, variants: [{ file: ui/click, preload: true }] }
+    - { id: 8, path: minecraft:block.bell.use, kind: sfx, replace: true, variants: [{ file: sfx/bell }] }
+  lists:
+    - { id: 20, name: Village, tracks: [music/village, music/market], order: shuffle, loop: true, gap: 3 }
+  areas:
+    - { id: 1, trigger: 1, music: 1, ambience: 4, priority: 1, now: true }
 recipes:
   - name: stick_to_diamond
     data:

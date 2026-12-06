@@ -27,9 +27,19 @@
 	scoreboard objectives add MC_Trigger dummy
 	scoreboard objectives add MC_LastTrigger dummy
 	scoreboard objectives add MC_SaveTrigger dummy
-# Music
-	scoreboard objectives add MC_Music dummy
-	scoreboard objectives add MC_MusicTime dummy
+# Sound
+	scoreboard objectives add MC_Sound dummy
+	scoreboard objectives add MC_SoundMusic dummy
+	scoreboard objectives add MC_SoundMusicTime dummy
+	scoreboard objectives add MC_SoundMusicEnd dummy
+	scoreboard objectives add MC_SoundMusicStep dummy
+	scoreboard objectives add MC_SoundMusicNext dummy
+	scoreboard objectives add MC_SoundMusicSaved dummy
+	scoreboard objectives add MC_SoundAmb dummy
+	scoreboard objectives add MC_SoundAmbTime dummy
+	scoreboard objectives add MC_SoundAmbEnd dummy
+	scoreboard objectives add MC_SoundArea dummy
+	scoreboard objectives add MC_SoundAreasOff dummy
 # Cutscene
 	scoreboard objectives add MC_CutsceneId dummy
 	scoreboard objectives add MC_CutsceneNum dummy

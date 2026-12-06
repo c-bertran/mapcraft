@@ -1,5 +1,6 @@
 import { EYE_HEIGHT, type MapData } from '../mapFile.ts';
 import { faceChanges } from './face.ts';
+import { resolveDialogue, soundId, sourceOf } from './sound.ts';
 import { segment } from './geometry.ts';
 import type { Vec3 } from './geometry.ts';
 import { boneQuat, partPoses, partTransform } from './rig.ts';
@@ -116,7 +117,7 @@ function cameraShots(c: Cutscene): CameraKey[][] {
 
 // One line of text as a JSON text component: JSON.stringify escapes quotes, backslashes and control characters; newlines become spaces.
 const component = (text: string) => JSON.stringify(text.replace(/\s*[\r\n]+\s*/g, ' '));
-type Dialogue = NonNullable<Cutscene['dialogue']>[number];
+type Dialogue = ReturnType<typeof resolveDialogue>;
 export function dialogueCommands(d: Dialogue, ticksLong: number): string[] {
 	const line = component(d.speaker ? `${d.speaker}: ${d.text}` : d.text);
 	if (d.display === 'chat') return [`tellraw @s ${line}`];
@@ -145,7 +146,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 	const editor: Record<string, string> = {};
 	const otick: string[] = [];
 	const files: Record<string, string> = {};
-	for (const c of [...map.cutscenes].sort((a, b) => a.id - b.id)) {
+	for (const c of [...map.cutscenes].sort((a, b) => a.id - b.id).map((x) => ({ ...x, dialogue: x.dialogue?.map((d) => resolveDialogue(map.sounds, d)) }))) {
 		if (!c.camera.keys.length) continue; // no init: mapcraft:cutscene/play fails
 		drawOverlay(c, editor, otick);
 		const dir = `${base}/${c.id}`;
@@ -223,6 +224,9 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			// The action bar fades after a few seconds: repeat it on every tick of the span (each runs as the viewer).
 			if (d.display === 'subtitle') each.push(`execute if score #t MC_CutsceneTick matches ${start}..${Math.min(last, start + ticksLong - 1)} run ${body[0]}`);
 			else for (const line of body) atTick(start, `execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId run ${line}`);
+			// The voice comes from the speaking actor when it has one, else plays at each viewer.
+			const voice = d.voice === undefined ? undefined : map.sounds.events.find((e) => e.path === d.voice);
+			if (voice) atTick(start, soundCommand({ id: d.id, t: d.t, sound: soundId(voice.path), source: sourceOf(voice) as SceneSound['source'], volume: 1, pitch: 1, at: d.actor !== undefined && c.actors.some((a) => a.id === d.actor) ? d.actor : 'camera' }, c));
 		}
 		for (const s of c.sounds ?? []) {
 			const start = Math.round(s.t * TPS);

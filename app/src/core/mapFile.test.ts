@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { loadMap, MapFileError, parseMap, saveMap, stringifyMap, type MapData } from './mapFile';
 
 const full: MapData = {
-	version: 1,
+	version: 2,
 	info: { name: 'My: map #1', minecraftVersion: '26.3' },
 	triggers: [{ id: 1, name: 'door', onlyOnce: true, x1: 0, y1: 64, z1: -3, x2: 5, y2: 70, z2: 2 }],
 	cutscenes: [{
@@ -12,10 +12,17 @@ const full: MapData = {
 			{ t: 20, x: 5, y: 67.62, z: 1, rx: 10, ry: 45, transition: 'ease', cut: true },
 		] }, actors: [], events: [], start: {}, during: {}, end_hook: {},
 	}],
-	music: [{
-		id: 1, name: 'theme', category: 'music', replace: false, subtitle: 'Theme',
-		sounds: [{ name: 'mapcraft:theme/a', volume: 0.8, stream: true }],
-	}],
+	sounds: {
+		settings: { mute_vanilla_music: true, spawn_music: 3 },
+		events: [
+			{ id: 1, path: 'music/theme', kind: 'music', subtitle: 'Theme', loop: true, length: 42.5, variants: [{ file: 'music/theme', volume: 0.8, stream: true }] },
+			{ id: 2, path: 'voice/guard/halt', kind: 'voice', speaker: 'Guard', text: 'Halt!', variants: [{ file: 'voice/guard/halt' }] },
+			{ id: 4, path: 'minecraft:music.game', kind: 'music', replace: true, variants: [{ file: 'music/theme', stream: true }] },
+			{ id: 5, path: 'sfx/step', kind: 'sfx', source: 'player', range: 8, variants: [{ file: 'sfx/step_01' }, { file: 'sfx/step_02', weight: 2, pitch: 0.9 }, { event: 'minecraft:block.grass.step' }] },
+		],
+		lists: [{ id: 3, name: 'Village', tracks: ['music/theme'], order: 'shuffle', loop: true, gap: 4 }],
+		areas: [{ id: 1, trigger: 1, music: 3, priority: 1, now: true }],
+	},
 	recipes: [{ name: 'r', data: { type: 'crafting_shaped', n: [1, 2] } }],
 	advancements: [{ name: 'a', data: { criteria: {} } }],
 };
@@ -43,58 +50,64 @@ describe('mapFile', () => {
 	});
 
 	it('loads a minimal file with empty lists', () => {
-		expect(parseMap('version: 1\n')).toMatchObject({ version: 1, triggers: [], music: [], recipes: [] });
+		expect(parseMap('version: 2\n')).toMatchObject({ version: 2, triggers: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [] });
 	});
 
 	it('reports the line of a YAML syntax error', () => {
-		const text = 'version: 1\ntriggers:\n  - id: 1\n   name: x\n';
+		const text = 'version: 2\ntriggers:\n  - id: 1\n   name: x\n';
 		expect(() => parseMap(text)).toThrow(MapFileError);
 		expect(() => parseMap(text)).toThrow(/line 4/);
 	});
 
 	it('rejects an unknown version', () => {
-		expect(() => parseMap('version: 2\n')).toThrow(/version/);
+		expect(() => parseMap('version: 1\n')).toThrow(/expected "version: 2"/);
+		expect(() => parseMap('version: 3\n')).toThrow(/version/);
 	});
 
 	it('names the line of a schema error', () => {
 		const text = [
-			'version: 1', 'triggers:', '  - id: 1', '    name: a', '    onlyOnce: false',
+			'version: 2', 'triggers:', '  - id: 1', '    name: a', '    onlyOnce: false',
 			'    x1: "abc"', '    y1: 0', '    z1: 0', '    x2: 0', '    y2: 0', '    z2: 0',
 		].join('\n');
 		expect(() => parseMap(text)).toThrow(/line 6/);
 	});
 
-	it('migrates v1 cutscene points to keys at absolute times, at eye height', () => {
-		const text = [
-			'version: 1', 'cutscenes:', '  - id: 1', '    name: a', '    tag: x', '    duration: 3', '    position: 1', '    points:',
-			'      - { x: 0, y: 64, z: 0, rx: 0, ry: 0, duration: 1.5, transition: ease_in }',
-			'      - { x: 5, y: 64, z: 0, rx: 90, ry: 0, duration: 1.5, transition: linear }',
-			'      - { x: 9, y: 70, z: 0, rx: 90, ry: 10, duration: 0, transition: linear }',
-		].join('\n');
-		expect(parseMap(text).cutscenes).toEqual([{
-			id: 1, name: 'a', description: '', end: { mode: 'last' }, camera: { smooth: false, keys: [
-				{ t: 0, x: 0, y: 65.62, z: 0, rx: 0, ry: 0, transition: 'ease_in', cut: false },
-				{ t: 1.5, x: 5, y: 65.62, z: 0, rx: 90, ry: 0, transition: 'linear', cut: false },
-				{ t: 3, x: 9, y: 71.62, z: 0, rx: 90, ry: 10, transition: 'linear', cut: false },
-			] }, actors: [], events: [], start: {}, during: {}, end_hook: {},
-		}]);
+	it('rejects v1 cutscene points instead of migrating them', () => {
+		expect(() => parseMap('version: 2\ncutscenes:\n  - id: 1\n    name: a\n    points: []\n')).toThrow(MapFileError);
 	});
 
-	it('migrates flat camera keys and adds empty tracks and hooks', () => {
-		const text = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n    smooth: true\n    keys:\n      - { t: 0, x: 1, y: 2, z: 3, rx: 4, ry: 5, transition: linear }\n';
-		expect(parseMap(text).cutscenes[0]).toMatchObject({ camera: { smooth: true, keys: [{ cut: false }] }, actors: [], events: [], start: {}, during: {}, end_hook: {} });
-	});
-
-	it('migrates hyphenated easing names in camera and actor keys', () => {
-		const key = (transition: string) => `{ t: 0, x: 0, y: 0, z: 0, rx: 0, ry: 0, transition: ${transition} }`;
-		const text = `version: 1\ncutscenes:\n  - id: 1\n    name: a\n    keys: [${key('ease-in')}, ${key('ease-out')}, ${key('ease-in-out')}]\n    actors: [{ id: 1, name: a, entity: minecraft:pig, keys: [${key('ease-out')}] }]\n`;
-		const scene = parseMap(text).cutscenes[0];
-		expect(scene.camera.keys.map((k) => k.transition)).toEqual(['ease_in', 'ease_out', 'ease_in_out']);
-		expect(scene.actors[0].keys[0].transition).toBe('ease_out');
+	it('validates sounds and their references', () => {
+		const file = (sounds: object, extra = '') => `version: 2\ntriggers: [{ id: 1, name: t, onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }]\nsounds: ${JSON.stringify(sounds)}\n${extra}`;
+		const music = { id: 1, path: 'music/a', kind: 'music', variants: [{ file: 'music/a' }] };
+		const amb = { id: 2, path: 'amb/wind', kind: 'ambience', variants: [{ file: 'amb/wind' }] };
+		const voice = { id: 3, path: 'voice/hi', kind: 'voice', text: 'Hi', variants: [{ file: 'voice/hi' }] };
+		const ok = { events: [music, amb, voice], lists: [{ id: 4, name: 'l', tracks: ['music/a'] }], areas: [{ id: 1, trigger: 1, music: 4, ambience: 2 }] };
+		expect(parseMap(file(ok)).sounds.areas[0]).toEqual({ id: 1, trigger: 1, music: 4, ambience: 2 });
+		const line = (d: object) => `cutscenes: [{ id: 1, name: c, dialogue: [${JSON.stringify({ id: 1, t: 0, display: 'subtitle', ...d })}] }]\n`;
+		expect(parseMap(file(ok, line({ voice: 'voice/hi' }))).cutscenes[0].dialogue?.[0].voice).toBe('voice/hi');
+		for (const [bad, why] of [
+			[file({ events: [music, { ...amb, id: 1 }] }), /unique/],
+			[file({ events: [music, { ...amb, path: 'music/a' }] }), /unique/],
+			[file({ events: [{ ...music, path: 'Music/A' }] }), /sound path/],
+			[file({ events: [{ ...music, variants: [{}] }] }), /exactly one/],
+			[file({ events: [{ ...music, variants: [{ file: 'a', event: 'minecraft:x' }] }] }), /exactly one/],
+			[file({ events: [{ ...music, variants: [{ file: 'a', weight: 0 }] }] }), MapFileError],
+			[file({ events: [{ ...music, replace: true }] }), /replace/],
+			[file({ events: [{ ...music, text: 'x' }] }), /Only a voice/],
+			[file({ events: [{ ...music, intro: 'music/b' }] }), /intro/],
+			[file({ events: [music], lists: [{ id: 4, name: 'l', tracks: ['amb/wind'] }] }), /list names/],
+			[file({ ...ok, areas: [{ id: 1, trigger: 2 }] }), /missing trigger/],
+			[file({ ...ok, areas: [{ id: 1, trigger: 1, music: 2 }] }), /missing music/],
+			[file({ ...ok, areas: [{ id: 1, trigger: 1, ambience: 1 }] }), /missing ambience/],
+			[file({ ...ok, settings: { spawn_music: 9 } }), /spawn music/],
+			[file(ok, line({ voice: 'voice/nobody' })), /missing voice/],
+			[file(ok, line({ voice: 'voice/hi', text: 'x' })), /a voice, or a text/],
+			[file(ok, line({ text: 'x' })), /a voice, or a text/],
+		] as const) expect(() => parseMap(bad), bad).toThrow(why);
 	});
 
 	it('validates actor and event constraints', () => {
-		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
+		const prefix = 'version: 2\ncutscenes:\n  - id: 1\n    name: a\n';
 		const valid = parseMap(prefix + '    actors: [{ id: 1, name: guard, entity: minecraft:villager }]\n    events: [{ id: 1, name: bell, t: 1, to: end, command: say hi }]\n').cutscenes[0];
 		expect(valid.actors[0]).toMatchObject({ data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [] });
 		expect(valid.events[0]).toMatchObject({ to: 'end', command: 'say hi' });
@@ -110,7 +123,7 @@ describe('mapFile', () => {
 	});
 
 	it('round-trips actor states and loads actors without them', () => {
-		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n    actors:\n      - { id: 1, name: a, entity: minecraft:armor_stand';
+		const prefix = 'version: 2\ncutscenes:\n  - id: 1\n    name: a\n    actors:\n      - { id: 1, name: a, entity: minecraft:armor_stand';
 		expect(parseMap(`${prefix} }\n`).cutscenes[0].actors[0].states).toBeUndefined();
 		const states = [{ t: 2, data: '{Pose:{RightArm:[-90f,0f,0f]}}' }, { t: 0, data: '{equipment:{mainhand:{id:"minecraft:bell",count:1}}}' }];
 		expect(parseMap(`${prefix}, states: ${JSON.stringify(states)} }\n`).cutscenes[0].actors[0].states).toEqual(states);
@@ -121,7 +134,7 @@ describe('mapFile', () => {
 	});
 
 	it('validates an actor face and the speaking actor of a dialogue line', () => {
-		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n    actors:\n';
+		const prefix = 'version: 2\ncutscenes:\n  - id: 1\n    name: a\n    actors:\n';
 		const head = (face: object, entity = 'minecraft:item_display') => `      - { id: 1, name: h, entity: ${entity}, face: ${JSON.stringify(face)} }\n`;
 		const eyes = { open: 'my:eyes', closed: 'my:eyes_closed' };
 		const lips = { closed: 'my:closed', open: 'my:open', wide: 'my:wide' };
@@ -142,12 +155,12 @@ describe('mapFile', () => {
 			{ id: 'body', block: 'minecraft:stone', pivot: [0, 0.8, 0], offset: [-0.4, 0, -0.25], scale: [0.8, 1.2, 0.5] },
 			{ id: 'head', parent: 'body', item: 'minecraft:paper', model: 'my:head', pivot: [0, 2, 0] },
 		];
-		const file = (rigParts: object[], actor: object = {}) => `version: 1\nrigs: ${JSON.stringify([{ id: 1, name: 'Golem', parts: rigParts }])}\ncutscenes:\n  - id: 1\n    name: a\n    actors: ${JSON.stringify([{ id: 1, name: 'g', entity: 'minecraft:item_display', rig: 1, ...actor }])}\n`;
+		const file = (rigParts: object[], actor: object = {}) => `version: 2\nrigs: ${JSON.stringify([{ id: 1, name: 'Golem', parts: rigParts }])}\ncutscenes:\n  - id: 1\n    name: a\n    actors: ${JSON.stringify([{ id: 1, name: 'g', entity: 'minecraft:item_display', rig: 1, ...actor }])}\n`;
 		const bones = [{ t: 0, part: 'head', rx: -80, ry: 0, rz: 10, transition: 'ease_out' }];
 		const map = parseMap(file(parts, { bones, face: { keys: [{ t: 1, part: 'head', model: 'my:head_open' }] } }));
 		expect(map.rigs?.[0].parts).toEqual(parts);
 		expect(map.cutscenes[0].actors[0].bones).toEqual(bones);
-		expect(parseMap('version: 1\n').rigs).toBeUndefined();
+		expect(parseMap('version: 2\n').rigs).toBeUndefined();
 		for (const bad of [
 			file([{ ...parts[0], item: 'minecraft:paper' }]), file([{ ...parts[0], block: undefined }]), file([{ ...parts[0], model: 'my:x' }]),
 			file([parts[0], { ...parts[1], parent: 'arm' }]), file([parts[0], { ...parts[0] }]), file([{ ...parts[0], id: 'Body' }]),
@@ -155,11 +168,11 @@ describe('mapFile', () => {
 			file(parts, { rig: 2 }), file(parts, { bones: [{ ...bones[0], part: 'arm' }] }),
 			file(parts, { face: { keys: [{ t: 1, model: 'my:x' }] } }), file(parts, { face: { keys: [{ t: 1, part: 'body', model: 'my:x' }] } }),
 		]) expect(() => parseMap(bad)).toThrow(MapFileError);
-		expect(() => parseMap(`version: 1\ncutscenes:\n  - id: 1\n    name: a\n    actors: [{ id: 1, name: g, entity: minecraft:pig, bones: ${JSON.stringify(bones)} }]\n`)).toThrow(/Bones need a rig/);
+		expect(() => parseMap(`version: 2\ncutscenes:\n  - id: 1\n    name: a\n    actors: [{ id: 1, name: g, entity: minecraft:pig, bones: ${JSON.stringify(bones)} }]\n`)).toThrow(/Bones need a rig/);
 	});
 
 	it('round-trips dialogue and loads files without it', () => {
-		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
+		const prefix = 'version: 2\ncutscenes:\n  - id: 1\n    name: a\n';
 		expect(parseMap(prefix).cutscenes[0].dialogue).toBeUndefined();
 		const lines = [{ id: 1, t: 1, speaker: 'Bob', text: 'a "b"', duration: 2, display: 'chat' }, { id: 2, t: 3, text: 'c', duration: 1, display: 'subtitle' }];
 		expect(parseMap(`${prefix}    dialogue: ${JSON.stringify(lines)}\n`).cutscenes[0].dialogue).toEqual(lines);
@@ -167,7 +180,7 @@ describe('mapFile', () => {
 	});
 
 	it('round-trips sounds, fills defaults and loads files without them', () => {
-		const prefix = 'version: 1\ncutscenes:\n  - id: 1\n    name: a\n';
+		const prefix = 'version: 2\ncutscenes:\n  - id: 1\n    name: a\n';
 		expect(parseMap(prefix).cutscenes[0].sounds).toBeUndefined();
 		const full = { id: 1, t: 1, sound: 'minecraft:block.bell.use', source: 'block', volume: 0.5, pitch: 2, at: 3 };
 		expect(parseMap(`${prefix}    sounds: ${JSON.stringify([full])}
@@ -179,10 +192,10 @@ describe('mapFile', () => {
 	});
 
 	it('rejects a point end without its position', () => {
-		expect(() => parseMap('version: 1\ncutscenes:\n  - { id: 1, name: a, end: { mode: point, x: 1 } }\n')).toThrow(MapFileError);
+		expect(() => parseMap('version: 2\ncutscenes:\n  - { id: 1, name: a, end: { mode: point, x: 1 } }\n')).toThrow(MapFileError);
 	});
 
 	it('rejects unknown top-level keys with their line', () => {
-		expect(() => parseMap('version: 1\nfoo: 1\n')).toThrow(/line 2/);
+		expect(() => parseMap('version: 2\nfoo: 1\n')).toThrow(/line 2/);
 	});
 });

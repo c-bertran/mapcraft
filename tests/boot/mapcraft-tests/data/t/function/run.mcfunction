@@ -32,6 +32,7 @@ function t:case/label_ray
 function t:case/sync_retry
 function t:case/sync_request
 function t:case/trigger_delete
+function t:case/sound
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}
 schedule function t:case/editor_guard_keeps 60t
 forceload add 0 20 140 220

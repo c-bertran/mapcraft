@@ -4,7 +4,7 @@ import { generate as trigger } from './core/gen/trigger';
 import { generate as recipe } from './core/gen/recipe';
 import { generate as cutscene } from './core/gen/cutscene';
 import { generate as advancement } from './core/gen/advancement';
-import { generate as music } from './core/gen/music';
+import { generate as sound } from './core/gen/sound';
 import reg from './core/data/registries.json';
 import { env } from './env';
 import { mapPackDir, EDITOR_DATA_DIR } from './core/packs';
@@ -15,7 +15,9 @@ type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; edi
 // Each generator owns one folder of the data pack and `overlay/<editor>` of the editor pack: both wiped before every write.
 // To add an editor: import its generate here and add `[generate, 'data/mapcraft-data/function/<editor>', '<editor>']`.
 const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
-const generators: [Generator, string, string][] = [[trigger, 'data/mapcraft-data/function/trigger', 'trigger'], [recipe, 'data/mapcraft-data/recipe', 'recipe'], [cutscene, 'data/mapcraft-data/function/cutscene', 'cutscene'], [advancement, 'data/mapcraft-data/advancement', 'advancement'], [music, 'data/mapcraft-data/function/music', 'music']];
+const generators: [Generator, string, string][] = [[trigger, 'data/mapcraft-data/function/trigger', 'trigger'], [recipe, 'data/mapcraft-data/recipe', 'recipe'], [cutscene, 'data/mapcraft-data/function/cutscene', 'cutscene'], [advancement, 'data/mapcraft-data/advancement', 'advancement'], [sound, 'data/mapcraft-data/function/sound', 'sound']];
+
+const OPTIONAL_RESOURCES = ['assets/minecraft/sounds.json', 'assets/mapcraft_map/lang/en_us.json'];
 
 // Files the user edits by hand inside an owned folder: kept on wipe, never overwritten.
 const userFile = (path: string) => /\/function\/(trigger\/\d+\/execute|cutscene\/\d+\/(start|during|end|event\/\d+))\.mcfunction$/.test(path);
@@ -25,7 +27,7 @@ export async function loadMapData(mapDir: string): Promise<MapData> {
 		return await loadMap(mapDir, { readTextFile, writeTextFile, rename });
 	} catch (e) {
 		if (await exists(`${mapDir}/mapcraft.yaml`)) throw e;
-		return { version: 1, triggers: [], cutscenes: [], music: [], recipes: [], advancements: [] };
+		return { version: 2, triggers: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [] };
 	}
 }
 
@@ -124,6 +126,9 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	for (const [, dir, name] of generators) { await wipe(`${root}/${dir}`); await wipe(`${editorRoot}/${EDITOR_NS}/${name}`); }
 	await put(root, datapack);
 	await put(editorRoot, editor);
-	await put(`${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`, resourcepack);
+	const resRoot = `${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`;
+	await put(resRoot, resourcepack);
+	// The resource pack also holds the user's sound files, so it is never wiped: drop the generated files a save no longer writes.
+	for (const p of OPTIONAL_RESOURCES) if (!(p in resourcepack) && await exists(`${resRoot}/${p}`)) await remove(`${resRoot}/${p}`);
 	afterSave?.();
 }

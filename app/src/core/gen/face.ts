@@ -2,7 +2,8 @@ import type { MapData } from '../mapFile.ts';
 
 type Cutscene = MapData['cutscenes'][number];
 type Actor = Cutscene['actors'][number];
-type Dialogue = NonNullable<Cutscene['dialogue']>[number];
+// A line with its voice resolved (resolveDialogue): text and duration always set.
+type Dialogue = NonNullable<Cutscene['dialogue']>[number] & { text: string; duration: number };
 type Shape = 'closed' | 'open' | 'wide';
 
 const TPS = 20;

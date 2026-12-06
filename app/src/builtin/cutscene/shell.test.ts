@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseMap } from '@/app/core/mapFile';
 import shell, { applyPointEdit, receivePoint } from './shell';
 
-const scene = () => parseMap(`version: 1
+const scene = () => parseMap(`version: 2
 cutscenes:
   - id: 1
     name: test

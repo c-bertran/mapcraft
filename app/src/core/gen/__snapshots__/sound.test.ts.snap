@@ -1,0 +1,281 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`sound generator > matches snapshot 1`] = `
+{
+  "datapack": {
+    "data/mapcraft-data/function/sound/ambience/5.mcfunction": "execute if score @s MC_SoundAmbTime matches 1.. run return run function mapcraft:sound/ambience/stop
+playsound mapcraft:amb/fire ambient @s ~ ~ ~
+scoreboard players set @s MC_SoundAmbEnd 400
+scoreboard players set @s MC_SoundAmbTime 0
+",
+    "data/mapcraft-data/function/sound/area/0.mcfunction": "execute unless score @s MC_SoundMusic matches 10 unless score @s MC_SoundMusicNext matches 10 run function mapcraft:sound/music/queue {id:10}
+function mapcraft:sound/ambience/stop
+",
+    "data/mapcraft-data/function/sound/area/1.mcfunction": "execute unless score @s MC_SoundMusic matches 1 unless score @s MC_SoundMusicNext matches 1 run function mapcraft:sound/music/play {id:1}
+execute unless score @s MC_SoundAmb matches 5 run function mapcraft:sound/ambience/play {id:5}
+",
+    "data/mapcraft-data/function/sound/area/2.mcfunction": "execute unless score @s MC_SoundMusic matches 10 unless score @s MC_SoundMusicNext matches 10 run function mapcraft:sound/music/queue {id:10}
+function mapcraft:sound/ambience/stop
+",
+    "data/mapcraft-data/function/sound/areas.mcfunction": "scoreboard players set #area MC_Sound 0
+execute if entity @s[x=0,y=60,z=0,dx=10,dy=10,dz=10] run scoreboard players set #area MC_Sound 2
+execute if entity @s[x=2,y=60,z=2,dx=2,dy=4,dz=2] run scoreboard players set #area MC_Sound 1
+execute unless score @s MC_SoundArea = #area MC_Sound run function mapcraft:built_in/sound/area/enter
+",
+    "data/mapcraft-data/function/sound/event/amb/fire/emit.mcfunction": "playsound mapcraft:amb/fire ambient @a ~ ~ ~ 1 1 1
+",
+    "data/mapcraft-data/function/sound/event/amb/fire/play.mcfunction": "playsound mapcraft:amb/fire ambient @s ~ ~ ~
+",
+    "data/mapcraft-data/function/sound/event/amb/fire/stop.mcfunction": "stopsound @s * mapcraft:amb/fire
+",
+    "data/mapcraft-data/function/sound/event/music/intro/emit.mcfunction": "playsound mapcraft:music/intro music @a ~ ~ ~ 1 1
+",
+    "data/mapcraft-data/function/sound/event/music/intro/play.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
+",
+    "data/mapcraft-data/function/sound/event/music/intro/stop.mcfunction": "stopsound @s * mapcraft:music/intro
+",
+    "data/mapcraft-data/function/sound/event/music/village/emit.mcfunction": "playsound mapcraft:music/village music @a ~ ~ ~ 1 1
+",
+    "data/mapcraft-data/function/sound/event/music/village/play.mcfunction": "playsound mapcraft:music/village music @s ~ ~ ~
+",
+    "data/mapcraft-data/function/sound/event/music/village/stop.mcfunction": "stopsound @s * mapcraft:music/village
+",
+    "data/mapcraft-data/function/sound/event/sfx/step/emit.mcfunction": "playsound mapcraft:sfx/step block @a ~ ~ ~ 1 1
+",
+    "data/mapcraft-data/function/sound/event/sfx/step/play.mcfunction": "playsound mapcraft:sfx/step block @s ~ ~ ~
+",
+    "data/mapcraft-data/function/sound/event/sfx/step/stop.mcfunction": "stopsound @s * mapcraft:sfx/step
+",
+    "data/mapcraft-data/function/sound/event/voice/guard/halt/emit.mcfunction": "playsound mapcraft:voice/guard/halt voice @a ~ ~ ~ 1 1
+",
+    "data/mapcraft-data/function/sound/event/voice/guard/halt/play.mcfunction": "playsound mapcraft:voice/guard/halt voice @s ~ ~ ~
+",
+    "data/mapcraft-data/function/sound/event/voice/guard/halt/say.mcfunction": "playsound mapcraft:voice/guard/halt voice @s ~ ~ ~
+title @s actionbar "Guard: Halt! \\"Who\\""
+",
+    "data/mapcraft-data/function/sound/event/voice/guard/halt/stop.mcfunction": "stopsound @s * mapcraft:voice/guard/halt
+",
+    "data/mapcraft-data/function/sound/music/1.mcfunction": "execute if score @s MC_SoundMusicStep matches 2.. run scoreboard players set @s MC_SoundMusicStep 1
+execute if score @s MC_SoundMusicStep matches 0 run return run function mapcraft-data:sound/music/1/0
+execute if score @s MC_SoundMusicStep matches 1 run return run function mapcraft-data:sound/music/1/1
+",
+    "data/mapcraft-data/function/sound/music/1/0.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
+scoreboard players set @s MC_SoundMusicEnd 81
+scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicStep 1
+",
+    "data/mapcraft-data/function/sound/music/1/1.mcfunction": "playsound mapcraft:music/village music @s ~ ~ ~
+scoreboard players set @s MC_SoundMusicEnd 1200
+scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicStep 2
+",
+    "data/mapcraft-data/function/sound/music/10.mcfunction": "execute if score @s MC_SoundMusicStep matches 2.. run return run function mapcraft:sound/music/stop
+execute store result score #r MC_Sound run random value 0..1
+execute if score #r MC_Sound matches 0 run return run function mapcraft-data:sound/music/10/0
+execute if score #r MC_Sound matches 1 run return run function mapcraft-data:sound/music/10/1
+",
+    "data/mapcraft-data/function/sound/music/10/0.mcfunction": "playsound mapcraft:music/village music @s ~ ~ ~
+scoreboard players set @s MC_SoundMusicEnd 1240
+scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players add @s MC_SoundMusicStep 1
+",
+    "data/mapcraft-data/function/sound/music/10/1.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
+scoreboard players set @s MC_SoundMusicEnd 121
+scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players add @s MC_SoundMusicStep 1
+",
+    "data/mapcraft-data/function/sound/music/2.mcfunction": "execute if score @s MC_SoundMusicStep matches 1.. run return run function mapcraft:sound/music/stop
+execute if score @s MC_SoundMusicStep matches 0 run return run function mapcraft-data:sound/music/2/0
+",
+    "data/mapcraft-data/function/sound/music/2/0.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
+scoreboard players set @s MC_SoundMusicEnd 81
+scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicStep 1
+",
+  },
+  "resourcepack": {
+    "assets/mapcraft/sounds.json": "{
+  "music/village": {
+    "subtitle": "subtitles.mapcraft.music.village",
+    "sounds": [
+      {
+        "name": "mapcraft:music/village",
+        "stream": true
+      }
+    ]
+  },
+  "music/intro": {
+    "sounds": [
+      "mapcraft:music/intro"
+    ]
+  },
+  "sfx/step": {
+    "sounds": [
+      {
+        "name": "mapcraft:sfx/step_01",
+        "attenuation_distance": 8
+      },
+      {
+        "name": "mapcraft:sfx/step_02",
+        "pitch": 0.9,
+        "weight": 2,
+        "attenuation_distance": 8
+      },
+      {
+        "name": "minecraft:block.grass.step",
+        "type": "event"
+      }
+    ]
+  },
+  "voice/guard/halt": {
+    "sounds": [
+      "mapcraft:voice/guard/halt"
+    ]
+  },
+  "amb/fire": {
+    "sounds": [
+      "mapcraft:amb/fire"
+    ]
+  }
+}
+",
+    "assets/mapcraft_map/lang/en_us.json": "{
+  "subtitles.mapcraft.music.village": "Village theme"
+}
+",
+    "assets/minecraft/sounds.json": "{
+  "music.game": {
+    "replace": true,
+    "sounds": [
+      "mapcraft:music/village"
+    ]
+  },
+  "music.creative": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.credits": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.dragon": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.end": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.menu": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.nether.basalt_deltas": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.nether.crimson_forest": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.nether.nether_wastes": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.nether.soul_sand_valley": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.nether.warped_forest": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.badlands": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.bamboo_jungle": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.cherry_grove": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.deep_dark": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.desert": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.dripstone_caves": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.flower_forest": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.forest": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.frozen_peaks": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.grove": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.jagged_peaks": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.jungle": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.lush_caves": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.meadow": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.old_growth_taiga": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.snowy_slopes": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.sparse_jungle": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.stony_peaks": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.sulfur_caves": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.overworld.swamp": {
+    "replace": true,
+    "sounds": []
+  },
+  "music.under_water": {
+    "replace": true,
+    "sounds": []
+  }
+}
+",
+  },
+}
+`;

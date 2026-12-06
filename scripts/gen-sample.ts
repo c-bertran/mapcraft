@@ -20,7 +20,7 @@ const merged: Record<'datapack' | 'resourcepack' | 'editor', Files> = {
 	resourcepack: { 'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft sample', min_format: [reg.resource_major, reg.resource_minor], max_format: [reg.resource_major, reg.resource_minor] } }) },
 };
 
-for (const editor of ['trigger', 'music', 'cutscene', 'recipe', 'utility', 'advancement']) {
+for (const editor of ['trigger', 'sound', 'cutscene', 'recipe', 'utility', 'advancement']) {
 	const file = join(root, 'app/src/core/gen', `${editor}.ts`);
 	if (!existsSync(file)) { console.log(`skip: ${editor}`); continue; }
 	const res = (await import(pathToFileURL(file).href)).generate(map);

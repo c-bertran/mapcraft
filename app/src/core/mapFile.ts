@@ -10,16 +10,72 @@ const id = v.pipe(v.number(), v.integer(), v.minValue(1));
 const list = <T extends v.GenericSchema>(item: T) => v.optional(v.array(item), []);
 const named = v.strictObject({ name, data: v.record(v.string(), v.unknown()) });
 
-const sound = v.strictObject({
-	name,
-	type: v.optional(v.picklist(['event', 'file'])),
-	volume: v.optional(num),
-	pitch: v.optional(num),
-	weight: v.optional(num),
+// Sounds: one sounds.json event per entry, its variants weighted. A path is the event id without `mapcraft:`;
+// a `minecraft:` path overrides a vanilla event. One bad entry makes Minecraft ignore the whole sounds.json.
+export const SOUND_KINDS = ['music', 'ambience', 'voice', 'sfx', 'ui'] as const;
+export const SOUND_SOURCES = ['master', 'music', 'record', 'weather', 'block', 'hostile', 'neutral', 'player', 'ambient', 'voice', 'ui'] as const;
+const soundPath = v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, 'A sound path is [a-z0-9_.-] segments joined by /'));
+const variant = v.pipe(v.strictObject({
+	file: v.optional(soundPath), // assets/mapcraft/sounds/<file>.ogg
+	event: v.optional(v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/))), // another sound event, e.g. minecraft:block.bell.use
+	weight: v.optional(v.pipe(num, v.integer(), v.minValue(1))),
+	volume: v.optional(v.pipe(num, v.gtValue(0), v.maxValue(1))),
+	pitch: v.optional(v.pipe(num, v.minValue(0.5), v.maxValue(2))),
 	stream: v.optional(v.boolean()),
 	preload: v.optional(v.boolean()),
-	attenuation_distance: v.optional(num),
+}), v.check((value) => (value.file === undefined) !== (value.event === undefined), 'A variant needs exactly one of file or event'));
+const soundEvent = v.pipe(v.strictObject({
+	id,
+	path: v.pipe(v.string(), v.regex(/^(minecraft:)?[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, 'A sound path is [a-z0-9_.-] segments joined by /')),
+	kind: v.picklist(SOUND_KINDS),
+	source: v.optional(v.picklist(SOUND_SOURCES)),
+	subtitle: v.optional(v.string()), // plain text: the generator writes the translation key
+	replace: v.optional(v.boolean()),
+	loop: v.optional(v.boolean()),
+	intro: v.optional(soundPath), // music played once before this one loops
+	range: v.optional(v.pipe(num, v.integer(), v.minValue(1))), // blocks: attenuation_distance of every variant
+	everywhere: v.optional(v.boolean()), // emit: heard by players outside the range too (playsound minVolume)
+	speaker: v.optional(v.string()), text: v.optional(v.string()), // voice: the dialogue line it carries
+	length: v.optional(v.pipe(num, v.minValue(0))), // seconds, longest file variant; set on import
+	variants: v.array(variant),
+}), v.check((value) => !value.replace || value.path.startsWith('minecraft:'), 'Only a minecraft: sound can replace'),
+v.check((value) => value.kind === 'voice' || (value.speaker === undefined && value.text === undefined), 'Only a voice has a speaker and a text'));
+const sounds = v.strictObject({
+	settings: v.optional(v.strictObject({
+		mute_vanilla_music: v.optional(v.boolean(), false),
+		spawn_music: v.optional(id), // music or list played outside every area
+	}), {}),
+	events: list(soundEvent),
+	lists: list(v.strictObject({
+		id, name, tracks: v.pipe(v.array(soundPath), v.minLength(1)),
+		order: v.optional(v.picklist(['sequence', 'shuffle'])), loop: v.optional(v.boolean()), gap: v.optional(v.pipe(num, v.minValue(0))),
+	})),
+	// An area reuses a trigger box; the highest priority wins. music/ambience: ids. now: switch music at once, not at the end of the track.
+	areas: list(v.strictObject({
+		id, trigger: id, music: v.optional(id), ambience: v.optional(id),
+		priority: v.optional(v.pipe(num, v.integer())), now: v.optional(v.boolean()),
+	})),
 });
+type Sounds = v.InferOutput<typeof sounds>;
+// Cross references of the sounds section, and of cutscene voice lines; returns the first problem.
+const soundRefs = (map: { triggers: { id: number }[], sounds: Sounds, cutscenes: { dialogue?: { voice?: string }[] }[] }): string | undefined => {
+	const s = map.sounds;
+	const ids = [...s.events.map((e) => e.id), ...s.lists.map((l) => l.id)];
+	if (new Set(ids).size !== ids.length) return 'Sound and music list ids must be unique';
+	if (new Set(s.events.map((e) => e.path)).size !== s.events.length) return 'Sound paths must be unique';
+	if (new Set(s.areas.map((a) => a.id)).size !== s.areas.length) return 'Sound area ids must be unique';
+	const ev = (path: string, kind: string) => s.events.some((e) => e.path === path && e.kind === kind);
+	const music = (n?: number) => n === undefined || s.lists.some((l) => l.id === n) || s.events.some((e) => e.id === n && e.kind === 'music');
+	if (s.events.some((e) => e.intro !== undefined && !ev(e.intro, 'music'))) return 'An intro names a missing music';
+	if (s.lists.some((l) => l.tracks.some((t) => !ev(t, 'music')))) return 'A music list names a missing music';
+	if (!music(s.settings.spawn_music)) return 'The spawn music names a missing music or list';
+	for (const a of s.areas) {
+		if (!map.triggers.some((t) => t.id === a.trigger)) return `Sound area ${a.id} names a missing trigger`;
+		if (!music(a.music)) return `Sound area ${a.id} names a missing music or list`;
+		if (a.ambience !== undefined && !s.events.some((e) => e.id === a.ambience && e.kind === 'ambience')) return `Sound area ${a.id} names a missing ambience`;
+	}
+	if (map.cutscenes.some((c) => (c.dialogue ?? []).some((d) => d.voice !== undefined && !ev(d.voice, 'voice')))) return 'A dialogue line names a missing voice';
+};
 
 const transition = v.picklist(['linear', 'ease', 'ease_in', 'ease_out', 'ease_in_out']);
 const keyFields = { t: num, x: num, y: num, z: num, rx: num, ry: num, transition };
@@ -95,22 +151,26 @@ const event = v.pipe(v.strictObject({
 	id, name, t: num, to: v.optional(endTime), command: v.optional(command),
 }), v.check((value) => typeof value.to !== 'number' || value.to >= value.t));
 
-const dialogue = v.strictObject({
-	// actor: id of the actor who speaks the line; its face lips move for the duration
-	id, t: num, speaker: v.optional(v.string()), actor: v.optional(id), text: v.string(), duration: v.pipe(num, v.minValue(0)),
+// A line links a voice sound (its speaker, text and length come from the sound) or holds a silent text.
+// actor: id of the actor who speaks the line; its face lips move for the duration, and the voice comes from it.
+const dialogue = v.pipe(v.strictObject({
+	id, t: num, voice: v.optional(soundPath), speaker: v.optional(v.string()), actor: v.optional(id),
+	text: v.optional(v.string()), duration: v.optional(v.pipe(num, v.minValue(0))),
 	display: v.picklist(['subtitle', 'title', 'chat']),
-});
+}), v.check((value) => value.voice !== undefined
+	? value.text === undefined && value.speaker === undefined && value.duration === undefined
+	: value.text !== undefined && value.duration !== undefined, 'A dialogue line has a voice, or a text and a duration'));
 
 const sceneSound = v.strictObject({
 	id, t: v.pipe(num, v.minValue(0)),
 	sound: v.pipe(v.string(), v.regex(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/)),
-	source: v.optional(v.picklist(["master", "music", "record", "weather", "block", "hostile", "neutral", "player", "ambient", "voice"]), "master"),
+	source: v.optional(v.picklist(SOUND_SOURCES), "master"),
 	volume: v.optional(v.pipe(num, v.minValue(0)), 1), pitch: v.optional(v.pipe(num, v.minValue(0.5), v.maxValue(2)), 1),
 	at: v.optional(v.union([v.literal("camera"), id]), "camera"),
 });
 
 const MapSchema = v.pipe(v.strictObject({
-	version: v.literal(1, 'Unsupported map file version: expected "version: 1"'),
+	version: v.literal(2, 'Unsupported map file version: expected "version: 2" (a version 1 map is not migrated: its music section became sounds)'),
 	info: v.optional(v.strictObject({ name: v.string(), minecraftVersion: v.string() })),
 	triggers: list(v.strictObject({
 		id, name, onlyOnce: v.boolean(),
@@ -137,18 +197,14 @@ const MapSchema = v.pipe(v.strictObject({
 		new Set((value.sounds ?? []).map((s) => s.id)).size === (value.sounds ?? []).length),
 	v.check((value) => (value.dialogue ?? []).every((d) => d.actor === undefined || value.actors.some((a) => a.id === d.actor)), 'A dialogue line names a missing actor'))),
 	rigs: v.optional(v.pipe(v.array(rig), v.check((value) => new Set(value.map((r) => r.id)).size === value.length, 'Rig ids must be unique'))),
-	music: list(v.strictObject({
-		id, name,
-		category: v.picklist(['none', 'ambient', 'block', 'hostile', 'master', 'music',
-			'neutral', 'player', 'record', 'voice', 'weather']),
-		replace: v.optional(v.boolean()),
-		subtitle: v.optional(v.string()),
-		duration: v.optional(num), // seconds, longest sound file; set on upload
-		sounds: list(sound),
-	})),
+	sounds: v.optional(sounds, { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }),
 	recipes: list(named),
 	advancements: list(named),
-}), v.check((value) => rigRefs(value), 'An actor names a missing rig, or a part its rig does not have (face parts must be item parts)'));
+}), v.check((value) => rigRefs(value), 'An actor names a missing rig, or a part its rig does not have (face parts must be item parts)'),
+v.rawCheck(({ dataset, addIssue }) => {
+	const problem = dataset.typed ? soundRefs(dataset.value) : undefined;
+	if (problem) addIssue({ message: problem });
+}));
 
 export type MapData = v.InferOutput<typeof MapSchema>;
 
@@ -164,43 +220,13 @@ export class MapFileError extends Error {
 /** Eye height of a standing player: camera keys are eye positions, player feet are this much lower. */
 export const EYE_HEIGHT = 1.62;
 
-// v1 cutscenes: `points` at the feet, each with the duration to the next one, and `position` 0 (origin) / 1 (last).
-const migrateCutscene = (c: Record<string, unknown>) => {
-	if (Array.isArray(c.points) && !('keys' in c) && !('camera' in c)) {
-		let t = 0;
-		c.keys = c.points.map((p: Record<string, unknown>) => {
-			const k = { t: Number(t.toFixed(4)), x: p?.x, y: typeof p?.y === 'number' ? Number((p.y + EYE_HEIGHT).toFixed(4)) : p?.y, z: p?.z, rx: p?.rx, ry: p?.ry, transition: p?.transition };
-			t += Number(p?.duration) || 0;
-			return k;
-		});
-		c.end = { mode: c.position === 1 ? 'last' : 'origin' };
-		for (const k of ['points', 'position', 'duration', 'tag']) delete c[k];
-	}
-	if (!('camera' in c) && ('keys' in c || 'smooth' in c)) {
-		c.camera = { smooth: c.smooth ?? false, keys: c.keys ?? [] };
-		delete c.smooth;
-		delete c.keys;
-	}
-	const tracks = [c.camera, ...(Array.isArray(c.actors) ? c.actors : [])];
-	for (const track of tracks) {
-		if (!track || typeof track !== 'object' || !Array.isArray(track.keys)) continue;
-		for (const key of track.keys) {
-			if (key && typeof key === 'object' && ['ease-in', 'ease-out', 'ease-in-out'].includes(key.transition)) {
-				key.transition = key.transition.replaceAll('-', '_');
-			}
-		}
-	}
-};
-
 export function parseMap(text: string): MapData {
 	const lineCounter = new LineCounter();
 	const doc = parseDocument(text, { lineCounter });
 	const err = doc.errors[0];
 	if (err) throw new MapFileError(err.message.split('\n')[0], err.linePos?.[0].line);
 
-	const raw = doc.toJS();
-	if (Array.isArray(raw?.cutscenes)) raw.cutscenes.forEach((c: unknown) => c && typeof c === 'object' && migrateCutscene(c as Record<string, unknown>));
-	const res = v.safeParse(MapSchema, raw);
+	const res = v.safeParse(MapSchema, doc.toJS());
 	if (res.success) return res.output;
 
 	const issue = res.issues[0];
