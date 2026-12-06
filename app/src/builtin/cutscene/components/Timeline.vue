@@ -154,13 +154,13 @@
 				<div class="tl-lane" :style="lane" />
 			</div>
 			<div v-for="line in cutscene.dialogue ?? []" :key="line.id" class="tl-row">
-				<button type="button" class="tl-name tl-sub" :class="{ on: isDialogue(line) }" @click="$emit('select', { kind: 'dialogue', dialogue: line })"><McIcon name="chat" /><span class="tl-text">{{ line.speaker ? `${line.speaker}: ` : '' }}{{ line.text }}</span></button>
+				<button type="button" class="tl-name tl-sub" :class="{ on: isDialogue(line) }" @click="$emit('select', { kind: 'dialogue', dialogue: line })"><McIcon name="chat" /><span class="tl-text"><McIcon v-if="line.voice" name="mic" />{{ shown(line).speaker ? `${shown(line).speaker}: ` : '' }}{{ shown(line).text }}</span></button>
 				<div class="tl-lane" :style="lane">
 					<div class="tl-after" :style="after" />
 					<div
-						class="tl-bar tl-ev" :class="{ sel: isDialogue(line) }" :style="{ left: `${x(line.t)}px`, width: `${x(line.duration)}px`, '--c': DIALOGUE_COLOR }"
+						class="tl-bar tl-ev" :class="{ sel: isDialogue(line) }" :style="{ left: `${x(line.t)}px`, width: `${x(shown(line).duration)}px`, '--c': DIALOGUE_COLOR }"
 						@pointerdown.stop="drag($event, line, undefined, { kind: 'dialogue', dialogue: line })"
-					>{{ line.text }}<i class="tl-grip" @pointerdown.stop="resize($event, line)" /></div>
+					>{{ shown(line).text }}<i v-if="!line.voice" class="tl-grip" @pointerdown.stop="resize($event, line)" /></div>
 				</div>
 			</div>
 
@@ -189,9 +189,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
+import { resolveDialogue } from '@/app/core/gen/sound';
 import { McButton, McIcon } from '@/app/ui';
-import type { Actor, Cutscene, State, Dialogue, Bone, Event, FaceKey, Key, SceneSound, Selection } from '../interface';
+import { SOUNDS, type Actor, type Cutscene, type State, type Dialogue, type Bone, type Event, type FaceKey, type Key, type SceneSound, type Selection } from '../interface';
 import { CAMERA_COLOR, DIALOGUE_COLOR, EVENT_COLOR, SOUND_COLOR, actorColor, clamp, rulerStep, snapToTick, stackLabels, timeToX } from '../timeline';
 
 const props = defineProps<{ cutscene: Cutscene, time: number, zoom: number, selection: Selection }>();
@@ -204,7 +205,10 @@ const width = computed(() => Math.ceil(Math.max(duration.value + 3, 14)) * props
 const lane = computed(() => ({ width: `${width.value}px` }));
 const after = computed(() => ({ left: `${x(duration.value)}px` }));
 const cameraKeys = computed(() => [...props.cutscene.camera.keys].sort((a, b) => a.t - b.t));
-const lipLines = (actor: Actor) => (props.cutscene.dialogue ?? []).filter((line) => line.actor === actor.id);
+const sounds = inject(SOUNDS);
+// A voice line shows the speaker, text and length of its voice sound.
+const shown = (line: Dialogue) => sounds?.value ? resolveDialogue(sounds.value, line) : { ...line, text: line.text ?? '', duration: line.duration ?? 0 };
+const lipLines = (actor: Actor) => (props.cutscene.dialogue ?? []).filter((line) => line.actor === actor.id).map(shown);
 const spans = computed(() => props.cutscene.events.filter((e) => e.to !== undefined));
 const bar = (from: number, to: number | 'end' | undefined) => {
 	const end = typeof to === 'number' ? to : duration.value;
@@ -252,7 +256,7 @@ function drag(e: PointerEvent, item: Key | Event | Dialogue | SceneSound | State
 // Drag the right edge of a dialogue bar to set its duration, snapped to the tick
 function resize(e: PointerEvent, line: Dialogue) {
 	emit('select', { kind: 'dialogue', dialogue: line });
-	const start = e.clientX, original = line.duration;
+	const start = e.clientX, original = line.duration ?? 0;
 	const move = (p: PointerEvent) => { line.duration = Math.max(0.05, snapToTick(original + (p.clientX - start) / props.zoom)); };
 	const end = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); };
 	window.addEventListener('pointermove', move);

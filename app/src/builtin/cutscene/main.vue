@@ -36,7 +36,7 @@
 </div>
 </template>
 <script setup lang="ts">
-import { computed, onBeforeMount, onUnmounted, ref, watch } from 'vue';
+import { computed, onBeforeMount, onUnmounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
@@ -50,7 +50,7 @@ import { onRestore, undo, redo } from '@/app/history';
 import { EYE_HEIGHT, type MapData } from '@/app/core/mapFile';
 import type { ipcCommand } from '@/types';
 import shell, { applyPointEdit, receivePoint } from './shell';
-import type { Actor, Cutscene, Event, Key, Selection } from './interface';
+import { SOUNDS, type Actor, type Cutscene, type Event, type Key, type Selection } from './interface';
 import { snapToTick } from './timeline';
 import CutsceneList from './components/CutsceneList.vue';
 import Toolbar from './components/Toolbar.vue';
@@ -63,6 +63,7 @@ const { t } = useI18n();
 const toast = useToast();
 const route = useRoute(), router = useRouter(), store = mapStore();
 const data = ref<MapData>(), current = ref<Cutscene>();
+provide(SOUNDS, computed(() => data.value?.sounds));
 const selection = ref<Selection>({ kind: 'options' });
 const createRequest = ref(0), rigsOpen = ref(false);
 const time = ref(0), zoom = ref(70), playing = ref(false), armed = ref(false);

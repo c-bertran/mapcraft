@@ -89,6 +89,12 @@ export default {
 		speakingActor: 'Acteur qui parle',
 		speakingActorHint: 'Les lèvres de son visage bougent pendant la réplique.',
 		noActor: 'Aucun',
+		voice: 'Voix',
+		noVoice: 'Aucune (texte ci-dessous)',
+		voiceHint: 'Le personnage, le texte et la durée ({s} s) viennent du son de voix.',
+		voiceEdit: 'Modifier dans Sons',
+		mapSound: 'Son de la carte',
+		mapSoundNone: 'Choisir un son de la carte…',
 		// dialogue
 		dialogue: 'Dialogue',
 		addDialogue: 'Ajouter une réplique',

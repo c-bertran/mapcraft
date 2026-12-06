@@ -1,4 +1,7 @@
+import type { ComputedRef, InjectionKey } from 'vue';
 import type { MapData } from '@/app/core/mapFile';
+// The map's sounds, provided by main.vue: voice lines and the sound picker read them.
+export const SOUNDS: InjectionKey<ComputedRef<MapData['sounds'] | undefined>> = Symbol('sounds');
 export type Cutscene = MapData['cutscenes'][number];
 export type Actor = Cutscene['actors'][number];
 export type Event = Cutscene['events'][number];

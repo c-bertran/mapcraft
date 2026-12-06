@@ -89,6 +89,12 @@ export default {
 		speakingActor: 'Speaking actor',
 		speakingActorHint: 'Its face lips move during the line.',
 		noActor: 'None',
+		voice: 'Voice',
+		noVoice: 'None (text below)',
+		voiceHint: 'The speaker, text and length ({s} s) come from the voice sound.',
+		voiceEdit: 'Edit in Sounds',
+		mapSound: 'Map sound',
+		mapSoundNone: 'Pick a sound of the map…',
 		// dialogue
 		dialogue: 'Dialogue',
 		addDialogue: 'Add a dialogue line',
