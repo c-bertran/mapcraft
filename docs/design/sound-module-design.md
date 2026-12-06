@@ -13,7 +13,8 @@ Read with: `.agents/skills/mapcraft-dev/project.md`, `docs/prompts/datapack.md`,
   message, as a legacy `mapcraft.db` map is (§7.2).
 - **S-D2** The builtin is named **`sound`** (route `/sound`): Minecraft's own word (`sounds.json`, `playsound`).
 - **S-D3** A rename never leaves an alias event behind.
-- **S-D4** Voice text: see §5.4 (explained to the user, answer pending).
+- **S-D4** The **voice sound carries its dialogue** (speaker, text). A cutscene dialogue line links a voice and shows
+  its text; the text is not copied (§5.4).
 - **S-D5** Music and ambience areas sit on **trigger boxes only**. No biome areas.
 - **S-D6** A **WASM Vorbis encoder** is added: the app converts, downmixes and normalizes on import (§4.2).
 - **S-D7** No compatibility API: the runtime moves to **`MC_Sound*`** scores; `MC_Music`, `MC_MusicTime`, `RepeatMusic`
@@ -235,13 +236,17 @@ that line). Each generated `sound/<path>/` folder holds `play`, `emit`, and for 
   (mono, fades with distance; re-emitted at each loop, so a player who walks in mid-loop hears it from the next loop).
 - No biome areas (S-D5): F8 and F10 stay as facts, unused.
 
-### 5.4 Voice lines
+### 5.4 Voice lines (S-D4)
 
-- **Pending (S-D4).** Proposal: a `voice` event may carry `text` and `speaker`, so that `sound/say` shows the line outside
-  cutscenes (a trigger, an NPC, an advancement) without retyping it.
-- Cutscene `dialogue[]` gains an optional `voice` (sound id string). The generator plays it at the line's tick, from the
-  line's `actor` if set (positional), else at each viewer. Picking a voice in the UI fills `duration` from its length
-  and `text` from the voice text when the line is empty. Lips (`face.lips`) already follow the line's duration.
+- A `voice` event carries its dialogue: `speaker` and `text` (the line, as shown on screen). One source of truth: the
+  sound editor is where a line is written and corrected.
+- `sound/say {sound}` plays it and shows `speaker: text` in the action bar for the file's length, anywhere (trigger,
+  NPC, advancement).
+- A cutscene dialogue line becomes `{id, t, voice, actor?, display}` or, for a silent line, `{id, t, speaker?, text,
+  duration, display}` (exactly one of `voice` and `text`). With `voice`, the generator takes speaker, text and duration
+  from the sound; it plays the voice from the line's `actor` if set (positional), else at each viewer; lips
+  (`face.lips`) follow the voice length. The cutscene dialogue area **shows** the linked text, read-only, with
+  *Edit in Sounds*.
 
 ### 5.5 Discs and jukeboxes
 
@@ -266,8 +271,8 @@ client's own playback. It does not replace the music channel (not per player, no
 ## 6. Links with the other modules
 
 - **Cutscenes**: `sounds[].sound` stays a string (`ns:path`), so vanilla sounds still work. The field becomes a **picker**
-  (map sounds first, then vanilla, then free text); picking copies the event's default source. `dialogue[].voice` is new
-  and optional (§5.4). The timeline can draw a sound clip with its real length and waveform.
+  (map sounds first, then vanilla, then free text); picking copies the event's default source. `dialogue[]` lines link a
+  voice or hold a silent text (§5.4). The timeline can draw a sound clip with its real length and waveform.
   Cutscene playback turns areas off for viewers (`sound/areas {on:0b}`) and back on at the end: optional per cutscene,
   default on, with "stop music" / "keep music".
 - **Triggers**: no schema change. The trigger inspector gains *Sounds*: the areas that use this box, and snippets to copy
@@ -296,8 +301,8 @@ sounds:
       intro: music/village_intro # optional, played once before the loop
       range: 16                  # optional, blocks (attenuation_distance of every file variant)
       everywhere: false          # optional, emit with minVolume
-      text: ''                   # voice: line shown by sound/say
-      speaker: ''
+      speaker: Garde             # voice only: the dialogue this sound carries (S-D4)
+      text: Halte ! Qui va là ?
       disc: { description: Village theme, comparator: 3 }   # optional
       length: 42.5               # seconds, cached from the files (longest variant)
       variants:
@@ -329,9 +334,8 @@ raw-text subtitle).
 ### 7.2 Version 2, no migration (S-D1)
 
 - `version: v.literal(2, 'Unsupported map file version: expected "version: 2"')`; the `music:` section is gone.
-- A `version: 1` file is refused before anything is written, with a message that names the change (the user
-  recreates the map's sounds; cutscenes, triggers and the rest are copied by hand into a v2 file if needed). No
-  `migrateMusic`. `migrateCutscene` (v1 cutscene points) stays only if the user wants it; with v2 it can go too.
+- A `version: 1` file is refused before anything is written, with a message that names the change. No migration code:
+  `migrateCutscene` (v1 cutscene points) is **removed** too, with its tests.
 - `loadMapData` creates `version: 2` for a new map. The sample map, `mapFile.test.ts` fixtures, the version check in
   every test and the doc pages move to 2. The `.ogg` files of an old map stay in its resource pack and show up as
   **orphans** (§4.5), so they can be reassigned instead of lost.
@@ -377,5 +381,4 @@ stereo `sfx` emitted 10 blocks away keeps its volume (F2); a file encoded by the
 
 ## 9. Open questions
 
-1. S-D4, voice text on the voice event (§5.4): yes or no?
-2. S-D1: a v1 file is refused outright; should `migrateCutscene` (v1 cutscene points) be removed with it?
+None (2026-12-06). Next: step 2, UI mockups in `docs/design/sound-mockups/`.
