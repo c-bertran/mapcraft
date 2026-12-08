@@ -49,7 +49,7 @@ import { userStore } from '@/store/user';
 import { listWorlds, installWorld, type InstallWorldStage } from '@/app/world';
 import { loadMapData } from '@/app/mapData';
 import type { MapItem } from '@/app/core/maps';
-import registries from '@/app/core/data/registries.json';
+import { LATEST_VERSION } from '@/app/core/versions';
 
 let askedUsername = false; // once per app session
 
@@ -124,7 +124,7 @@ export default defineComponent({
 				storeMap.setIcon(map.icon || '/imgs/app/default_logo.png');
 				storeMap.setPath(map.path);
 				storeMap.setName(data.info?.name || map.name);
-				storeMap.setMinecraftVersion(registries.version);
+				storeMap.setMinecraftVersion(data.info?.minecraftVersion ?? LATEST_VERSION);
 				storeMap.setMapPath(store.directory.save, store.directory.resource, map.name);
 				await askUsername();
 				await reportStage('openingEditor');

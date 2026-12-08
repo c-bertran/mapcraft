@@ -22,14 +22,20 @@ function firstModel(node: unknown): string | undefined {
   return undefined;
 }
 
+// A texture slot is a path or `#ref`, or `{sprite, force_translucent}` (redstone dust and others).
+const sprite = (v: unknown): string | undefined =>
+  typeof v === 'string' ? v : v && typeof v === 'object' && typeof (v as Json).sprite === 'string' ? (v as Json).sprite as string : undefined;
+
 // Model file -> texture path, merging textures along the `parent` chain (child overrides).
 function modelTexture(jar: Reader, model: string): string | undefined {
   let tex: Record<string, string> = {};
   let cur: string | undefined = bare(model);
   for (let depth = 0; cur && depth < 6; depth++) {
-    const m: { parent?: string; textures?: Record<string, string> } | undefined = jar.readJson(`assets/minecraft/models/${cur}.json`);
+    const m: { parent?: string; textures?: Record<string, unknown> } | undefined = jar.readJson(`assets/minecraft/models/${cur}.json`);
     if (!m) break;
-    tex = { ...m.textures, ...tex };
+    const own: Record<string, string> = {};
+    for (const [k, v] of Object.entries(m.textures ?? {})) { const s = sprite(v); if (s) own[k] = s; }
+    tex = { ...own, ...tex };
     cur = m.parent ? bare(m.parent) : undefined;
   }
   let t = SLOTS.map((s) => tex[s]).find((v) => typeof v === 'string') ?? Object.values(tex).find((v) => typeof v === 'string');

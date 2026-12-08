@@ -26,7 +26,7 @@ To run boot tests in parallel, give each one `BOOT_RUN=<task id>`. Its log is th
 | Changed path | Per task (accept) | Full (Finish) |
 |---|---|---|
 | `app/src/core/gen/**`, `app/src/core/mapFile.ts`, `tests/sample-map/**` | test + sample | test + build + sample |
-| `app/src/core/data/registries.json` | test + sample | test + build + sample |
+| `app/src/core/data/registries/**`, `app/src/core/versions.ts` | test + sample | test + build + sample (once per supported version: `MC_VERSION=<v> node scripts/gen-sample.ts`, boot with `--version <v>`) |
 | other `app/src/core/**` | test | test + build |
 | `app/src/**/*.ts` outside core | test + lint | test + build |
 | `app/src/**/*.vue`, `app/src/i18n/**`, `builtin/*/lang/**` | lint | build |
@@ -46,7 +46,7 @@ To run boot tests in parallel, give each one `BOOT_RUN=<task id>`. Its log is th
 
 ## What the checks don't prove
 
-- **Boot tests** prove that data loads on a real 26.3 server, not that it behaves correctly in game.
+- **Boot tests** prove that data loads on a real server of the `--version` given (default: the latest), not that it behaves correctly in game.
   - Datapack behavior gets a functional case in `tests/boot/mapcraft-tests`.
   - Anything else in game goes to *User TODOs*, with the matching `TESTING.md` step.
 - **The UI** has no automated test. Vue and desktop changes go to *User TODOs* ("`pnpm dev:app` → <what to click> → <what to expect>"), except pure logic moved into a tested `.ts` file.

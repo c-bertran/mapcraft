@@ -52,8 +52,9 @@ vi.mock('@tauri-apps/plugin-fs', () => {
 	};
 });
 
-import { installWorld, exportWorld, listWorlds } from '../world';
+import { installWorld, exportWorld, listWorlds, retargetWorld } from '../world';
 import { loadMapData, saveMapData } from '../mapData';
+import { stringifyMap } from './mapFile';
 const set = (path: string, text: string) => state.files.set(path, strToU8(text));
 
 beforeEach(() => { state.files.clear(); state.failRead = ''; state.opened = 0; state.closed = 0; state.writes = 0; set('/saves/map/level.dat', 'world'); });
@@ -80,11 +81,11 @@ describe('world installation and export', () => {
 		set('/packs/Mapcraft_map/assets/mapcraft/sounds/theme.ogg', 'music');
 		expect(await listWorlds('/saves')).toEqual([{ name: 'map', path: '/saves/map', icon: false }]);
 		await installWorld('/saves/map');
-		expect((await loadMapData('/saves/map')).info).toEqual({ name: 'map', minecraftVersion: '26.3' });
+		expect((await loadMapData('/saves/map')).info).toEqual({ name: 'map', minecraftVersion: '26.4' });
 		expect(state.files.has('/saves/map/datapacks/mapcraft/pack.mcmeta')).toBe(true);
-		expect(JSON.parse(strFromU8(state.files.get('/packs/Mapcraft_2.0.0/pack.mcmeta')!)).pack.min_format).toEqual([97, 1]);
+		expect(JSON.parse(strFromU8(state.files.get('/packs/Mapcraft_2.0.0/pack.mcmeta')!)).pack.min_format).toEqual([104, 0]);
 		expect(state.files.has('/packs/Mapcraft_2.0.0/assets/minecraft/lang/en_us.json')).toBe(true);
-		expect(JSON.parse(strFromU8(state.files.get('/packs/Mapcraft_map/pack.mcmeta')!)).pack.min_format).toEqual([97, 1]);
+		expect(JSON.parse(strFromU8(state.files.get('/packs/Mapcraft_map/pack.mcmeta')!)).pack.min_format).toEqual([104, 0]);
 		expect(state.files.has('/packs/Mapcraft_map/assets/mapcraft/sounds.json')).toBe(true);
 		expect(strFromU8(state.files.get('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction')!)).toBe('say user code');
 		expect(strFromU8(state.files.get('/packs/Mapcraft_map/assets/mapcraft/sounds/theme.ogg')!)).toBe('music');
@@ -101,6 +102,33 @@ describe('world installation and export', () => {
 		expect(state.files.has('/packs/Mapcraft_2.0.0/pack.mcmeta')).toBe(true);
 		expect(strFromU8(state.files.get('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction')!)).toBe('say user code');
 		expect(strFromU8(state.files.get('/packs/Mapcraft_map/assets/minecraft/textures/custom.png')!)).toBe('mine');
+	});
+	it('installs the packs with the formats of the version the map targets, and retargets it', async () => {
+		set('/saves/old/level.dat', 'world');
+		const map = await loadMapData('/saves/old');
+		map.info = { name: 'old', minecraftVersion: '26.3' };
+		await saveMapData('/saves/old', map);
+		await installWorld('/saves/old');
+		const format = (path: string) => JSON.parse(strFromU8(state.files.get(path)!)).pack.min_format;
+		expect(format('/saves/old/datapacks/mapcraft/pack.mcmeta')).toEqual([121, 0]);
+		expect(format('/saves/old/datapacks/mapcraft-data/pack.mcmeta')).toEqual([121, 0]);
+		expect(format('/packs/Mapcraft_old/pack.mcmeta')).toEqual([97, 1]);
+		await retargetWorld('/saves/old', '26.4');
+		expect((await loadMapData('/saves/old')).info).toEqual({ name: 'old', minecraftVersion: '26.4' });
+		expect(format('/saves/old/datapacks/mapcraft/pack.mcmeta')).toEqual([129, 0]);
+		expect(format('/saves/old/datapacks/mapcraft-data/pack.mcmeta')).toEqual([129, 0]);
+		expect(format('/packs/Mapcraft_old/pack.mcmeta')).toEqual([104, 0]);
+		// an editor saving the copy it loaded before the change keeps the new version
+		await saveMapData('/saves/old', map);
+		expect((await loadMapData('/saves/old')).info?.minecraftVersion).toBe('26.4');
+		await expect(retargetWorld('/saves/old', '1.20')).rejects.toThrow(/not supported/);
+	});
+	it('refuses a map that targets an unsupported version before writing anything', async () => {
+		const map = await loadMapData('/saves/map');
+		set('/saves/map/mapcraft.yaml', stringifyMap({ ...map, info: { name: 'map', minecraftVersion: '1.20' } }));
+		state.writes = 0;
+		await expect(installWorld('/saves/map')).rejects.toThrow(/targets Minecraft 1\.20/);
+		expect(state.writes).toBe(0);
 	});
 	it('refuses broken YAML, v1 maps and a map named like the default pack before writing anything', async () => {
 		set('/saves/map/mapcraft.yaml', 'version: 3');

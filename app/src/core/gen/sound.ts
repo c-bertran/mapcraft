@@ -1,5 +1,5 @@
 import type { MapData } from '../mapFile.ts';
-import reg from '../data/registries.json' with { type: 'json' };
+import { registriesOf } from '../versions.ts';
 
 // Sound module output: sounds.json and subtitles in the map resource pack, and per sound the functions the runtime
 // (datapack mapcraft:sound/…) calls by name through a guard, so a missing one fails only that call.
@@ -98,7 +98,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; reso
 		].join('\n') + '\n';
 	}
 	if (s.settings.mute_vanilla_music) {
-		for (const m of reg.sound_event.filter((x: string) => x.startsWith('minecraft:music.'))) {
+		for (const m of registriesOf(map.info?.minecraftVersion).sound_event.filter((x: string) => x.startsWith('minecraft:music.'))) {
 			const key = m.slice('minecraft:'.length);
 			vanilla[key] ??= { replace: true, sounds: [] };
 		}

@@ -11,7 +11,7 @@
 import { McInput } from '@/app/ui';
 import { defineComponent, PropType, ref, watch } from 'vue';
 
-// No registry list in registries.json for this kind: a plain id input (a #tag where the predicate takes one).
+// No registry list in core/data/registries for this kind: a plain id input (a #tag where the predicate takes one).
 export default defineComponent({
 	components: { McInput },
 	name: 'SelectBiome',

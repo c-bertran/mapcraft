@@ -1,10 +1,9 @@
 import type { MapData } from '../mapFile.ts';
-import reg from '../data/registries.json' with { type: 'json' };
+import { registriesOf } from '../versions.ts';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-const triggers = new Set<string>(reg.trigger_type);
 // Trigger fields that are context-aware entity predicates: the editor stores a bare predicate, 26.x wants it wrapped.
 const context = new Set(['player', 'entity', 'child', 'parent', 'partner', 'villager', 'zombie', 'source', 'lightning', 'bystander', 'projectile']);
 
@@ -45,7 +44,7 @@ function conditions(raw: unknown): Obj | undefined {
 	return out;
 }
 
-function file(node: Obj, parent: string | undefined, background: unknown): string | undefined {
+function file(node: Obj, parent: string | undefined, background: unknown, triggers: Set<string>): string | undefined {
 	const d = isObj(node.data) ? node.data : {};
 	const criteria: Obj = {};
 	for (const c of Array.isArray(d.criteria) ? d.criteria : []) {
@@ -81,13 +80,14 @@ function file(node: Obj, parent: string | undefined, background: unknown): strin
 
 export function generate(map: MapData): { datapack: Record<string, string> } {
 	const files: Record<string, string> = {};
+	const triggers = new Set<string>(registriesOf(map.info?.minecraftVersion).trigger_type);
 	const used = new Set<string>();
 	for (const adv of map.advancements) {
 		let dir = slug(adv.name);
 		while (used.has(dir)) dir += '_';
 		used.add(dir);
 		const walk = (node: Obj, name: string, parent?: string) => {
-			const json = file(node, parent, adv.data.background);
+			const json = file(node, parent, adv.data.background, triggers);
 			if (!json) return; // no criteria: the subtree would point at a missing parent
 			files[`data/mapcraft-data/advancement/${dir}/${name}.json`] = json;
 			for (const c of Array.isArray(node.children) ? node.children : [])

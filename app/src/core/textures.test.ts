@@ -17,6 +17,10 @@ const jar = openJar(zipSync({
   'assets/minecraft/models/block/cube_all.json': j({ parent: 'minecraft:block/cube', textures: { particle: '#all' } }),
   'assets/minecraft/models/block/cube.json': j({}),
   'assets/minecraft/textures/block/stone.png': png(3),
+  // 26.x: a slot may be {sprite, force_translucent}, also behind a #ref (redstone dust)
+  'assets/minecraft/items/dust.json': j({ model: { type: 'minecraft:model', model: 'minecraft:block/dust' } }),
+  'assets/minecraft/models/block/dust.json': j({ textures: { particle: '#line', line: { sprite: 'block/dust', force_translucent: true } } }),
+  'assets/minecraft/textures/block/dust.png': png(4),
   'assets/minecraft/items/ghost.json': j({ model: { type: 'minecraft:model', model: 'minecraft:item/ghost' } }),
 }));
 
@@ -24,5 +28,6 @@ describe('textureOf', () => {
   it('plain item', () => expect(textureOf(jar, 'minecraft:stick')?.[4]).toBe(1));
   it('select with fallback', () => expect(textureOf(jar, 'bow')?.[4]).toBe(2));
   it('block via parent chain', () => expect(textureOf(jar, 'minecraft:stone')?.[4]).toBe(3));
+  it('sprite object behind a #ref', () => expect(textureOf(jar, 'dust')?.[4]).toBe(4));
   it('missing texture', () => expect(textureOf(jar, 'minecraft:ghost')).toBeUndefined());
 });

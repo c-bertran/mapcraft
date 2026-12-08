@@ -7,11 +7,14 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseMap } from '../app/src/core/mapFile.ts';
+import { registriesOf } from '../app/src/core/versions.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '.cache', 'sample');
-const reg = JSON.parse(readFileSync(join(root, 'app/src/core/data/registries.json'), 'utf8'));
 const map = parseMap(readFileSync(join(root, 'tests/sample-map/mapcraft.yaml'), 'utf8'));
+// MC_VERSION=<v> generates for another supported version than the sample's; boot-test it with --version <the same>
+if (process.env.MC_VERSION) map.info = { name: map.info?.name ?? 'sample', minecraftVersion: process.env.MC_VERSION };
+const reg = registriesOf(map.info?.minecraftVersion);
 
 type Files = Record<string, string | Uint8Array>;
 const merged: Record<'datapack' | 'resourcepack' | 'editor', Files> = {

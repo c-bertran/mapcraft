@@ -1,8 +1,8 @@
-// Vanilla lists (registries.json) and textures (read from the player's client jar on demand, never copied to disk).
+// Vanilla lists (registries of the open map's version) and textures (read from the player's client jar on demand, never copied to disk).
 // Reused by the utility, recipe and advancement editors.
 import { readFile } from '@tauri-apps/plugin-fs';
 import { indexZip } from './core/world/zip';
-import registries from './core/data/registries.json';
+import { activeRegistries, activeVersion } from './core/versions';
 import { textureOf, type Reader } from './core/textures';
 import { env } from './env';
 
@@ -12,12 +12,13 @@ export type Kind = 'block' | 'item' | 'entity_type';
 const WANT = /^(assets\/minecraft\/(lang\/en_us\.json|items\/.*\.json|models\/(item|block)\/.*\.json)|data\/minecraft\/tags\/(block|item|entity_type)\/.*\.json)$/;
 type GameJar = Reader & { files: Record<string, Uint8Array> };
 let jar: Promise<GameJar | undefined> | undefined;
-let jarGame: string | undefined;
+let jarGame: string | undefined; // game folder + version the cache was built for
 const urls = new Map<string, Promise<string | undefined>>();
 
 function checkGame(): void {
-  if (jarGame === env.game) return;
-  jarGame = env.game;
+  const key = `${env.game}|${activeVersion()}`;
+  if (jarGame === key) return;
+  jarGame = key;
   jar = undefined;
   for (const url of urls.values()) void url.then((value) => { if (value) URL.revokeObjectURL(value); });
   urls.clear();
@@ -28,7 +29,7 @@ export function gameJar(): Promise<GameJar | undefined> {
   checkGame();
   jar ??= (async () => {
     try {
-      const v = registries.version;
+      const v = activeVersion();
       const bytes = await readFile(`${env.game}/versions/${v}/${v}.jar`);
       const index = indexZip(bytes);
       const files: Record<string, Uint8Array> = {};
@@ -66,7 +67,7 @@ export async function gameList(kind: Kind): Promise<GameEntry[]> {
   const j = await gameJar();
   const lang = j?.readJson<Record<string, string>>('assets/minecraft/lang/en_us.json') ?? {};
   const prefix = kind === 'entity_type' ? 'entity' : kind;
-  return (registries[kind] as string[]).map((id) => {
+  return (activeRegistries()[kind] as string[]).map((id) => {
     const [ns, n] = id.split(':');
     const name = lang[`${prefix}.${ns}.${n}`] ?? (kind === 'item' ? lang[`block.${ns}.${n}`] : undefined) ?? n.replaceAll('_', ' ');
     return { id, name, path: undefined }; // images: textureUrl(id), on demand

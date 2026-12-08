@@ -8,11 +8,11 @@ import { parseMap } from '../app/src/core/mapFile.ts';
 import { bakeResources, bakeTextures } from '../app/src/core/world/baker.ts';
 import { chunkBounds, Scene } from '../app/src/core/world/scene.ts';
 import { indexZip } from '../app/src/core/world/zip.ts';
-import registries from '../app/src/core/data/registries.json' with { type: 'json' };
+import { LATEST_VERSION } from '../app/src/core/versions.ts';
 
 const game = join(process.env.APPDATA!, '.minecraft');
 const world = join(game, 'saves/mapcraft_v2_test');
-const version = registries.version;
+const version = process.env.MC_VERSION ?? LATEST_VERSION; // the client jar of this version must be installed
 const scene1 = parseMap(readFileSync(join(world, 'mapcraft.yaml'), 'utf8')).cutscenes.find((s) => s.id === 1)!;
 const keys = [...scene1.camera.keys, ...scene1.actors.flatMap((a) => a.keys)];
 const center = (axis: 'x' | 'z') => Math.floor((Math.min(...keys.map((k) => k[axis])) + Math.max(...keys.map((k) => k[axis]))) / 2);

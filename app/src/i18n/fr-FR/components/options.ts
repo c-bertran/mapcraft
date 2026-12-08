@@ -29,8 +29,11 @@ export default {
 		temp: 'Temporaire'
 	},
 	minecraftVersion: {
-		supported: 'Version de Minecraft prise en charge',
-		help: 'Mapcraft génère les packs pour cette version. Les autres versions ne sont pas prises en charge par cette édition.'
+		title: 'Version de Minecraft visée',
+		latest: 'dernière',
+		help: 'Mapcraft génère les packs de la carte pour cette version. Ouvrez le monde avec cette même version : un monde déjà ouvert dans une version plus récente ne peut pas y revenir.',
+		noMap: 'Ouvrez une carte pour choisir sa version.',
+		changed: 'La carte vise maintenant Minecraft {v} : ouvrez le monde avec cette version.'
 	},
 	minecraftUser: {
 		title: 'Nom d\'utilisateur Minecraft',

@@ -163,7 +163,8 @@ export function scanChunk(bytes: Uint8Array): Chunk | undefined {
 	let status = '', minY = 0, heights: DataView | undefined;
 	const sections = new Map<number, Section>();
 	reader.compound((name, type) => {
-		if (name === 'Status' && type === 8) status = reader.string();
+		// 26.4 renamed Status to status; chunks not rewritten yet keep the old key
+		if ((name === 'status' || name === 'Status') && type === 8) status = reader.string();
 		else if (name === 'yPos' && type === 3) minY = reader.int() * 16;
 		else if (name === 'Heightmaps' && type === 10) reader.compound((key, tag) => {
 			if (key === 'WORLD_SURFACE' && tag === 12) heights = reader.longs();

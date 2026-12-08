@@ -29,8 +29,11 @@ export default {
 		temp: 'Tempory'
 	},
 	minecraftVersion: {
-		supported: 'Supported Minecraft version',
-		help: 'Mapcraft generates packs for this version. Other versions are not supported by this release.'
+		title: 'Target Minecraft version',
+		latest: 'latest',
+		help: 'Mapcraft generates the map\'s packs for this version. Open the world with that same version: a world already opened in a newer version cannot go back to it.',
+		noMap: 'Open a map to choose its version.',
+		changed: 'The map now targets Minecraft {v}: open the world with that version.'
 	},
 	minecraftUser: {
 		title: 'Minecraft username',

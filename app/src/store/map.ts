@@ -1,5 +1,5 @@
 import type { minecraftVersion } from '@/types';
-import registries from '../core/data/registries.json';
+import { LATEST_VERSION, setActiveVersion } from '../core/versions';
 import { mapPackDir } from '../core/packs';
 import { defineStore } from 'pinia';
 import deepClone from '@/api/deepClone';
@@ -19,7 +19,7 @@ export const mapStore = defineStore('map', () => {
 		},
 		resourcepack: ''
 	});
-	const minecraftVersion = ref<minecraftVersion>(registries.version);
+	const minecraftVersion = ref<minecraftVersion>(LATEST_VERSION);
 	const updateData = ref<update | undefined>(undefined);
 
 	function setIcon(str: string) {
@@ -35,6 +35,7 @@ export const mapStore = defineStore('map', () => {
 	}
 
 	function setMinecraftVersion(val: minecraftVersion) {
+		setActiveVersion(val);
 		minecraftVersion.value = val;
 	}
 

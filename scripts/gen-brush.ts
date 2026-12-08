@@ -95,10 +95,14 @@ for (const [m, f] of Object.entries(MODES))
       box(`-${Q}`, `-${Q}`, `-${Q}`, Q, Q, Q, 's7', f),
     ])
 
-// every block except air, for `fill … replace #mapcraft_editor:not_air` (block list from scripts/gen-registries.sh)
+// every block except air, for `fill … replace #mapcraft_editor:not_air` (block lists from scripts/gen-registries.sh).
+// One pack serves every supported version: a block missing from one of them is optional, or the tag fails to load there.
 const air = new Set(['minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'])
-const blocks: string[] = JSON.parse(fs.readFileSync(path.join(ROOT, 'app/src/core/data/registries.json'), 'utf8')).block
-write(`${DP}/tags/block/not_air.json`, [JSON.stringify({ replace: false, values: blocks.filter((b) => !air.has(b)) }, null, '\t')])
+const REG = path.join(ROOT, 'app/src/core/data/registries')
+const lists: string[][] = fs.readdirSync(REG).filter((f) => f.endsWith('.json'))
+  .map((f) => JSON.parse(fs.readFileSync(path.join(REG, f), 'utf8')).block)
+const blocks = [...new Set(lists.flat())].sort()
+write(`${DP}/tags/block/not_air.json`, [JSON.stringify({ replace: false, values: blocks.filter((b) => !air.has(b)).map((b) => lists.every((l) => l.includes(b)) ? b : { id: b, required: false }) }, null, '\t')])
 
 // Cursor models (resource pack) + cursor/shape (datapack): the cursor shows the silhouette edges of the shape the brush fills,
 // drawn in a 16-unit cube that cursor/shape scales by the width (so every edge stays 0.05 block thick).

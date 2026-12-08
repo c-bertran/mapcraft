@@ -18,7 +18,7 @@ node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack datapack-editor
 
 ## 2. Prepare a test world
 
-1. Start Minecraft **26.3** once with the launcher. This also gives the app the client jar it needs for block and item textures.
+1. Start Minecraft **26.4** (and **26.3** to test that version too) once with the launcher. This also gives the app the client jar it needs for block and item textures.
 2. Create a new world: **Creative**, **Allow cheats ON**, Superflat. Name it `mapcraft-test`.
 3. Quit the world, but leave Minecraft open.
 
@@ -29,7 +29,7 @@ pnpm dev:app
 ```
 
 - [ ] The window opens, and the title bar buttons (minimize, maximize, close) work.
-- [ ] **Options**: the game, saves, resource and temp folders point to your `.minecraft`. The Minecraft version shows 26.3.
+- [ ] **Options**: the game, saves, resource and temp folders point to your `.minecraft`. The *Target Minecraft version* select shows 26.4 (latest) for a new map. Switch it to 26.3: a toast confirms, the status bar shows 26.3, `datapacks/mapcraft/pack.mcmeta` has `min_format` `[121, 0]`; switch back to 26.4: `[129, 0]`. Edit something in an editor afterwards: `mapcraft.yaml` keeps the chosen version.
 - [ ] **Options**: set your Minecraft username, then restart the app. The username is still there.
 - [ ] The language switch (en/fr) works. Switch the operating system between light and dark: the app follows it.
 
@@ -54,7 +54,7 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 | **Sound** | Import a wav, an mp3 and an `.ogg` (with *Mono* and *Trim*); set a subtitle; make a list and an area on a trigger; give a cutscene line a voice | Each plays in the app and the pads draw variants. In game, `function mapcraft:sound/play {sound:"<path>"}` plays it with its subtitle; entering the area starts its music; the cutscene plays the voice at the actor. With *Mute vanilla music*, no vanilla music plays. |
 | **Recipe** | Make 1 shaped, 1 shapeless, 1 furnace, 1 stonecutter and 1 smithing recipe | Each one works in the right block in game. |
 | **Advancement** | Make a small tree of 3 advancements with different criteria | They show under `L` in game, and each unlocks when you do its action. |
-| **Utility** | Browse blocks and items, then search one | Textures show. If not, check that 26.3 was started once (step 2). |
+| **Utility** | Browse blocks and items, then search one | Textures show. If not, check that the map's version was started once (step 2). |
 | **Function editor** | Open a `.mcfunction` file, edit it, save, then cancel an edit | The file changes on disk, and the cancelled edit is not saved. |
 
 - [ ] Close and reopen the map. Everything is still there (`mapcraft.yaml` in the world folder).

@@ -55,11 +55,11 @@ How to cut each kind of job into tasks. Models and scopes are defaults; a smalle
 5. A `tellraw` the app reads (log bridge) keeps its `translate` fallback, and its parser test is updated with the new line.
 6. *User TODOs*: the in-game check (`TESTING.md` step 4 or 5).
 
-## Minecraft version bump (`bump <version>`)
+## Minecraft version bump (`bump <version>`): add a supported version
 
 1. **Baseline** (you):
    - `bash scripts/boot-test.sh datapack tests/boot/mapcraft-tests --version <v>`, which downloads and caches the jar;
-   - `node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack .cache/sample/datapack --version <v>`.
+   - `MC_VERSION=<v> node scripts/gen-sample.ts && bash scripts/boot-test.sh datapack .cache/sample/datapack --version <v>` (after step 3: `versions.ts` must know `<v>`).
    - Write every error line to the job file under *Plan*. Red is expected: it is the to-do list.
 2. **Research** (sonnet, `general-purpose`, read-only, no scope). Read minecraft.wiki `Java_Edition_<v>` (and its snapshots) and misode.github.io/changelog. Report, with source URLs:
    - the pack formats;
@@ -71,16 +71,15 @@ How to cut each kind of job into tasks. Models and scopes are defaults; a smalle
    - anything that touches a file in `project.md` → *Minecraft facts*.
    You turn the answers into job *Facts*.
 3. **Formats and registries** (you, mechanical):
-   - Read `pack_version` from the new jar's `version.json`.
-   - Update every line under *Version-bump touch points* in `project.md`.
-   - Run `bash scripts/gen-registries.sh --version <v>` and check `git diff --stat app/src/core/data/`.
+   - Run `bash scripts/gen-registries.sh --version <v>`: it writes `app/src/core/data/registries/<v>.json` with the formats of the jar.
+   - Update every line under *Version-bump touch points* in `project.md`. The older versions stay supported: the packs must keep loading on them (func with `--version <old>` too).
    - Commit `chore: target minecraft <v>`.
 4. **Datapack green** (sonnet): loop on func until it passes, fixing formats only and keeping behavior.
    Split it by error area into parallel tasks when there are many (disjoint folders, distinct `BOOT_RUN`).
 5. **Generators green** (sonnet, one task per editor that fails sample): fix the output, update snapshots, and record the intent in the job file.
 6. **UI lists** (haiku/sonnet): anything that hard-codes ids the registries now provide or rename (trigger types, recipe types, criteria panels).
 7. At *Finish*:
-   - Rewrite the *Minecraft facts* section of `project.md` for the new version, replacing old-version facts instead of stacking them.
+   - Add the new version's facts to *Minecraft facts* in `project.md`; drop a version's facts only when that version is dropped.
    - *User TODOs*: the full `TESTING.md` pass with the new client, then a release.
 
 ## UI-only change

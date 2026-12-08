@@ -273,7 +273,7 @@ import { McButton, McInput, McSelect } from '@/app/ui';
 import { defineComponent, onBeforeMount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { capitalize } from '@/app/plugins/app';
-import registries from '@/app/core/data/registries.json';
+import { activeRegistries } from '@/app/core/versions';
 
 import { selectedAdvancement } from '../../../lib/handleAdv';
 import { criteria } from '../../../interfaces/1.20';
@@ -402,8 +402,8 @@ export default defineComponent({
 		const criterias = ref<{ value: string, label: string }[]>([]);
 
 		const generateCriteriaList = () => {
-			// the trigger list is the game's own (registries.json); known ids keep their translated label
-			criterias.value = registries.trigger_type.map((id) => {
+			// the trigger list is the target version's own (registries); known ids keep their translated label
+			criterias.value = activeRegistries().trigger_type.map((id) => {
 				const value = id.replace('minecraft:', '');
 				const key = `builtin.advancement.trigger.${getTrad(value as criteria)}`;
 				return { value, label: capitalize(te(key) ? t(key) : value.replaceAll('_', ' ')) };

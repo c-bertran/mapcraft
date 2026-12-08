@@ -3,8 +3,8 @@ import { strToU8 } from 'fflate';
 import { listMaps, type MapItem, type SaveEntry } from './core/maps';
 import { DATAPACK_DIR, EDITOR_DATAPACK_DIR, defaultPackDir, installPacks, loadEmbeddedPacks, mapPackDir, type PackFiles } from './core/packs';
 import { exportWorldTauri } from './core/export';
-import registries from './core/data/registries.json';
-import { loadMapData, saveMapData } from './mapData';
+import { LATEST_VERSION, SUPPORTED_VERSIONS, isSupportedVersion, registriesOf } from './core/versions';
+import { loadMapData, saveMapData, setMapVersion } from './mapData';
 import { env } from './env';
 import { resolve } from '@tauri-apps/api/path';
 
@@ -46,16 +46,16 @@ export async function installWorld(worldDir: string, reset = false, onProgress?:
 		throw new Error('This is a Mapcraft v1 map. Open it with Mapcraft v1; v2 does not migrate old maps.');
 	await onProgress?.('readingMap');
 	const data = await loadMapData(worldDir);
-	if (data.info?.minecraftVersion && data.info.minecraftVersion !== registries.version)
-		throw new Error(`This map targets Minecraft ${data.info.minecraftVersion}; Mapcraft supports ${registries.version} only.`);
+	if (data.info?.minecraftVersion && !isSupportedVersion(data.info.minecraftVersion))
+		throw new Error(`This map targets Minecraft ${data.info.minecraftVersion}; Mapcraft supports ${SUPPORTED_VERSIONS.join(', ')}.`);
+	const name = mapName(worldDir);
+	data.info ??= { name, minecraftVersion: LATEST_VERSION };
 	await onProgress?.('loadingPacks');
 	const embedded = await loadEmbeddedPacks();
 	await onProgress?.('preparingPacks');
-	const packs = installPacks(embedded.datapack, embedded.editor, embedded.resourcepack, registries);
-	const name = mapName(worldDir);
+	const packs = installPacks(embedded.datapack, embedded.editor, embedded.resourcepack, registriesOf(data.info.minecraftVersion));
 	if (mapPackDir(name) === defaultPackDir(env.version))
 		throw new Error(`A map cannot be named ${env.version}: its resource pack would replace Mapcraft's default one.`);
-	data.info ??= { name, minecraftVersion: registries.version };
 	const resource = `${env.resource}/${defaultPackDir(env.version)}`;
 	if (reset)
 		for (const dir of [`${worldDir}/${DATAPACK_DIR}`, `${worldDir}/${EDITOR_DATAPACK_DIR}`, resource])
@@ -66,6 +66,12 @@ export async function installWorld(worldDir: string, reset = false, onProgress?:
 	await put(resource, packs.resourcepack);
 	await onProgress?.('generatingMap');
 	await saveMapData(worldDir, data);
+}
+
+/** Options: the map now targets another Minecraft version; its packs are rewritten with that version's formats. */
+export async function retargetWorld(worldDir: string, version: string): Promise<void> {
+	await setMapVersion(worldDir, version);
+	await installWorld(worldDir);
 }
 
 export async function exportWorld(worldDir: string, outPath: string): Promise<void> {

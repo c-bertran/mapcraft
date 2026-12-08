@@ -5,7 +5,7 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 
 ## Stack
 
-- Desktop editor for Minecraft Java adventure maps. Targets **Minecraft Java 26.3 only** (latest release, bumped at each drop).
+- Desktop editor for Minecraft Java adventure maps. Targets **Minecraft Java 26.3 and 26.4**: each map picks its version (Options → General, `mapcraft.yaml` `info.minecraftVersion`), new maps take the latest. A new release is added, the oldest dropped only on the user's decision.
 - `app/`: Tauri 2 + Vite 8 + Vue 3.5 + Quasar 2.35 + Pinia 2 + vue-i18n 9 + vue-router 4. TypeScript 6 strict (`noImplicitAny` on). Vitest 5.
 - `site/`: Astro 7 + Starlight, en/fr, Pagefind, Vue islands only (no Quasar).
 - pnpm 12 workspace (`app`, `site`), Node ≥ 26 (runs `.ts` files directly), Java 25 for the server, Rust/cargo for `app/src-tauri`.
@@ -17,9 +17,10 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 |---|---|
 | `app/src/core/` | Engine: pure TS, no Tauri imports. `mapFile.ts` (schema + yaml), `jar.ts`, `packs.ts`, `export.ts`, `maps.ts`, `shell.ts` (log command parser), `textures.ts`. |
 | `app/src/core/gen/<editor>.ts` | One pure generator per editor, plus `<editor>.test.ts` and `__snapshots__/`. |
-| `app/src/core/data/registries.json` | Generated from the server jar. Never edit it by hand, and never read it whole. |
+| `app/src/core/data/registries/<v>.json` | One per supported version, generated from the server jar. Never edit them by hand, and never read them whole. |
+| `app/src/core/versions.ts` | Supported versions (newest first), `registriesOf(v)` for generators (version from `map.info`), `activeVersion()` / `activeRegistries()` for the UI (set by `mapStore.setMinecraftVersion`). |
 | `app/src/mapData.ts` | The one writer: `loadMapData` / `saveMapData`, the `generators` table, and `userFile` (hand-edited files that survive a regeneration). |
-| `app/src/world.ts` | `listWorlds`, `installWorld`, `exportWorld` (Tauri wiring around core). |
+| `app/src/world.ts` | `listWorlds`, `installWorld`, `retargetWorld`, `exportWorld` (Tauri wiring around core). |
 | `app/src/env.ts` | Flat `env` built at startup (`initEnv()` in `main.ts`): `os version app appData log date game save resource temp`. |
 | `app/src/shellWatch.ts` | Polls `latest.log` every 2.5 s and feeds `core/shell.ts`. |
 | `app/src/gameData.ts` | `gameList("block"\|"item"\|"entity_type")`, `textureUrl(id)` (blob URL, cached), `gameTags()`, `gameJar()`. |
@@ -68,7 +69,9 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - **Export:** streams with fflate in 1 MiB chunks into a temporary sibling archive, then renames it.
   - `selectFiles` skips `session.lock`, `mapcraft.yaml` and `map.zip` at the root.
   - The caller writes `resources.zip` into the world first.
-- **Packs:** `installPacks` installs both embedded packs with the formats read from the player's jar (`version.json` → `pack_version.*`).
+- **Packs:** `installPacks` installs both embedded packs with the formats of the map's version (registries `data_*` / `resource_*`, from the jar's `version.json`).
+  The embedded packs are shared by every version: their source `min_format`/`max_format` span all of them, and an id that only exists in some versions is `required: false` in a tag.
+- **Version change:** `retargetWorld` → `setMapVersion` pins the version for that map in `mapData.ts`, so an editor saving an older copy of the document (or an undo) keeps it.
   Never copy vanilla assets into a map; read textures and models on demand from the jar.
 - **Legacy maps:** a map with `mapcraft.db` is rejected before anything is written. There is no v1 migration.
 
@@ -82,16 +85,18 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 
 ## Datapack conventions
 
-- `datapack/pack.mcmeta` and `resource-pack/pack.mcmeta` use `min_format` / `max_format` arrays (data `[121, 0]`, resource `[97, 1]` on 26.3). An integer `pack_format` is rejected.
+- `datapack/pack.mcmeta` and `resource-pack/pack.mcmeta` use `min_format` / `max_format` arrays (the range of every supported version: data `[121, 0]`–`[129, 0]`, resource `[97, 1]`–`[104, 0]`). An integer `pack_format` is rejected.
 - `data/minecraft/tags/function/load.json` must keep `"replace": false`.
 - GUI buttons run `trigger MC_Gui set N` (no permission needed), and the tick dispatches through `built_in/gui/click`.
   A `click_event` `run_command` that needs op shows a "Confirm Command Execution" screen since 1.21.6, so never use one for GUI buttons.
 - Brushes and `get_block` are generated (`scripts/gen-brush.ts`) or macro-driven. Don't hand-write per-block code; change the generator.
-- `spyglass.json` `gameVersion` follows the target version.
+- `spyglass.json` `gameVersion` is the **oldest** supported version, so datapack code only uses what all of them accept.
 
-## Minecraft 26.3 facts (verified)
+## Minecraft 26.3 / 26.4 facts (verified)
 
 - 26.3 was released on 2026-09-15. Data pack format 121.0, resource pack format 97.1.
+- 26.4 was released on 2026-12-08. Data pack format 129.0, resource pack format 104.0. Adds ice/calcite/snow blocks, the frostbite mob, the freezing effect; removes the `minecraft:intentionally_empty` sound event. The default datapack, editor pack and functional tests pass unchanged on it.
+- 26.4 chunk NBT: the root `Status` key is now `status` (DataVersion 5136). `core/world/nbt.ts` reads both: a world mixes chunks from both versions until every chunk is rewritten.
 - Text components are SNBT (`{text:"x"}`), since 1.21.5. `CustomName:"X"`.
 - `click_event`: `run_command` and `suggest_command` use `command` (no leading `/` needed); `open_url` uses `url`. `hover_event` `show_text` uses `value`.
 - SNBT escapes: `\b \f \n \r \s \t \\ \' \" \xhh \uhhhh \Uhhhhhhhh \N{name}`.
@@ -110,13 +115,15 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
   - Item predicates use `items` + `components`.
   - Criteria `data.player` takes bare entity predicates. `isPlayer=true` is only for the nested `minecraft:type_specific/player` editor.
   - The conversion rule for criteria panels is in `app/src/builtin/advancement/CONVERSION.md`.
-- `registries.json` (26.3): block 1286, item 1658, entity_type 161, sound_event 1991, mob_effect 40, enchantment 43, trigger_type 58, recipe_type 22.
+- Registries 26.3: block 1286, item 1658, entity_type 161, sound_event 1991, mob_effect 40, enchantment 43, trigger_type 58, recipe_type 22.
+- Registries 26.4: block 1311, item 1686, entity_type 163, sound_event 2049, mob_effect 41, enchantment 43, trigger_type 58, recipe_type 22.
 
 ## Version-bump touch points
 
-`scripts/boot-test.sh` (`VERSION=`), `scripts/gen-registries.sh` (`VERSION=`), `app/src/core/data/registries.json` (regenerated),
-`datapack/pack.mcmeta`, `resource-pack/pack.mcmeta`, `datapack/spyglass.json`, `tests/sample-map/mapcraft.yaml` (`minecraftVersion`),
-and the version strings in `app/src/core/*.test.ts`, `app/src/core/gen/recipe.ts` (comment) and `TESTING.md`.
+Adding a version: `scripts/boot-test.sh` and `scripts/gen-registries.sh` (`VERSION=`, the default = latest), `app/src/core/data/registries/<v>.json` (generated),
+`app/src/core/versions.ts` (import + `ALL`, newest first), `max_format` in `datapack/`, `datapack-editor/` and `resource-pack/` `pack.mcmeta` (+ the `mapcraft.minecraft` list),
+`node scripts/gen-brush.ts` (block tag over every version), the latest-version strings in `app/src/core/*.test.ts`, and `TESTING.md`.
+Dropping one: the reverse, plus `datapack/spyglass.json` and `tests/sample-map/mapcraft.yaml` when they named it.
 
 ## Gotchas (Windows and tooling)
 

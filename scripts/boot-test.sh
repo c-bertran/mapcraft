@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Boots a real Minecraft server with the given datapacks; exit 1 on datapack errors.
-# Usage: [BOOT_WAIT=<regex>] boot-test.sh <datapack dir>... [--version 26.3]
+# Usage: [BOOT_WAIT=<regex>] boot-test.sh <datapack dir>... [--version 26.4]
 set -euo pipefail
-VERSION=26.3; PACKS=()
+VERSION=26.4; PACKS=()
 while [ $# -gt 0 ]; do
   case "$1" in --version) VERSION="$2"; shift 2;; *) PACKS+=("$(cd "$1" && pwd)") || exit 1; shift;; esac
 done

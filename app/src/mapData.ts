@@ -5,7 +5,7 @@ import { generate as recipe } from './core/gen/recipe';
 import { generate as cutscene } from './core/gen/cutscene';
 import { generate as advancement } from './core/gen/advancement';
 import { generate as sound } from './core/gen/sound';
-import reg from './core/data/registries.json';
+import { registriesOf } from './core/versions';
 import { env } from './env';
 import { mapPackDir, EDITOR_DATA_DIR } from './core/packs';
 
@@ -74,6 +74,10 @@ export function requestFunction(r: typeof request, n: number): string {
 	return `function mapcraft_editor:sync/request {n:${n},run:"execute as ${target} run function mapcraft:cutscene/${play}"}\n`;
 }
 
+// Version chosen in Options this session, per map: the editors save their own copy of the document,
+// which may predate the change, and an undo must not bring the old version back either.
+const targets = new Map<string, string>();
+
 let pendingWrite: Promise<void> = Promise.resolve();
 export function withMapDataLock<T>(fn: () => Promise<T>): Promise<T> {
 	const result = pendingWrite.then(fn);
@@ -87,10 +91,20 @@ export async function saveMapData(mapDir: string, data: MapData): Promise<void> 
 	return withMapDataLock(() => saveMapDataUnlocked(mapDir, snapshot));
 }
 
+/** Makes the map target another Minecraft version and regenerates its packs for it. */
+export async function setMapVersion(mapDir: string, version: string): Promise<void> {
+	registriesOf(version); // throws on an unsupported version
+	targets.set(mapDir, version);
+	return withMapDataLock(async () => saveMapDataUnlocked(mapDir, await loadMapData(mapDir), false));
+}
+
 // Caller must hold withMapDataLock; undo uses this to restore without recording itself.
 export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordHistory = true): Promise<void> {
 	// Validate the hand-editable document and all generated paths before changing files.
 	data = parseMap(stringifyMap(data));
+	const target = targets.get(mapDir);
+	if (target) data.info = { name: data.info?.name ?? mapDir.split(/[\\/]/).pop()!, minecraftVersion: target };
+	const reg = registriesOf(data.info?.minecraftVersion);
 	const datapack: Files = {
 		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }),
 	};

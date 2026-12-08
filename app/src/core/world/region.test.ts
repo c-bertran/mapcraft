@@ -29,11 +29,11 @@ function packed(values: number[], bits: number) {
 }
 
 function fixture({
-	slot = 0, compression = 2, status = 'minecraft:full', values = Array<number>(4096).fill(0),
+	slot = 0, compression = 2, status = 'minecraft:full', statusKey = 'Status', values = Array<number>(4096).fill(0),
 	palette = list(8, string('minecraft:stone')), heights = Array<number>(256).fill(1), bits = 4,
 } = {}) {
 	const data = tag(10, '', compound(
-		tag(8, 'Status', string(status)), tag(3, 'yPos', int(-4)),
+		tag(8, statusKey, string(status)), tag(3, 'yPos', int(-4)),
 		tag(9, 'block_entities', list(10, compound(tag(9, 'ticks', list(3, int(3), int(4)))))),
 		tag(10, 'Heightmaps', compound(tag(12, 'WORLD_SURFACE', packed(heights, 9)))),
 		tag(9, 'sections', list(10, compound(
@@ -61,6 +61,11 @@ describe('region reader', () => {
 		expect([result.x0, result.z0, result.w, result.h]).toEqual([-16, -16, 16, 1]);
 		expect([result.top[0], result.top[7], result.top[15]]).toEqual([-64, -63, -64]);
 		expect([result.block[0], result.block[7], result.block[15]]).toEqual(['minecraft:stone', 'minecraft:grass_block', 'minecraft:grass_block']);
+	});
+
+	it('reads the 26.4 lowercase status key', () => {
+		const result = surface(fixture({ statusKey: 'status' }), { x0: 0, z0: 0, x1: 0, z1: 0 });
+		expect(result.block[0]).toBe('minecraft:stone');
 	});
 
 	it('skips unfinished or absent chunks', () => {

@@ -137,6 +137,10 @@
 		"minecraft:brick_stairs",
 		"minecraft:brick_wall",
 		"minecraft:bricks",
+		{
+			"id": "minecraft:brittle_ice",
+			"required": false
+		},
 		"minecraft:brown_banner",
 		"minecraft:brown_bed",
 		"minecraft:brown_candle",
@@ -168,6 +172,22 @@
 		"minecraft:cactus_flower",
 		"minecraft:cake",
 		"minecraft:calcite",
+		{
+			"id": "minecraft:calcite_pillar",
+			"required": false
+		},
+		{
+			"id": "minecraft:calcite_slab",
+			"required": false
+		},
+		{
+			"id": "minecraft:calcite_stairs",
+			"required": false
+		},
+		{
+			"id": "minecraft:calcite_wall",
+			"required": false
+		},
 		"minecraft:calibrated_sculk_sensor",
 		"minecraft:campfire",
 		"minecraft:candle",
@@ -204,11 +224,19 @@
 		"minecraft:chiseled_copper",
 		"minecraft:chiseled_deepslate",
 		"minecraft:chiseled_nether_bricks",
+		{
+			"id": "minecraft:chiseled_packed_ice",
+			"required": false
+		},
 		"minecraft:chiseled_polished_blackstone",
 		"minecraft:chiseled_quartz_block",
 		"minecraft:chiseled_red_sandstone",
 		"minecraft:chiseled_resin_bricks",
 		"minecraft:chiseled_sandstone",
+		{
+			"id": "minecraft:chiseled_soulshale",
+			"required": false
+		},
 		"minecraft:chiseled_stone_bricks",
 		"minecraft:chiseled_sulfur",
 		"minecraft:chiseled_tuff",
@@ -497,6 +525,14 @@
 		"minecraft:horn_coral_fan",
 		"minecraft:horn_coral_wall_fan",
 		"minecraft:ice",
+		{
+			"id": "minecraft:ice_crystal",
+			"required": false
+		},
+		{
+			"id": "minecraft:icicle",
+			"required": false
+		},
 		"minecraft:infested_chiseled_stone_bricks",
 		"minecraft:infested_cobblestone",
 		"minecraft:infested_cracked_stone_bricks",
@@ -739,6 +775,22 @@
 		"minecraft:oxidized_cut_copper_stairs",
 		"minecraft:oxidized_lightning_rod",
 		"minecraft:packed_ice",
+		{
+			"id": "minecraft:packed_ice_brick_slab",
+			"required": false
+		},
+		{
+			"id": "minecraft:packed_ice_brick_stairs",
+			"required": false
+		},
+		{
+			"id": "minecraft:packed_ice_brick_wall",
+			"required": false
+		},
+		{
+			"id": "minecraft:packed_ice_bricks",
+			"required": false
+		},
 		"minecraft:packed_mud",
 		"minecraft:pale_hanging_moss",
 		"minecraft:pale_moss_block",
@@ -808,6 +860,38 @@
 		"minecraft:polished_blackstone_slab",
 		"minecraft:polished_blackstone_stairs",
 		"minecraft:polished_blackstone_wall",
+		{
+			"id": "minecraft:polished_calcite",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_brick_slab",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_brick_stairs",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_brick_wall",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_bricks",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_slab",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_stairs",
+			"required": false
+		},
+		{
+			"id": "minecraft:polished_calcite_wall",
+			"required": false
+		},
 		"minecraft:polished_cinnabar",
 		"minecraft:polished_cinnabar_slab",
 		"minecraft:polished_cinnabar_stairs",
@@ -1023,6 +1107,22 @@
 		"minecraft:sniffer_egg",
 		"minecraft:snow",
 		"minecraft:snow_block",
+		{
+			"id": "minecraft:snow_brick_slab",
+			"required": false
+		},
+		{
+			"id": "minecraft:snow_brick_stairs",
+			"required": false
+		},
+		{
+			"id": "minecraft:snow_brick_wall",
+			"required": false
+		},
+		{
+			"id": "minecraft:snow_bricks",
+			"required": false
+		},
 		"minecraft:soul_campfire",
 		"minecraft:soul_fire",
 		"minecraft:soul_lantern",

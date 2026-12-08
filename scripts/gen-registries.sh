@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Generates app/src/core/data/registries.json from the server data reports.
-# Usage: gen-registries.sh [--version 26.3]   (needs the jar cached by boot-test.sh)
+# Generates app/src/core/data/registries/<version>.json from the server data reports.
+# Usage: gen-registries.sh [--version 26.4]   (needs the jar cached by boot-test.sh)
 set -euo pipefail
-VERSION=26.3
+VERSION=26.4
 [ "${1:-}" = "--version" ] && VERSION="$2"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -15,11 +15,13 @@ mkdir -p "$OUT" "$ROOT/.cache/gen"
 cd "$ROOT/.cache/gen"
 java -DbundlerMainClass=net.minecraft.data.Main -jar "$JAR" --server --reports --output "$OUT" 2>&1 | tail -5
 
-mkdir -p "$ROOT/app/src/core/data"
-node - "$JAR" "$OUT" "$VERSION" "$ROOT/app/src/core/data/registries.json" <<'JS'
-const fs = require("fs"), cp = require("child_process");
-const [jar, out, version, dest] = process.argv.slice(2);
-const vj = JSON.parse(cp.execFileSync("unzip", ["-p", jar, "version.json"], { encoding: "utf8" }));
+mkdir -p "$ROOT/app/src/core/data/registries"
+node - "$JAR" "$OUT" "$VERSION" "$ROOT/app/src/core/data/registries/$VERSION.json" "$ROOT/app/node_modules/fflate" <<'JS'
+const fs = require("fs");
+const [jar, out, version, dest, fflate] = process.argv.slice(2);
+// fflate (an app dependency) instead of unzip, which Git Bash does not ship
+const { unzipSync, strFromU8 } = require(fflate);
+const vj = JSON.parse(strFromU8(unzipSync(fs.readFileSync(jar), { filter: (f) => f.name === "version.json" })["version.json"]));
 const reg = JSON.parse(fs.readFileSync(`${out}/reports/registries.json`, "utf8"));
 const keys = (n) => {
   if (!reg[n]) throw new Error("missing registry " + n);
