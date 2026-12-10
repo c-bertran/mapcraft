@@ -18,7 +18,7 @@ export default {
 	kind: {
 		editor: 'Editor',
 		action: 'Action',
-		trigger: 'Trigger',
+		zone: 'Zone',
 		cutscene: 'Cutscene',
 		sound: 'Sound',
 		recipe: 'Recipe',

@@ -1,9 +1,9 @@
-# Dropping the corners ends a trigger zone edit
-scoreboard players reset @s MC_TriggerEdit
+# Dropping the corners ends a zone edit
+scoreboard players reset @s MC_ZoneEdit
 # Define tag
 tag @s add Select
 tag @s remove Draw
-tag @s remove Trigger
+tag @s remove Zone
 tag @s add Cutscene
 
 # Remove cursor

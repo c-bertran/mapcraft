@@ -1,7 +1,7 @@
 # A click swallowed by the player's own click box reaches the overlay label on the line of sight (marker stands in for the player, eyes = feet)
 kill @e[tag=t_lbl]
 kill @e[tag=t_ray]
-function mapcraft_editor:overlay/spawn/label {x:5.5,y:71.0,z:10.5,text:"t",tag:"t_lbl",kind:"trigger",id:9}
+function mapcraft_editor:overlay/spawn/label {x:5.5,y:71.0,z:10.5,text:"t",tag:"t_lbl",kind:"zone",id:9}
 summon marker 5.5 71.0 5.5 {Tags:["t_ray"],Rotation:[0f,0f]}
 execute as @e[tag=t_ray] run function mapcraft_editor:click/own_hit
 execute if entity @e[type=interaction,tag=t_lbl,tag=mapcraft.ovhit,scores={mapcraft.ovid=9}] run say PASS:label_ray_hit

@@ -3,7 +3,7 @@ import { boxEdges } from './geometry.ts';
 
 const base = 'data/mapcraft-data/function/zone';
 const tags = 'data/mapcraft-data/tags/function/on/zone';
-const overlay = 'data/mapcraft_editor_data/function/overlay/trigger';
+const overlay = 'data/mapcraft_editor_data/function/overlay/zone';
 export const COLOR_ENABLED = 0x55ccff; // light blue
 export const COLOR_DISABLED = 0xffaa00; // gold
 
@@ -78,27 +78,27 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		files[`${dir}/enable.mcfunction`] = lines([`scoreboard players set ${off} 0`]);
 		files[`${dir}/disable.mcfunction`] = lines(disable);
 
-		// editor overlay: the first box and the label under tag `trigger.<id>`, each other box under its own tag, so a far box redraws alone
+		// editor overlay: the first box and the label under tag `zone.<id>`, each other box under its own tag, so a far box redraws alone
 		const color = z.enabled ? COLOR_ENABLED : COLOR_DISABLED;
 		const name = z.name.replace(/["\\\r\n]/g, ' ').trim();
 		const first = z.boxes[0];
 		z.boxes.forEach((b, i) => {
-			const tag = `mapcraft.ov.trigger.${z.id}${i ? `.${i}` : ''}`;
+			const tag = `mapcraft.ov.zone.${z.id}${i ? `.${i}` : ''}`;
 			const cx = (Math.min(b.x1, b.x2) + Math.max(b.x1, b.x2) + 1) / 2;
 			const cy = (Math.min(b.y1, b.y2) + Math.max(b.y1, b.y2) + 1) / 2;
 			const cz = (Math.min(b.z1, b.z2) + Math.max(b.z1, b.z2) + 1) / 2;
 			const file = i ? `${z.id}_b${i}` : String(z.id);
-			ovTick.push(`execute positioned ${num(cx)} ${num(cy)} ${num(cz)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/trigger/${file}`);
+			ovTick.push(`execute positioned ${num(cx)} ${num(cy)} ${num(cz)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/zone/${file}`);
 			const out = boxEdges(b.x1, b.y1, b.z1, b.x2, b.y2, b.z2).map(({ pos, scale }) =>
 				`function mapcraft_editor:overlay/spawn/bar {x:${num(pos[0])},y:${num(pos[1])},z:${num(pos[2])},sx:${num(scale[0])},sy:${num(scale[1])},sz:${num(scale[2])},qx:0,qy:0,qz:0,qw:1,color:${color},tag:"${tag}"}`);
-			if (!i) out.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(Math.max(b.y1, b.y2) + 1.5)},z:${num(cz)},text:"${name} · #${z.id} · ${z.enabled ? 'enabled' : 'disabled'}",tag:"${tag}",kind:"trigger",id:${z.id}}`);
+			if (!i) out.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(Math.max(b.y1, b.y2) + 1.5)},z:${num(cz)},text:"${name} · #${z.id} · ${z.enabled ? 'enabled' : 'disabled'}",tag:"${tag}",kind:"zone",id:${z.id}}`);
 			editor[`${overlay}/${file}.mcfunction`] = lines(out);
 		});
 		const cx = (Math.min(first.x1, first.x2) + Math.max(first.x1, first.x2) + 1) / 2;
 		const cz = (Math.min(first.z1, first.z2) + Math.max(first.z1, first.z2) + 1) / 2;
-		const code = 100000 + z.id * 10; // MC_Gui code of the dialog buttons: + action (1 enabled on, 2 enabled off, 3 edit zone, 4 teleport, 5 delete)
-		editor[`${overlay}/${z.id}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/trigger {id:${z.id},name:"${name}",once:"${z.enabled ? 'on' : 'off'}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4},c5:${code + 5}}\n`;
-		editor[`${overlay}/${z.id}_edit.mcfunction`] = `function mapcraft_editor:overlay/dialog/trigger_edit {id:${z.id},x1:${first.x1},y1:${first.y1},z1:${first.z1},x2:${first.x2},y2:${first.y2},z2:${first.z2}}\n`;
+		const code = 100000 + z.id * 10; // MC_Gui code of the dialog buttons: + action (1 enable, 2 disable, 3 edit box 1, 4 teleport, 5 delete, 7 add a box, 8 open in Mapcraft; 6 is the confirmed delete)
+		editor[`${overlay}/${z.id}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/zone {id:${z.id},name:"${name}",enabled:"${z.enabled ? 'on' : 'off'}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4},c5:${code + 5},c7:${code + 7},c8:${code + 8}}\n`;
+		editor[`${overlay}/${z.id}_edit.mcfunction`] = `function mapcraft_editor:overlay/dialog/zone_edit {id:${z.id},x1:${first.x1},y1:${first.y1},z1:${first.z1},x2:${first.x2},y2:${first.y2},z2:${first.z2}}\n`;
 		editor[`${overlay}/${z.id}_tp.mcfunction`] = `tp @s ${num(cx)} ${Math.min(first.y1, first.y2)} ${num(cz)}\n`;
 	}
 	files[`${base}/tick.mcfunction`] = tick.length ? lines(tick) : '# no zones\n';

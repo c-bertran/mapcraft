@@ -1,9 +1,9 @@
-# Dropping the corners ends a trigger zone edit
-scoreboard players reset @s MC_TriggerEdit
+# Dropping the corners ends a zone edit
+scoreboard players reset @s MC_ZoneEdit
 # Define tag
 tag @s remove Select
 tag @s add Draw
-tag @s remove Trigger
+tag @s remove Zone
 tag @s remove Cutscene
 # Cursor color
 execute as @e[tag=Cursor,tag=One] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run team join MC_Purple @s

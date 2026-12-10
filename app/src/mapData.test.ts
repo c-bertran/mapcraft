@@ -29,11 +29,11 @@ describe('saveMapData editor output', () => {
 	beforeEach(() => { state.files.clear(); state.out = {}; });
 
 	it('writes the editor pack and lists exactly the tick functions present', async () => {
-		state.out = { editor: { [`${OV}/trigger/tick.mcfunction`]: 'a', [`${OV}/trigger/other.mcfunction`]: 'b' } };
+		state.out = { editor: { [`${OV}/zone/tick.mcfunction`]: 'a', [`${OV}/zone/other.mcfunction`]: 'b' } };
 		await saveMapData('/m', await loadMapData('/m'));
-		expect(state.files.get(`${E}/${OV}/trigger/other.mcfunction`)).toBe('b');
+		expect(state.files.get(`${E}/${OV}/zone/other.mcfunction`)).toBe('b');
 		expect(JSON.parse(state.files.get(`${E}/pack.mcmeta`)!).pack.min_format).toHaveLength(2);
-		expect(tick()).toEqual({ replace: false, values: ['mapcraft_editor_data:overlay/trigger/tick'] });
+		expect(tick()).toEqual({ replace: false, values: ['mapcraft_editor_data:overlay/zone/tick'] });
 	});
 
 	it('writes the highest sync number seen into a load function of the editor pack', async () => {
@@ -59,9 +59,9 @@ describe('saveMapData editor output', () => {
 	});
 
 	it('writes an empty tick list without editor output and wipes the owned folder', async () => {
-		state.files.set(`${E}/${OV}/trigger/stale.mcfunction`, 'x');
+		state.files.set(`${E}/${OV}/zone/stale.mcfunction`, 'x');
 		await saveMapData('/m', await loadMapData('/m'));
-		expect(state.files.has(`${E}/${OV}/trigger/stale.mcfunction`)).toBe(false);
+		expect(state.files.has(`${E}/${OV}/zone/stale.mcfunction`)).toBe(false);
 		expect(tick().values).toEqual([]);
 	});
 

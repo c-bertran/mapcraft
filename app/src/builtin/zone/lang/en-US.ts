@@ -1,12 +1,12 @@
 export default {
-	notification: 'a new trigger has been created',
+	notification: 'a new zone has been created',
 	menu: {
-		name: 'trigger'
+		name: 'zones'
 	},
 	main: {
-		create: 'create new trigger',
+		create: 'create new zone',
 		delete: 'are you sure ?',
-		deleteAction: 'Delete trigger',
+		deleteAction: 'Delete zone',
 		deleted: '{name} deleted',
 		undo: 'Undo',
 		id: 'ID',

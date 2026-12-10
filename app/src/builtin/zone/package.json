@@ -1,8 +1,8 @@
 {
 	"private": true,
-	"name": "trigger",
+	"name": "zone",
 	"icon": "select_all",
-	"description": "Trigger plugin",
+	"description": "Zone plugin",
 	"license": "MIT",
 	"version": "1.0.0",
 	"author": {
@@ -16,6 +16,6 @@
 	"keywords": [
 		"builtin",
 		"mapcraft",
-		"trigger"
+		"zone"
 	]
 }

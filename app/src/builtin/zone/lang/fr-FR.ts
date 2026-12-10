@@ -1,7 +1,7 @@
 export default {
 	notification: 'une nouvelle zone a été créée',
 	menu: {
-		name: 'zone de détection'
+		name: 'zones'
 	},
 	main: {
 		create: 'créer une nouvelle zone',

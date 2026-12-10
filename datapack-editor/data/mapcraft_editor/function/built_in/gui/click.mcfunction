@@ -2,7 +2,7 @@
 execute if score @s MC_Gui matches 1 run function mapcraft_editor:built_in/gui/menu/action/home
 execute if score @s MC_Gui matches 2 run function mapcraft_editor:built_in/gui/menu/action/selection
 execute if score @s MC_Gui matches 3 run function mapcraft_editor:built_in/gui/menu/action/paintbrush
-execute if score @s MC_Gui matches 4 run function mapcraft_editor:built_in/gui/menu/action/trigger
+execute if score @s MC_Gui matches 4 run function mapcraft_editor:built_in/gui/menu/action/zone
 execute if score @s MC_Gui matches 5 run function mapcraft_editor:built_in/gui/menu/action/cutscene
 execute if score @s MC_Gui matches 6 run function mapcraft_editor:built_in/cutscene/create/create
 execute if score @s MC_Gui matches 7 run function mapcraft_editor:built_in/cutscene/create/add_point
@@ -37,10 +37,10 @@ execute if score @s MC_Gui matches 35 run scoreboard players set @s MC_FillShape
 execute if score @s MC_Gui matches 36 run scoreboard players set @s MC_FillShape 2
 execute if score @s MC_Gui matches 34..36 run tag @s remove mapcraft.shape.off
 execute if score @s MC_Gui matches 41 run tag @s add mapcraft.shape.off
-execute if score @s MC_Gui matches 42 run scoreboard players reset @s MC_TriggerEdit
-execute if score @s MC_Gui matches 42 run function mapcraft_editor:built_in/gui/tab/trigger/main
+execute if score @s MC_Gui matches 42 run scoreboard players reset @s MC_ZoneEdit
+execute if score @s MC_Gui matches 42 run function mapcraft_editor:built_in/gui/tab/zone/main
 execute if score @s MC_Gui matches 43 run function mapcraft_editor:sync/manual
-execute if score @s MC_Gui matches 37 run function mapcraft_editor:built_in/trigger/create
+execute if score @s MC_Gui matches 37 run function mapcraft_editor:built_in/zone/create
 execute if score @s MC_Gui matches 38 run function mapcraft_editor:undo
 execute if score @s MC_Gui matches 39 run function mapcraft_editor:overlay/on
 execute if score @s MC_Gui matches 40 run function mapcraft_editor:overlay/off

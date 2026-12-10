@@ -3,15 +3,15 @@ import { commandFormat, type shellModel } from '../types';
 import { parseLog, parseReload, parseSync, rotate, type LogState } from './shell';
 
 const commands: shellModel[] = [
-	{ plugin: 'Trigger', name: 'Trigger', fn: (a) => commandFormat(a, { x: a[2] }) }
+	{ plugin: 'Zone', name: 'Zone', fn: (a) => commandFormat(a, { x: a[2] }) }
 ];
 const start: LogState = { offset: 0, rest: '' };
-const line = '[12:00:00] [Server thread/INFO]: [Steve: /mapcraft trigger Steve 12';
+const line = '[12:00:00] [Server thread/INFO]: [Steve: /mapcraft zone Steve 12';
 
 describe('shell log parser', () => {
 	it('parses a v1 line', () => {
 		const r = parseLog(start, line + '\n', line.length + 1, commands);
-		expect(r.commands).toEqual([{ plugin: 'Trigger', ret: { command: 'trigger', player: 'Steve', notification: true, data: { x: '12' } } }]);
+		expect(r.commands).toEqual([{ plugin: 'Zone', ret: { command: 'zone', player: 'Steve', notification: true, data: { x: '12' } } }]);
 		expect(r.state).toEqual({ offset: line.length + 1, rest: '' });
 	});
 
@@ -36,16 +36,16 @@ describe('shell log parser', () => {
 	});
 
 	it('parses the 26.3 client chat lines the datapack tellraws produce', async () => {
-		const trigger = (await import('../builtin/trigger/shell')).default;
+		const zone = (await import('../builtin/zone/shell')).default;
 		const cutscene = (await import('../builtin/cutscene/shell')).default;
-		const real: shellModel[] = [{ ...trigger, plugin: 'Trigger' }, { ...cutscene, plugin: 'Cutscene' }];
+		const real: shellModel[] = [{ ...zone, plugin: 'Zone' }, { ...cutscene, plugin: 'Cutscene' }];
 		// Format from the client's ChatComponent: "[{}] [CHAT] {}"
 		const text = [
-			'[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft trigger Steve 1 -60 2 10 -50 20',
+			'[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft zone Steve 1 -60 2 10 -50 20',
 			'[19:47:13] [Render thread/INFO]: [System] [CHAT] /mapcraft cutscene Steve add-point 12.53d -59.0d 7.5d 90.0f 12.25f'
 		].join('\n') + '\n';
 		const [t, c] = parseLog(start, text, 0, real).commands;
-		expect(t).toEqual({ plugin: 'Trigger', ret: { command: 'trigger', player: 'Steve', notification: true, data: { coordinates: { p1: [1, -60, 2], p2: [10, -50, 20] } } } });
+		expect(t).toEqual({ plugin: 'Zone', ret: { command: 'zone', player: 'Steve', notification: true, data: { coordinates: { p1: [1, -60, 2], p2: [10, -50, 20] } } } });
 		expect(c.ret.data).toEqual({ type: 'add-point', coordinates: { point: [12.5, -59, 7.5], rotation: [90, 12.3] } });
 	});
 
@@ -58,14 +58,14 @@ describe('shell log parser', () => {
 	});
 
 	it('reads the sync number ending an in-game edit line, which the command parsers ignore', async () => {
-		const trigger = (await import('../builtin/trigger/shell')).default;
-		const real: shellModel[] = [{ ...trigger, plugin: 'Trigger' }];
-		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft trigger Steve set-zone 4 1 2 3 4 5 6 sync:12';
+		const zone = (await import('../builtin/zone/shell')).default;
+		const real: shellModel[] = [{ ...zone, plugin: 'Zone' }];
+		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft zone Steve set-box 4 0 1 2 3 4 5 6 sync:12';
 		expect(parseSync(l)).toEqual({ player: 'Steve', n: 12 });
 		const p = parseLog(start, l + '\n', 0, real);
 		expect(p.syncs).toEqual([{ player: 'Steve', n: 12 }]);
-		expect(p.commands[0].ret.data).toEqual({ type: 'set-zone', id: 4, coordinates: { p1: [1, 2, 3], p2: [4, 5, 6] } });
-		for (const bad of ['/mapcraft trigger Steve open 3', '/mapcraft trigger Steve set-once 3 true sync:x', 'sync:3'])
+		expect(p.commands[0].ret.data).toEqual({ type: 'set-box', id: 4, index: 0, coordinates: { p1: [1, 2, 3], p2: [4, 5, 6] } });
+		for (const bad of ['/mapcraft zone Steve open 3', '/mapcraft zone Steve set-enabled 3 true sync:x', 'sync:3'])
 			expect(parseSync(bad)).toBeNull();
 	});
 

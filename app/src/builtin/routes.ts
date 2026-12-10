@@ -28,8 +28,8 @@ export default [
 		component: () => import('@/builtin/recipe/main.vue')
 	},
 	{
-		path: getNormName('trigger'),
-		component: () => import('@/builtin/trigger/main.vue')
+		path: getNormName('zone'),
+		component: () => import('@/builtin/zone/main.vue')
 	},
 	{
 		path: getNormName('utility'),

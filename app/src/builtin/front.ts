@@ -14,9 +14,9 @@ import soundLang from './sound/lang';
 import recipePack from './recipe/package.json';
 import recipeLang from './recipe/lang';
 
-import triggerPack from './trigger/package.json';
-import triggerLang from './trigger/lang';
-import triggerShell from './trigger/shell';
+import zonePack from './zone/package.json';
+import zoneLang from './zone/lang';
+import zoneShell from './zone/shell';
 
 import utilityPack from './utility/package.json';
 import utilityLang from './utility/lang';
@@ -56,5 +56,5 @@ addBuiltin(advancementPack, advancementLang);
 addBuiltin(cutscenePack, cutsceneLang, cutsceneShell);
 addBuiltin(soundPack, soundLang);
 addBuiltin(recipePack, recipeLang);
-addBuiltin(triggerPack, triggerLang, triggerShell);
+addBuiltin(zonePack, zoneLang, zoneShell);
 addBuiltin(utilityPack, utilityLang);

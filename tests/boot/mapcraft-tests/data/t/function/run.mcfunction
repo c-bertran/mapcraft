@@ -27,11 +27,12 @@ function t:case/cursor_shape
 function t:case/instant_tp
 function t:case/sel_box
 function t:case/shape_box
-function t:case/trigger_edit
+function t:case/zone_edit
 function t:case/label_ray
 function t:case/sync_retry
 function t:case/sync_request
-function t:case/trigger_delete
+function t:case/zone_delete
+function t:case/zone_add_box
 function t:case/sound
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}
 schedule function t:case/editor_guard_keeps 60t

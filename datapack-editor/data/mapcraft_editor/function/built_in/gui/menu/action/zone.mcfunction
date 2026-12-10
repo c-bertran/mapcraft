@@ -1,11 +1,11 @@
 # Define tag
 tag @s add Select
 tag @s remove Draw
-tag @s add Trigger
+tag @s add Zone
 tag @s remove Cutscene
 # Cursor color
 execute as @e[tag=Cursor,tag=One] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run team join MC_Green @s
 scoreboard players reset @s MC_CursorShape
 function mapcraft_editor:built_in/cursor/width_draw
 # GUI
-function mapcraft_editor:built_in/gui/tab/trigger/main
+function mapcraft_editor:built_in/gui/tab/zone/main

@@ -15,7 +15,7 @@ type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; edi
 // Each generator owns folders of the data pack and `overlay/<editor>` of the editor pack: all wiped before every write.
 // To add an editor: import its generate here and add `[generate, ['data/mapcraft-data/function/<editor>'], '<editor>']`.
 const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
-const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone', 'data/mapcraft-data/tags/function/on/zone'], 'trigger'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound']];
+const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone', 'data/mapcraft-data/tags/function/on/zone'], 'zone'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound']];
 
 const OPTIONAL_RESOURCES = ['assets/minecraft/sounds.json', 'assets/mapcraft_map/lang/en_us.json'];
 

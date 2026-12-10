@@ -1,4 +1,4 @@
-export interface triggerInterface {
+export interface zoneInterface {
 	id: number;
 	name: string;
 	enabled: boolean;
@@ -10,7 +10,7 @@ export interface triggerInterface {
 	z2: number;
 }
 
-export interface createTrigger {
+export interface createZone {
 	name?: string;
 	enabled: boolean;
 	x1: number;

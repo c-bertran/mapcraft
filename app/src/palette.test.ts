@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildEntries, rank, type Entry } from './palette';
 import type { MapData } from './core/mapFile';
 
-const editors = ['trigger', 'cutscene', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
+const editors = ['zone', 'cutscene', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
 const t = (k: string) => k;
 const map: MapData = {
 	version: 2,
@@ -18,18 +18,18 @@ describe('buildEntries', () => {
 	const all = buildEntries({ editors, map, t });
 	it('routes elements to their editor', () => {
 		const target = (id: string) => all.find((x) => x.id === id)?.target;
-		expect(target('trigger:3')).toEqual({ path: '/trigger', query: { id: '3' } });
+		expect(target('zone:3')).toEqual({ path: '/zone', query: { id: '3' } });
 		expect(target('sound:5')).toEqual({ path: '/sound', query: { id: '5' } });
 		expect(target('recipe:tresor_key')).toEqual({ path: '/recipe', query: { name: 'tresor_key' } });
 		expect(target('advancement:find_tresor')).toEqual({ path: '/advancement', query: { name: 'find_tresor' } });
 	});
 	it('shows the go shortcut and hides undo until wired', () => {
-		expect(all.find((x) => x.id === 'editor:trigger')?.shortcut).toBe('G T');
+		expect(all.find((x) => x.id === 'editor:zone')?.shortcut).toBe('G Z');
 		expect(all.some((x) => x.id === 'undo')).toBe(false);
 		expect(buildEntries({ editors, t, undo: true }).some((x) => x.id === 'undo')).toBe(true);
 	});
 	it('works without a map', () => {
-		expect(buildEntries({ editors, t }).some((x) => x.id.startsWith('trigger:'))).toBe(false);
+		expect(buildEntries({ editors, t }).some((x) => x.id.startsWith('zone:'))).toBe(false);
 	});
 });
 
@@ -40,7 +40,7 @@ describe('rank', () => {
 	});
 	it('matches the #id alias and filters out the rest', () => {
 		const r = rank(buildEntries({ editors, map, t }), '#3');
-		expect(r.map((x) => x.id)).toEqual(['trigger:3']);
+		expect(r.map((x) => x.id)).toEqual(['zone:3']);
 	});
 	it('returns everything for an empty query', () => {
 		expect(rank([e('a'), e('b')], ' ')).toHaveLength(2);

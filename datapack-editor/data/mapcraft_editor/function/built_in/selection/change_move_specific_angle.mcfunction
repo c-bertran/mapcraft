@@ -4,10 +4,10 @@ execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,
 execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @s[team=MC_Purple] run tag @s remove AllowedChangeAngle
 
 # Blue if not cutscene mode
-execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=One,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @p[distance=0,tag=Select,tag=!Cutscene,tag=!Trigger] if entity @s[team=MC_Purple] run team join MC_Blue @s
-# Green if trigger mode
-execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=One,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @p[distance=0,tag=Select,tag=!Cutscene,tag=Trigger] if entity @s[team=MC_Purple] run team join MC_Green @s
+execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=One,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @p[distance=0,tag=Select,tag=!Cutscene,tag=!Zone] if entity @s[team=MC_Purple] run team join MC_Blue @s
+# Green if zone mode
+execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=One,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @p[distance=0,tag=Select,tag=!Cutscene,tag=Zone] if entity @s[team=MC_Purple] run team join MC_Green @s
 # Yellow if cutscene mode
-execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=One,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @p[distance=0,tag=Select,tag=Cutscene,tag=!Trigger] if entity @s[team=MC_Purple] run team join MC_Yellow @s
+execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=One,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @p[distance=0,tag=Select,tag=Cutscene,tag=!Zone] if entity @s[team=MC_Purple] run team join MC_Yellow @s
 
 execute as @e[tag=EntityEdition,tag=!ClickDetection,tag=!Corner,tag=!CornerCopy,tag=Two,distance=4..] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID if entity @s[team=MC_Purple] run team join MC_Yellow @s

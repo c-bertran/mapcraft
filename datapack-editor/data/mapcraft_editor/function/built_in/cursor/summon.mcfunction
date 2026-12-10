@@ -20,7 +20,7 @@ function mapcraft_editor:built_in/cursor/width_draw
 # Specific rule for team
 execute if entity @s[tag=Select] run team join MC_Blue @e[tag=Cursor,tag=One,limit=1,distance=..0.01]
 execute if entity @s[tag=Draw] run team join MC_Purple @e[tag=Cursor,tag=One,limit=1,distance=..0.01]
-execute if entity @s[tag=Trigger] run team join MC_Green @e[tag=Cursor,tag=One,limit=1,distance=..0.01]
+execute if entity @s[tag=Zone] run team join MC_Green @e[tag=Cursor,tag=One,limit=1,distance=..0.01]
 execute if entity @s[tag=Cutscene] run team join MC_Yellow @e[tag=Cursor,tag=One,limit=1,distance=..0.01]
 
 execute if entity @s[tag=Select] run team join MC_Yellow @e[tag=Cursor,tag=Two,limit=1,distance=..0.01]

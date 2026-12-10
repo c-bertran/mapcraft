@@ -50,7 +50,7 @@
 		scoreboard objectives add MC_CopySTAngle dummy
 		scoreboard objectives add MC_EditorSlot dummy
 		scoreboard objectives add MC_CursorShape dummy
-		scoreboard objectives add MC_TriggerEdit dummy
+		scoreboard objectives add MC_ZoneEdit dummy
 		scoreboard objectives add MC_CopyCPAngle dummy
 		scoreboard objectives add MC_CopyTheta dummy
 		scoreboard objectives add MC_CopyX1 dummy

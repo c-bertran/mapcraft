@@ -1,8 +1,8 @@
 # Shape fill preview (MC_FillShape 0 Curb / 1 Wall / 2 Wire) over the selection: lines through the centres of the blocks the shape fill places. As the player.
 execute store result storage mapcraft_editor:box shape.id int 1 run scoreboard players get @s MC_PlayerID
-# Hidden from the GUI ([Hide]); Trigger zones reuse the selection but never fill a shape
+# Hidden from the GUI ([Hide]); Zones reuse the selection but never fill a shape
 execute if entity @s[tag=mapcraft.shape.off] run return run function mapcraft_editor:built_in/box/shape/kill with storage mapcraft_editor:box shape
-execute if entity @s[tag=Trigger] run return run function mapcraft_editor:built_in/box/shape/kill with storage mapcraft_editor:box shape
+execute if entity @s[tag=Zone] run return run function mapcraft_editor:built_in/box/shape/kill with storage mapcraft_editor:box shape
 scoreboard players set #s MC_Calc 0
 execute if score @s MC_FillShape matches 1..2 run scoreboard players operation #s MC_Calc = @s MC_FillShape
 execute store result storage mapcraft_editor:box shape.s int 1 run scoreboard players get #s MC_Calc

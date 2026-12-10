@@ -64,7 +64,7 @@ const unsubscribe = onShellCommand((c: ipcCommand) => {
 		kind = t('pages.companion.point');
 		coords = fmt(d.coordinates.point);
 	} else if (d?.coordinates?.p1 && d.coordinates.p2) {
-		kind = t('pages.companion.trigger');
+		kind = t('pages.companion.zone');
 		coords = `${fmt(d.coordinates.p1)} → ${fmt(d.coordinates.p2)}`;
 	} else return; // open / set-once and the like carry no captured position
 	events.value = [{ id: seq++, kind, coords, time: new Date().toLocaleTimeString() }, ...events.value].slice(0, KEEP);

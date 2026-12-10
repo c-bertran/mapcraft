@@ -1,7 +1,7 @@
-function mapcraft_editor_data:overlay/trigger/1
-execute store result score #n ov if entity @e[tag=mapcraft.ov.trigger.1]
-execute if score #n ov matches 14 run say PASS:overlay_trigger
-execute unless score #n ov matches 14 run say FAIL:overlay_trigger
+function mapcraft_editor_data:overlay/zone/1
+execute store result score #n ov if entity @e[tag=mapcraft.ov.zone.1]
+execute if score #n ov matches 14 run say PASS:overlay_zone
+execute unless score #n ov matches 14 run say FAIL:overlay_zone
 function mapcraft_editor_data:overlay/cutscene/1
 execute store result score #n ov if entity @e[tag=mapcraft.ov.cutscene.1]
 execute if score #n ov matches 25 run say PASS:overlay_cutscene
@@ -16,7 +16,7 @@ execute unless entity @e[tag=ov_p,x=120.5,y=73.38,z=110.5,distance=..0.01] run s
 execute if entity @e[tag=mapcraft.ov.cutscene.1,tag=mapcraft.ovk.cutscenekey,scores={mapcraft.ovid=1002}] run say PASS:overlay_cutscene_point_id
 execute unless entity @e[tag=mapcraft.ov.cutscene.1,tag=mapcraft.ovk.cutscenekey,scores={mapcraft.ovid=1002}] run say FAIL:overlay_cutscene_point_id
 kill @e[tag=ov_p]
-kill @e[tag=mapcraft.ov.trigger.1]
+kill @e[tag=mapcraft.ov.zone.1]
 kill @e[tag=mapcraft.ov.cutscene.1]
 forceload remove 96 96 143 127
 say OVERLAY:DONE
