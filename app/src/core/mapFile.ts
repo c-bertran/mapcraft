@@ -1,5 +1,6 @@
 import { LineCounter, parseDocument, stringify, isNode } from 'yaml';
 import * as v from 'valibot';
+import { flagSchema, flowSchema } from './flow/schema.ts';
 
 const FILE = 'mapcraft.yaml';
 
@@ -207,6 +208,9 @@ const MapSchema = v.pipe(v.strictObject({
 	v.check((value) => (value.dialogue ?? []).every((d) => d.actor === undefined || value.actors.some((a) => a.id === d.actor)), 'A dialogue line names a missing actor'))),
 	rigs: v.optional(v.pipe(v.array(rig), v.check((value) => new Set(value.map((r) => r.id)).size === value.length, 'Rig ids must be unique'))),
 	sounds: v.optional(sounds, { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }),
+	// Flags: named integers (map: one value, player: one per player). Flows: one event node, then conditions and actions, see core/flow.
+	flags: v.optional(flagSchema),
+	flows: v.optional(flowSchema),
 	recipes: list(named),
 	advancements: list(named),
 }), v.check((value) => rigRefs(value), 'An actor names a missing rig, or a part its rig does not have (face parts must be item parts)'),

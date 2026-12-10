@@ -139,44 +139,6 @@ execute unless entity @s[tag=mc.z.4] positioned 25.5 65.5 21.5 if entity @s[dist
 execute if entity @s[tag=mc.z.5] run function mapcraft-data:zone/5/test
 execute unless entity @s[tag=mc.z.5] positioned 51.5 61.5 51.5 if entity @s[distance=..5] run function mapcraft-data:zone/5/test
 ",
-    "data/mapcraft-data/tags/function/on/zone/1/enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/1/exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/1/inside.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/2/enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/2/exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/2/inside.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/3/enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/3/exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/3/inside.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/4/enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/4/entity_enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/4/entity_exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/4/exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/4/inside.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/5/enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/5/entity_enter.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/5/entity_exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/5/exit.json": "{"values":[]}
-",
-    "data/mapcraft-data/tags/function/on/zone/5/inside.json": "{"values":[]}
-",
   },
   "editor": {
     "data/mapcraft_editor_data/function/overlay/zone/1.mcfunction": "function mapcraft_editor:overlay/spawn/bar {x:99.975,y:63.975,z:99.975,sx:5.05,sy:0.05,sz:0.05,qx:0,qy:0,qz:0,qw:1,color:5623039,tag:"mapcraft.ov.zone.1"}

@@ -25,6 +25,10 @@
 	scoreboard objectives add MC_PlayerRy dummy
 # Zones: #off<id> = 1 when the zone is disabled at runtime
 	scoreboard objectives add MC_Zone dummy
+# Flows: #off<id> = 1 when a flow is disabled, #once<id> and timers live in MC_Flow; MC_Flag holds the map flags; MC_Leave counts the times a player left
+	scoreboard objectives add MC_Flow dummy
+	scoreboard objectives add MC_Flag dummy
+	scoreboard objectives add MC_Leave minecraft.custom:minecraft.leave_game
 # Sound
 	scoreboard objectives add MC_Sound dummy
 	scoreboard objectives add MC_SoundMusic dummy
@@ -46,3 +50,5 @@
 	scoreboard objectives add MC_CutsceneActor dummy
 # Zones: apply the map's initial enabled state (only where not set yet)
 	function mapcraft:built_in/zone/call {fn:"init"}
+# Flows: objectives, initial values, then the map.load event
+	function mapcraft:built_in/flow/call {fn:"load"}

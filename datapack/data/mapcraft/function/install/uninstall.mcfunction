@@ -14,6 +14,10 @@
 	scoreboard objectives remove MC_PlayerRy
 # Zones
 	scoreboard objectives remove MC_Zone
+# Flows
+	scoreboard objectives remove MC_Flow
+	scoreboard objectives remove MC_Flag
+	scoreboard objectives remove MC_Leave
 # Sound
 	scoreboard objectives remove MC_Sound
 	scoreboard objectives remove MC_SoundMusic

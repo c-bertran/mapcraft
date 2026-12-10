@@ -1,0 +1,54 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parseMap, type MapData } from '../mapFile';
+import { NODES } from './registry';
+import { problems } from './check';
+
+const sample = parseMap(readFileSync(join(__dirname, '../../../../tests/sample-map/mapcraft.yaml'), 'utf8'));
+
+// A one-flow map: the event, then the nodes given (all chained in a row from the event, one link each)
+const one = (nodes: { type: string; with: object }[], extra: object = {}, flow: object = {}): MapData => parseMap(JSON.stringify({
+	version: 2,
+	zones: [{ id: 1, name: 'z', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }, { id: 2, name: 'e', boxes: [{ x1: 5, y1: 0, z1: 0, x2: 6, y2: 1, z2: 1 }], entities: { types: [] } }],
+	flags: [{ name: 'm', scope: 'map' }, { name: 'p', scope: 'player' }],
+	flows: [{ id: 1, name: 'f', nodes: nodes.map((n, i) => ({ id: i + 1, x: 0, y: i, ...n })), links: nodes.slice(1).map((_, i) => ({ from: i + 1, to: i + 2, ...(NODES[nodes[i].type].kind === 'condition' ? { port: 'yes' } : {}) })), ...flow }],
+	...extra,
+}));
+const codes = (map: MapData) => problems(map).map((p) => `${p.level}:${p.code}${p.node ? `@${p.node}` : ''}`);
+const enter = { type: 'zone.enter', with: { zone: 1 } };
+const timer = { type: 'map.timer', with: { seconds: 5 } };
+
+describe('flow problems', () => {
+	it('finds none in the sample map', () => expect(problems(sample)).toEqual([]));
+	it('lists the catalogue the sample uses entirely', () => {
+		const used = new Set((sample.flows ?? []).flatMap((f) => f.nodes.map((n) => n.type)));
+		expect(Object.keys(NODES).filter((t) => !used.has(t))).toEqual([]);
+	});
+	it('reports a missing reference per kind', () => {
+		expect(codes(one([enter, { type: 'cutscene.play', with: { cutscene: 9 } }, { type: 'sound.play', with: { sound: 'a/b' } }, { type: 'sound.music', with: { music: 5 } },
+			{ type: 'flag.set', with: { flag: 'nope' } }, { type: 'flow.call', with: { flow: 7 } }, { type: 'zone.set', with: { zone: 8 } }, { type: 'player.tp', with: { who: { kind: 'zone', zone: 8 } } }])))
+			.toEqual(['error:missing_cutscene@2', 'error:missing_sound@3', 'error:missing_music@4', 'error:missing_flag@5', 'error:missing_flow@6', 'error:missing_zone@7', 'error:missing_zone@8']);
+		expect(codes(one([{ type: 'zone.enter', with: { zone: 4 } }]))).toEqual(['error:missing_zone@1']);
+	});
+	it('refuses a voice line that is not a voice', () => {
+		const sounds = { settings: { mute_vanilla_music: false }, events: [{ id: 1, path: 'm/a', kind: 'music', variants: [{ file: 'm/a' }] }], lists: [], areas: [] };
+		expect(codes(one([enter, { type: 'sound.say', with: { sound: 'm/a' } }], { sounds }))).toEqual(['error:missing_sound@2']);
+		expect(codes(one([enter, { type: 'sound.play', with: { sound: 'm/a' } }], { sounds }))).toEqual([]);
+	});
+	it('asks for a player when the event has none, or an entity', () => {
+		const acts = [{ type: 'player.tp', with: {} }, { type: 'player.has_tag', with: { tag: 't' } }, { type: 'flag.set', with: { flag: 'p' } }, { type: 'sound.stop', with: { who: { kind: 'all' } } }, { type: 'zone.contains', with: { zone: 1 } }];
+		expect(codes(one([timer, ...acts]))).toEqual(['error:activator_missing@2', 'error:activator_missing@3', 'error:activator_missing@4', 'error:activator_missing@6']);
+		expect(codes(one([{ type: 'zone.entity_enter', with: { zone: 2 } }, acts[0]]))).toEqual(['warning:zone_all_entities@1', 'error:activator_not_player@2']);
+		expect(codes(one([{ type: 'flag.changed', with: { flag: 'p' } }, acts[0]]))).toEqual([]);
+		expect(codes(one([{ type: 'flag.changed', with: { flag: 'm' } }, acts[0]]))).toEqual(['error:activator_missing@2']);
+	});
+	it('warns about a flow without event, an unreachable node, a disabled flow that is called', () => {
+		expect(codes(one([{ type: 'raw.cmd', with: { commands: 'say hi' } }]))).toEqual(['warning:no_event']);
+		expect(codes(one([enter, { type: 'raw.cmd', with: { commands: 'x' } }], {}, { links: [] }))).toEqual(['warning:unreachable@2']);
+		const map = one([enter, { type: 'flow.call', with: { flow: 2 } }]);
+		map.flows!.push({ id: 2, name: 'off', enabled: false, nodes: [], links: [] });
+		expect(codes(map)).toEqual(['warning:disabled_called@2', 'warning:no_event']);
+	});
+	it('refuses entity events on a zone that tracks no entity', () => expect(codes(one([{ type: 'zone.entity_exit', with: { zone: 1 } }]))).toEqual(['error:zone_no_entities@1']));
+});

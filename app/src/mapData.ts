@@ -5,6 +5,7 @@ import { generate as recipe } from './core/gen/recipe';
 import { generate as cutscene } from './core/gen/cutscene';
 import { generate as advancement } from './core/gen/advancement';
 import { generate as sound } from './core/gen/sound';
+import { generate as flow } from './core/gen/flow';
 import { registriesOf } from './core/versions';
 import { env } from './env';
 import { mapPackDir, EDITOR_DATA_DIR } from './core/packs';
@@ -15,12 +16,12 @@ type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; edi
 // Each generator owns folders of the data pack and `overlay/<editor>` of the editor pack: all wiped before every write.
 // To add an editor: import its generate here and add `[generate, ['data/mapcraft-data/function/<editor>'], '<editor>']`.
 const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
-const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone', 'data/mapcraft-data/tags/function/on/zone'], 'zone'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound']];
+const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone'], 'zone'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound'], [flow, ['data/mapcraft-data/function/flow', 'data/mapcraft-data/tags/function/on'], 'flow']];
 
 const OPTIONAL_RESOURCES = ['assets/minecraft/sounds.json', 'assets/mapcraft_map/lang/en_us.json'];
 
 // Files the user edits by hand inside an owned folder: kept on wipe, never overwritten.
-const userFile = (path: string) => /\/function\/(cutscene\/\d+\/(start|during|end|event\/\d+))\.mcfunction$/.test(path);
+const userFile = (path: string) => /\/function\/(cutscene\/\d+\/(start|during|end|event\/\d+)|flow\/\d+\/user\/n\d+)\.mcfunction$/.test(path);
 
 export async function loadMapData(mapDir: string): Promise<MapData> {
 	try {

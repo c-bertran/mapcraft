@@ -82,6 +82,35 @@ describe('mapFile', () => {
 		]) expect(() => parseMap(bad), bad).toThrow(MapFileError);
 	});
 
+	it('validates flags and flows, a node per type', () => {
+		const ev = { id: 1, type: 'zone.enter', x: 0, y: 0, with: { zone: 1 } };
+		const cond = { id: 2, type: 'flag.test', x: 0, y: 0, with: { flag: 'k', op: 'eq', value: 0 } };
+		const act = { id: 3, type: 'cutscene.play', x: 0, y: 0, with: { cutscene: 1 } };
+		const file = (flow: object, flags: object[] = [{ name: 'k', scope: 'map' }]) => `version: 2\nflags: ${JSON.stringify(flags)}\nflows: ${JSON.stringify([{ id: 1, name: 'f', nodes: [ev, cond, act], links: [], ...flow }])}\n`;
+		const flow = parseMap(file({ links: [{ from: 1, to: 2 }, { from: 2, port: 'yes', to: 3 }] })).flows![0];
+		expect(flow.enabled).toBe(true);
+		expect(flow.nodes[0].with).toEqual({ zone: 1, limit: 'each', cooldown: 0 });
+		expect(flow.nodes[2].with).toEqual({ cutscene: 1, who: { kind: 'activator' } });
+		expect(parseMap(file({ nodes: [cond] })).flows![0].nodes).toHaveLength(1); // no event while editing
+		const bad = (nodes: object[], links: object[] = [], flags?: object[]) => file({ nodes, links }, flags);
+		for (const [text, why] of [
+			[bad([ev, { ...cond, with: { flag: 'k', op: 'eq', value: 0, extra: 1 } }]), MapFileError],
+			[bad([ev, { ...ev, id: 4 }]), /at most one event/],
+			[bad([ev, { ...cond, id: 1 }]), /unique/],
+			[bad([ev, cond], [{ from: 1, to: 9 }]), /missing node/],
+			[bad([ev, cond], [{ from: 2, to: 1, port: 'yes' }]), /into an event/],
+			[bad([ev, cond], [{ from: 1, to: 2, port: 'yes' }]), /port/],
+			[bad([ev, cond, act], [{ from: 2, to: 3 }]), /port/],
+			[bad([ev, cond, act], [{ from: 2, port: 'yes', to: 3 }, { from: 3, to: 2 }]), /cycle/],
+			[bad([{ ...act, with: { cutscene: 1, who: { kind: 'zone' } } }]), /zone target/],
+			[bad([{ ...act, type: 'nope' }]), MapFileError],
+			[bad([ev], [], [{ name: 'k', scope: 'map' }, { name: 'k', scope: 'player' }]), /unique/],
+			[bad([ev], [], [{ name: 'Bad Name', scope: 'map' }]), /flag name/],
+			['version: 2\nflows: [{ id: 1, name: a, nodes: [], links: [], extra: 1 }]\n', MapFileError],
+		] as const) expect(() => parseMap(text), text).toThrow(why);
+		expect(() => parseMap(`version: 2\nflows: [{ id: 1, name: a, nodes: [], links: [] }, { id: 1, name: b, nodes: [], links: [] }]\n`)).toThrow(/Flow ids/);
+	});
+
 	it('rejects v1 cutscene points instead of migrating them', () => {
 		expect(() => parseMap('version: 2\ncutscenes:\n  - id: 1\n    name: a\n    points: []\n')).toThrow(MapFileError);
 	});

@@ -23,6 +23,10 @@ describe('cutscene generator', () => {
 	const { datapack, editor } = generate(map);
 	it('overlay snapshot', () => expect(editor).toMatchSnapshot());
 
+	it('calls the event tags of the flows after its start and end functions', () => {
+		expect(datapack[`${d}/1/on_start.mcfunction`]).toBe('function mapcraft-data:cutscene/1/start\nfunction #mapcraft-data:on/cutscene/1/start\n');
+		expect(datapack[`${d}/1/on_end.mcfunction`]).toBe('function mapcraft-data:cutscene/1/end\nfunction #mapcraft-data:on/cutscene/1/end\n');
+	});
 	it('stores one absolute frame per tick, from 0 to the last key', () => {
 		const f = framesOf(datapack[`${d}/1/init.mcfunction`]);
 		expect(f).toHaveLength(41);

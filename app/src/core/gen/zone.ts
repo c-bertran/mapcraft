@@ -2,7 +2,6 @@ import type { MapData } from '../mapFile.ts';
 import { boxEdges } from './geometry.ts';
 
 const base = 'data/mapcraft-data/function/zone';
-const tags = 'data/mapcraft-data/tags/function/on/zone';
 const overlay = 'data/mapcraft_editor_data/function/overlay/zone';
 export const COLOR_ENABLED = 0x55ccff; // light blue
 export const COLOR_DISABLED = 0xffaa00; // gold
@@ -52,7 +51,6 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		files[`${dir}/test.mcfunction`] = lines(test);
 		files[`${dir}/enter.mcfunction`] = lines([`tag @s add ${zt}`, `function ${tagFn}/enter`]);
 		files[`${dir}/exit.mcfunction`] = lines([`tag @s remove ${zt}`, `function ${tagFn}/exit`]);
-		for (const e of ['enter', 'exit', 'inside', ...(z.entities ? ['entity_enter', 'entity_exit'] : [])]) files[`${tags}/${z.id}/${e}.json`] = '{"values":[]}\n';
 
 		const disable = [`scoreboard players set ${off} 1`, `execute as @a[tag=${zt}] at @s run function ${fn}/exit`];
 		if (!z.enabled) init.push(`execute unless score ${off} = ${off} run scoreboard players set ${off} 1`);

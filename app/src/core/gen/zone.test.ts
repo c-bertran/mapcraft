@@ -28,11 +28,9 @@ describe('zone generator', () => {
 		expect(tick).toContain('execute if entity @s[tag=mc.z.1] run function mapcraft-data:zone/1/test');
 		expect(tick).toContain('positioned 104.5 66.0 103.5 if entity @s[distance=..');
 	});
-	it('starts a zone disabled only when it is unset, and writes an empty tag per event', () => {
+	it('starts a zone disabled only when it is unset, and leaves the event tags to the flow generator', () => {
 		expect(datapack[`${f}/init.mcfunction`]).toBe('execute unless score #off3 MC_Zone = #off3 MC_Zone run scoreboard players set #off3 MC_Zone 1\n');
-		expect(datapack['data/mapcraft-data/tags/function/on/zone/1/enter.json']).toBe('{"values":[]}\n');
-		expect(datapack['data/mapcraft-data/tags/function/on/zone/1/entity_enter.json']).toBeUndefined();
-		expect(datapack['data/mapcraft-data/tags/function/on/zone/4/entity_exit.json']).toBe('{"values":[]}\n');
+		expect(Object.keys(datapack).filter((p) => p.includes('/tags/'))).toEqual([]);
 	});
 	it('tracks entities once per tick, all of them without technical ones', () => {
 		expect(datapack[`${f}/entities.mcfunction`]).toBe('function mapcraft-data:zone/4/track\nfunction mapcraft-data:zone/5/track\n');

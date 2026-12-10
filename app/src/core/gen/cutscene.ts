@@ -248,8 +248,8 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		].join('\n') + '\n';
 		files[`${dir}/goto.mcfunction`] = `tp @s ${fmt(first)}\n`;
 		files[`${dir}/leave.mcfunction`] = leave(c) + '\n';
-		files[`${dir}/on_start.mcfunction`] = command(c.start, 'start') + '\n';
-		files[`${dir}/on_end.mcfunction`] = command(c.end_hook, 'end') + '\n';
+		files[`${dir}/on_start.mcfunction`] = `${command(c.start, 'start')}\nfunction #mapcraft-data:on/cutscene/${c.id}/start\n`;
+		files[`${dir}/on_end.mcfunction`] = `${command(c.end_hook, 'end')}\nfunction #mapcraft-data:on/cutscene/${c.id}/end\n`;
 		files[`${dir}/each.mcfunction`] = each.join('\n') + '\n';
 		for (const k of ['start', 'during', 'end']) files[`${dir}/${k}.mcfunction`] = `# Cutscene ${c.id} ${k}: runs as each viewer\n`; // user-edited
 	}

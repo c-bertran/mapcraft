@@ -119,6 +119,163 @@ sounds:
     - { id: 20, name: Village, tracks: [music/village, music/market], order: shuffle, loop: true, gap: 3 }
   areas:
     - { id: 1, zone: 1, music: 1, ambience: 4, priority: 1, now: true }
+flags:
+  - { name: gate_open, scope: map }
+  - { name: keys, scope: map, initial: 0 }
+  - { name: visited, scope: player, initial: 0 }
+flows:
+  - id: 1
+    name: Village gate
+    nodes:
+      - { id: 1, type: zone.enter, x: 40, y: 120, with: { zone: 1, limit: once_player } }
+      - { id: 2, type: flag.test, x: 260, y: 120, with: { flag: gate_open, op: eq, value: 0 } }
+      - { id: 3, type: cutscene.play, x: 480, y: 60, with: { cutscene: 1 } }
+      - { id: 4, type: flag.set, x: 700, y: 60, with: { flag: gate_open, op: set, value: 1 } }
+      - { id: 5, type: player.text, x: 480, y: 200, with: { where: title, text: 'The gate is "shut".' } }
+      - { id: 6, type: sound.play, x: 920, y: 60, with: { sound: sfx/step/gravel } }
+      - { id: 7, type: control.wait, x: 480, y: 300, with: { ticks: 40 } }
+      - { id: 8, type: player.text, x: 700, y: 300, with: { where: actionbar, text: 'Try again later', who: { kind: nearest } } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: yes, to: 3 }
+      - { from: 3, to: 4 }
+      - { from: 4, to: 6 }
+      - { from: 2, port: no, to: 5 }
+      - { from: 5, to: 7 }
+      - { from: 7, to: 8 }
+  - id: 2
+    name: Well
+    nodes:
+      - { id: 1, type: zone.exit, x: 40, y: 120, with: { zone: 2, limit: cooldown, cooldown: 30 } }
+      - { id: 2, type: random, x: 260, y: 120, with: { chance: 25 } }
+      - { id: 3, type: player.give, x: 480, y: 60, with: { item: 'minecraft:diamond', count: 2 } }
+      - { id: 4, type: player.effect, x: 700, y: 60, with: { effect: 'minecraft:speed', seconds: 10, amplifier: 1 } }
+      - { id: 5, type: player.has_tag, x: 480, y: 200, with: { tag: seen_well } }
+      - { id: 6, type: player.tag, x: 700, y: 200, with: { tag: seen_well, add: true } }
+      - { id: 7, type: player.in_gamemode, x: 700, y: 320, with: { gamemode: adventure } }
+      - { id: 8, type: player.gamemode, x: 920, y: 320, with: { gamemode: survival } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: yes, to: 3 }
+      - { from: 3, to: 4 }
+      - { from: 2, port: no, to: 5 }
+      - { from: 5, port: no, to: 6 }
+      - { from: 5, port: yes, to: 7 }
+      - { from: 7, port: no, to: 8 }
+  - id: 3
+    name: Cellar
+    nodes:
+      - { id: 1, type: zone.inside, x: 40, y: 120, with: { zone: 3, every: 2 } }
+      - { id: 2, type: zone.count, x: 260, y: 120, with: { zone: 4, op: ge, value: 1 } }
+      - { id: 3, type: player.holds, x: 480, y: 60, with: { item: 'minecraft:bell', slot: offhand } }
+      - { id: 4, type: zone.set, x: 700, y: 60, with: { zone: 3, enabled: false } }
+      - { id: 5, type: sound.say, x: 700, y: 200, with: { sound: voice/guard/welcome, who: { kind: zone, zone: 3 } } }
+      - { id: 6, type: zone.contains, x: 480, y: 200, with: { zone: 3 } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: yes, to: 3 }
+      - { from: 3, port: yes, to: 4 }
+      - { from: 2, port: no, to: 6 }
+      - { from: 6, port: yes, to: 5 }
+  - id: 4
+    name: Rails enter
+    nodes:
+      - { id: 1, type: zone.entity_enter, x: 40, y: 120, with: { zone: 4 } }
+      - { id: 2, type: raw.cmd, x: 260, y: 60, with: { commands: "say a cart came in\n/say the second line" } }
+      - { id: 3, type: sound.emit, x: 480, y: 60, with: { sound: sfx/step/gravel, pos: { x: 145, y: 65, z: 101 } } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, to: 3 }
+  - id: 10
+    name: Rails exit
+    nodes:
+      - { id: 1, type: zone.entity_exit, x: 40, y: 120, with: { zone: 4 } }
+      - { id: 2, type: flow.call, x: 260, y: 120, with: { flow: 8 } }
+    links:
+      - { from: 1, to: 2 }
+  - id: 5
+    name: Cutscene music
+    nodes:
+      - { id: 1, type: cutscene.start, x: 40, y: 120, with: { cutscene: 1 } }
+      - { id: 2, type: sound.music, x: 260, y: 120, with: { music: 20, now: true } }
+    links:
+      - { from: 1, to: 2 }
+  - id: 11
+    name: Cutscene over
+    nodes:
+      - { id: 1, type: cutscene.end, x: 40, y: 120, with: { cutscene: 1 } }
+      - { id: 2, type: sound.music, x: 260, y: 120, with: { music: 1, now: false, who: { kind: all } } }
+      - { id: 3, type: sound.stop, x: 480, y: 120, with: { who: { kind: selector, selector: '@a[tag=guest]' } } }
+      - { id: 4, type: player.tp, x: 700, y: 120, with: { pos: { x: 100.5, y: 64, z: 98.5 } } }
+      - { id: 5, type: cutscene.stop, x: 920, y: 120, with: {} }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, to: 3 }
+      - { from: 3, to: 4 }
+      - { from: 4, to: 5 }
+  - id: 6
+    name: Map load
+    nodes:
+      - { id: 1, type: map.load, x: 40, y: 60, with: {} }
+      - { id: 2, type: flag.set, x: 260, y: 60, with: { flag: keys, op: set, value: 0 } }
+      - { id: 3, type: flow.set, x: 480, y: 60, with: { flow: 9, enabled: true } }
+      - { id: 4, type: raw.file, x: 700, y: 60, with: {} }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, to: 3 }
+      - { from: 3, to: 4 }
+  - id: 12
+    name: Every minute
+    nodes:
+      - { id: 1, type: map.timer, x: 40, y: 120, with: { seconds: 60 } }
+      - { id: 2, type: flag.set, x: 260, y: 120, with: { flag: keys, op: add, value: 1 } }
+      - { id: 3, type: control.wait, x: 480, y: 120, with: { ticks: 10 } }
+      - { id: 4, type: raw.cmd, x: 700, y: 120, with: { commands: 'say tick' } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, to: 3 }
+      - { from: 3, to: 4 }
+  - id: 13
+    name: Keys changed
+    nodes:
+      - { id: 1, type: flag.changed, x: 40, y: 120, with: { flag: keys } }
+      - { id: 2, type: raw.if, x: 260, y: 120, with: { condition: 'score #keys MC_Flag matches 3..' } }
+      - { id: 3, type: control.wait, x: 480, y: 120, with: { ticks: 20 } }
+      - { id: 4, type: flow.call, x: 700, y: 120, with: { flow: 8 } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: yes, to: 3 }
+      - { from: 3, to: 4 }
+  - id: 7
+    name: Welcome
+    nodes:
+      - { id: 1, type: map.join, x: 40, y: 120, with: {} }
+      - { id: 2, type: flag.test, x: 260, y: 120, with: { flag: visited, op: eq, value: 0 } }
+      - { id: 3, type: player.text, x: 480, y: 60, with: { where: chat, text: Welcome, who: { kind: all } } }
+      - { id: 4, type: flag.set, x: 700, y: 60, with: { flag: visited, op: set, value: 1 } }
+      - { id: 5, type: player.score, x: 480, y: 200, with: { objective: deaths, op: gt, value: 2 } }
+      - { id: 6, type: player.text, x: 700, y: 200, with: { where: subtitle, text: 'Careful out there' } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: yes, to: 3 }
+      - { from: 3, to: 4 }
+      - { from: 2, port: no, to: 5 }
+      - { from: 5, port: yes, to: 6 }
+  - id: 8
+    name: Announce
+    nodes:
+      - { id: 1, type: flow.called, x: 40, y: 120, with: {} }
+      - { id: 2, type: raw.cmd, x: 260, y: 120, with: { commands: 'say all keys found' } }
+    links:
+      - { from: 1, to: 2 }
+  - id: 9
+    name: Off at start
+    enabled: false
+    nodes:
+      - { id: 1, type: map.load, x: 40, y: 120, with: {} }
+      - { id: 2, type: raw.cmd, x: 260, y: 120, with: { commands: 'say enabled by flow 6 for the next load' } }
+    links:
+      - { from: 1, to: 2 }
 recipes:
   - name: stick_to_diamond
     data:
