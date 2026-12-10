@@ -19,6 +19,7 @@ export default {
 		editor: 'Editor',
 		action: 'Action',
 		zone: 'Zone',
+		flow: 'Flow',
 		cutscene: 'Cutscene',
 		sound: 'Sound',
 		recipe: 'Recipe',

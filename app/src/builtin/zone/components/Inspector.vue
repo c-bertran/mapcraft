@@ -59,9 +59,27 @@
 			</template>
 		</McSection>
 
-		<McSection v-model:open="open.used" :title="$t('builtin.zone.main.insp.usedBy')" :summary="String(areas.length)">
+		<McSection v-model:open="open.events" :title="$t('builtin.zone.main.insp.events')" :summary="String(events.reduce((n, e) => n + e.uses.length, 0))">
+			<div v-for="e in events" :key="e.type" class="zn-event">
+				<div class="zn-event-head">
+					<b>{{ $t(`builtin.zone.main.insp.event.${e.type}`) }}</b>
+					<span class="grow" />
+					<McButton :size="24" icon="add" :label="$t('builtin.zone.main.insp.newFlow')" @click="router.push({ path: '/flow', query: { new: e.type, zone: String(zone.id) } })" />
+				</div>
+				<RouterLink v-for="u in e.uses" :key="u.flow.id" class="zn-use zn-link" :to="{ path: '/flow', query: { f: String(u.flow.id), n: String(u.node.id) } }">
+					<span class="zn-dot" style="--c: var(--kind-adv)" />{{ u.flow.name }}
+					<small class="zn-muted">{{ $t(`builtin.flow.main.opt.limit.${u.node.with.limit}`) }}</small>
+				</RouterLink>
+				<div v-if="!e.uses.length" class="zn-muted">{{ $t('builtin.zone.main.insp.noFlow') }}</div>
+			</div>
+		</McSection>
+
+		<McSection v-model:open="open.used" :title="$t('builtin.zone.main.insp.usedBy')" :summary="String(areas.length + users.length)">
 			<div v-for="a in areas" :key="a" class="zn-use"><span class="zn-dot" style="--c: var(--kind-mus)" />{{ $t('builtin.zone.main.insp.soundArea', { id: a }) }}</div>
-			<div v-if="!areas.length" class="zn-muted">{{ $t('builtin.zone.main.insp.nothing') }}</div>
+			<RouterLink v-for="u in users" :key="`${u.flow.id}-${u.node.id}`" class="zn-use zn-link" :to="{ path: '/flow', query: { f: String(u.flow.id), n: String(u.node.id) } }">
+				<span class="zn-dot" style="--c: var(--kind-adv)" />{{ $t('builtin.zone.main.insp.flowUse', { flow: u.flow.name, node: $t(`builtin.flow.main.node.${u.node.type}`) }) }}
+			</RouterLink>
+			<div v-if="!areas.length && !users.length" class="zn-muted">{{ $t('builtin.zone.main.insp.nothing') }}</div>
 		</McSection>
 	</div>
 </template>
@@ -69,14 +87,21 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { McButton, McCallout, McInput, McItemPicker, McSection, McSegmented, McSwitch } from '@/app/ui';
+import type { MapData } from '@/app/core/mapFile';
+import { ZONE_EVENTS, zoneEvents, zoneUsers } from '../../flow/uses';
 import { size, type Box, type Zone } from '../geometry';
 
 // Edits go up as functions applied to the zone, so the owner saves and redraws; nothing here mutates the props.
-const props = defineProps<{ zone: Zone, areas: number[] }>();
+const props = defineProps<{ zone: Zone, areas: number[], map: MapData, tick: number }>();
 const emit = defineEmits<{ edit: [fn: (zone: Zone) => void]; addBox: [] }>();
 const { t } = useI18n();
-const open = reactive({ zone: true, boxes: true, entities: true, used: true });
+const router = useRouter();
+const open = reactive({ zone: true, boxes: true, entities: true, events: true, used: true });
+// The flows of this zone's events (entity events only when the zone tracks entities); the map is plain data, `tick` says it changed.
+const events = computed(() => { void props.tick; return ZONE_EVENTS.filter((e) => props.zone.entities || !e.startsWith('zone.entity_')).map((type) => ({ type, uses: zoneEvents(props.map, props.zone.id, type) })); });
+const users = computed(() => { void props.tick; return zoneUsers(props.map, props.zone.id); });
 const AXES = ['x', 'y', 'z'] as const;
 const k = (a: (typeof AXES)[number], c: 1 | 2): keyof Box => `${a}${c}`;
 const detects = computed(() => [{ label: t('builtin.zone.main.insp.body'), value: 'body' as const }, { label: t('builtin.zone.main.insp.feet'), value: 'feet' as const }]);
@@ -111,4 +136,8 @@ function tag(v: string) {
 .zn-muted { color: var(--text-muted); font-size: 11.5px; }
 .zn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
 .zn-use { display: flex; align-items: center; gap: 6px; padding: 2px 0; font-size: var(--fs-sm); }
+.zn-link { color: var(--text); text-decoration: none; }
+.zn-link:hover { color: var(--accent); }
+.zn-event { margin-bottom: 8px; }
+.zn-event-head { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; font-size: var(--fs-sm); }
 </style>

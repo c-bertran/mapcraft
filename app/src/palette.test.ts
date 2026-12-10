@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildEntries, rank, type Entry } from './palette';
 import type { MapData } from './core/mapFile';
 
-const editors = ['zone', 'cutscene', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
+const editors = ['zone', 'flow', 'cutscene', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
 const t = (k: string) => k;
 const map: MapData = {
 	version: 2,
@@ -11,6 +11,7 @@ const map: MapData = {
 	sounds: { settings: { mute_vanilla_music: false }, events: [{ id: 5, path: 'music/theme', kind: 'music', variants: [] }], lists: [], areas: [] },
 	recipes: [{ name: 'tresor_key', data: {} }],
 	advancements: [{ name: 'find_tresor', data: {} }],
+	flows: [{ id: 4, name: 'porte', enabled: true, nodes: [], links: [] }],
 };
 const e = (label: string, alias?: string): Entry => ({ id: label, label, alias, kind: '', icon: '', target: { action: 'x' } });
 
@@ -20,11 +21,13 @@ describe('buildEntries', () => {
 		const target = (id: string) => all.find((x) => x.id === id)?.target;
 		expect(target('zone:3')).toEqual({ path: '/zone', query: { id: '3' } });
 		expect(target('sound:5')).toEqual({ path: '/sound', query: { id: '5' } });
+		expect(target('flow:4')).toEqual({ path: '/flow', query: { f: '4' } });
 		expect(target('recipe:tresor_key')).toEqual({ path: '/recipe', query: { name: 'tresor_key' } });
 		expect(target('advancement:find_tresor')).toEqual({ path: '/advancement', query: { name: 'find_tresor' } });
 	});
 	it('shows the go shortcut and hides undo until wired', () => {
 		expect(all.find((x) => x.id === 'editor:zone')?.shortcut).toBe('G Z');
+		expect(all.find((x) => x.id === 'editor:flow')?.shortcut).toBe('G F');
 		expect(all.some((x) => x.id === 'undo')).toBe(false);
 		expect(buildEntries({ editors, t, undo: true }).some((x) => x.id === 'undo')).toBe(true);
 	});

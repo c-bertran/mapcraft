@@ -15,7 +15,7 @@ export interface Entry {
 export interface Editor { name: string, path: string, icon: string }
 
 // `G` then the key goes to the editor with that path (`,` is the settings page).
-export const GO_KEYS: Record<string, string> = { z: 'zone', c: 'cutscene', s: 'sound', r: 'recipe', p: 'advancement', u: 'utility', ',': 'options' };
+export const GO_KEYS: Record<string, string> = { z: 'zone', f: 'flow', c: 'cutscene', s: 'sound', r: 'recipe', p: 'advancement', u: 'utility', ',': 'options' };
 const keyOf = (path: string) => Object.entries(GO_KEYS).find(([, p]) => p === path)?.[0];
 
 export interface BuildOptions {
@@ -39,14 +39,14 @@ export function buildEntries({ editors, map, t, undo = false }: BuildOptions): E
 	if (map) {
 		const els: [string, { id?: number, name: string }[], 'id' | 'name'][] = [
 			['zone', map.zones, 'id'], ['cutscene', map.cutscenes, 'id'], ['sound', map.sounds.events.map((e) => ({ id: e.id, name: e.path })), 'id'],
-			['recipe', map.recipes, 'name'], ['advancement', map.advancements, 'name'],
+			['recipe', map.recipes, 'name'], ['advancement', map.advancements, 'name'], ['flow', map.flows ?? [], 'id'],
 		];
 		for (const [path, list, by] of els) {
 			for (const el of list)
 				out.push({
 					id: `${path}:${el.id ?? el.name}`, label: el.name, kind: kind(path), icon: icon(path),
 					alias: el.id === undefined ? undefined : `#${el.id}`,
-					target: { path: `/${path}`, query: { [by]: String(by === 'id' ? el.id : el.name) } },
+					target: { path: `/${path}`, query: { [path === 'flow' ? 'f' : by]: String(by === 'id' ? el.id : el.name) } }, // a flow is opened by ?f=
 				});
 		}
 	}

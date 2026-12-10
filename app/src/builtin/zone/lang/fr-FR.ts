@@ -51,6 +51,11 @@ export default {
 			tagError: 'Lettres, chiffres et _ . + - uniquement',
 			everyTitle: 'Toutes les entités sont testées',
 			every: 'Toutes les entités sont testées à chaque tick : objets, flèches… Préférez une liste de types.',
+			events: 'Événements',
+			event: { 'zone.enter': 'Entrée', 'zone.exit': 'Sortie', 'zone.inside': 'Dedans', 'zone.entity_enter': 'Une entité entre', 'zone.entity_exit': 'Une entité sort' },
+			newFlow: 'Nouveau flux sur cet événement',
+			noFlow: 'Aucun flux.',
+			flowUse: '{flow} · {node}',
 			usedBy: 'Utilisée par',
 			soundArea: 'Zone sonore {id}',
 			nothing: 'Rien n\'utilise cette zone.'

@@ -32,6 +32,10 @@ export default [
 		component: () => import('@/builtin/zone/main.vue')
 	},
 	{
+		path: getNormName('flow'),
+		component: () => import('@/builtin/flow/main.vue')
+	},
+	{
 		path: getNormName('utility'),
 		component: () => import('@/builtin/utility/main.vue')
 	}

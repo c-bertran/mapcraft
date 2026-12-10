@@ -51,6 +51,11 @@ export default {
 			tagError: 'Letters, digits and _ . + - only',
 			everyTitle: 'Every entity is tested',
 			every: 'Every entity is tested each tick: items, arrows… Prefer a list of types.',
+			events: 'Events',
+			event: { 'zone.enter': 'Enter', 'zone.exit': 'Exit', 'zone.inside': 'Inside', 'zone.entity_enter': 'Entity enters', 'zone.entity_exit': 'Entity leaves' },
+			newFlow: 'New flow on this event',
+			noFlow: 'No flow yet.',
+			flowUse: '{flow} · {node}',
 			usedBy: 'Used by',
 			soundArea: 'Sound area {id}',
 			nothing: 'Nothing uses this zone.'

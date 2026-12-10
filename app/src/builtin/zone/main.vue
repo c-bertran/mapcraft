@@ -56,7 +56,7 @@
 					<span v-if="saveError" class="zn-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t('builtin.zone.main.saveFail') }}</span>
 					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t('builtin.zone.main.deleteAction')" @click="remove(selected.id)" />
 				</header>
-				<Inspector :zone="selected" :areas="areasOf(selected.id)" @edit="edit" @add-box="addBox" />
+				<Inspector :zone="selected" :areas="areasOf(selected.id)" :map="data!" :tick="tick" @edit="edit" @add-box="addBox" />
 			</template>
 			<McEmpty v-else icon="select_all" :title="$t('builtin.zone.main.select')" />
 		</McSplitterPanel>

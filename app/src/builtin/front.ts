@@ -18,6 +18,9 @@ import zonePack from './zone/package.json';
 import zoneLang from './zone/lang';
 import zoneShell from './zone/shell';
 
+import flowPack from './flow/package.json';
+import flowLang from './flow/lang';
+
 import utilityPack from './utility/package.json';
 import utilityLang from './utility/lang';
 
@@ -57,4 +60,5 @@ addBuiltin(cutscenePack, cutsceneLang, cutsceneShell);
 addBuiltin(soundPack, soundLang);
 addBuiltin(recipePack, recipeLang);
 addBuiltin(zonePack, zoneLang, zoneShell);
+addBuiltin(flowPack, flowLang);
 addBuiltin(utilityPack, utilityLang);
