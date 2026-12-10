@@ -3,7 +3,7 @@ import { ref, watchEffect } from 'vue';
 import { textureUrl } from '@/app/gameData';
 import './form.css';
 
-// Internal to McItemPicker. Blob URLs are cached (and revoked) by gameData, so nothing to clean up here.
+// Internal to McItemPicker. URLs are cached by gameData (data: URLs), so nothing to clean up here.
 const props = defineProps<{ id: string }>();
 const src = ref<string>();
 watchEffect((onCleanup) => {

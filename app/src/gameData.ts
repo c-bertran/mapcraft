@@ -9,8 +9,8 @@ import { env } from './env';
 export interface GameEntry { id: string, name: string, path: string | undefined } // path is always undefined, see textureUrl
 export type Kind = 'block' | 'item' | 'entity_type';
 
-const WANT = /^(assets\/minecraft\/(lang\/en_us\.json|items\/.*\.json|models\/(item|block)\/.*\.json)|data\/minecraft\/tags\/(block|item|entity_type)\/.*\.json)$/;
-type GameJar = Reader & { files: Record<string, Uint8Array> };
+const TAG = /^data\/minecraft\/tags\/(block|item|entity_type)\/(.*)\.json$/;
+type GameJar = Reader & { names: string[] };
 let jar: Promise<GameJar | undefined> | undefined;
 let jarGame: string | undefined; // game folder + version the cache was built for
 const urls = new Map<string, Promise<string | undefined>>();
@@ -20,11 +20,10 @@ function checkGame(): void {
   if (jarGame === key) return;
   jarGame = key;
   jar = undefined;
-  for (const url of urls.values()) void url.then((value) => { if (value) URL.revokeObjectURL(value); });
   urls.clear();
 }
 
-/** Opened once per session (only the entries we need are inflated); undefined when the client jar is missing. */
+/** Opened once per session; entries are inflated (and JSON parsed) on first read only. undefined when the client jar is missing. */
 export function gameJar(): Promise<GameJar | undefined> {
   checkGame();
   jar ??= (async () => {
@@ -32,13 +31,18 @@ export function gameJar(): Promise<GameJar | undefined> {
       const v = activeVersion();
       const bytes = await readFile(`${env.game}/versions/${v}/${v}.jar`);
       const index = indexZip(bytes);
-      const files: Record<string, Uint8Array> = {};
-      for (const name of index.names) if (WANT.test(name)) files[name] = index.read(name)!;
+      const decoder = new TextDecoder();
+      const json = new Map<string, unknown>(); // parsed once: models are shared by many items (block/cube_all...)
       return {
-        files,
+        names: [...index.names],
         read: index.read,
-
-        readJson: <T>(p: string) => (files[p] ? JSON.parse(new TextDecoder().decode(files[p])) as T : undefined)
+        readJson: <T>(p: string) => {
+          if (!json.has(p)) {
+            const b = index.read(p);
+            json.set(p, b ? JSON.parse(decoder.decode(b)) : undefined);
+          }
+          return json.get(p) as T | undefined;
+        }
       };
     } catch (e) {
       console.error('client jar unavailable, no textures', e);
@@ -48,14 +52,22 @@ export function gameJar(): Promise<GameJar | undefined> {
   return jar;
 }
 
-/** blob: URL of an item/block texture (inflated on first ask, then cached by id), or undefined. */
+// data: URL of a PNG. Textures are a few hundred bytes: base64 costs ~0.01 ms where URL.createObjectURL
+// costs ~0.5 ms in WebView2 (a round trip to the browser process), and there is nothing to revoke.
+function dataUrl(png: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < png.length; i += 0x8000) s += String.fromCharCode(...png.subarray(i, i + 0x8000));
+  return `data:image/png;base64,${btoa(s)}`;
+}
+
+/** data: URL of an item/block texture (inflated on first ask, then cached by id), or undefined. */
 export function textureUrl(id: string): Promise<string | undefined> {
   checkGame();
   let u = urls.get(id);
   if (!u) {
     u = gameJar().then((j) => {
       const png = j && textureOf(j, id);
-      return png ? URL.createObjectURL(new Blob([png as BlobPart], { type: 'image/png' })) : undefined;
+      return png ? dataUrl(png) : undefined;
     });
     urls.set(id, u);
   }
@@ -78,8 +90,8 @@ export async function gameList(kind: Kind): Promise<GameEntry[]> {
 export async function gameTags(): Promise<Record<string, string[]>> {
   const j = await gameJar();
   const out: Record<string, string[]> = {};
-  for (const f of Object.keys(j?.files ?? {})) {
-    const m = /^data\/minecraft\/tags\/(block|item|entity_type)\/(.*)\.json$/.exec(f);
+  for (const f of j?.names ?? []) {
+    const m = TAG.exec(f);
     if (!m) continue;
     const vals = j!.readJson<{ values?: (string | { id: string })[] }>(f)?.values ?? [];
     out[`${m[1]}_${m[2].replaceAll('/', '_')}`] = vals.map((v) => {
