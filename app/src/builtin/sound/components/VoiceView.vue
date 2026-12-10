@@ -31,7 +31,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McButton, McEmpty, McSegmented } from '@/app/ui';
-import { nextId, type SoundEvent } from '../lib/model';
+import { nextId, usedBy, type SoundEvent } from '../lib/model';
 import { data, selected } from '../lib/state';
 import PlayButton from './PlayButton.vue';
 import Wave from './Wave.vue';
@@ -47,11 +47,20 @@ const groups = computed(() => {
 		for (const e of voices.value) { const k = e.speaker || t('builtin.sound.voice.nobody'); g.set(k, [...(g.get(k) ?? []), e]); }
 		return [...g].map(([title, lines]) => ({ title, lines }));
 	}
-	const used = new Set<string>();
-	const out = (data.value?.cutscenes ?? []).map((c) => ({ title: c.name, lines: (c.dialogue ?? []).flatMap((d) => voices.value.filter((e) => e.path === d.voice)) }))
-		.filter((g) => g.lines.length);
-	out.forEach((g) => g.lines.forEach((e) => used.add(e.path)));
-	const rest = voices.value.filter((e) => !used.has(e.path));
+	// A cutscene plays a voice as a dialogue line or on its sound track: usedBy sees both.
+	const map = data.value;
+	const g = new Map<number, { title: string, lines: SoundEvent[] }>();
+	const rest: SoundEvent[] = [];
+	for (const e of voices.value) {
+		const cs = map ? usedBy(map, e).filter((u): u is Extract<typeof u, { type: 'cutscene' }> => u.type === 'cutscene') : [];
+		if (!cs.length) rest.push(e);
+		for (const u of cs) {
+			const x = g.get(u.id) ?? { title: u.name, lines: [] };
+			if (!x.lines.includes(e)) x.lines.push(e);
+			g.set(u.id, x);
+		}
+	}
+	const out = [...g.values()];
 	return rest.length ? [...out, { title: t('builtin.sound.voice.noCutscene'), lines: rest }] : out;
 });
 // A line written before it is recorded: a voice sound without a file yet.
