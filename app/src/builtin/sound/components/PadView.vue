@@ -3,11 +3,12 @@
 		<div class="snd-bar">
 			<span class="snd-muted">{{ $t('builtin.sound.pads.hint') }}</span>
 			<span class="grow" />
+			<slot name="bar" />
 			<McButton :size="24" icon="upload_file" :label="$t('builtin.sound.import.button')" @click="$emit('import', root)" />
 		</div>
 		<div class="snd-pads">
 			<template v-for="g in groups" :key="g.folder">
-				<h5><McIcon name="folder" :size="16" />{{ g.folder || '/' }}<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.sound.pads.importHere')" @click="$emit('import', g.folder)" /></h5>
+				<h5 class="snd-h"><McIcon name="folder" :size="16" />{{ g.folder || '/' }}<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.sound.pads.importHere')" @click="$emit('import', g.folder)" /></h5>
 				<div class="snd-grid">
 					<div v-for="e in g.events" :key="e.id" class="snd-pad" :class="{ sel: e.path === selected }" :style="{ '--c': `var(--snd-${kind})` }" role="button" tabindex="0" @click="hit(e)" @keydown.enter="hit(e)">
 						<div class="snd-pad-name mono">{{ nameOf(e.path) }}</div>
@@ -23,6 +24,7 @@
 				</div>
 			</template>
 			<McEmpty v-if="!groups.length" icon="graphic_eq" :title="$t('builtin.sound.pads.empty')" />
+			<slot />
 		</div>
 	</div>
 </template>
@@ -57,7 +59,6 @@ function hit(e: SoundEvent) {
 
 <style scoped>
 .snd-pads { flex: 1; overflow: auto; padding: 4px 12px 12px; }
-.snd-pads h5 { display: flex; align-items: center; gap: 6px; margin: 12px 0 6px; font-size: var(--fs-cap); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 500; }
 .snd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .snd-pad { background: var(--bg-panel); border: 1px solid var(--border); border-top: 3px solid var(--c); border-radius: 6px; padding: 6px 8px; cursor: pointer; }
 .snd-pad:hover { border-color: var(--border-strong); border-top-color: var(--c); }

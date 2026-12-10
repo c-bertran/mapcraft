@@ -1,5 +1,5 @@
 <template>
-	<svg class="snd-wave" :viewBox="`0 0 ${bars.length} 100`" preserveAspectRatio="none" aria-hidden="true">
+	<svg class="snd-wave" :viewBox="`0 0 ${bars.length} 100`" preserveAspectRatio="none" aria-hidden="true" @pointerdown="seek">
 		<rect v-for="(p, i) in bars" :key="i" :x="i + 0.15" :y="50 - Math.max(1.5, p * 48)" width="0.7" :height="Math.max(3, p * 96)" :class="{ played: at !== undefined && i / bars.length < at }" />
 		<line v-if="at !== undefined" :x1="at * bars.length" :x2="at * bars.length" y1="0" y2="100" class="head" />
 	</svg>
@@ -22,6 +22,8 @@ watch(() => [props.file, props.n], async () => {
 	if (b && props.file === file) bars.value = b;
 }, { immediate: true });
 const at = computed(() => progress(props.path, props.variant));
+const emit = defineEmits<{ seek: [at: number] }>();
+const seek = (ev: PointerEvent) => { const r = (ev.currentTarget as Element).getBoundingClientRect(); emit('seek', (ev.clientX - r.left) / r.width); };
 </script>
 
 <style scoped>

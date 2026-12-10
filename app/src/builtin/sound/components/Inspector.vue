@@ -7,14 +7,14 @@
 			<PlayButton :sound="e" />
 			<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t('builtin.sound.delete')" @click="remove" />
 		</header>
-		<div v-if="mainFile !== undefined" class="snd-insp-wave" :style="{ '--c': `var(--snd-${e.kind})` }"><Wave :file="mainFile" :path="e.path" :variant="playingVariant" :n="90" /></div>
+		<div v-if="mainFile !== undefined" class="snd-insp-wave" :style="{ '--c': `var(--snd-${e.kind})` }"><Wave :file="mainFile" :path="e.path" :variant="playingVariant" :n="90" @seek="seek" /></div>
 
 		<McSection v-model:open="open.sound" :title="$t('builtin.sound.insp.sound')">
 			<div class="insp">
 				<label>{{ $t('builtin.sound.insp.path') }}</label>
 				<McInput :model-value="draft" mono :error="pathError" @update:model-value="draft = String($event)" @keydown.enter="rename" @blur="rename" />
 				<label>{{ $t('builtin.sound.insp.kind') }}</label>
-				<McSegmented :model-value="e.kind" :options="kinds" :aria-label="$t('builtin.sound.insp.kind')" @update:model-value="e.kind = $event" />
+				<McSelect :model-value="e.kind" :options="kinds" :aria-label="$t('builtin.sound.insp.kind')" @update:model-value="e.kind = $event as typeof e.kind" />
 				<label>{{ $t('builtin.sound.insp.source') }}</label>
 				<McSelect :model-value="e.source ?? ''" :options="sources" @update:model-value="setSource" />
 				<label>{{ $t('builtin.sound.insp.subtitle') }}</label>
@@ -100,12 +100,12 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { writeText } from '@tauri-apps/plugin-clipboard-manager';
-import { McButton, McCheckbox, McEmpty, McIcon, McInput, McSection, McSegmented, McSelect, McSwitch, useToast } from '@/app/ui';
+import { McButton, McCheckbox, McEmpty, McIcon, McInput, McSection, McSelect, McSwitch, useToast } from '@/app/ui';
 import { SOUND_SOURCES } from '@/app/core/mapFile';
 import { DEFAULT_SOURCE } from '@/app/core/gen/sound';
 import { KINDS, deleteSound, renameSound, usedBy, type SoundEvent, type Variant } from '../lib/model';
-import { playing } from '../lib/player';
-import { current, data, selected } from '../lib/state';
+import { play, playing } from '../lib/player';
+import { current, data, mapDir, selected } from '../lib/state';
 import PlayButton from './PlayButton.vue';
 import Wave from './Wave.vue';
 
@@ -120,6 +120,8 @@ const sources = computed(() => [{ value: '', label: t('builtin.sound.insp.source
 const intros = computed(() => [{ value: '', label: t('builtin.sound.insp.noIntro') }, ...(data.value?.sounds.events ?? []).filter((x) => x.kind === 'music' && x !== e.value && !x.path.includes(':')).map((x) => ({ value: x.path, label: x.path }))]);
 const mainFile = computed(() => e.value?.variants[playing.path === e.value?.path ? playing.variant ?? 0 : 0]?.file ?? e.value?.variants.find((v) => v.file !== undefined)?.file);
 const playingVariant = computed(() => playing.path === e.value?.path ? playing.variant : undefined);
+// A click on the waveform plays the shown variant from that point.
+const seek = (at: number) => { const x = e.value; if (x) void play(mapDir.value, x, x.variants.findIndex((v) => v.file === mainFile.value), false, at).catch(() => {}); };
 const uses = computed(() => data.value && e.value ? usedBy(data.value, e.value) : []);
 const commands = computed(() => {
 	const x = e.value;
@@ -183,7 +185,7 @@ const copy = (c: string) => writeText(c).then(() => toast.info(t('builtin.sound.
 .snd-insp { display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .snd-insp-head { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
 .snd-insp-head b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.snd-insp-wave { height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+.snd-insp-wave { cursor: pointer; height: 48px; padding: 6px 10px; border-bottom: 1px solid var(--border); }
 .snd-var { display: grid; grid-template-columns: 24px minmax(0, 1fr) 52px 60px 60px 24px; gap: 4px; align-items: center; padding: 2px 0; }
 .snd-var-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
 .snd-var-flags { grid-column: 2 / -1; display: flex; gap: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }

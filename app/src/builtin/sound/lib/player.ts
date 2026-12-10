@@ -16,8 +16,8 @@ export function stop(): void {
 	cancelAnimationFrame(raf);
 }
 
-/** Plays variant `index` of a sound (a random one by weight when omitted); event variants have nothing to preview. */
-export async function play(mapDir: string, e: SoundEvent, index?: number, loop = false): Promise<void> {
+/** Plays variant `index` of a sound (a random one by weight when omitted) from `at` (0..1); event variants have nothing to preview. */
+export async function play(mapDir: string, e: SoundEvent, index?: number, loop = false, at = 0): Promise<void> {
 	stop();
 	const i = index ?? drawVariant(e.variants);
 	const v = e.variants[i];
@@ -34,8 +34,9 @@ export async function play(mapDir: string, e: SoundEvent, index?: number, loop =
 	s.connect(gain);
 	s.onended = () => { if (source === s) stop(); };
 	source = s;
-	Object.assign(playing, { path: e.path, variant: i, start: ctx.currentTime, duration: buf.duration / (v.pitch ?? 1), loop });
-	s.start();
+	const rate = v.pitch ?? 1, offset = Math.min(Math.max(at, 0), 0.999) * buf.duration;
+	Object.assign(playing, { path: e.path, variant: i, start: ctx.currentTime - offset / rate, duration: buf.duration / rate, loop });
+	s.start(0, offset);
 	tickNow();
 }
 

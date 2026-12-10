@@ -15,7 +15,7 @@
 			<McSplitterPanel :default-size="72" :min-size="45">
 				<AllView v-if="tab === 'all'" />
 				<VoiceView v-else-if="tab === 'voice'" @import="openImport(undefined, $event)" />
-				<MusicView v-else-if="tab === 'music'" />
+				<MusicView v-else-if="tab === 'music'" @import="openImport(undefined, $event)" />
 				<ProblemsView v-else-if="tab === 'problems'" />
 				<PadView v-else :kind="tab" @import="openImport(undefined, $event)" />
 			</McSplitterPanel>
@@ -97,6 +97,7 @@ onUnmounted(() => { offRestore(); stop(); void persist(); });
 .snd-kind::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 5px; }
 .snd-warn { background: var(--warning-soft); color: var(--warning); border-color: transparent; }
 .snd-empty { text-align: center; padding: 20px; }
+.snd-h { display: flex; align-items: center; gap: 6px; margin: 14px 0 6px; font-size: var(--fs-cap); text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 500; }
 </style>
 
 <style scoped>
