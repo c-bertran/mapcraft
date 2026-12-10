@@ -24,7 +24,7 @@ An Ogg Vorbis file with no option is copied as is.
 
 - **All**: every sound in a table. Search, filter by kind or folder, check several rows to change their kind or move them.
 - **Music**: lists (tracks in sequence or shuffled, loop, gap) and **areas**. An area plays a music and an ambience while a
-  player is inside a trigger box; where areas overlap, the highest priority wins. *At spawn* plays outside every area.
+  player is inside a zone; where areas overlap, the highest priority wins. *At spawn* plays outside every area.
 - **Voice**: the lines as a script, by speaker or by cutscene. You can write a line before you record it.
 - **Effects**, **Ambience**, **Interface**: pads. A click plays a variant, as the game would.
 - **Problems**: missing files, files no sound uses, stereo effects, voice lines without text.

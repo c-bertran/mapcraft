@@ -26,7 +26,7 @@ Un fichier Ogg Vorbis sans option est copié tel quel.
 - **Tous** : tous les sons dans un tableau. Recherchez, filtrez par type ou dossier, cochez plusieurs lignes pour changer
   leur type ou les déplacer.
 - **Musique** : les listes (morceaux en séquence ou aléatoires, boucle, pause) et les **zones**. Une zone joue une musique
-  et une ambiance tant qu’un joueur est dans une boîte de déclencheur ; là où des zones se chevauchent, la plus haute
+  et une ambiance tant qu’un joueur est dans une zone ; là où des zones de musique se chevauchent, la plus haute
   priorité gagne. *Au spawn* joue hors de toute zone.
 - **Voix** : les répliques comme un script, par personnage ou par cinématique. Une réplique peut être écrite avant d’être
   enregistrée.
