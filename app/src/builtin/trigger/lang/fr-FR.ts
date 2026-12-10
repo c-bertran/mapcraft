@@ -11,7 +11,7 @@ export default {
 		undo: 'Annuler',
 		id: 'ID',
 		name: 'nom',
-		unique: 'une seule fois',
+		unique: 'actif',
 		x1: 'X1',
 		x2: 'X2',
 		y1: 'Y1',

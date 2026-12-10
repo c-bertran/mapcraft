@@ -20,7 +20,7 @@ vi.mock('./mapData', () => {
 import { saveMapData } from './mapData';
 import { clearHistory, onRestore, redo, undo, HISTORY_LIMIT } from './history';
 
-const map = (n: number): MapData => ({ version: 2, triggers: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [], n } as unknown as MapData);
+const map = (n: number): MapData => ({ version: 2, zones: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [], n } as unknown as MapData);
 const n = () => (disk.data as { n: number }).n;
 const save = (v: number) => saveMapData('/m', map(v));
 

@@ -46,11 +46,10 @@
 	/>
 	<div class="col-1 row justify-center items-center">
 		<McSwitch
-			v-model="trigger.onlyOnce"
+			v-model="trigger.enabled"
 		/>
 	</div>
 	<div class="end row justify-center items-center">
-		<McButton variant="primary" icon="play_arrow" aria-label="Open function" @click="editFile(trigger.id)" />
 		<McButton variant="danger" icon="delete" :aria-label="$t('builtin.trigger.main.deleteAction')" @click="deleteTrigger(trigger.id)" />
 	</div>
 </template>
@@ -70,10 +69,9 @@ export default defineComponent({
 			required: true
 		}
 	},
-	emits: ['update', 'editFile', 'delete'],
+	emits: ['update', 'delete'],
 	setup (props, { emit }) {
 		const trigger = ref<triggerInterface>({ ...props.data });
-		const editFile = (id: number) => emit('editFile', id);
 		const deleteTrigger = (id: number) => emit('delete', id);
 		
 		onMounted(() => {
@@ -85,7 +83,6 @@ export default defineComponent({
 
 		return {
 			trigger,
-			editFile,
 			deleteTrigger
 		};
 	}

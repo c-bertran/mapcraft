@@ -13,7 +13,7 @@ const smithing = writeSmithing({ template: 'minecraft:netherite_upgrade_smithing
 
 const all = { shaped, shapeless, smelting, blasting, smoking, campfire, stonecutting, smithing };
 const map: MapData = {
-	version: 2, triggers: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, advancements: [],
+	version: 2, zones: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, advancements: [],
 	recipes: Object.entries(all).map(([name, data]) => ({ name, data })),
 };
 

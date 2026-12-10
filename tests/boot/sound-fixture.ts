@@ -9,7 +9,7 @@ import type { MapData } from '../../app/src/core/mapFile.ts';
 const file = (path: string) => ({ file: path });
 export const fixture: MapData = {
 	version: 2, cutscenes: [], recipes: [], advancements: [],
-	triggers: [{ id: 1, name: 'area', onlyOnce: false, x1: 12, y1: -60, z1: 2, x2: 14, y2: -58, z2: 4 }],
+	zones: [{ id: 1, name: 'area', boxes: [{ x1: 12, y1: -60, z1: 2, x2: 14, y2: -58, z2: 4 }], detect: 'body', enabled: true }],
 	sounds: {
 		settings: { mute_vanilla_music: false, spawn_music: 3 },
 		events: [
@@ -18,7 +18,7 @@ export const fixture: MapData = {
 			{ id: 4, path: 'amb/wind', kind: 'ambience', length: 0.1, variants: [file('amb/wind')] },
 		],
 		lists: [{ id: 3, name: 'ab', tracks: ['m/a', 'm/b'], loop: false }],
-		areas: [{ id: 1, trigger: 1, music: 1, ambience: 4, now: true }],
+		areas: [{ id: 1, zone: 1, music: 1, ambience: 4, now: true }],
 	},
 };
 export const dir = join(dirname(fileURLToPath(import.meta.url)), 'mapcraft-tests');

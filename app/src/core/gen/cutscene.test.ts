@@ -7,7 +7,7 @@ import { parseMap } from '../mapFile';
 
 const k = { rx: 0, ry: 0, transition: 'linear' as const };
 const map = parseMap(JSON.stringify({
-	version: 2, triggers: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [],
+	version: 2, zones: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [],
 	cutscenes: [
 		{ id: 1, name: 'intro', description: '', end: { mode: 'origin' }, camera: { smooth: false,
 			keys: [{ ...k, t: 0, x: 0, y: 64, z: 0 }, { ...k, t: 1, x: 10, y: 64, z: 0, transition: 'ease_in_out' }, { ...k, t: 2, x: 30, y: 64, z: 10 }] } },

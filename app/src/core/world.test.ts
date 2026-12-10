@@ -77,7 +77,7 @@ describe('world installation and export', () => {
 	});
 	it('lists worlds, installs both packs and preserves user functions and music', async () => {
 		set('/saves/not-a-world/readme.txt', 'hello');
-		set('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction', 'say user code');
+		set('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/1/start.mcfunction', 'say user code');
 		set('/packs/Mapcraft_map/assets/mapcraft/sounds/theme.ogg', 'music');
 		expect(await listWorlds('/saves')).toEqual([{ name: 'map', path: '/saves/map', icon: false }]);
 		await installWorld('/saves/map');
@@ -87,12 +87,12 @@ describe('world installation and export', () => {
 		expect(state.files.has('/packs/Mapcraft_2.0.0/assets/minecraft/lang/en_us.json')).toBe(true);
 		expect(JSON.parse(strFromU8(state.files.get('/packs/Mapcraft_map/pack.mcmeta')!)).pack.min_format).toEqual([104, 0]);
 		expect(state.files.has('/packs/Mapcraft_map/assets/mapcraft/sounds.json')).toBe(true);
-		expect(strFromU8(state.files.get('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction')!)).toBe('say user code');
+		expect(strFromU8(state.files.get('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/1/start.mcfunction')!)).toBe('say user code');
 		expect(strFromU8(state.files.get('/packs/Mapcraft_map/assets/mapcraft/sounds/theme.ogg')!)).toBe('music');
 	});
 	it('reinstalls the default packs from zero without touching the map pack or mapcraft-data', async () => {
 		set('/saves/map/datapacks/mapcraft/data/mapcraft/function/stale.mcfunction', 'old');
-		set('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction', 'say user code');
+		set('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/1/start.mcfunction', 'say user code');
 		set('/packs/Mapcraft_2.0.0/assets/minecraft/textures/stale.png', 'old');
 		set('/packs/Mapcraft_map/assets/minecraft/textures/custom.png', 'mine');
 		await installWorld('/saves/map', true);
@@ -100,7 +100,7 @@ describe('world installation and export', () => {
 		expect(state.files.has('/packs/Mapcraft_2.0.0/assets/minecraft/textures/stale.png')).toBe(false);
 		expect(state.files.has('/saves/map/datapacks/mapcraft/data/mapcraft/function/install.mcfunction')).toBe(true);
 		expect(state.files.has('/packs/Mapcraft_2.0.0/pack.mcmeta')).toBe(true);
-		expect(strFromU8(state.files.get('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/1/execute.mcfunction')!)).toBe('say user code');
+		expect(strFromU8(state.files.get('/saves/map/datapacks/mapcraft-data/data/mapcraft-data/function/cutscene/1/start.mcfunction')!)).toBe('say user code');
 		expect(strFromU8(state.files.get('/packs/Mapcraft_map/assets/minecraft/textures/custom.png')!)).toBe('mine');
 	});
 	it('installs the packs with the formats of the version the map targets, and retargets it', async () => {

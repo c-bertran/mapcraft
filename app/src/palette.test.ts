@@ -6,7 +6,7 @@ const editors = ['trigger', 'cutscene', 'sound', 'recipe', 'advancement', 'utili
 const t = (k: string) => k;
 const map: MapData = {
 	version: 2,
-	triggers: [{ id: 3, name: 'salle_tresor', onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }],
+	zones: [{ id: 3, name: 'salle_tresor', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }], detect: 'body', enabled: true }],
 	cutscenes: [{ id: 2, name: 'intro', description: '', camera: { smooth: false, keys: [] }, end: { mode: 'origin' }, actors: [], events: [], start: {}, during: {}, end_hook: {} }],
 	sounds: { settings: { mute_vanilla_music: false }, events: [{ id: 5, path: 'music/theme', kind: 'music', variants: [] }], lists: [], areas: [] },
 	recipes: [{ name: 'tresor_key', data: {} }],

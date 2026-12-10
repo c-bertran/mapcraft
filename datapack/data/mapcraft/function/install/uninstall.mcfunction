@@ -12,10 +12,8 @@
 	scoreboard objectives remove MC_PlayerZ
 	scoreboard objectives remove MC_PlayerRx
 	scoreboard objectives remove MC_PlayerRy
-# Trigger
-	scoreboard objectives remove MC_Trigger
-	scoreboard objectives remove MC_LastTrigger
-	scoreboard objectives remove MC_SaveTrigger
+# Zones
+	scoreboard objectives remove MC_Zone
 # Sound
 	scoreboard objectives remove MC_Sound
 	scoreboard objectives remove MC_SoundMusic

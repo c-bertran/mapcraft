@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({ files: new Map<string, string>(), out: {} as { editor?: Record<string, string>; datapack?: Record<string, string> } }));
 vi.mock('./env', () => ({ env: { resource: '/res' } }));
-vi.mock('./core/gen/trigger', () => ({ generate: () => state.out }));
+vi.mock('./core/gen/zone', () => ({ generate: () => state.out }));
 vi.mock('./core/gen/cutscene', () => ({ generate: () => ({}) }));
 vi.mock('@tauri-apps/plugin-fs', () => ({
 	exists: async (p: string) => state.files.has(p) || [...state.files.keys()].some((k) => k.startsWith(p + '/')),

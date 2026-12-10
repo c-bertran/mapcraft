@@ -1,7 +1,7 @@
 export interface triggerInterface {
 	id: number;
 	name: string;
-	onlyOnce: boolean;
+	enabled: boolean;
 	x1: number;
 	y1: number;
 	z1: number;
@@ -12,7 +12,7 @@ export interface triggerInterface {
 
 export interface createTrigger {
 	name?: string;
-	onlyOnce: boolean;
+	enabled: boolean;
 	x1: number;
 	y1: number;
 	z1: number;

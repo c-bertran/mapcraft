@@ -105,15 +105,11 @@ export function generate(map: MapData): { datapack: Record<string, string>; reso
 	}
 	for (const c of channels(s)) channelFiles(c, files);
 
-	// Areas: the highest priority wins (ties: the higher id), so test them from the lowest; 0 = outside every area.
-	const triggers = new Map(map.triggers.map((t) => [t.id, t]));
+	// Areas follow the zone tag set by the zone runtime. The highest priority wins (ties: the higher id), so test them from the lowest; 0 = outside every area.
 	const areas = [...s.areas].sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0) || a.id - b.id);
 	files[`${base}/areas.mcfunction`] = [
 		'scoreboard players set #area MC_Sound 0',
-		...areas.map((a) => {
-			const t = triggers.get(a.trigger)!;
-			return `execute if entity @s[x=${t.x1},y=${t.y1},z=${t.z1},dx=${t.x2 - t.x1},dy=${t.y2 - t.y1},dz=${t.z2 - t.z1}] run scoreboard players set #area MC_Sound ${a.id}`;
-		}),
+		...areas.map((a) => `execute if entity @s[tag=mc.z.${a.zone}] run scoreboard players set #area MC_Sound ${a.id}`),
 		'execute unless score @s MC_SoundArea = #area MC_Sound run function mapcraft:built_in/sound/area/enter',
 	].join('\n') + '\n';
 	// Same music already playing or queued: keep it, so walking between areas of one list does not restart it.

@@ -5,6 +5,7 @@ const FILE = 'mapcraft.yaml';
 
 const name = v.pipe(v.string(), v.minLength(1));
 const num = v.number();
+const int = v.pipe(v.number(), v.integer());
 // Ids are kept because the generated datapack names functions and scores after them.
 const id = v.pipe(v.number(), v.integer(), v.minValue(1));
 const list = <T extends v.GenericSchema>(item: T) => v.optional(v.array(item), []);
@@ -50,15 +51,15 @@ const sounds = v.strictObject({
 		id, name, tracks: v.pipe(v.array(soundPath), v.minLength(1)),
 		order: v.optional(v.picklist(['sequence', 'shuffle'])), loop: v.optional(v.boolean()), gap: v.optional(v.pipe(num, v.minValue(0))),
 	})),
-	// An area reuses a trigger box; the highest priority wins. music/ambience: ids. now: switch music at once, not at the end of the track.
+	// An area follows a zone (its players' tag); the highest priority wins. music/ambience: ids. now: switch music at once, not at the end of the track.
 	areas: list(v.strictObject({
-		id, trigger: id, music: v.optional(id), ambience: v.optional(id),
+		id, zone: id, music: v.optional(id), ambience: v.optional(id),
 		priority: v.optional(v.pipe(num, v.integer())), now: v.optional(v.boolean()),
 	})),
 });
 type Sounds = v.InferOutput<typeof sounds>;
 // Cross references of the sounds section, and of cutscene voice lines; returns the first problem.
-const soundRefs = (map: { triggers: { id: number }[], sounds: Sounds, cutscenes: { dialogue?: { voice?: string }[] }[] }): string | undefined => {
+const soundRefs = (map: { zones: { id: number }[], sounds: Sounds, cutscenes: { dialogue?: { voice?: string }[] }[] }): string | undefined => {
 	const s = map.sounds;
 	const ids = [...s.events.map((e) => e.id), ...s.lists.map((l) => l.id)];
 	if (new Set(ids).size !== ids.length) return 'Sound and music list ids must be unique';
@@ -70,7 +71,7 @@ const soundRefs = (map: { triggers: { id: number }[], sounds: Sounds, cutscenes:
 	if (s.lists.some((l) => l.tracks.some((t) => !ev(t, 'music')))) return 'A music list names a missing music';
 	if (!music(s.settings.spawn_music)) return 'The spawn music names a missing music or list';
 	for (const a of s.areas) {
-		if (!map.triggers.some((t) => t.id === a.trigger)) return `Sound area ${a.id} names a missing trigger`;
+		if (!map.zones.some((z) => z.id === a.zone)) return `Sound area ${a.id} names a missing zone`;
 		if (!music(a.music)) return `Sound area ${a.id} names a missing music or list`;
 		if (a.ambience !== undefined && !s.events.some((e) => e.id === a.ambience && e.kind === 'ambience')) return `Sound area ${a.id} names a missing ambience`;
 	}
@@ -172,10 +173,18 @@ const sceneSound = v.strictObject({
 const MapSchema = v.pipe(v.strictObject({
 	version: v.literal(2, 'Unsupported map file version: expected "version: 2" (a version 1 map is not migrated: its music section became sounds)'),
 	info: v.optional(v.strictObject({ name: v.string(), minecraftVersion: v.string() })),
-	triggers: list(v.strictObject({
-		id, name, onlyOnce: v.boolean(),
-		x1: num, y1: num, z1: num, x2: num, y2: num, z2: num,
-	})),
+	// Zones: boxes (inclusive blocks) and the events enter / exit / inside. body = the hitbox touches a box, feet = the block under the feet is in it.
+	// entities absent = players only; types [] = every entity but Mapcraft's technical ones. Types and tag go into a selector, so they are checked.
+	zones: v.optional(v.pipe(v.array(v.strictObject({
+		id, name,
+		boxes: v.pipe(v.array(v.strictObject({ x1: int, y1: int, z1: int, x2: int, y2: int, z2: int })), v.minLength(1)),
+		detect: v.optional(v.picklist(['body', 'feet']), 'body'),
+		enabled: v.optional(v.boolean(), true),
+		entities: v.optional(v.strictObject({
+			types: v.array(v.pipe(v.string(), v.regex(/^#?[a-z0-9_.-]+:[a-z0-9_./-]+$/))),
+			tag: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9_.+-]+$/))),
+		})),
+	})), v.check((value) => new Set(value.map((z) => z.id)).size === value.length, 'Zone ids must be unique')), []),
 	// Camera keys: t in seconds from the start, x y z = the eyes, rx = yaw, ry = pitch; transition shapes the way to the next key.
 	cutscenes: list(v.pipe(v.strictObject({
 		id, name,

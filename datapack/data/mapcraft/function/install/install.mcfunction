@@ -23,10 +23,8 @@
 	scoreboard objectives add MC_PlayerZ dummy
 	scoreboard objectives add MC_PlayerRx dummy
 	scoreboard objectives add MC_PlayerRy dummy
-# Trigger
-	scoreboard objectives add MC_Trigger dummy
-	scoreboard objectives add MC_LastTrigger dummy
-	scoreboard objectives add MC_SaveTrigger dummy
+# Zones: #off<id> = 1 when the zone is disabled at runtime
+	scoreboard objectives add MC_Zone dummy
 # Sound
 	scoreboard objectives add MC_Sound dummy
 	scoreboard objectives add MC_SoundMusic dummy
@@ -46,3 +44,5 @@
 	scoreboard objectives add MC_CutsceneTick dummy
 	scoreboard objectives add MC_CutsceneLen dummy
 	scoreboard objectives add MC_CutsceneActor dummy
+# Zones: apply the map's initial enabled state (only where not set yet)
+	function mapcraft:built_in/zone/call {fn:"init"}

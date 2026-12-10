@@ -7,7 +7,7 @@ import { generate, resolveDialogue } from './sound';
 
 const map = parseMap(JSON.stringify({
 	version: 2,
-	triggers: [{ id: 1, name: 'village', onlyOnce: false, x1: 0, y1: 60, z1: 0, x2: 10, y2: 70, z2: 10 }, { id: 2, name: 'inn', onlyOnce: false, x1: 2, y1: 60, z1: 2, x2: 4, y2: 64, z2: 4 }],
+	zones: [{ id: 1, name: 'village', boxes: [{ x1: 0, y1: 60, z1: 0, x2: 10, y2: 70, z2: 10 }] }, { id: 2, name: 'inn', boxes: [{ x1: 2, y1: 60, z1: 2, x2: 4, y2: 64, z2: 4 }] }],
 	sounds: {
 		settings: { mute_vanilla_music: true, spawn_music: 10 },
 		events: [
@@ -19,7 +19,7 @@ const map = parseMap(JSON.stringify({
 			{ id: 6, path: 'minecraft:music.game', kind: 'music', replace: true, variants: [{ file: 'music/village' }] },
 		],
 		lists: [{ id: 10, name: 'Village', tracks: ['music/village', 'music/intro'], order: 'shuffle', loop: false, gap: 2 }],
-		areas: [{ id: 1, trigger: 2, music: 1, ambience: 5, priority: 5, now: true }, { id: 2, trigger: 1, music: 10 }],
+		areas: [{ id: 1, zone: 2, music: 1, ambience: 5, priority: 5, now: true }, { id: 2, zone: 1, music: 10 }],
 	},
 }));
 const f = 'data/mapcraft-data/function/sound';
@@ -65,8 +65,8 @@ describe('sound generator', () => {
 
 	it('tests areas from the lowest priority so the highest wins, and writes what each one plays', () => {
 		const areas = datapack[`${f}/areas.mcfunction`].split('\n');
-		expect(areas[1]).toContain('dx=10,dy=10,dz=10] run scoreboard players set #area MC_Sound 2');
-		expect(areas[2]).toContain('x=2,y=60,z=2,dx=2,dy=4,dz=2] run scoreboard players set #area MC_Sound 1');
+		expect(areas[1]).toBe('execute if entity @s[tag=mc.z.1] run scoreboard players set #area MC_Sound 2');
+		expect(areas[2]).toBe('execute if entity @s[tag=mc.z.2] run scoreboard players set #area MC_Sound 1');
 		expect(datapack[`${f}/area/1.mcfunction`]).toBe('execute unless score @s MC_SoundMusic matches 1 unless score @s MC_SoundMusicNext matches 1 run function mapcraft:sound/music/play {id:1}\nexecute unless score @s MC_SoundAmb matches 5 run function mapcraft:sound/ambience/play {id:5}\n');
 		expect(datapack[`${f}/area/2.mcfunction`]).toContain('function mapcraft:sound/music/queue {id:10}\nfunction mapcraft:sound/ambience/stop\n');
 		expect(datapack[`${f}/area/0.mcfunction`]).toContain('function mapcraft:sound/music/queue {id:10}');

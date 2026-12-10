@@ -38,14 +38,14 @@ execute as @e[tag=t_snd] run function mapcraft:built_in/sound/ambience/tick
 execute as @e[tag=t_snd] run function mapcraft:built_in/sound/ambience/tick
 execute if entity @e[tag=t_snd,scores={MC_SoundAmb=4,MC_SoundAmbTime=0,MC_SoundAmbEnd=2,MC_SoundMusic=1}] run say PASS:sound_ambience_loop
 execute unless entity @e[tag=t_snd,scores={MC_SoundAmb=4,MC_SoundAmbTime=0,MC_SoundAmbEnd=2,MC_SoundMusic=1}] run say FAIL:sound_ambience_loop
-# Areas: entering area 1 switches music and ambience now; leaving queues the spawn list and stops the ambience
+# Areas follow the zone tag (zone 1, set by the zone runtime): entering area 1 switches music and ambience now; leaving queues the spawn list and stops the ambience
 execute as @e[tag=t_snd] run function mapcraft:sound/music/stop
 execute as @e[tag=t_snd] run function mapcraft:sound/ambience/stop
-tp @e[tag=t_snd] 13.5 -59 3.5
+tag @e[tag=t_snd] add mc.z.1
 execute as @e[tag=t_snd] at @s run function mapcraft:built_in/sound/call {fn:"areas"}
 execute if entity @e[tag=t_snd,scores={MC_SoundArea=1,MC_SoundMusic=1,MC_SoundAmb=4}] run say PASS:sound_area_enter
 execute unless entity @e[tag=t_snd,scores={MC_SoundArea=1,MC_SoundMusic=1,MC_SoundAmb=4}] run say FAIL:sound_area_enter
-tp @e[tag=t_snd] 10.5 -59 10.5
+tag @e[tag=t_snd] remove mc.z.1
 execute as @e[tag=t_snd] at @s run function mapcraft:built_in/sound/call {fn:"areas"}
 execute if entity @e[tag=t_snd,scores={MC_SoundArea=0,MC_SoundMusic=1,MC_SoundMusicNext=3,MC_SoundAmb=0}] run say PASS:sound_area_leave
 execute unless entity @e[tag=t_snd,scores={MC_SoundArea=0,MC_SoundMusic=1,MC_SoundMusicNext=3,MC_SoundAmb=0}] run say FAIL:sound_area_leave

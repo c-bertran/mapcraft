@@ -82,7 +82,7 @@
 			<div v-for="(u, i) in uses" :key="i" class="snd-use">
 				<McIcon :name="u.type === 'cutscene' ? 'movie' : u.type === 'area' ? 'select_all' : u.type === 'spawn' ? 'home' : 'queue_music'" />
 				<RouterLink v-if="u.type === 'cutscene'" :to="{ path: '/cutscene', query: { id: String(u.id) } }">{{ u.name }}{{ u.voice ? ` · ${$t('builtin.sound.insp.voiceLine')}` : '' }}</RouterLink>
-				<span v-else-if="u.type === 'area'">{{ $t('builtin.sound.insp.area', { name: u.trigger }) }}</span>
+				<span v-else-if="u.type === 'area'">{{ $t('builtin.sound.insp.area', { name: u.zone }) }}</span>
 				<span v-else-if="u.type === 'spawn'">{{ $t('builtin.sound.music.spawn') }}</span>
 				<span v-else>{{ u.type === 'intro' ? $t('builtin.sound.insp.introOf', { name: u.name }) : u.name }}</span>
 			</div>

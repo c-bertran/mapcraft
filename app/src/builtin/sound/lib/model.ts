@@ -44,7 +44,7 @@ export function groupFiles(names: string[]): { name: string, files: string[] }[]
 	return [...groups].map(([name, files]) => files.length > 1 ? { name, files: files.sort() } : { name: files[0], files });
 }
 
-export type Use = { type: 'cutscene', id: number, name: string, voice: boolean } | { type: 'list' | 'intro', id: number, name: string } | { type: 'area', id: number, trigger: string } | { type: 'spawn' };
+export type Use = { type: 'cutscene', id: number, name: string, voice: boolean } | { type: 'list' | 'intro', id: number, name: string } | { type: 'area', id: number, zone: string } | { type: 'spawn' };
 /** Who plays this sound: cutscene tracks and voice lines, music lists, intros, areas and the spawn music. */
 export function usedBy(map: MapData, e: SoundEvent): Use[] {
 	const s = map.sounds;
@@ -57,7 +57,7 @@ export function usedBy(map: MapData, e: SoundEvent): Use[] {
 	for (const m of s.events) if (m.intro === e.path) out.push({ type: 'intro', id: m.id, name: m.path });
 	const lists = new Set([e.id, ...s.lists.filter((l) => l.tracks.includes(e.path)).map((l) => l.id)]);
 	for (const a of s.areas) if ((a.music !== undefined && lists.has(a.music)) || a.ambience === e.id)
-		out.push({ type: 'area', id: a.id, trigger: map.triggers.find((t) => t.id === a.trigger)?.name ?? `#${a.trigger}` });
+		out.push({ type: 'area', id: a.id, zone: map.zones.find((z) => z.id === a.zone)?.name ?? `#${a.zone}` });
 	if (s.settings.spawn_music !== undefined && lists.has(s.settings.spawn_music)) out.push({ type: 'spawn' });
 	return out;
 }

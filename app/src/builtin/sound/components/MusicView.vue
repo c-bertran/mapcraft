@@ -26,12 +26,12 @@
 			<p v-if="!s.lists.length" class="snd-muted">{{ $t('builtin.sound.music.noList') }}</p>
 		</div>
 
-		<h5 class="snd-h"><McIcon name="place" :size="16" />{{ $t('builtin.sound.music.areas') }}<McButton variant="ghost" :size="24" icon="add" :disabled="!data?.triggers.length" :aria-label="$t('builtin.sound.music.newArea')" @click="newArea" /></h5>
+		<h5 class="snd-h"><McIcon name="place" :size="16" />{{ $t('builtin.sound.music.areas') }}<McButton variant="ghost" :size="24" icon="add" :disabled="!data?.zones.length" :aria-label="$t('builtin.sound.music.newArea')" @click="newArea" /></h5>
 		<table v-if="s.areas.length" class="mc-table snd-areas">
-			<thead><tr><th>{{ $t('builtin.sound.music.trigger') }}</th><th>{{ $t('builtin.sound.kind.music') }}</th><th>{{ $t('builtin.sound.kind.ambience') }}</th><th class="num">{{ $t('builtin.sound.music.priority') }}</th><th>{{ $t('builtin.sound.music.now') }}</th><th /></tr></thead>
+			<thead><tr><th>{{ $t('builtin.sound.music.zone') }}</th><th>{{ $t('builtin.sound.kind.music') }}</th><th>{{ $t('builtin.sound.kind.ambience') }}</th><th class="num">{{ $t('builtin.sound.music.priority') }}</th><th>{{ $t('builtin.sound.music.now') }}</th><th /></tr></thead>
 			<tbody>
 				<tr v-for="a in s.areas" :key="a.id">
-					<td><McSelect :model-value="String(a.trigger)" :options="triggers" @update:model-value="a.trigger = Number($event)" /></td>
+					<td><McSelect :model-value="String(a.zone)" :options="zones" @update:model-value="a.zone = Number($event)" /></td>
 					<td><McSelect :model-value="String(a.music ?? '')" :options="musicOptionsKeep" @update:model-value="a.music = $event ? Number($event) : undefined" /></td>
 					<td><McSelect :model-value="String(a.ambience ?? '')" :options="ambiences" @update:model-value="a.ambience = $event ? Number($event) : undefined" /></td>
 					<td class="num"><McInput type="number" :model-value="a.priority ?? 0" :step="1" @update:model-value="a.priority = Math.round(Number($event)) || undefined" /></td>
@@ -40,7 +40,7 @@
 				</tr>
 			</tbody>
 		</table>
-		<p v-else class="snd-muted">{{ data?.triggers.length ? $t('builtin.sound.music.noArea') : $t('builtin.sound.music.noTrigger') }}</p>
+		<p v-else class="snd-muted">{{ data?.zones.length ? $t('builtin.sound.music.noArea') : $t('builtin.sound.music.noZone') }}</p>
 		<p class="snd-hint">{{ $t('builtin.sound.music.areasHint') }}</p>
 	</PadView>
 </template>
@@ -53,7 +53,7 @@ import { nextId } from '../lib/model';
 import { data, selected } from '../lib/state';
 import PadView from './PadView.vue';
 
-// The music tab is the music pads, then the lists (Godot AudioStreamPlaylist) and the areas that play them on trigger boxes.
+// The music tab is the music pads, then the lists (Godot AudioStreamPlaylist) and the areas that play them in zones.
 defineEmits<{ import: [folder: string] }>();
 const { t } = useI18n();
 const s = computed(() => data.value?.sounds);
@@ -63,7 +63,7 @@ const playable = computed(() => [...(s.value?.lists ?? []).map((l) => ({ value: 
 const musicOptions = computed(() => [{ value: '', label: t('builtin.sound.music.silence') }, ...playable.value]);
 const musicOptionsKeep = computed(() => [{ value: '', label: t('builtin.sound.music.keep') }, ...playable.value]);
 const ambiences = computed(() => [{ value: '', label: t('builtin.sound.music.noAmbience') }, ...(s.value?.events ?? []).filter((e) => e.kind === 'ambience').map((e) => ({ value: String(e.id), label: e.path }))]);
-const triggers = computed(() => (data.value?.triggers ?? []).map((x) => ({ value: String(x.id), label: `${x.name} #${x.id}` })));
+const zones = computed(() => (data.value?.zones ?? []).map((x) => ({ value: String(x.id), label: `${x.name} #${x.id}` })));
 const setSpawn = (v: string | string[]) => { if (!s.value) return; if (v) s.value.settings.spawn_music = Number(v); else delete s.value.settings.spawn_music; };
 function newList() {
 	if (!s.value || !music.value.length) return;
@@ -77,9 +77,9 @@ function removeList(l: List) {
 	if (x.settings.spawn_music === l.id) delete x.settings.spawn_music;
 }
 function newArea() {
-	const x = s.value, tr = data.value?.triggers[0];
+	const x = s.value, tr = data.value?.zones[0];
 	if (!x || !tr) return;
-	x.areas.push({ id: Math.max(0, ...x.areas.map((a) => a.id)) + 1, trigger: tr.id, ...(x.lists[0] ? { music: x.lists[0].id } : {}) });
+	x.areas.push({ id: Math.max(0, ...x.areas.map((a) => a.id)) + 1, zone: tr.id, ...(x.lists[0] ? { music: x.lists[0].id } : {}) });
 }
 </script>
 

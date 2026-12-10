@@ -4,7 +4,7 @@ import { loadMap, MapFileError, parseMap, saveMap, stringifyMap, type MapData } 
 const full: MapData = {
 	version: 2,
 	info: { name: 'My: map #1', minecraftVersion: '26.3' },
-	triggers: [{ id: 1, name: 'door', onlyOnce: true, x1: 0, y1: 64, z1: -3, x2: 5, y2: 70, z2: 2 }],
+	zones: [{ id: 1, name: 'door', boxes: [{ x1: 0, y1: 64, z1: -3, x2: 5, y2: 70, z2: 2 }], detect: 'feet', enabled: false, entities: { types: ['minecraft:minecart'], tag: 'cart' } }],
 	cutscenes: [{
 		id: 1, name: 'intro', description: 'multi\nline: "text"', end: { mode: 'point', x: 1, y: 64, z: 2, rx: 90, ry: 0 },
 		camera: { smooth: true, keys: [
@@ -21,7 +21,7 @@ const full: MapData = {
 			{ id: 5, path: 'sfx/step', kind: 'sfx', source: 'player', range: 8, variants: [{ file: 'sfx/step_01' }, { file: 'sfx/step_02', weight: 2, pitch: 0.9 }, { event: 'minecraft:block.grass.step' }] },
 		],
 		lists: [{ id: 3, name: 'Village', tracks: ['music/theme'], order: 'shuffle', loop: true, gap: 4 }],
-		areas: [{ id: 1, trigger: 1, music: 3, priority: 1, now: true }],
+		areas: [{ id: 1, zone: 1, music: 3, priority: 1, now: true }],
 	},
 	recipes: [{ name: 'r', data: { type: 'crafting_shaped', n: [1, 2] } }],
 	advancements: [{ name: 'a', data: { criteria: {} } }],
@@ -50,11 +50,11 @@ describe('mapFile', () => {
 	});
 
 	it('loads a minimal file with empty lists', () => {
-		expect(parseMap('version: 2\n')).toMatchObject({ version: 2, triggers: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [] });
+		expect(parseMap('version: 2\n')).toMatchObject({ version: 2, zones: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [] });
 	});
 
 	it('reports the line of a YAML syntax error', () => {
-		const text = 'version: 2\ntriggers:\n  - id: 1\n   name: x\n';
+		const text = 'version: 2\nzones:\n  - id: 1\n   name: x\n';
 		expect(() => parseMap(text)).toThrow(MapFileError);
 		expect(() => parseMap(text)).toThrow(/line 4/);
 	});
@@ -66,10 +66,20 @@ describe('mapFile', () => {
 
 	it('names the line of a schema error', () => {
 		const text = [
-			'version: 2', 'triggers:', '  - id: 1', '    name: a', '    onlyOnce: false',
-			'    x1: "abc"', '    y1: 0', '    z1: 0', '    x2: 0', '    y2: 0', '    z2: 0',
+			'version: 2', 'zones:', '  - id: 1', '    name: a', '    boxes:',
+			'      - x1: "abc"', '        y1: 0', '        z1: 0', '        x2: 0', '        y2: 0', '        z2: 0',
 		].join('\n');
 		expect(() => parseMap(text)).toThrow(/line 6/);
+	});
+
+	it('validates zones', () => {
+		const zone = (z: object) => `version: 2\nzones: ${JSON.stringify([{ id: 1, name: 'z', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }], ...z }])}\n`;
+		expect(parseMap(zone({})).zones[0]).toMatchObject({ detect: 'body', enabled: true });
+		expect(parseMap(zone({ entities: { types: [] } })).zones[0].entities).toEqual({ types: [] });
+		for (const bad of [zone({ boxes: [] }), zone({ detect: 'head' }), zone({ boxes: [{ x1: 0.5, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }),
+			zone({ entities: { types: ['cow'] } }), zone({ entities: { types: [], tag: 'a b]' } }), 'version: 2\ntriggers: []\n',
+			`version: 2\nzones: [{ id: 1, name: a, boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }, { id: 1, name: b, boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }]\n`,
+		]) expect(() => parseMap(bad), bad).toThrow(MapFileError);
 	});
 
 	it('rejects v1 cutscene points instead of migrating them', () => {
@@ -77,12 +87,12 @@ describe('mapFile', () => {
 	});
 
 	it('validates sounds and their references', () => {
-		const file = (sounds: object, extra = '') => `version: 2\ntriggers: [{ id: 1, name: t, onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }]\nsounds: ${JSON.stringify(sounds)}\n${extra}`;
+		const file = (sounds: object, extra = '') => `version: 2\nzones: [{ id: 1, name: t, boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }]\nsounds: ${JSON.stringify(sounds)}\n${extra}`;
 		const music = { id: 1, path: 'music/a', kind: 'music', variants: [{ file: 'music/a' }] };
 		const amb = { id: 2, path: 'amb/wind', kind: 'ambience', variants: [{ file: 'amb/wind' }] };
 		const voice = { id: 3, path: 'voice/hi', kind: 'voice', text: 'Hi', variants: [{ file: 'voice/hi' }] };
-		const ok = { events: [music, amb, voice], lists: [{ id: 4, name: 'l', tracks: ['music/a'] }], areas: [{ id: 1, trigger: 1, music: 4, ambience: 2 }] };
-		expect(parseMap(file(ok)).sounds.areas[0]).toEqual({ id: 1, trigger: 1, music: 4, ambience: 2 });
+		const ok = { events: [music, amb, voice], lists: [{ id: 4, name: 'l', tracks: ['music/a'] }], areas: [{ id: 1, zone: 1, music: 4, ambience: 2 }] };
+		expect(parseMap(file(ok)).sounds.areas[0]).toEqual({ id: 1, zone: 1, music: 4, ambience: 2 });
 		const line = (d: object) => `cutscenes: [{ id: 1, name: c, dialogue: [${JSON.stringify({ id: 1, t: 0, display: 'subtitle', ...d })}] }]\n`;
 		expect(parseMap(file(ok, line({ voice: 'voice/hi' }))).cutscenes[0].dialogue?.[0].voice).toBe('voice/hi');
 		for (const [bad, why] of [
@@ -96,9 +106,9 @@ describe('mapFile', () => {
 			[file({ events: [{ ...music, text: 'x' }] }), /Only a voice/],
 			[file({ events: [{ ...music, intro: 'music/b' }] }), /intro/],
 			[file({ events: [music], lists: [{ id: 4, name: 'l', tracks: ['amb/wind'] }] }), /list names/],
-			[file({ ...ok, areas: [{ id: 1, trigger: 2 }] }), /missing trigger/],
-			[file({ ...ok, areas: [{ id: 1, trigger: 1, music: 2 }] }), /missing music/],
-			[file({ ...ok, areas: [{ id: 1, trigger: 1, ambience: 1 }] }), /missing ambience/],
+			[file({ ...ok, areas: [{ id: 1, zone: 2 }] }), /missing zone/],
+			[file({ ...ok, areas: [{ id: 1, zone: 1, music: 2 }] }), /missing music/],
+			[file({ ...ok, areas: [{ id: 1, zone: 1, ambience: 1 }] }), /missing ambience/],
 			[file({ ...ok, settings: { spawn_music: 9 } }), /spawn music/],
 			[file(ok, line({ voice: 'voice/nobody' })), /missing voice/],
 			[file(ok, line({ voice: 'voice/hi', text: 'x' })), /a voice, or a text/],

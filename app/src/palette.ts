@@ -38,7 +38,7 @@ export function buildEntries({ editors, map, t, undo = false }: BuildOptions): E
 	}
 	if (map) {
 		const els: [string, { id?: number, name: string }[], 'id' | 'name'][] = [
-			['trigger', map.triggers, 'id'], ['cutscene', map.cutscenes, 'id'], ['sound', map.sounds.events.map((e) => ({ id: e.id, name: e.path })), 'id'],
+			['trigger', map.zones, 'id'], ['cutscene', map.cutscenes, 'id'], ['sound', map.sounds.events.map((e) => ({ id: e.id, name: e.path })), 'id'],
 			['recipe', map.recipes, 'name'], ['advancement', map.advancements, 'name'],
 		];
 		for (const [path, list, by] of els) {

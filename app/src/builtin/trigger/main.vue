@@ -24,7 +24,6 @@
 						:data="trigger"
 						@delete="deleteTrigger"
 						@update="editTrigger"
-						@edit-file="editFile"
 					/>
 				</div>
 			</template>
@@ -34,7 +33,6 @@
 
 <script lang="ts">
 import { onShellCommand } from '@/app/shellWatch';
-import { openFunction } from '@/app/editor';
 import { defineComponent, onBeforeMount, onUnmounted, ref, toRaw, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { mapStore } from '@/store/map';
@@ -81,30 +79,36 @@ export default defineComponent({
 		let ready = Promise.resolve();
 		const save = () => saveMapData(mapDir, data).catch(errorNotif);
 
-		const editFile = (id: number) => openFunction(`${mapDir}/datapacks/mapcraft-data/data/mapcraft-data/function/trigger/${id}/execute.mcfunction`
-		).catch(errorNotif);
+		// The list shows each zone as one row: its first box and its enabled flag.
+		const view = (z: MapData['zones'][number]): triggerInterface => ({ id: z.id, name: z.name, enabled: z.enabled, ...z.boxes[0] });
 
 		const createTrigger = (d: Partial<createTrigger> = {}) => {
 			const t: triggerInterface = {
-				id: Math.max(0, ...data.triggers.map((e) => e.id)) + 1,
+				id: Math.max(0, ...data.zones.map((e) => e.id)) + 1,
 				name: d.name ?? random(),
-				onlyOnce: d.onlyOnce ?? false,
+				enabled: d.enabled ?? true,
 				x1: d.x1 ?? 0, y1: d.y1 ?? 0, z1: d.z1 ?? 0,
 				x2: d.x2 ?? 0, y2: d.y2 ?? 0, z2: d.z2 ?? 0
 			};
-			data.triggers.push(t);
+			const { id, name, enabled, ...box } = t;
+			data.zones.push({ id, name, boxes: [box], detect: 'body', enabled });
 			triggers.value.push({ ...t });
 			save();
 		};
 
 		const editTrigger = (t: triggerInterface) => {
-			Object.assign(data.triggers.find((e) => e.id === t.id) ?? {}, toRaw(t));
+			const z = data.zones.find((e) => e.id === t.id);
+			if (z) {
+				const { id, name, enabled, ...box } = toRaw(t);
+				Object.assign(z, { name, enabled });
+				z.boxes[0] = box;
+			}
 			save();
 		};
 
 		const deleteTrigger = (id: number) => {
-			const name = data.triggers.find((e) => e.id === id)?.name ?? String(id);
-			data.triggers = data.triggers.filter((e) => e.id !== id);
+			const name = data.zones.find((e) => e.id === id)?.name ?? String(id);
+			data.zones = data.zones.filter((e) => e.id !== id);
 			triggers.value = triggers.value.filter((e) => e.id !== id);
 			void saveMapData(mapDir, data).then(() => toast.info(t('builtin.trigger.main.deleted', { name }), { action: { label: t('builtin.trigger.main.undo'), run: () => { void undo().catch(errorNotif); } } })).catch(errorNotif);
 		};
@@ -112,7 +116,7 @@ export default defineComponent({
 		// ?id=<n> (from a clicked overlay label): narrow the list to that trigger
 		const openId = async (id: unknown) => {
 			await ready;
-			if (id !== undefined && data?.triggers.some((e) => e.id === Number(id))) search.value = String(id);
+			if (id !== undefined && data?.zones.some((e) => e.id === Number(id))) search.value = String(id);
 		};
 		watch(() => route.query.id, openId, { immediate: true });
 
@@ -126,13 +130,13 @@ export default defineComponent({
 			if (d.ret.command === shell.name && d.ret.data?.type === 'set-once') {
 				const { id, onlyOnce } = d.ret.data;
 				const t = triggers.value.find((e) => e.id === id);
-				if (t) editTrigger({ ...t, onlyOnce });
-				if (t) t.onlyOnce = onlyOnce;
+				if (t) editTrigger({ ...t, enabled: onlyOnce });
+				if (t) t.enabled = onlyOnce;
 				return;
 			}
 			if (d.ret.command === shell.name && d.ret.data?.type === 'delete') {
 				const { id } = d.ret.data;
-				if (data.triggers.some((e) => e.id === id)) deleteTrigger(id);
+				if (data.zones.some((e) => e.id === id)) deleteTrigger(id);
 				return;
 			}
 			if (d.ret.command === shell.name && d.ret.data?.type === 'set-zone') {
@@ -145,7 +149,6 @@ export default defineComponent({
 			}
 			if (d.ret.command === shell.name && d.ret.data) {
 				createTrigger({
-					onlyOnce: false,
 					x1: d.ret.data.coordinates.p1[0],
 					y1: d.ret.data.coordinates.p1[1],
 					z1: d.ret.data.coordinates.p1[2],
@@ -169,12 +172,12 @@ export default defineComponent({
 			ready = loadMapData(mapDir)
 				.then((m) => {
 					data = m;
-					triggers.value = m.triggers.map((e) => ({ ...e }));
+					triggers.value = m.zones.map(view);
 				})
 				.catch(errorNotif);
 			unsubscribe = onShellCommand(newCommand);
 			offRestore = onRestore(() => { // undo/redo rewrote the file
-				ready = loadMapData(mapDir).then((m) => { data = m; triggers.value = m.triggers.map((e) => ({ ...e })); }).catch(errorNotif);
+				ready = loadMapData(mapDir).then((m) => { data = m; triggers.value = m.zones.map(view); }).catch(errorNotif);
 			});
 		});
 
@@ -184,7 +187,6 @@ export default defineComponent({
 			search,
 			triggers,
 
-			editFile,
 			createTrigger,
 			editTrigger,
 			deleteTrigger,

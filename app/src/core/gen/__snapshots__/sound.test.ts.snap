@@ -18,8 +18,8 @@ execute unless score @s MC_SoundAmb matches 5 run function mapcraft:sound/ambien
 function mapcraft:sound/ambience/stop
 ",
     "data/mapcraft-data/function/sound/areas.mcfunction": "scoreboard players set #area MC_Sound 0
-execute if entity @s[x=0,y=60,z=0,dx=10,dy=10,dz=10] run scoreboard players set #area MC_Sound 2
-execute if entity @s[x=2,y=60,z=2,dx=2,dy=4,dz=2] run scoreboard players set #area MC_Sound 1
+execute if entity @s[tag=mc.z.1] run scoreboard players set #area MC_Sound 2
+execute if entity @s[tag=mc.z.2] run scoreboard players set #area MC_Sound 1
 execute unless score @s MC_SoundArea = #area MC_Sound run function mapcraft:built_in/sound/area/enter
 ",
     "data/mapcraft-data/function/sound/event/amb/fire/emit.mcfunction": "playsound mapcraft:amb/fire ambient @a ~ ~ ~ 1 1 1

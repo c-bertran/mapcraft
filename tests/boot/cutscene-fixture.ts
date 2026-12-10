@@ -7,7 +7,7 @@ import { generate } from '../../app/src/core/gen/cutscene.ts';
 import type { MapData } from '../../app/src/core/mapFile.ts';
 
 export const fixture: MapData = {
-	version: 2, triggers: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [],
+	version: 2, zones: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [],
 	rigs: [{ id: 1, name: 'probe', parts: [
 		{ id: 'body', block: 'minecraft:stone', pivot: [0, 0, 0], offset: [-0.3, 0, -0.2], scale: [0.6, 1, 0.4] },
 		{ id: 'arm', parent: 'body', block: 'minecraft:red_wool', pivot: [0.4, 0.9, 0], offset: [-0.1, -0.8, -0.1], scale: [0.2, 0.8, 0.2] },

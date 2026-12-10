@@ -4,7 +4,7 @@ import { deleteSound, drawVariant, groupFiles, normalizeName, problems, renameSo
 
 const load = () => parseMap(JSON.stringify({
 	version: 2,
-	triggers: [{ id: 7, name: 'Village', onlyOnce: false, x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }],
+	zones: [{ id: 7, name: 'Village', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }], detect: 'body', enabled: true }],
 	cutscenes: [{ id: 1, name: 'Intro', sounds: [{ id: 1, t: 0, sound: 'mapcraft:music/a' }, { id: 2, t: 0, sound: 'mapcraft:gone' }],
 		dialogue: [{ id: 1, t: 0, voice: 'voice/hi', display: 'chat' }] }],
 	sounds: {
@@ -16,7 +16,7 @@ const load = () => parseMap(JSON.stringify({
 			{ id: 4, path: 'sfx/step', kind: 'sfx', variants: [{ file: 'sfx/step_1' }, { file: 'sfx/step_2', weight: 3 }] },
 		],
 		lists: [{ id: 9, name: 'Main', tracks: ['music/a', 'music/i'] }],
-		areas: [{ id: 1, trigger: 7, music: 9 }],
+		areas: [{ id: 1, zone: 7, music: 9 }],
 	},
 }));
 
@@ -32,7 +32,7 @@ describe('sound model', () => {
 	it('lists who uses a sound', () => {
 		const map = load();
 		expect(usedBy(map, map.sounds.events[0])).toEqual([
-			{ type: 'cutscene', id: 1, name: 'Intro', voice: false }, { type: 'list', id: 9, name: 'Main' }, { type: 'area', id: 1, trigger: 'Village' }, { type: 'spawn' },
+			{ type: 'cutscene', id: 1, name: 'Intro', voice: false }, { type: 'list', id: 9, name: 'Main' }, { type: 'area', id: 1, zone: 'Village' }, { type: 'spawn' },
 		]);
 		expect(usedBy(map, map.sounds.events[1]).map((u) => u.type)).toEqual(['list', 'intro', 'area', 'spawn']);
 		expect(usedBy(map, map.sounds.events[2])).toEqual([{ type: 'cutscene', id: 1, name: 'Intro', voice: true }]);

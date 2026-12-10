@@ -53,10 +53,10 @@ const data = ref<MapData>();
 watchEffect(() => {
 	if (map.info.path) loadMapData(map.info.path).then((d) => { data.value = d; }).catch(console.error);
 });
-// Sections are named after the editor path plus "s" (trigger -> triggers); sounds count their events; utility has none.
+// Sections are named after the editor path plus "s" (trigger -> zones, the one exception); sounds count their events; utility has none.
 const count = (p: string): number | undefined => {
 	if (p === 'sound') return data.value?.sounds.events.length;
-	const s = (data.value as Record<string, unknown> | undefined)?.[`${p}s`];
+	const s = (data.value as Record<string, unknown> | undefined)?.[p === 'trigger' ? 'zones' : `${p}s`];
 	return Array.isArray(s) ? s.length : undefined;
 };
 
