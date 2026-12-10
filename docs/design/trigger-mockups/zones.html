@@ -1,0 +1,193 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Maquette · Zones</title>
+<link rel="stylesheet" href="shared.css"><script src="data.js"></script>
+<style>
+.map{flex:1;min-width:0;position:relative;background:var(--bg-sunken);overflow:hidden}
+.map svg{width:100%;height:100%;display:block;user-select:none}
+.map .legend{position:absolute;left:10px;bottom:10px;background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-control);padding:6px 8px;font-size:var(--fs-cap);color:var(--text-muted);display:flex;gap:10px;align-items:center}
+.map .tools{position:absolute;left:10px;top:10px;display:flex;gap:4px}
+.map .coord{position:absolute;right:10px;bottom:10px;font-family:var(--font-mono);font-size:var(--fs-cap);color:var(--text-muted);background:var(--bg-panel);border:1px solid var(--border);border-radius:var(--r-chip);padding:2px 6px}
+.zbox{fill:color-mix(in srgb,var(--kind-trg) 16%,transparent);stroke:var(--kind-trg);stroke-width:1.5;cursor:pointer}
+.zbox.off{fill:color-mix(in srgb,var(--text-faint) 12%,transparent);stroke:var(--text-faint);stroke-dasharray:4 3}
+.zbox.sel{fill:color-mix(in srgb,var(--kind-trg) 30%,transparent);stroke-width:2.5;cursor:move}
+.zlabel{font:600 11px var(--font-ui);fill:var(--text);paint-order:stroke;stroke:var(--bg-sunken);stroke-width:3px;pointer-events:none}
+.handle{fill:var(--bg-panel);stroke:var(--kind-trg);stroke-width:1.5;cursor:nwse-resize}
+.box-row{display:grid;grid-template-columns:18px repeat(3,1fr);gap:4px;align-items:center;margin-bottom:4px;font-size:var(--fs-cap);color:var(--text-faint)}
+.box-row input{height:20px;font-family:var(--font-mono);font-size:11px;padding:0 4px}
+.boxcard{border:1px solid var(--border);border-radius:var(--r-control);padding:6px 6px 2px;margin-bottom:8px;background:var(--bg-input)}
+.boxcard .hd{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:var(--fs-sm)}
+.ev{margin-bottom:10px}
+.ev .hd{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:500;margin-bottom:3px}
+.ev .flow{display:flex;align-items:center;gap:6px;padding:3px 6px;border:1px solid var(--border);border-radius:var(--r-chip);margin-bottom:3px;font-size:var(--fs-sm);cursor:pointer;background:var(--bg-input)}
+.ev .flow:hover{border-color:var(--focus)}
+.ev .flow .n{font-family:var(--font-mono);color:var(--text-faint);font-size:10.5px}
+.ev .flow .lim{margin-left:auto}
+.ev .add{font-size:var(--fs-cap);color:var(--accent);cursor:pointer;padding:2px 6px}
+.ev .none{font-size:var(--fs-cap);color:var(--text-faint);padding:2px 6px}
+.zl .tn{height:26px}
+.zl .tn .cnt{margin-left:auto;display:flex;gap:4px}
+.state{width:8px;height:8px;border-radius:50%;background:var(--kind-trg);flex:none}
+.state.off{background:transparent;border:1.5px solid var(--text-faint)}
+.probs{max-height:96px;overflow:auto;background:var(--bg-panel);border-top:1px solid var(--border);flex:none}
+</style></head><body>
+<div class="mock-note">Maquette · <b>Zones</b> (l'ancien plugin Trigger) : la géométrie et les événements entrée / sortie / présence. Rien n'est enregistré. <a href="index.html">← sommaire</a> · <a href="flux.html">Flux →</a></div>
+<div class="bar">
+	<span class="kdot" style="--c:var(--kind-trg)"></span><span class="title">Zones</span><span class="faint" id="count"></span>
+	<div class="sep"></div>
+	<div class="search" style="width:200px"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Nom ou n°"></div>
+	<div class="grow"></div>
+	<label class="toggle on" id="ovl"><i></i>Contours en jeu</label>
+	<button class="btn" title="Pose deux coins en jeu avec la baguette, comme aujourd'hui">Tracer en jeu</button>
+	<button class="btn primary" id="new">+ Nouvelle zone</button>
+</div>
+<div class="main">
+	<div class="panel col" style="width:250px;flex:none">
+		<div class="ph">Zones <span class="faint">flux</span></div>
+		<div class="tree zl" id="list"></div>
+	</div>
+	<div class="col" style="flex:1;min-width:0">
+		<div class="map" id="map">
+			<div class="tools">
+				<div class="seg"><button class="on">Dessus</button><button title="La vue 3D du monde, comme dans les cinématiques">3D</button></div>
+				<div class="seg"><button class="on" title="Montrer toutes les zones">Toutes</button><button title="Seulement les zones à la hauteur de la sélection">Couche Y</button></div>
+			</div>
+			<svg id="svg"></svg>
+			<div class="legend"><span><span class="state"></span> active</span><span><span class="state off"></span> désactivée au démarrage</span><span>Glisser = déplacer · coin = redimensionner</span></div>
+			<div class="coord" id="coord">x — z —</div>
+		</div>
+		<div class="probs" id="probs"></div>
+	</div>
+	<div class="panel right col" style="width:330px;flex:none" id="insp"></div>
+</div>
+<div class="status"><span>Relief : vue de dessus du monde (même moteur que l'éditeur de cinématiques)</span><span class="grow"></span><span id="st"></span></div>
+
+<script>
+const W = { x0: 0, x1: 200, z0: -100, z1: 60 };
+let sel = 3;
+const svg = document.getElementById('svg');
+const S = 5; // px per block in the viewBox
+const vx = (x) => (x - W.x0) * S, vz = (z) => (z - W.z0) * S;
+svg.setAttribute('viewBox', `0 0 ${(W.x1 - W.x0) * S} ${(W.z1 - W.z0) * S}`);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function terrain() {
+	// a schematic relief: sea, sand, grass, rock, paths, houses, the lighthouse
+	return `
+	<defs><pattern id="g" width="${S * 10}" height="${S * 10}" patternUnits="userSpaceOnUse"><path d="M ${S * 10} 0 L 0 0 0 ${S * 10}" fill="none" stroke="rgba(127,127,127,.18)" stroke-width="1"/></pattern></defs>
+	<rect width="100%" height="100%" fill="#7fb7d9"/>
+	<path d="M ${vx(14)} 0 C ${vx(6)} ${vz(-40)}, ${vx(20)} ${vz(10)}, ${vx(8)} ${vz(60)} L ${vx(200)} ${vz(60)} L ${vx(200)} 0 Z" fill="#e8d9a8"/>
+	<path d="M ${vx(76)} 0 C ${vx(70)} ${vz(-40)}, ${vx(80)} ${vz(20)}, ${vx(74)} ${vz(60)} L ${vx(200)} ${vz(60)} L ${vx(200)} 0 Z" fill="#9cc47a"/>
+	<path d="M ${vx(132)} ${vz(-70)} Q ${vx(170)} ${vz(-80)} ${vx(175)} ${vz(-30)} Q ${vx(170)} ${vz(-10)} ${vx(136)} ${vz(-15)} Z" fill="#a9a39a"/>
+	<ellipse cx="${vx(50)}" cy="${vz(-75)}" rx="${28 * S}" ry="${18 * S}" fill="#8e8a84"/>
+	<ellipse cx="${vx(50)}" cy="${vz(-75)}" rx="${8 * S}" ry="${5 * S}" fill="#3d3b39"/>
+	<path d="M ${vx(70)} ${vz(5)} L ${vx(100)} ${vz(-20)} L ${vx(140)} ${vz(-35)}" stroke="#c9b48a" stroke-width="${3 * S}" fill="none" stroke-linecap="round"/>
+	<path d="M ${vx(100)} ${vz(-20)} L ${vx(100)} ${vz(35)}" stroke="#c9b48a" stroke-width="${2.5 * S}" fill="none" stroke-linecap="round"/>
+	${[[86, -54], [98, -50], [112, -56], [88, -32], [116, -30], [104, -42]].map(([x, z]) => `<rect x="${vx(x)}" y="${vz(z)}" width="${8 * S}" height="${7 * S}" fill="#a86f45" stroke="#6b4428"/>`).join('')}
+	<circle cx="${vx(156)}" cy="${vz(-38)}" r="${6 * S}" fill="#f2f0ea" stroke="#b8322f" stroke-width="${1.6 * S}"/>
+	${[[176, 26], [184, 38], [172, 40]].map(([x, z]) => `<rect x="${vx(x)}" y="${vz(z)}" width="${6 * S}" height="${5 * S}" fill="#8c8580" stroke="#5f5954"/>`).join('')}
+	<rect width="100%" height="100%" fill="url(#g)"/>`;
+}
+
+function draw() {
+	let h = terrain();
+	const zs = [...MAP.zones].sort((a, b) => (a.id === sel) - (b.id === sel));
+	for (const z of zs) for (const [i, b] of z.boxes.entries()) {
+		const x = vx(Math.min(b.x1, b.x2)), y = vz(Math.min(b.z1, b.z2));
+		const w = (Math.abs(b.x2 - b.x1) + 1) * S, hh = (Math.abs(b.z2 - b.z1) + 1) * S;
+		h += `<rect class="zbox ${z.enabled ? '' : 'off'} ${z.id === sel ? 'sel' : ''}" data-z="${z.id}" x="${x}" y="${y}" width="${w}" height="${hh}" rx="2"/>`;
+		if (i === 0) h += `<text class="zlabel" x="${x + 4}" y="${y + 13}">${esc(z.name)} · #${z.id}</text>`;
+		if (z.id === sel) h += `<rect class="handle" data-h="${i}" x="${x + w - 5}" y="${y + hh - 5}" width="10" height="10" rx="2"/>`;
+	}
+	svg.innerHTML = h;
+}
+
+function list() {
+	const q = document.getElementById('q').value.toLowerCase();
+	document.getElementById('count').textContent = `${MAP.zones.length} zones`;
+	document.getElementById('list').innerHTML = MAP.zones.filter((z) => !q || z.name.toLowerCase().includes(q) || String(z.id) === q).map((z) => {
+		const n = new Set(usesOfZone(z.id).map((u) => u.flow.id)).size;
+		const snd = MAP.soundAreas.some((a) => a.zone === z.id);
+		return `<div class="tn ${z.id === sel ? 'on' : ''}" data-z="${z.id}" style="padding-left:12px"><span class="state ${z.enabled ? '' : 'off'}"></span><span class="nm">${esc(z.name)}</span>
+		<span class="cnt">${z.boxes.length > 1 ? `<span class="chip" title="${z.boxes.length} boîtes">${z.boxes.length}▭</span>` : ''}${snd ? '<span class="chip" title="Zone sonore">♪</span>' : ''}<span class="chip ${n ? 'info' : ''}" title="Flux qui l'utilisent">${n}</span></span><small>#${z.id}</small></div>`;
+	}).join('');
+}
+
+const evDefs = [['zone.enter', 'Entrée', 'quand un joueur entre'], ['zone.exit', 'Sortie', 'quand il sort'], ['zone.inside', 'Présence', 'tant qu\'il est dedans']];
+function inspector() {
+	const z = MAP.zones.find((e) => e.id === sel);
+	const uses = usesOfZone(z.id);
+	const ev = evDefs.map(([t, l, hint]) => {
+		const fl = uses.filter((u) => u.node.type === t);
+		return `<div class="ev"><div class="hd"><span class="kdot" style="--c:var(--kind-trg)"></span>${l} <span class="faint" style="font-weight:400">${hint}</span></div>
+		${fl.map((u) => `<div class="flow" onclick="location.href='flux.html#f=${u.flow.id}&n=${u.node.id}'"><span class="n">#${u.flow.id}</span>${esc(u.flow.name)}<span class="chip lim">${LIMITS[u.node.w.limit] ?? '—'}${u.node.w.limit === 'cooldown' ? ` ${u.node.w.cooldown} s` : ''}</span>${u.flow.enabled ? '' : '<span class="chip warn">off</span>'}</div>`).join('') || '<div class="none">Aucun flux</div>'}
+		<div class="add" onclick="location.href='flux.html#new=${t}&zone=${z.id}'">+ Nouveau flux sur cet événement</div></div>`;
+	}).join('');
+	const conds = uses.filter((u) => NODES[u.node.type].kind !== 'event');
+	const snd = MAP.soundAreas.filter((a) => a.zone === z.id);
+	const box = (b, i) => `<div class="boxcard"><div class="hd"><b>Boîte ${i + 1}</b><span class="faint">${Math.abs(b.x2 - b.x1) + 1} × ${Math.abs(b.y2 - b.y1) + 1} × ${Math.abs(b.z2 - b.z1) + 1}</span><span class="grow"></span>
+		<button class="btn xs" title="Reposer les deux coins en jeu">Choisir en jeu</button><button class="btn xs icon" title="Se téléporter">⤒</button>${z.boxes.length > 1 ? '<button class="btn xs icon danger" title="Supprimer la boîte">✕</button>' : ''}</div>
+		<div class="box-row"><span></span><span>X</span><span>Y</span><span>Z</span></div>
+		<div class="box-row"><span>1</span><input value="${b.x1}" data-b="${i}" data-k="x1"><input value="${b.y1}" data-b="${i}" data-k="y1"><input value="${b.z1}" data-b="${i}" data-k="z1"></div>
+		<div class="box-row"><span>2</span><input value="${b.x2}" data-b="${i}" data-k="x2"><input value="${b.y2}" data-b="${i}" data-k="y2"><input value="${b.z2}" data-b="${i}" data-k="z2"></div></div>`;
+	document.getElementById('insp').innerHTML = `
+	<div class="ph">Inspecteur <span class="mono faint">mc.z.${z.id}</span></div>
+	<div class="sec"><h4><span class="tw">▾</span>Zone<small>#${z.id}</small></h4><div>
+		<div class="prop"><label>Nom</label><input value="${esc(z.name)}" id="zname"></div>
+		<div class="prop"><label>Détection</label><div class="seg" id="det"><button class="${z.detect === 'body' ? 'on' : ''}" data-d="body" title="La hitbox du joueur touche la boîte (comportement actuel)">Corps</button><button class="${z.detect === 'feet' ? 'on' : ''}" data-d="feet" title="La position du joueur (ses pieds) est dans la boîte">Pieds</button></div></div>
+		<div class="prop"><label>Au démarrage</label><label class="toggle ${z.enabled ? 'on' : ''}" id="en"><i></i>${z.enabled ? 'Active' : 'Désactivée'}</label></div>
+		<div class="hint">Un flux peut l'activer ou la désactiver. Désactiver une zone fait sortir les joueurs qui sont dedans.</div>
+	</div></div>
+	<div class="sec"><h4><span class="tw">▾</span>Boîtes<small>${z.boxes.length}</small></h4><div>${z.boxes.map(box).join('')}
+		<button class="btn" style="width:100%;justify-content:center">+ Ajouter une boîte</button></div></div>
+	<div class="sec"><h4><span class="tw">▾</span>Événements<small>lus comme des pages</small></h4><div>${ev}</div></div>
+	<div class="sec"><h4><span class="tw">▾</span>Utilisée aussi par<small>${conds.length + snd.length}</small></h4><div>
+		${conds.map((u) => `<div class="use" onclick="location.href='flux.html#f=${u.flow.id}&n=${u.node.id}'"><span class="kdot" style="--c:${MODULES[NODES[u.node.type].module].c}"></span>${esc(u.flow.name)} › ${NODES[u.node.type].label}<span class="where">flux #${u.flow.id}</span></div>`).join('')}
+		${snd.map((a) => `<div class="use"><span class="kdot" style="--c:var(--kind-mus)"></span>${esc(a.label)}<span class="where">zone sonore</span></div>`).join('')}
+		${conds.length + snd.length ? '' : '<div class="none faint" style="font-size:var(--fs-cap)">Rien d\'autre</div>'}
+	</div></div>`;
+	document.querySelectorAll('#det button').forEach((b) => b.onclick = () => { z.detect = b.dataset.d; inspector(); });
+	document.getElementById('en').onclick = () => { z.enabled = !z.enabled; refresh(); };
+	document.getElementById('zname').oninput = (e) => { z.name = e.target.value; draw(); list(); };
+	document.querySelectorAll('#insp input[data-b]').forEach((i) => i.oninput = () => { const v = Number(i.value); if (Number.isFinite(v)) { z.boxes[i.dataset.b][i.dataset.k] = v; draw(); } });
+}
+
+function probs() {
+	const p = problems();
+	document.getElementById('st').textContent = `${p.length} problème${p.length > 1 ? 's' : ''}`;
+	document.getElementById('probs').innerHTML = `<div class="ph" style="position:sticky;top:0">Problèmes <span class="faint">${p.length}</span></div>` + p.map((e) =>
+		`<div class="prob"><span class="chip ${e.lvl}">${e.lvl === 'err' ? 'Erreur' : 'Attention'}</span><span class="what">${esc(e.what)}</span>${e.flow ? `<a class="btn xs" href="flux.html#f=${e.flow}${e.node ? `&n=${e.node}` : ''}">Ouvrir</a>` : `<button class="btn xs" onclick="sel=${e.zone};refresh()">Voir</button>`}</div>`).join('');
+}
+
+function refresh() { draw(); list(); inspector(); probs(); }
+
+// select, drag to move, corner to resize (snaps to blocks)
+let drag = null;
+const pt = (e) => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const r = p.matrixTransform(svg.getScreenCTM().inverse()); return { x: Math.floor(r.x / S + W.x0), z: Math.floor(r.y / S + W.z0) }; };
+svg.addEventListener('mousedown', (e) => {
+	const t = e.target;
+	if (t.dataset.h !== undefined) { drag = { mode: 'size', b: Number(t.dataset.h), p: pt(e) }; return; }
+	if (t.dataset.z) {
+		if (Number(t.dataset.z) !== sel) { sel = Number(t.dataset.z); refresh(); return; }
+		drag = { mode: 'move', p: pt(e) };
+	}
+});
+window.addEventListener('mousemove', (e) => {
+	const p = pt(e); document.getElementById('coord').textContent = `x ${p.x} z ${p.z}`;
+	if (!drag) return;
+	const dx = p.x - drag.p.x, dz = p.z - drag.p.z; if (!dx && !dz) return;
+	const z = MAP.zones.find((e) => e.id === sel);
+	if (drag.mode === 'move') for (const b of z.boxes) { b.x1 += dx; b.x2 += dx; b.z1 += dz; b.z2 += dz; }
+	else { const b = z.boxes[drag.b]; b.x2 = Math.max(b.x1, b.x2 + dx); b.z2 = Math.max(b.z1, b.z2 + dz); }
+	drag.p = p; draw(); inspector();
+});
+window.addEventListener('mouseup', () => drag = null);
+document.getElementById('list').onclick = (e) => { const r = e.target.closest('[data-z]'); if (r) { sel = Number(r.dataset.z); refresh(); } };
+document.getElementById('q').oninput = list;
+document.getElementById('ovl').onclick = (e) => e.currentTarget.classList.toggle('on');
+document.getElementById('new').onclick = () => {
+	const id = Math.max(...MAP.zones.map((z) => z.id)) + 1;
+	MAP.zones.push({ id, name: `Zone ${id}`, detect: 'body', enabled: true, boxes: [{ x1: 120, y1: 64, z1: 20, x2: 135, y2: 72, z2: 32 }] });
+	sel = id; refresh();
+};
+const hz = new URLSearchParams(location.hash.slice(1)).get('z'); if (hz) sel = Number(hz);
+refresh();
+</script></body></html>

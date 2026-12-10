@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Maquettes · Zones et Flux</title><link rel="stylesheet" href="shared.css">
+<style>body{overflow:auto;display:block}.wrap{max-width:900px;margin:0 auto;padding:32px 16px}h1{font-size:20px;margin:0 0 4px}p{color:var(--text-muted);margin:0 0 16px}
+.card{display:block;padding:16px;margin-bottom:12px;background:var(--bg-panel);border:1px solid var(--border);border-radius:8px;color:var(--text)}
+.card h2{font-size:15px;margin:0 0 6px}.card h2 a{color:var(--text);text-decoration:none}.card h2 a:hover{color:var(--accent)}
+.card ul{margin:6px 0 0;padding-left:18px;color:var(--text-muted);font-size:12px}
+.card .go{font-size:12px;margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}.card .go a{color:var(--accent)}
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 20px}
+.layer{background:var(--bg-panel);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--text-muted)}
+.layer b{display:block;color:var(--text);font-size:13px;margin-bottom:4px}
+ul.common{font-size:13px;color:var(--text-muted);padding-left:18px}</style></head><body><div class="wrap">
+<h1>Zones et Flux : deux maquettes</h1>
+<p>Même carte d'exemple que le module son (« Le phare de Kerlann ») : 8 zones, 7 flux, 3 drapeaux. Conception : <code>docs/design/trigger-flow-design.md</code>. Tout est cliquable, rien n'est enregistré.</p>
+
+<div class="layers">
+	<div class="layer" style="--c:var(--kind-trg)"><b>1 · Zones</b>L'ancien Trigger. Des boîtes dans le monde, et trois événements par zone : entrée, sortie, présence. Un état par joueur et par zone : les chevauchements et les ré-entrées marchent.</div>
+	<div class="layer" style="--c:var(--kind-adv)"><b>2 · Flux</b>Nouveau. Un événement → des conditions (oui / non) → des actions. Compilé en mcfunctions, comme le reste. Les drapeaux tiennent la progression de la carte.</div>
+	<div class="layer" style="--c:var(--kind-cut)"><b>3 · Modules</b>Cinématiques, sons, zones… déclarent leurs nœuds (événements et actions). Les événements sont des tags de fonction : le module ne connaît pas les flux.</div>
+</div>
+
+<div class="card"><h2><a href="zones.html">Zones</a></h2>Liste à gauche, relief vu de dessus au centre (celui de l'éditeur de cinématiques), inspecteur à droite : la zone, ses boîtes, ses <b>événements</b> avec les flux branchés dessus (lus comme les pages d'un événement RPG Maker), et ce qui l'utilise par ailleurs (conditions, zones sonores).
+<ul><li>Une zone peut avoir plusieurs boîtes (une pièce en L).</li><li>Détection « corps » (la hitbox, comme aujourd'hui) ou « pieds » (la position).</li><li>Active ou désactivée au démarrage ; un flux peut la changer.</li><li>Glisser une boîte la déplace, le coin la redimensionne ; « Choisir en jeu » repose les coins.</li></ul>
+<div class="go"><a href="zones.html#z=3">Seuil du phare (2 flux)</a><a href="zones.html#z=4">Escalier : 2 boîtes, désactivée</a><a href="zones.html#z=8">Ancien bourg : inutilisée</a></div></div>
+
+<div class="card"><h2><a href="flux.html">Flux</a></h2>Façon n8n : la liste des flux à gauche (ou la palette de nœuds, ou les drapeaux), le graphe au centre, l'inspecteur à droite avec un aperçu du <b>mcfunction généré</b> pour le nœud choisi. Bascule <b>Graphe / Liste</b> : la même donnée lue de haut en bas.
+<ul><li>Un flux = un seul événement ; le badge au-dessus dit si <code>@s</code> est un joueur ou personne.</li><li>« + » après un port, ou glisser un port dans le vide : menu des nœuds suivants.</li><li>« Attendre » : chaque joueur reprend à son heure, sans coût par tick (voir l'aperçu).</li><li>Trace en jeu : chaque nœud exécuté s'écrit dans le chat des joueurs en mode édition.</li></ul>
+<div class="go"><a href="flux.html#f=1">Porte du phare (2 conditions)</a><a href="flux.html#f=2&n=3">Piège : nœud Attendre</a><a href="flux.html#f=5">Cloche : une erreur de joueur</a><a href="flux.html#f=6">Fichier de fonction écrit à la main</a><a href="flux.html#f=3&n=1">Fin de cinématique</a></div></div>
+
+<h2 style="font-size:15px">À trancher</h2>
+<ul class="common">
+<li><b>Décidé</b> Joueurs par défaut ; événements sans zone dès la v1 ; pas de migration et toujours <code>version: 2</code>.</li>
+<li><b>En débat</b> Les entités comme déclencheurs de zone.</li>
+<li><b>Q3</b> Ordre de construction de l'éditeur de flux : la vue liste d'abord, ou le graphe tout de suite ?</li>
+</ul></div></body></html>
