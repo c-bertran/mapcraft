@@ -78,7 +78,7 @@ kbd{font:500 10.5px/1 var(--font-mono);padding:2px 5px;border-radius:4px;border:
 .mc-callout p{color:var(--text-muted)}
 
 /* .block: the empty state of the page; form.css already uses .mc-empty for the small "no match" note */
-.mc-empty.block{display:grid;justify-items:center;text-align:center;gap:8px;padding:22px 16px;border:1px dashed var(--border-strong);border-radius:var(--r-pop);color:var(--text);font-size:var(--fs-base)}
+.mc-empty.block{display:grid;justify-items:center;text-align:center;gap:8px;margin:16px;padding:22px 16px;border:1px dashed var(--border-strong);border-radius:var(--r-pop);color:var(--text);font-size:var(--fs-base)}
 .mc-empty.block .ms{font-size:28px;color:var(--kind-trg)}
 .mc-empty.block b{font-weight:600}
 .mc-empty.block p{color:var(--text-muted);max-width:36ch}
