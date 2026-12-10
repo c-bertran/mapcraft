@@ -5,8 +5,12 @@ kbd{font:500 10.5px/1 var(--font-mono);padding:2px 5px;border-radius:4px;border:
 .mc-opt kbd{margin-left:auto}
 .mc-opt.danger,.mc-opt.danger .ms{color:var(--danger)}
 
-.mc-tabs{display:flex;border-bottom:1px solid var(--border);gap:2px;overflow-x:auto}
-.mc-tab{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;border:0;background:none;color:var(--text-muted);font:500 var(--fs-base)/1 var(--font-ui);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap}
+.mc-tabs-root{display:flex;flex-direction:column;min-height:0}
+.mc-tabs-bar{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border);flex:none}
+.mc-tabs-actions{display:flex;align-items:center;gap:8px;padding:0 8px;flex:none}
+.mc-tab-panel{flex:1;min-height:0;overflow:auto;outline:none}
+.mc-tabs{display:flex;gap:2px;overflow-x:auto;flex:1;min-width:0;align-self:stretch}
+.mc-tab{height:34px;display:flex;align-items:center;gap:6px;padding:0 10px;border:0;background:none;color:var(--text-muted);font:500 var(--fs-base)/1 var(--font-ui);border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap}
 .mc-tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--accent)}
 .mc-tab .dot{width:6px;height:6px;border-radius:50%;background:var(--gold)}
 .mc-tab .x{font-size:15px;color:var(--text-faint)}
