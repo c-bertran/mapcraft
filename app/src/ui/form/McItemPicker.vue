@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { ComboboxAnchor, ComboboxContent, ComboboxInput, ComboboxItem, ComboboxItemIndicator, ComboboxPortal, ComboboxRoot, ComboboxTrigger, ComboboxViewport, ComboboxVirtualizer } from 'reka-ui';
 import { gameList, type GameEntry, type Kind } from '@/app/gameData';
 import './form.css';
@@ -18,22 +18,24 @@ const props = withDefaults(defineProps<{
 }>(), { kind: 'item', emptyLabel: 'No match' });
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 
-const entries = ref<GameEntry[]>([]);
+const entries = shallowRef<GameEntry[]>([]); // ~1700 entries scanned on each keystroke: no deep proxies
 const query = ref('');
 watch(() => props.kind, async (k) => { entries.value = await gameList(k); }, { immediate: true });
-const shown = computed(() => filterItems(entries.value, query.value));
+// Reka v2 keeps the typed text on ComboboxInput's v-model (the root has no searchTerm). Once an entry is
+// picked the input shows its id: that text is not a search, so the whole list opens again.
+const shown = computed(() => filterItems(entries.value, query.value === props.modelValue ? '' : query.value));
 const short = (id: string) => id.slice(id.indexOf(':') + 1);
 </script>
 
 <template>
   <McField :label="label" :help="help" :error="error">
     <ComboboxRoot
-      v-model:search-term="query" :model-value="modelValue ?? undefined" :disabled="disabled" open-on-click
+      :model-value="modelValue ?? undefined" :disabled="disabled" open-on-click ignore-filter
       @update:model-value="emit('update:modelValue', $event as string)"
     >
       <ComboboxAnchor class="mc-input mono" :class="{ error: !!error, disabled }">
         <ItemTexture v-if="modelValue" :id="modelValue" />
-        <ComboboxInput :display-value="(v: string) => v ?? ''" :placeholder="placeholder" :aria-label="label" />
+        <ComboboxInput v-model="query" :display-value="(v: string) => v ?? ''" :placeholder="placeholder" :aria-label="label" />
         <ComboboxTrigger class="tg" aria-label="open"><McIcon name="expand_more" :size="18" /></ComboboxTrigger>
       </ComboboxAnchor>
       <ComboboxPortal>

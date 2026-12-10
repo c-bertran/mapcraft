@@ -10,15 +10,20 @@ const props = defineProps<{ modelValue?: V | null, options: Option[], label?: st
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>();
 const query = ref('');
 const items = computed(() => props.options.map((o) => typeof o === 'object' ? o : { label: String(o), value: o, disable: false }));
-const shown = computed(() => items.value.filter((item) => item.label.toLowerCase().includes(query.value.toLowerCase())));
 const display = (v: V) => items.value.find((item) => item.value === v)?.label ?? String(v ?? '');
+// Reka v2 keeps the typed text on ComboboxInput's v-model (the root has no searchTerm). The label of the
+// picked value is not a search: the whole list opens again.
+const shown = computed(() => {
+  const q = query.value === display(props.modelValue as V) ? '' : query.value.toLowerCase();
+  return items.value.filter((item) => item.label.toLowerCase().includes(q));
+});
 </script>
 
 <template>
  <McField :label="label" :help="help" :error="error">
-  <ComboboxRoot v-model:search-term="query" :model-value="modelValue ?? undefined" :disabled="disabled" open-on-click @update:model-value="emit('update:modelValue', $event as V)">
+  <ComboboxRoot :model-value="modelValue ?? undefined" :disabled="disabled" open-on-click ignore-filter @update:model-value="emit('update:modelValue', $event as V)">
    <ComboboxAnchor class="mc-input select" :class="{ disabled, error: !!error }">
-    <ComboboxInput :display-value="display as never" :placeholder="placeholder" :aria-label="label" />
+    <ComboboxInput v-model="query" :display-value="display as never" :placeholder="placeholder" :aria-label="label" />
     <ComboboxTrigger class="tg" aria-label="Open options"><McIcon name="expand_more" :size="18" /></ComboboxTrigger>
    </ComboboxAnchor>
    <ComboboxPortal>
