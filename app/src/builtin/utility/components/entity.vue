@@ -1,87 +1,36 @@
 <template>
-	<div class="row grid">
-		<template
-			v-for="el of $props.list"
-			:key="el.name"
+	<div v-if="shown.length" class="utl-grid">
+		<button
+			v-for="el of shown" :key="el.id" type="button" class="utl-cell"
+			:title="`${repUnderscore(el.name)}\n${el.id}`" :aria-label="repUnderscore(el.name)"
+			@click="copyToClipboard(t, el.id)"
 		>
-			<button type="button"
-				v-show="!$props.search || !$props.search.length || el.name.includes($props.search)"
-				:title="repUnderscore(el.name)" :aria-label="repUnderscore(el.name)"
-				@click="copyToClipboard($t, el.id)"
-			>
-				<img
-					:src="genPath(el)" alt=""
-					loading="lazy"
-					@error="$imgErr"
-				/>
-
-			</button>
-		</template>
+			<img :src="genPath(el)" alt="" loading="lazy" @error="$imgErr" />
+			<span class="name">{{ repUnderscore(el.name) }}</span>
+		</button>
 	</div>
+	<McEmpty v-else-if="list.length" icon="search_off" :title="$capitalize($t('builtin.utility.empty'))" />
 </template>
 
-<script lang="ts">
-import { PropType, defineComponent } from 'vue';
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+import { McEmpty } from '@/app/ui';
 import { toPublic } from '@/app/plugins/app';
-import { copyToClipboard, repUnderscore } from './lib';
+import { copyToClipboard, matches, repUnderscore } from './lib';
 import type { list } from './lib';
 
-export default defineComponent({
-	name: 'Entity',
-	props: {
-		list: {
-			type: Array as PropType<list[]>,
-			required: true
-		},
-		search: {
-			type: String as PropType<string | null>,
-			required: false,
-			default: null
-		}
-	},
-	setup () {
-		/*
-		const genPath = (el: list) => toPublic(
-			el.path
-				? `/imgs/minecraft/entity/${el.id.replace('minecraft:', '')}.webp`
-				: '/imgs/minecraft/no_data.png'
-		);
-		*/
-		const genPath = (el: list) => toPublic(`/imgs/minecraft/entity/${el.id.replace('minecraft:', '')}.webp`);
-
-		return {
-			copyToClipboard,
-			repUnderscore,
-			genPath
-		};
-	}
-});
+const props = withDefaults(defineProps<{ list: list[], search?: string | null }>(), { search: null });
+const { t } = useI18n();
+const shown = computed(() => props.list.filter((el) => matches(props.search, el.name, el.id)));
+const genPath = (el: list) => toPublic(`/imgs/minecraft/entity/${el.id.replace('minecraft:', '')}.webp`);
 </script>
 
 <style scoped>
-.grid > button {
-	border: 0;
-	background: transparent;
-	background-color: rgba(0,0,0,0.1);
-	margin: 0.1em;
-	padding: 0.3em;
-	width: 5em;
-	min-height: 5em;
-	display: inline-flex;
-	flex-wrap: nowrap;
-	align-items: center;
-	justify-content: center;
-	cursor: pointer;
-}
-.grid img {
-	width: 100%;
-	height: inherit;
-}
-
-.pixelated {
-	padding: .3em;
-	image-rendering: pixelated;
-	image-rendering: -moz-crisp-edges;
-	image-rendering: crisp-edges;
-}
+.utl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; padding: 12px; }
+.utl-cell { display: grid; grid-template-rows: 64px auto; justify-items: center; align-items: center; gap: 4px; padding: 8px 4px 6px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--bg-sunken); color: var(--text-muted); font: 400 var(--fs-sm)/1.2 var(--font-ui); cursor: pointer; min-width: 0; }
+.utl-cell:hover { background: var(--bg-hover); color: var(--text); }
+.utl-cell:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--accent); }
+.utl-cell img { max-width: 100%; max-height: 64px; object-fit: contain; }
+.name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 </style>

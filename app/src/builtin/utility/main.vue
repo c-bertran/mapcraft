@@ -1,137 +1,87 @@
 <template>
-	<McInput
-		:model-value="search" @update:model-value="search = String($event)"
-		:debounce="500"
-		:label="$capitalize($t('builtin.utility.search'))"
-		class="p-4"
-	/>
-	<McTabs :model-value="tab" :tabs="tabItems" @update:model-value="tab = $event as tabsType">
+	<McTabs :model-value="tab" :tabs="tabItems" class="utl-root" @update:model-value="tab = $event as tabsType">
+		<template #actions>
+			<McInput
+				:model-value="search" :debounce="300"
+				:placeholder="$capitalize($t('builtin.utility.search'))"
+				class="utl-search"
+				@update:model-value="search = String($event)"
+			/>
+		</template>
 		<template #blocks>
-			<blocks-items :list="blocksList" :search="search" />
+			<BlocksItems :list="blocksList" :search="search" />
 		</template>
 		<template #items>
-			<blocks-items :list="itemsList" :item="true" :search="search" />
+			<BlocksItems :list="itemsList" :item="true" :search="search" />
 		</template>
 		<template #entities>
-			<entity :list="entitiesList" :search="search" />
+			<Entity :list="entitiesList" :search="search" />
 		</template>
 		<template #tags>
-			<tags-component :list="tagsList" :search="search" />
+			<Tags :list="tagsList" :search="search" />
 		</template>
 	</McTabs>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import { gameList, gameTags } from '@/app/gameData';
-import { computed, defineComponent, onBeforeMount, ref, watch } from 'vue';
+import { computed, onBeforeMount, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McInput, McTabs } from '@/app/ui';
 import { capitalize } from '@/app/plugins/app';
-import { tabsType, list, tags } from './components/lib';
+import type { tabsType, list, tags } from './components/lib';
+import BlocksItems from './components/blocksItems.vue';
+import Tags from './components/tags.vue';
+import Entity from './components/entity.vue';
 
-import blocksItems from './components/blocksItems.vue';
-import tagsComponent from './components/tags.vue';
-import entity from './components/entity.vue';
+// Browse the game's blocks, items, entities and tags; a click copies the id (or tag) to the clipboard.
+defineOptions({ name: 'Utility' });
 
-interface genTag {
-  [index: string]: string[];
-}
+const { t } = useI18n();
+const ICONS: Record<string, string> = { blocks: 'deployed_code', items: 'diamond', entities: 'pets', tags: 'sell' };
+const tabItems = computed(() => ['blocks', 'items', 'entities', 'tags'].map((value) => ({
+	value, icon: ICONS[value], kind: 'k-utl', label: capitalize(t(`builtin.utility.${value}`))
+})));
+const tab = ref<tabsType>('blocks');
+const search = ref<string | null>(null);
+// Thousands of entries replaced as a whole, never edited: shallowRef keeps them out of deep reactivity
+// (walking them through reactive proxies cost about 2 s per opening).
+const blocksList = shallowRef<list[]>([]);
+const entitiesList = shallowRef<list[]>([]);
+const itemsList = shallowRef<list[]>([]);
+const tagsList = shallowRef<tags[]>([]);
 
-export default defineComponent({
-	name: 'Utility',
-	components: {
-		McInput, McTabs,
-		blocksItems,
-		tagsComponent,
-		entity
-	},
-	setup () {
-		const { t } = useI18n();
-		const tabItems = computed(() => ['blocks', 'items', 'entities', 'tags'].map(value => ({ value, label: capitalize(t(`builtin.utility.${value}`)) })));
-		const tab = ref<tabsType>('blocks');
-		const search = ref<string | null>(null);
-		const blocksList = ref<list[]>([]);
-		const entitiesList = ref<list[]>([]);
-		const itemsList = ref<list[]>([]);
-		const tagsList = ref<tags[]>([]);
+// A tag's values point either to another tag (#kind_name) or to a block, item or entity of the lists above.
+const generateTag = (data: Record<string, string[]>) => {
+	const byId = new Map<string, { type: tabsType, path: string | undefined }>();
+	// First list wins, as the old lookup order: blocks, then items, then entities.
+	for (const [type, lst] of [['entity', entitiesList.value], ['items', itemsList.value], ['blocks', blocksList.value]] as const)
+		for (const el of lst) byId.set(el.id, { type, path: el.path });
+	tagsList.value = Object.entries(data).map(([col, values]) => ({
+		id: `list_${col}`,
+		tag: col,
+		els: values.map((name) => {
+			if (name.startsWith('#') && name.length > 1)
+				return { href: undefined, tag: `list_${name.substring(1)}`, type: 'tags', name };
+			const el = byId.get(name);
+			return { href: el?.path, tag: undefined, type: el?.type ?? 'items', name };
+		})
+	}));
+};
 
-		const generateTag = (tags: genTag) => {
-			const getEl = (id: string): { type: tabsType, path: string | undefined } | undefined => {
-				for (const el of blocksList.value) {
-					if (el.id === id)
-						return { type: 'blocks', path: el.path };
-				}
-				for (const el of itemsList.value) {
-					if (el.id === id)
-						return { type: 'items', path: el.path };
-				}
-				for (const el of entitiesList.value) {
-					if (el.id === id)
-						return { type: 'entity', path: el.path };
-				}
-				return undefined;
-			};
-			const isTag = new RegExp('^#.+');
-
-			for (const col in tags) {
-				const temp: tags = {} as tags;
-				temp.id = `list_${col}`;
-				temp.tag = col;
-				temp.els = [];
-				if (!Object.prototype.hasOwnProperty.call(tags, col))
-					continue;
-				for (const row in tags[col]) {
-					if (!Object.prototype.hasOwnProperty.call(tags[col], row))
-						continue;
-					const name = tags[col][row];
-					if (isTag.test(name)) {
-						temp.els.push({
-							href: undefined,
-							tag: `#list_${name.substring(1)}`,
-							type: 'tags',
-							name
-						});
-					} else {
-						const el = getEl(name);
-						temp.els.push({
-							href: (el)
-								? el.path
-								: undefined,
-							tag: undefined,
-							type: (el)
-								? el.type
-								: 'items',
-							name
-						});
-					}
-				}
-				tagsList.value.push(temp);
-			}
-		};
-
-		onBeforeMount(() => {
-			Promise.all([
-				gameList('block').then((d) => blocksList.value = d),
-				gameList('item').then((d) => itemsList.value = d),
-				gameList('entity_type').then((d) => entitiesList.value = d)
-			])
-				.then(gameTags).then(generateTag).catch(console.error);
-
-			watch(tab, (after) => {
-				if (after)
-					search.value = null;
-			});
-		});
-
-		return {
-			tabItems,
-			tab,
-			search,
-			blocksList,
-			entitiesList,
-			itemsList,
-			tagsList
-		};
-	}
+onBeforeMount(() => {
+	Promise.all([
+		gameList('block').then((d) => blocksList.value = d),
+		gameList('item').then((d) => itemsList.value = d),
+		gameList('entity_type').then((d) => entitiesList.value = d)
+	])
+		.then(gameTags).then(generateTag).catch(console.error);
 });
+
+watch(tab, () => { search.value = null; });
 </script>
+
+<style scoped>
+.utl-root { height: 100%; }
+.utl-search { width: 240px; margin-bottom: .5em; }
+</style>

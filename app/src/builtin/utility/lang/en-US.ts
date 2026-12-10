@@ -7,5 +7,6 @@ export default {
 	items: 'items',
 	entities: 'entities',
 	tags: 'tags',
-	copy: 'copy to clipboard'
+	copy: 'copied to clipboard',
+	empty: 'nothing matches this search'
 };

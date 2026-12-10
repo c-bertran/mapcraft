@@ -33,6 +33,12 @@ export const copyToClipboard = (
 
 export const repUnderscore = (e: string): string => e.replaceAll('_', ' ');
 
+/** Case-insensitive search on any of the given texts (shown name, id, tag); an empty search keeps everything. */
+export const matches = (search: string | null, ...texts: string[]): boolean => {
+	const s = search?.trim().toLowerCase();
+	return !s || texts.some((x) => x.toLowerCase().includes(s));
+};
+
 const visibleCallbacks = new WeakMap<Element, () => void>();
 const visibility = new IntersectionObserver((entries) => {
 	for (const entry of entries) {

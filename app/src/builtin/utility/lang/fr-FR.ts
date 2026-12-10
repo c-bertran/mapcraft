@@ -5,7 +5,8 @@ export default {
 	search: 'recherche',
 	blocks: 'blocs',
 	items: 'éléments',
-	entities: 'entitées',
+	entities: 'entités',
 	tags: 'étiquettes',
-	copy: 'copy to clipboard'
+	copy: 'copié dans le presse-papiers',
+	empty: 'aucun résultat pour cette recherche'
 };
