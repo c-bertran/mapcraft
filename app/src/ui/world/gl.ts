@@ -1,4 +1,4 @@
-import type { SectionMesh } from '../../../core/world/mesh.ts';
+import type { SectionMesh } from '../../core/world/mesh.ts';
 
 type Tile = { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; count: number; opaque: number; origin: number[]; bounds: number[] };
 

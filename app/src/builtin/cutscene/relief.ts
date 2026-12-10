@@ -1,10 +1,6 @@
-import { readFile, stat } from '@tauri-apps/plugin-fs';
-import { activeVersion } from '@/app/core/versions';
 import { frames, prepare, sample } from '@/app/core/gen/cutscene';
 import { chunksNear } from '@/app/core/world/scene';
-import { env } from '@/app/env';
 import type { Cutscene } from './interface';
-import { worldClient, type WorldClient } from './world/client';
 
 /** Blocks of terrain kept on each side of the camera and actor paths in the 2D view. */
 export const CORRIDOR = 48;
@@ -19,13 +15,4 @@ export function corridor(cutscene: Cutscene): number[][] {
 		for (let i = Math.round(ks[0].t * 20); i <= Math.round(ks.at(-1)!.t * 20); i++) { const p = sample(ks, i / 20, false); points.push([p[0], p[2]]); }
 	}
 	return chunksNear(points, CORRIDOR);
-}
-
-/** The world worker of the open cutscene panel, reading files through Tauri. */
-export function tauriWorld(): WorldClient {
-	const v = activeVersion();
-	return worldClient({
-		stat: async (path) => { try { const info = await stat(path); return { size: info.size, mtime: info.mtime?.getTime() ?? 0 }; } catch { return undefined; } },
-		read: (path) => readFile(path),
-	}, { path: `${env.game}/versions/${v}/${v}.jar`, version: v });
 }

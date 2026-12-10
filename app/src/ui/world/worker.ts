@@ -1,8 +1,8 @@
 // The world pipeline off the UI thread: jar resources, region scans, relief and section meshes.
 // The page only reads files and transfers their bytes here.
-import { bakeResources, bakeTextures, type Texture } from '../../../core/world/baker.ts';
-import { chunkBounds, Scene, voxelRay } from '../../../core/world/scene.ts';
-import { indexZip, unpackEntry, type ZipEntry } from '../../../core/world/zip.ts';
+import { bakeResources, bakeTextures, type Texture } from '../../core/world/baker.ts';
+import { chunkBounds, Scene, voxelRay } from '../../core/world/scene.ts';
+import { indexZip, unpackEntry, type ZipEntry } from '../../core/world/zip.ts';
 
 export type Request =
 	| { type: 'resources'; key: string; bytes?: Uint8Array }

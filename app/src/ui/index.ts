@@ -15,3 +15,5 @@ export { default as McSplitter } from './McSplitter.vue';
 export { default as McSplitterHandle } from './McSplitterHandle.vue';
 export { SplitterPanel as McSplitterPanel } from 'reka-ui';
 export { useToast } from './toast';
+export { default as McWorld2D } from './world/McWorld2D.vue';
+export { default as McWorld3D } from './world/McWorld3D.vue';
