@@ -1,4 +1,7 @@
-import { readTable, writeTable } from '@/app/core/gen/recipe';
+import {
+	readFurnace, readSmithing, readStonecutter, readTable, readType,
+	writeFurnace, writeSmithing, writeStonecutter, writeTable
+} from '@/app/core/gen/recipe';
 
 /**
  * furnace: smelting
@@ -8,75 +11,90 @@ import { readTable, writeTable } from '@/app/core/gen/recipe';
  */
 export type typeFurnace = 'minecraft:smelting' | 'minecraft:blasting' | 'minecraft:campfire_cooking' | 'minecraft:smoking';
 export type typeStoneCutter = 'minecraft:stonecutting';
-export type typeSmithing = 'minecraft:smithing'; // UI tab name; the file holds smithing_transform
+export type typeSmithing = 'minecraft:smithing'; // UI name; the file holds smithing_transform
+export type Station = typeFurnace | typeStoneCutter | typeSmithing | 'crafting' | 'player';
 
-// path is unused (textures come from textureUrl(id)); kept so the selection objects keep their shape
-export interface caseData {
-	type: 'block' | 'item',
-	id: string;
-	path: string
-}
+/** How a station lays out its slots on the canvas. */
+export type Layout = 'grid2' | 'grid3' | 'furnace' | 'stonecutter' | 'smithing';
 
-export const toCase = (id: string): caseData => ({ type: 'item', id, path: '' });
+export interface StationInfo { type: Station, label: string, image: string, layout: Layout }
+export const STATIONS: readonly StationInfo[] = [
+	{ type: 'player', label: 'grid2', image: 'player.png', layout: 'grid2' },
+	{ type: 'crafting', label: 'grid3', image: 'block/crafting_table.webp', layout: 'grid3' },
+	{ type: 'minecraft:smelting', label: 'furnace', image: 'block/furnace.webp', layout: 'furnace' },
+	{ type: 'minecraft:blasting', label: 'blast', image: 'block/blast_furnace.webp', layout: 'furnace' },
+	{ type: 'minecraft:campfire_cooking', label: 'campfire', image: 'block/campfire.webp', layout: 'furnace' },
+	{ type: 'minecraft:smoking', label: 'smoker', image: 'block/smoker.webp', layout: 'furnace' },
+	{ type: 'minecraft:stonecutting', label: 'stonecutter', image: 'block/stonecutter.webp', layout: 'stonecutter' },
+	{ type: 'minecraft:smithing', label: 'smithing', image: 'block/smithing_table.webp', layout: 'smithing' }
+];
+/** An unknown type opens like a furnace (as it always did). */
+export const stationOf = (type: string): StationInfo => STATIONS.find((s) => s.type === type) ?? { ...STATIONS[2], type: type as Station };
 
-export interface listInterface {
+/** Slots per layout, inputs first and the result last. */
+export const SLOTS: Record<Layout, number> = { grid2: 5, grid3: 10, furnace: 2, stonecutter: 2, smithing: 4 };
+
+/** The recipe being edited, whatever its station. `slots` hold item ids ('' = empty). */
+export interface Draft {
+	station: Station,
+	name: string,
 	group: string,
-	el: { name: string }[]
-}
-
-export interface resultTable {
-	cases: caseData[],
-	result: { item: caseData, count: number },
-	options: {
-		exact: boolean,
-		group?: string,
-		outputName?: string
-	}
-}
-
-export interface furnaceTable {
-	recipe: caseData,
-	result: caseData,
-	options: {
-		experience: number,
-		time: number,
-		group?: string,
-		outputName?: string
-	}
-}
-
-export interface stonecutterTable {
-	recipe: caseData,
-	result: caseData,
+	slots: string[],
 	count: number,
-	group?: string
-	outputName?: string
+	exact: boolean,
+	experience: number,
+	time: number
 }
 
-export interface smithingTable {
-	template: caseData,
-	base: caseData,
-	addition: caseData,
-	result: caseData,
-	outputName?: string
-}
+export const randomName = (length = 16): string => Array.from({ length }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+
+export const emptyDraft = (station: Station, name = randomName()): Draft => ({
+	station, name, group: '',
+	slots: new Array(SLOTS[stationOf(station).layout]).fill(''),
+	count: 1, exact: false, experience: 0, time: 10
+});
 
 // UI model <-> recipe JSON (the logic lives in core/gen/recipe.ts)
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-export const tableFrom = (name: string, d: Json): resultTable => {
-	const t = readTable(d);
-	return {
-		cases: t.cases.map(toCase),
-		result: { item: toCase(t.cases[t.cases.length - 1]), count: t.count },
-		options: { exact: t.exact, group: t.group, outputName: name }
-	};
-};
+/** Throws when the file does not read as its station: the caller falls back to an empty draft. */
+export function fromData (name: string, d: Json): Draft {
+	const station = readType(d) as Station;
+	const draft = emptyDraft(station, name);
+	switch (stationOf(station).layout) {
+	case 'grid2':
+	case 'grid3': {
+		const t = readTable(d);
+		return { ...draft, slots: t.cases, count: t.count, exact: t.exact, group: t.group ?? '' };
+	}
+	case 'stonecutter': {
+		const s = readStonecutter(d);
+		return { ...draft, slots: [s.recipe, s.result], count: s.count, group: s.group ?? '' };
+	}
+	case 'smithing': {
+		const s = readSmithing(d);
+		return { ...draft, slots: [s.template, s.base, s.addition, s.result] };
+	}
+	default: {
+		const f = readFurnace(d);
+		return { ...draft, slots: [f.recipe, f.result], experience: f.experience, time: f.time, group: f.group ?? '' };
+	}
+	}
+}
 
-/** n = 4 (player) or 9 (table) grid slots; the result is slot n of `cases`. */
-export const tableTo = (r: resultTable, n: number): Json => writeTable({
-	cases: Array.from({ length: n + 1 }, (_, i) => r.cases[i]?.id ?? ''),
-	count: r.result.count,
-	exact: r.options.exact,
-	group: r.options.group || undefined
-});
+/** Throws the error codes of core/gen/recipe (empty_result, incorrect_count...). */
+export function toData (r: Draft): Json {
+	const group = r.group || undefined;
+	const [a, b, c, d] = r.slots;
+	switch (stationOf(r.station).layout) {
+	case 'grid2':
+	case 'grid3':
+		return writeTable({ cases: r.slots, count: r.count, exact: r.exact, group });
+	case 'stonecutter':
+		return writeStonecutter({ recipe: a, result: b, count: r.count, group });
+	case 'smithing':
+		return writeSmithing({ template: a, base: b, addition: c, result: d });
+	default:
+		return writeFurnace(r.station, { recipe: a, result: b, experience: r.experience, time: r.time, group });
+	}
+}

@@ -1,11 +1,24 @@
 export default {
-	chooseItem: "Choose item",
-	newRecipe: "New recipe",
-	chooseRecipe: "Choose a recipe or create one",
-	chooseStation: "Choose a station",
-	removeItem: "Remove item",
 	menu: {
 		name: 'Recipe',
+	},
+	list: 'recipes',
+	newRecipe: 'New recipe',
+	chooseRecipe: 'Choose a recipe or create one',
+	emptyList: 'No recipe yet',
+	emptyListHint: 'Create one with the + button.',
+	chooseStation: 'Station',
+	chooseItem: 'Choose item',
+	removeItem: 'Remove item',
+	cancel: 'Cancel',
+	create: 'Create',
+	undo: 'Undo',
+	slot: {
+		input: 'ingredient',
+		result: 'result',
+		template: 'template',
+		base: 'base',
+		addition: 'addition'
 	},
 	dialog: {
 		block: 'block',
@@ -13,10 +26,27 @@ export default {
 		search: 'search'
 	},
 	notify: {
-		createError: 'recipe creation failed | {e}',
-		deleteError: 'recipe deletion failed | {e}',
+		created: 'recipe {name} saved',
+		deleted: 'recipe {name} deleted',
+		createError: 'recipe {name} was not saved: {e}',
+		deleteError: 'recipe {name} was not deleted'
+	},
+	errors: {
+		empty_name: 'the file name is empty',
+		incorrect_name: 'the file name only takes a-z, 0-9, _ . -',
+		empty_recipes: 'the grid is empty',
+		empty_recipe: 'the ingredient is missing',
+		empty_result: 'the result is missing',
+		incorrect_count: 'the count must be between 1 and 64',
+		empty_experience: 'the experience cannot be negative',
+		empty_time: 'the time must be above 0',
+		empty_template: 'the template is missing',
+		empty_base: 'the base is missing',
+		empty_addition: 'the addition is missing'
 	},
 	options: {
+		general: 'general',
+		station: 'station',
 		table: {
 			shapeless: 'shapeless',
 			exact: 'exact position'
@@ -25,6 +55,7 @@ export default {
 			experience: 'experience',
 			time: 'waiting time'
 		},
+		count: 'count',
 		buttons: {
 			create: 'create recipe',
 			save: 'save recipe',
@@ -34,12 +65,12 @@ export default {
 		name: 'output name'
 	},
 	tabs: {
-		grid2: "Crafting 2?2",
-		grid3: "Crafting 3?3",
+		grid2: 'Crafting 2×2',
+		grid3: 'Crafting 3×3',
 		player: 'player',
 		table: 'table',
 		furnace: 'furnace',
-		blast: 'blast',
+		blast: 'blast furnace',
 		campfire: 'campfire',
 		smoker: 'smoker',
 		stonecutter: 'stonecutter',

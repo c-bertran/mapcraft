@@ -1,0 +1,2 @@
+/* Shared by the recipe panels (list, inspector): the 32 px panel header, as in the cutscene editor. */
+.rc-head{display:flex;align-items:center;justify-content:space-between;gap:6px;height:32px;padding:0 6px 0 12px;flex:none;border-bottom:1px solid var(--border);font-size:var(--fs-cap);text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);white-space:nowrap}
