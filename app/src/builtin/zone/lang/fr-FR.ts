@@ -18,7 +18,7 @@ export default {
 		emptyTitle: 'Aucune zone pour l\'instant',
 		emptyHint: 'Une zone est une ou plusieurs boîtes dans le monde. Créez-en une ici, ou tracez-la en jeu.',
 		pickHint: 'Cliquez une zone pour la sélectionner · glissez pour la déplacer · carré au coin pour la redimensionner',
-		pickHint3d: 'Cliquez une boîte pour la sélectionner. Modifiez-la dans la vue de dessus ou l\'inspecteur.',
+		pickHint3d: 'Cliquez une boîte pour la sélectionner · glissez un carré de coin pour la redimensionner (Alt : hauteur) · glissez le disque pour la déplacer (Alt : monter ou descendre) · double-cliquez le sol pour une nouvelle zone',
 		select: 'Sélectionnez une zone pour la modifier.',
 		saveFail: 'Impossible d\'enregistrer les zones',
 		insp: {
@@ -52,7 +52,7 @@ export default {
 			everyTitle: 'Toutes les entités sont testées',
 			every: 'Toutes les entités sont testées à chaque tick : objets, flèches… Préférez une liste de types.',
 			events: 'Événements',
-			event: { 'zone.enter': 'Entrée', 'zone.exit': 'Sortie', 'zone.inside': 'Dedans', 'zone.entity_enter': 'Une entité entre', 'zone.entity_exit': 'Une entité sort' },
+			event: { zone: { enter: 'Entrée', exit: 'Sortie', inside: 'Dedans', entity_enter: 'Une entité entre', entity_exit: 'Une entité sort' } },
 			newFlow: 'Nouveau flux sur cet événement',
 			noFlow: 'Aucun flux.',
 			flowUse: '{flow} · {node}',

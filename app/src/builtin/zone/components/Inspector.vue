@@ -94,14 +94,14 @@ import { ZONE_EVENTS, zoneEvents, zoneUsers } from '../../flow/uses';
 import { size, type Box, type Zone } from '../geometry';
 
 // Edits go up as functions applied to the zone, so the owner saves and redraws; nothing here mutates the props.
-const props = defineProps<{ zone: Zone, areas: number[], map: MapData, tick: number }>();
+const props = defineProps<{ zone: Zone, areas: number[], map: MapData }>();
 const emit = defineEmits<{ edit: [fn: (zone: Zone) => void]; addBox: [] }>();
 const { t } = useI18n();
 const router = useRouter();
 const open = reactive({ zone: true, boxes: true, entities: true, events: true, used: true });
-// The flows of this zone's events (entity events only when the zone tracks entities); the map is plain data, `tick` says it changed.
-const events = computed(() => { void props.tick; return ZONE_EVENTS.filter((e) => props.zone.entities || !e.startsWith('zone.entity_')).map((type) => ({ type, uses: zoneEvents(props.map, props.zone.id, type) })); });
-const users = computed(() => { void props.tick; return zoneUsers(props.map, props.zone.id); });
+// The flows of this zone's events (entity events only when the zone tracks entities).
+const events = computed(() => ZONE_EVENTS.filter((e) => props.zone.entities || !e.startsWith('zone.entity_')).map((type) => ({ type, uses: zoneEvents(props.map, props.zone.id, type) })));
+const users = computed(() => zoneUsers(props.map, props.zone.id));
 const AXES = ['x', 'y', 'z'] as const;
 const k = (a: (typeof AXES)[number], c: 1 | 2): keyof Box => `${a}${c}`;
 const detects = computed(() => [{ label: t('builtin.zone.main.insp.body'), value: 'body' as const }, { label: t('builtin.zone.main.insp.feet'), value: 'feet' as const }]);

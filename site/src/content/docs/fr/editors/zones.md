@@ -44,7 +44,8 @@ objets et flèches compris. Préférez une liste de types.
 
 - **Liste** à gauche : recherche par nom ou numéro, création et suppression d’une zone (avec annulation).
 - **Vue** au centre : le relief en 2D avec les boîtes dessinées dessus (clic pour sélectionner, glisser pour déplacer,
-  carré au coin pour redimensionner), ou la vue 3D.
+  carré au coin pour redimensionner), ou la vue 3D : glisser un carré de coin redimensionne une boîte (Alt : sa hauteur),
+  glisser le disque en dessous la déplace (Alt : monter ou descendre), double-cliquer le sol crée une zone.
 - **Inspecteur** à droite : nom, détection, active au départ, boîtes (coins, taille, ajout, suppression), entités, et
   **Utilisée par** (les zones de musique qui suivent la zone).
 
@@ -54,6 +55,8 @@ Avec le pack d’édition de Mapcraft, les boîtes sont dessinées dans le monde
 désactivées), avec une étiquette : nom, numéro et état. Cliquez sur l’étiquette pour ouvrir une boîte de dialogue :
 
 *Activer*, *Désactiver*, *Modifier la boîte 1*, *Ajouter une boîte*, *Se téléporter dedans*, *Ouvrir dans Mapcraft*, *Supprimer la zone*.
+
+L’app écrit ces modifications dans la carte ; rechargez en jeu (bouton Reload du GUI ou `/reload`) pour les voir.
 
 ## Données générées
 

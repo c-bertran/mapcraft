@@ -21,7 +21,7 @@
 		<McSplitterHandle />
 		<McSplitterPanel :default-size="52" :min-size="30" class="zn-centre">
 			<template v-if="data">
-				<WorldView3D v-if="opened3d" v-show="mode3d" ref="view3d" :world="world" :map-dir="mapDir" :home="home" :paint="paint" :click="pick3d">
+				<WorldView3D v-if="opened3d" v-show="mode3d" ref="view3d" :world="world" :map-dir="mapDir" :home="home" :paint="paint" :grab="grab3d" :click="pick3d" @dblclick="addOnTerrain">
 					<template #tools><McButton :size="24" icon="map" :label="$t('components.world.view2d')" @click="mode3d = false" /></template>
 					<template #notes>{{ $t('builtin.zone.main.pickHint3d') }}</template>
 				</WorldView3D>
@@ -35,7 +35,7 @@
 						<template v-if="selected">
 							<rect
 								v-for="(b, i) in selected.boxes" :key="`h${i}`" class="zn-handle"
-								:x="rect(b).x + rect(b).w - 5 * px" :y="rect(b).y + rect(b).h - 5 * px" :width="10 * px" :height="10 * px" :rx="2 * px" :stroke-width="1.5 * px"
+								:x="rect(b).x + rect(b).width - 5 * px" :y="rect(b).y + rect(b).height - 5 * px" :width="10 * px" :height="10 * px" :rx="2 * px" :stroke-width="1.5 * px"
 								@pointerdown.stop.prevent="down($event, i)"
 							/>
 						</template>
@@ -56,7 +56,7 @@
 					<span v-if="saveError" class="zn-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t('builtin.zone.main.saveFail') }}</span>
 					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t('builtin.zone.main.deleteAction')" @click="remove(selected.id)" />
 				</header>
-				<Inspector :zone="selected" :areas="areasOf(selected.id)" :map="data!" :tick="tick" @edit="edit" @add-box="addBox" />
+				<Inspector :zone="selected" :areas="areasOf(selected.id)" :map="data!" @edit="edit" @add-box="addBox" />
 			</template>
 			<McEmpty v-else icon="select_all" :title="$t('builtin.zone.main.select')" />
 		</McSplitterPanel>
@@ -64,19 +64,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeMount, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeMount, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { McButton, McEmpty, McIcon, McInput, McList, McRow, McSplitter, McSplitterHandle, McSplitterPanel, McWorld2D, McWorld3D as WorldView3D, useToast } from '@/app/ui';
 import { tauriWorld } from '@/app/ui/world/tauri';
-import type { Projector } from '@/app/ui/world/camera';
+import { rayPlane, type Projector } from '@/app/ui/world/camera';
+import type { WorldClient } from '@/app/ui/world/client';
 import { onShellCommand } from '@/app/shellWatch';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { onRestore, undo } from '@/app/history';
 import { mapStore } from '@/store/map';
 import type { MapData } from '@/app/core/mapFile';
 import type { ipcCommand } from '@/types';
-import { block, chunksOf, corners, EDGES, matches, newBox, nextId, norm, pick, pickScreen, rect, resize, shift, size, type Box, type Zone } from './geometry';
+import { base, block, chunksOf, corners, EDGES, lift, matches, moveCorner, newBox, nextId, norm, pick, pickScreen, rect, resize, shift, size, type Box, type Zone } from './geometry';
 import Inspector from './components/Inspector.vue';
 import shell from './shell';
 
@@ -88,10 +89,9 @@ const mapDir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/
 // The world worker lives as long as this panel; both views share it.
 const world = tauriWorld();
 
-// The map data is plain (the 3D view paints it every frame): `tick` tells the template it changed.
-const data = shallowRef<MapData>();
-const tick = ref(0);
-const zones = computed(() => { void tick.value; return data.value?.zones ?? []; });
+// Deeply reactive: the inspector sections and both views follow every edit; saved through toRaw.
+const data = ref<MapData>();
+const zones = computed(() => data.value?.zones ?? []);
 const selId = ref<number>();
 const selected = computed(() => zones.value.find((z) => z.id === selId.value));
 const search = ref('');
@@ -113,13 +113,12 @@ function refit() {
 	home.value = pts;
 	chunks.value = chunksOf(zones.value);
 }
-function touch() { tick.value++; view3d.value?.invalidate(); }
 
 const saveError = ref('');
 const errorNotif = (e: unknown) => { toast.error(String(e)); console.error('zone', e); };
 let ready = Promise.resolve();
-const save = () => saveMapData(mapDir, data.value!).then(() => { saveError.value = ''; }).catch((e) => { saveError.value = String(e); errorNotif(e); });
-const changed = () => { touch(); chunks.value = chunksOf(zones.value); void save(); };
+const save = () => saveMapData(mapDir, toRaw(data.value!)).then(() => { saveError.value = ''; }).catch((e) => { saveError.value = String(e); errorNotif(e); });
+const changed = () => { chunks.value = chunksOf(zones.value); void save(); };
 const edit = (fn: (z: Zone) => void) => { if (selected.value) { fn(selected.value); changed(); } };
 
 /** Centre of the visible top view, as a block; falls back to the middle of the zones. */
@@ -133,7 +132,7 @@ function add(box: Box, name?: string) {
 	const id = nextId(zones.value), zone: Zone = { id, name: name ?? `${t('builtin.zone.main.insp.zone')} ${id}`, boxes: [box], detect: 'body', enabled: true };
 	data.value!.zones.push(zone);
 	selId.value = id;
-	refit(); touch(); void save();
+	refit(); void save();
 }
 function create() {
 	const [x, z] = centre();
@@ -149,8 +148,8 @@ function remove(id: number) {
 	const name = zones.value.find((z) => z.id === id)?.name ?? String(id);
 	data.value!.zones = data.value!.zones.filter((z) => z.id !== id);
 	if (selId.value === id) selId.value = undefined;
-	refit(); touch();
-	void saveMapData(mapDir, data.value!).then(() => toast.info(t('builtin.zone.main.deleted', { name }), { action: { label: t('builtin.zone.main.undo'), run: () => { void undo().catch(errorNotif); } } })).catch(errorNotif);
+	refit();
+	void saveMapData(mapDir, toRaw(data.value!)).then(() => toast.info(t('builtin.zone.main.deleted', { name }), { action: { label: t('builtin.zone.main.undo'), run: () => { void undo().catch(errorNotif); } } })).catch(errorNotif);
 }
 
 // 2D drag: on a zone it moves every box (whole blocks), on a corner square it resizes that box. Saved on pointer up.
@@ -174,7 +173,6 @@ function move(e: PointerEvent) {
 	drag.moved = true;
 	if (drag.index === undefined) z.boxes = shift(drag.boxes, dx, dz);
 	else { const n = norm(drag.boxes[drag.index]); z.boxes[drag.index] = resize(drag.boxes[drag.index], n.x1 + dx, n.z1 + dz); }
-	touch();
 }
 function up() {
 	window.removeEventListener('pointermove', move);
@@ -184,9 +182,12 @@ function up() {
 	drag = undefined;
 }
 
-// 3D: boxes as 12 edges, a click picks a zone. No editing here.
+// 3D: boxes as 12 edges, a click picks a zone. The selected zone shows handles: a square per corner resizes its box
+// (Alt: the height), a disc at the centre of the bottom face moves it (Alt: up and down).
+type Handle = { box: number; corner?: number; point: number[] };
+const handles = (z: Zone): Handle[] => z.boxes.flatMap((b, box) => [...corners(b).map((point, corner) => ({ box, corner, point })), { box, point: base(b) }]);
 function paint(ctx: CanvasRenderingContext2D, project: Projector) {
-	const on = view3d.value!.color('--kind-trg'), off = view3d.value!.color('--text-faint');
+	const v = view3d.value!, on = v.color('--kind-trg'), off = v.color('--text-faint'), panel = v.color('--bg-panel');
 	for (const z of drawn.value) {
 		ctx.strokeStyle = z.enabled ? on : off; ctx.lineWidth = z.id === selId.value ? 3 : 1.5; ctx.globalAlpha = z.id === selId.value ? 1 : .6;
 		ctx.setLineDash(z.enabled ? [] : [5, 4]);
@@ -198,12 +199,60 @@ function paint(ctx: CanvasRenderingContext2D, project: Projector) {
 		}
 	}
 	ctx.globalAlpha = 1; ctx.setLineDash([]);
+	if (!selected.value) return;
+	ctx.lineWidth = 2; ctx.strokeStyle = panel; ctx.fillStyle = selected.value.enabled ? on : off;
+	for (const h of handles(selected.value)) {
+		const s = project(h.point[0], h.point[1], h.point[2]);
+		if (!s) continue;
+		ctx.beginPath();
+		if (h.corner === undefined) ctx.arc(s[0], s[1], 6, 0, Math.PI * 2); else ctx.rect(s[0] - 5, s[1] - 5, 10, 10);
+		ctx.fill(); ctx.stroke();
+	}
 }
 function pick3d(x: number, y: number) {
 	const project = view3d.value!.project();
 	selId.value = pickScreen(zones.value.flatMap((z) => z.boxes.map((b) => ({ id: z.id, points: corners(b).map((p) => project(p[0], p[1], p[2])) }))), x, y, selId.value);
 }
-watch(selId, () => view3d.value?.invalidate());
+/** The handle of the selected zone drawn within 9 px of (x, y), nearest first. */
+function handleAt(x: number, y: number): Handle | undefined {
+	if (!selected.value) return;
+	const project = view3d.value!.project();
+	let best: Handle | undefined, distance = 9;
+	for (const h of handles(selected.value)) {
+		const s = project(h.point[0], h.point[1], h.point[2]), d = s ? Math.hypot(s[0] - x, s[1] - y) : Infinity;
+		if (d <= distance) { distance = d; best = h; }
+	}
+	return best;
+}
+const same = (a: Box, b: Box) => a.x1 === b.x1 && a.y1 === b.y1 && a.z1 === b.z1 && a.x2 === b.x2 && a.y2 === b.y2 && a.z2 === b.z2;
+/** Press on a handle: dragged in the horizontal plane at its height, or with Alt in the vertical plane facing the eye. Saved on release. */
+function grab3d(x: number, y: number, e: PointerEvent) {
+	const h = handleAt(x, y), z = selected.value, v = view3d.value!;
+	if (!h || !z) return;
+	const pose = v.viewPose(), vertical = e.altKey, start = { ...z.boxes[h.box] };
+	const normal = vertical ? [h.point[0] - pose[0], 0, h.point[2] - pose[2]] : [0, 1, 0];
+	const ray = v.screenRay(x, y, pose), from = rayPlane(ray.origin, ray.dir, h.point, normal);
+	let moved = false;
+	return {
+		move(x: number, y: number) {
+			// Without a plane to slide on (eye right above the handle with Alt), the press only holds the view still.
+			const r = v.screenRay(x, y, pose), to = from && rayPlane(r.origin, r.dir, h.point, normal);
+			if (!from || !to) return;
+			const p = to.map((c, i) => c - from[i] + h.point[i]), d = p.map((c, i) => Math.round(c - h.point[i]));
+			const box = h.corner !== undefined ? moveCorner(start, h.corner, p, vertical ? 'y' : 'xz') : vertical ? lift(start, d[1]) : shift([start], d[0], d[2])[0];
+			if (same(box, z.boxes[h.box])) return;
+			z.boxes[h.box] = box; moved = true;
+		},
+		end() { if (moved) changed(); },
+	};
+}
+/** Double click on the terrain: a new zone standing on the block hit, centred on it. */
+function addOnTerrain({ hit }: { hit?: Awaited<ReturnType<WorldClient['ray']>> }) {
+	if (!hit) return;
+	const [x, y, z] = hit.block.map((c, i) => c + hit.face[i]);
+	add(newBox(x - 4, y, z - 4));
+}
+watch([data, selId], () => view3d.value?.invalidate(), { deep: true });
 
 // ?id=<n> (from a clicked overlay label) selects that zone.
 const openId = async (id: unknown) => {
@@ -224,10 +273,10 @@ const newCommand = async (d: ipcCommand) => {
 	else if (r.type === 'add-box' && z) z.boxes.push(box(r.coordinates));
 	else if (!r.type) return add(box(r.coordinates));
 	else return;
-	refit(); touch(); void save();
+	refit(); void save();
 };
 
-const load = () => loadMapData(mapDir).then((m) => { data.value = m; refit(); touch(); }).catch(errorNotif);
+const load = () => loadMapData(mapDir).then((m) => { data.value = m; refit(); }).catch(errorNotif);
 let offShell = () => {}, offRestore = () => {};
 onBeforeMount(() => {
 	ready = load();

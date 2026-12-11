@@ -19,11 +19,29 @@ export function resize(b: Box, x: number, z: number): Box {
 	return { ...b, x1: n.x0, x2: Math.max(n.x0, x), z1: n.z0, z2: Math.max(n.z0, z) };
 }
 
+/** The same box moved up or down. */
+export const lift = (b: Box, dy: number): Box => ({ ...b, y1: b.y1 + dy, y2: b.y2 + dy });
+
+/**
+ * Corner `i` of `corners(b)` dragged to world point `p`: on the x and z axes, or on y only. Each moved side snaps to the
+ * nearest block edge and stops at one block from the opposite side. The box comes back with its corners in order.
+ */
+export function moveCorner(b: Box, i: number, p: number[], axes: 'xz' | 'y'): Box {
+	const n = norm(b), side = (lo: number, hi: number, far: boolean, v: number) => far ? [lo, Math.max(lo, Math.round(v) - 1)] : [Math.min(hi, Math.round(v)), hi];
+	const [x0, x1] = axes === 'xz' ? side(n.x0, n.x1, !!(i & 1), p[0]) : [n.x0, n.x1];
+	const [z0, z1] = axes === 'xz' ? side(n.z0, n.z1, !!(i & 2), p[2]) : [n.z0, n.z1];
+	const [y0, y1] = axes === 'y' ? side(n.y0, n.y1, !!(i & 4), p[1]) : [n.y0, n.y1];
+	return { x1: x0, y1: y0, z1: z0, x2: x1, y2: y1, z2: z1 };
+}
+
+/** Centre of the bottom face, in world units: the handle that moves the box. */
+export const base = (b: Box) => { const n = norm(b); return [(n.x0 + n.x1 + 1) / 2, n.y0, (n.z0 + n.z1 + 1) / 2]; };
+
 /** Block under a world point. */
 export const block = (v: number) => Math.floor(v);
 
-/** Footprint of a box in world units, as the SVG draws it (the far edge is the end of the last block). */
-export const rect = (b: Box) => { const n = norm(b); return { x: n.x0, y: n.z0, w: n.x1 - n.x0 + 1, h: n.z1 - n.z0 + 1 }; };
+/** Footprint of a box in world units, as SVG `<rect>` attributes (the far edge is the end of the last block). */
+export const rect = (b: Box) => { const n = norm(b); return { x: n.x0, y: n.z0, width: n.x1 - n.x0 + 1, height: n.z1 - n.z0 + 1 }; };
 
 /** The 8 corners of a box, in world units. */
 export function corners(b: Box): number[][] {

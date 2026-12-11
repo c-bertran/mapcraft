@@ -18,7 +18,7 @@ export default {
 		emptyTitle: 'No zone yet',
 		emptyHint: 'A zone is one or more boxes in the world. Create one here, or draw it in game.',
 		pickHint: 'Click a zone to select it · drag to move it · square at the corner to resize',
-		pickHint3d: 'Click a box to select it. Edit it in the top view or the inspector.',
+		pickHint3d: 'Click a box to select it · drag a corner square to resize (Alt: height) · drag the disc to move (Alt: up or down) · double-click the ground for a new zone',
 		select: 'Select a zone to edit it.',
 		saveFail: 'Could not save the zones',
 		insp: {
@@ -52,7 +52,7 @@ export default {
 			everyTitle: 'Every entity is tested',
 			every: 'Every entity is tested each tick: items, arrows… Prefer a list of types.',
 			events: 'Events',
-			event: { 'zone.enter': 'Enter', 'zone.exit': 'Exit', 'zone.inside': 'Inside', 'zone.entity_enter': 'Entity enters', 'zone.entity_exit': 'Entity leaves' },
+			event: { zone: { enter: 'Enter', exit: 'Exit', inside: 'Inside', entity_enter: 'Entity enters', entity_exit: 'Entity leaves' } },
 			newFlow: 'New flow on this event',
 			noFlow: 'No flow yet.',
 			flowUse: '{flow} · {node}',

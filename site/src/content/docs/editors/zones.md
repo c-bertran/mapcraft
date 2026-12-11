@@ -43,7 +43,8 @@ Prefer a list of types.
 
 - **List** on the left: search by name or number, create or delete a zone (with undo).
 - **View** in the centre: the 2D relief with the boxes drawn on it (click to select, drag to move, square at the corner to
-  resize), or the 3D view.
+  resize), or the 3D view: drag a corner square to resize a box (Alt: its height), drag the disc under it to move it
+  (Alt: up or down), double-click the ground for a new zone.
 - **Inspector** on the right: name, detection, enabled at start, boxes (corners, size, add / delete), entities, and
   **Used by** (the sound areas that follow the zone).
 
@@ -53,6 +54,8 @@ With the Mapcraft editor pack, the boxes are drawn in the world around you (blue
 with a label: name, number and state. Click the label to open a dialog:
 
 *Enable*, *Disable*, *Edit box 1*, *Add a box*, *Teleport inside*, *Open in Mapcraft*, *Delete zone*.
+
+The app writes these edits to the map; reload in game (GUI Reload button or `/reload`) to see them.
 
 ## Generated data
 
