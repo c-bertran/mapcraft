@@ -116,6 +116,38 @@ function mapcraft-data:flow/13/n4
   "data/mapcraft-data/function/flow/13/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n4 flow.call","color":"gray"}]
 function mapcraft-data:flow/8/entry
 ",
+  "data/mapcraft-data/function/flow/14/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off14 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 14 \\"Square busy\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off14 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 14 \\"Square busy\\"","color":"light_purple"},{"text":" runs on zone.occupied","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/14/n2
+",
+  "data/mapcraft-data/function/flow/14/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 14 \\"Square busy\\"","color":"light_purple"},{"text":" › n2 raw.cmd","color":"gray"}]
+say someone is at the gate
+",
+  "data/mapcraft-data/function/flow/15/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off15 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 15 \\"Square quiet\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off15 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 15 \\"Square quiet\\"","color":"light_purple"},{"text":" runs on zone.empty","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/15/n2
+",
+  "data/mapcraft-data/function/flow/15/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 15 \\"Square quiet\\"","color":"light_purple"},{"text":" › n2 raw.cmd","color":"gray"}]
+say the gate is quiet
+",
+  "data/mapcraft-data/function/flow/16/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off16 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 16 \\"Bell rings\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off16 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 16 \\"Bell rings\\"","color":"light_purple"},{"text":" runs on cutscene.event","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/16/n2
+",
+  "data/mapcraft-data/function/flow/16/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 16 \\"Bell rings\\"","color":"light_purple"},{"text":" › n2 sound.play","color":"gray"}]
+function mapcraft:sound/play {sound:"sfx/step/gravel"}
+",
+  "data/mapcraft-data/function/flow/17/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off17 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" runs on map.respawn","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/17/n2
+",
+  "data/mapcraft-data/function/flow/17/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" › n2 player.text","color":"gray"}]
+title @s actionbar {text:"Watch your step"}
+",
   "data/mapcraft-data/function/flow/2/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
 execute if score #off2 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
@@ -305,6 +337,14 @@ execute if score #off12 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ",
 execute unless score #off12 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" on timer/60: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 execute if score #off13 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" on flag/keys: ","color":"gray"},{"text":"off","color":"red"}]
 execute unless score #off13 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" on flag/keys: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off14 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 14 \\"Square busy\\"","color":"light_purple"},{"text":" on zone/1/occupied: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off14 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 14 \\"Square busy\\"","color":"light_purple"},{"text":" on zone/1/occupied: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off15 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 15 \\"Square quiet\\"","color":"light_purple"},{"text":" on zone/1/empty: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off15 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 15 \\"Square quiet\\"","color":"light_purple"},{"text":" on zone/1/empty: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off16 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 16 \\"Bell rings\\"","color":"light_purple"},{"text":" on cutscene/1/event/1: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off16 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 16 \\"Bell rings\\"","color":"light_purple"},{"text":" on cutscene/1/event/1: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" on respawn: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" on respawn: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 ",
   "data/mapcraft-data/function/flow/init.mcfunction": "execute unless score @s mcf.visited = @s mcf.visited run scoreboard players set @s mcf.visited 0
 ",
@@ -347,8 +387,18 @@ execute unless score #init12 MC_Flow matches 0 run scoreboard players set #off12
 scoreboard players set #init12 MC_Flow 0
 execute unless score #init13 MC_Flow matches 0 run scoreboard players set #off13 MC_Flow 0
 scoreboard players set #init13 MC_Flow 0
+execute unless score #init14 MC_Flow matches 0 run scoreboard players set #off14 MC_Flow 0
+scoreboard players set #init14 MC_Flow 0
+execute unless score #init15 MC_Flow matches 0 run scoreboard players set #off15 MC_Flow 0
+scoreboard players set #init15 MC_Flow 0
+execute unless score #init16 MC_Flow matches 0 run scoreboard players set #off16 MC_Flow 0
+scoreboard players set #init16 MC_Flow 0
+execute unless score #init17 MC_Flow matches 0 run scoreboard players set #off17 MC_Flow 0
+scoreboard players set #init17 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load
+",
+  "data/mapcraft-data/function/flow/respawn.mcfunction": "function #mapcraft-data:on/respawn
 ",
   "data/mapcraft-data/function/flow/tick.mcfunction": "scoreboard players add #tick MC_Flow 1
 scoreboard players operation #m MC_Flow = #tick MC_Flow
@@ -356,6 +406,10 @@ scoreboard players operation #m MC_Flow %= #t1200 MC_Flow
 execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/cutscene/1/end.json": "{"values":["mapcraft-data:flow/11/entry"]}
+",
+  "data/mapcraft-data/tags/function/on/cutscene/1/event/1.json": "{"values":["mapcraft-data:flow/16/entry"]}
+",
+  "data/mapcraft-data/tags/function/on/cutscene/1/event/2.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/cutscene/1/start.json": "{"values":["mapcraft-data:flow/5/entry"]}
 ",
@@ -369,7 +423,11 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/load.json": "{"values":["mapcraft-data:flow/6/entry","mapcraft-data:flow/9/entry"]}
 ",
+  "data/mapcraft-data/tags/function/on/respawn.json": "{"values":["mapcraft-data:flow/17/entry"]}
+",
   "data/mapcraft-data/tags/function/on/timer/60.json": "{"values":["mapcraft-data:flow/12/entry"]}
+",
+  "data/mapcraft-data/tags/function/on/zone/1/empty.json": "{"values":["mapcraft-data:flow/15/entry"]}
 ",
   "data/mapcraft-data/tags/function/on/zone/1/enter.json": "{"values":["mapcraft-data:flow/1/entry"]}
 ",
@@ -377,17 +435,29 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/zone/1/inside.json": "{"values":[]}
 ",
+  "data/mapcraft-data/tags/function/on/zone/1/occupied.json": "{"values":["mapcraft-data:flow/14/entry"]}
+",
+  "data/mapcraft-data/tags/function/on/zone/2/empty.json": "{"values":[]}
+",
   "data/mapcraft-data/tags/function/on/zone/2/enter.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/zone/2/exit.json": "{"values":["mapcraft-data:flow/2/entry"]}
 ",
   "data/mapcraft-data/tags/function/on/zone/2/inside.json": "{"values":[]}
 ",
+  "data/mapcraft-data/tags/function/on/zone/2/occupied.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/zone/3/empty.json": "{"values":[]}
+",
   "data/mapcraft-data/tags/function/on/zone/3/enter.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/zone/3/exit.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/zone/3/inside.json": "{"values":["mapcraft-data:flow/3/entry"]}
+",
+  "data/mapcraft-data/tags/function/on/zone/3/occupied.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/zone/4/empty.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/zone/4/enter.json": "{"values":[]}
 ",
@@ -398,6 +468,8 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
   "data/mapcraft-data/tags/function/on/zone/4/exit.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/zone/4/inside.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/zone/4/occupied.json": "{"values":[]}
 ",
 }
 `;

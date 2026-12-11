@@ -5,7 +5,7 @@ import type { NodeDef, Who } from './types.ts';
 export interface Problem { flow: number; node?: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
 export interface Ref { kind: string; field: string; value: string | number }
 
-/** What a node names that the map does not have (kind = the field kind: zone, cutscene, sound, music, flag, flow). */
+/** What a node names that the map does not have (kind = the field kind: zone, cutscene, cutscene_event, sound, music, flag, flow). */
 export function missingRefs(node: FlowNode, map: MapData): Ref[] {
 	const out: Ref[] = [];
 	const music = (id: number) => map.sounds.lists.some((l) => l.id === id) || map.sounds.events.some((e) => e.id === id && e.kind === 'music');
@@ -15,6 +15,7 @@ export function missingRefs(node: FlowNode, map: MapData): Ref[] {
 			switch (f.kind) {
 				case 'zone': return map.zones.some((z) => z.id === value);
 				case 'cutscene': return map.cutscenes.some((c) => c.id === value);
+				case 'cutscene_event': return map.cutscenes.some((c) => c.id === node.with.cutscene && c.events.some((e) => e.id === value));
 				case 'flow': return (map.flows ?? []).some((x) => x.id === value);
 				case 'flag': return (map.flags ?? []).some((x) => x.name === value);
 				case 'sound': return map.sounds.events.some((e) => e.path === value && (!f.options || f.options.includes(e.kind)));

@@ -36,7 +36,7 @@
 			<McSection v-model:open="open.node" :title="$t(`${P}.node.${node.type}`)" :summary="$t(`${P}.kindLong.${def.kind}`)">
 				<div :key="`${flow.id}-${node.id}`" class="fl-fields">
 					<template v-for="f in fields" :key="f.key">
-						<FieldControl :field="f" :model-value="node.with[f.key]" :map="map" :act="act" :flow-id="flow.id" @update:model-value="setField(f.key, $event)" />
+						<FieldControl :field="f" :model-value="node.with[f.key]" :map="map" :act="act" :flow-id="flow.id" :values="node.with" @update:model-value="setField(f.key, $event)" />
 					</template>
 					<div v-if="node.type === 'raw.file'" class="fl-muted">{{ $t(`${P}.insp.rawFile`) }}</div>
 					<div v-if="!fields.length && node.type !== 'raw.file'" class="fl-muted">—</div>
@@ -76,7 +76,13 @@ const fields = computed(() => def.value.fields.filter((f) => f.key !== 'cooldown
 const files = computed(() => previewOf(props.map, props.flow.id, props.node?.id));
 const editFlow = (fn: (flow: Flow) => void) => emit('edit', fn);
 const name = (v: string | number) => { const s = String(v); if (s.trim()) editFlow((f) => { f.name = s; }); };
-const setField = (key: string, v: Val) => emit('editNode', (n) => { n.with[key] = v; });
+const setField = (key: string, v: Val) => emit('editNode', (n) => {
+	n.with[key] = v;
+	// an event of the previous cutscene would be missing: the new cutscene's first event instead
+	const ev = NODES[n.type].fields.find((f) => f.kind === 'cutscene_event');
+	const first = key === 'cutscene' && ev ? props.map.cutscenes.find((c) => c.id === v)?.events[0]?.id : undefined;
+	if (ev && first !== undefined) n.with[ev.key] = first;
+});
 </script>
 
 <style scoped>

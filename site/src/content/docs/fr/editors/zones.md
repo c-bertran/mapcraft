@@ -26,6 +26,8 @@ Les zones peuvent se chevaucher : chaque couple (joueur, zone) a son propre éta
 |---|---|
 | **entrée** | une fois, quand un joueur passe de dehors à dedans |
 | **sortie** | une fois, quand un joueur passe de dedans à dehors (aussi après une téléportation, une mort, ou si la zone est désactivée) |
+| **occupée** | quand le premier joueur entre (personne de vivant n’était dedans), juste avant son *entrée* |
+| **vide** | quand le dernier joueur sort, juste après sa *sortie* |
 | **dedans** | à chaque tick tant qu’un joueur est dedans |
 | **une entité entre** / **une entité sort** | pareil pour une entité suivie (seulement sur une zone qui suit les entités) |
 
@@ -72,7 +74,7 @@ Pour une zone `<id>`, dans `mapcraft-data` :
 { "values": ["mamap:bonjour"] }
 ```
 
-Les tags sont `#mapcraft-data:on/zone/<id>/enter`, `…/exit`, `…/inside`, et `…/entity_enter`, `…/entity_exit` pour une
+Les tags sont `#mapcraft-data:on/zone/<id>/enter`, `…/exit`, `…/occupied`, `…/empty`, `…/inside`, et `…/entity_enter`, `…/entity_exit` pour une
 zone qui suit les entités. La fonction s’exécute en tant que le joueur (ou l’entité), à sa position. Mapcraft écrit
 lui-même ces fichiers à chaque génération : mettez votre branchement dans votre propre pack (avec `"replace": false`, la
 valeur par défaut).

@@ -268,6 +268,34 @@ flows:
       - { id: 2, type: raw.cmd, x: 260, y: 120, with: { commands: 'say all keys found' } }
     links:
       - { from: 1, to: 2 }
+  - id: 14
+    name: Square busy
+    nodes:
+      - { id: 1, type: zone.occupied, x: 40, y: 120, with: { zone: 1 } }
+      - { id: 2, type: raw.cmd, x: 260, y: 120, with: { commands: 'say someone is at the gate' } }
+    links:
+      - { from: 1, to: 2 }
+  - id: 15
+    name: Square quiet
+    nodes:
+      - { id: 1, type: zone.empty, x: 40, y: 120, with: { zone: 1 } }
+      - { id: 2, type: raw.cmd, x: 260, y: 120, with: { commands: 'say the gate is quiet' } }
+    links:
+      - { from: 1, to: 2 }
+  - id: 16
+    name: Bell rings
+    nodes:
+      - { id: 1, type: cutscene.event, x: 40, y: 120, with: { cutscene: 1, event: 1 } }
+      - { id: 2, type: sound.play, x: 260, y: 120, with: { sound: sfx/step/gravel } }
+    links:
+      - { from: 1, to: 2 }
+  - id: 17
+    name: Back from the dead
+    nodes:
+      - { id: 1, type: map.respawn, x: 40, y: 120, with: {} }
+      - { id: 2, type: player.text, x: 260, y: 120, with: { where: actionbar, text: 'Watch your step' } }
+    links:
+      - { from: 1, to: 2 }
   - id: 9
     name: Off at start
     enabled: false

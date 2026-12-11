@@ -11,12 +11,15 @@ execute as @a[tag=mc.z.1] at @s run function mapcraft-data:zone/1/exit
 scoreboard players set #off1 MC_Zone 0
 ",
     "data/mapcraft-data/function/zone/1/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+execute store success score #first MC_Zone unless entity @e[tag=mc.z.1]
 tag @s add mc.z.1
+execute if score #first MC_Zone matches 1 run function #mapcraft-data:on/zone/1/occupied
 function #mapcraft-data:on/zone/1/enter
 ",
     "data/mapcraft-data/function/zone/1/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
 tag @s remove mc.z.1
 function #mapcraft-data:on/zone/1/exit
+execute unless entity @e[tag=mc.z.1] run function #mapcraft-data:on/zone/1/empty
 ",
     "data/mapcraft-data/function/zone/1/test.mcfunction": "execute if score #off1 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.1] run function mapcraft-data:zone/1/exit
 execute if entity @s[x=100,y=64,z=100,dx=4,dy=3,dz=2] run tag @s add mc.zn
@@ -34,12 +37,15 @@ execute as @a[tag=mc.z.2] at @s run function mapcraft-data:zone/2/exit
 scoreboard players set #off2 MC_Zone 0
 ",
     "data/mapcraft-data/function/zone/2/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+execute store success score #first MC_Zone unless entity @e[tag=mc.z.2]
 tag @s add mc.z.2
+execute if score #first MC_Zone matches 1 run function #mapcraft-data:on/zone/2/occupied
 function #mapcraft-data:on/zone/2/enter
 ",
     "data/mapcraft-data/function/zone/2/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
 tag @s remove mc.z.2
 function #mapcraft-data:on/zone/2/exit
+execute unless entity @e[tag=mc.z.2] run function #mapcraft-data:on/zone/2/empty
 ",
     "data/mapcraft-data/function/zone/2/test.mcfunction": "execute if score #off2 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.2] run function mapcraft-data:zone/2/exit
 execute if score @s MC_PlayerX matches 10..12 if score @s MC_PlayerY matches 5..7 if score @s MC_PlayerZ matches -3..-1 run tag @s add mc.zn
@@ -56,12 +62,15 @@ execute as @a[tag=mc.z.3] at @s run function mapcraft-data:zone/3/exit
 scoreboard players set #off3 MC_Zone 0
 ",
     "data/mapcraft-data/function/zone/3/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+execute store success score #first MC_Zone unless entity @e[tag=mc.z.3]
 tag @s add mc.z.3
+execute if score #first MC_Zone matches 1 run function #mapcraft-data:on/zone/3/occupied
 function #mapcraft-data:on/zone/3/enter
 ",
     "data/mapcraft-data/function/zone/3/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
 tag @s remove mc.z.3
 function #mapcraft-data:on/zone/3/exit
+execute unless entity @e[tag=mc.z.3] run function #mapcraft-data:on/zone/3/empty
 ",
     "data/mapcraft-data/function/zone/3/test.mcfunction": "execute if score #off3 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.3] run function mapcraft-data:zone/3/exit
 execute if entity @s[x=0,y=0,z=0,dx=1,dy=1,dz=1] run tag @s add mc.zn
@@ -79,7 +88,9 @@ execute as @e[tag=mc.ze.4] at @s run function mapcraft-data:zone/4/entity_exit
 scoreboard players set #off4 MC_Zone 0
 ",
     "data/mapcraft-data/function/zone/4/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+execute store success score #first MC_Zone unless entity @e[tag=mc.z.4]
 tag @s add mc.z.4
+execute if score #first MC_Zone matches 1 run function #mapcraft-data:on/zone/4/occupied
 function #mapcraft-data:on/zone/4/enter
 ",
     "data/mapcraft-data/function/zone/4/entity_enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": entity ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
@@ -94,6 +105,7 @@ function #mapcraft-data:on/zone/4/entity_exit
     "data/mapcraft-data/function/zone/4/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
 tag @s remove mc.z.4
 function #mapcraft-data:on/zone/4/exit
+execute unless entity @e[tag=mc.z.4] run function #mapcraft-data:on/zone/4/empty
 ",
     "data/mapcraft-data/function/zone/4/test.mcfunction": "execute if score #off4 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.4] run function mapcraft-data:zone/4/exit
 execute if entity @s[x=20,y=64,z=20,dx=10,dy=2,dz=2] run tag @s add mc.zn
@@ -118,7 +130,9 @@ execute as @e[tag=mc.ze.5] at @s run function mapcraft-data:zone/5/entity_exit
 scoreboard players set #off5 MC_Zone 0
 ",
     "data/mapcraft-data/function/zone/5/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+execute store success score #first MC_Zone unless entity @e[tag=mc.z.5]
 tag @s add mc.z.5
+execute if score #first MC_Zone matches 1 run function #mapcraft-data:on/zone/5/occupied
 function #mapcraft-data:on/zone/5/enter
 ",
     "data/mapcraft-data/function/zone/5/entity_enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": entity ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
@@ -133,6 +147,7 @@ function #mapcraft-data:on/zone/5/entity_exit
     "data/mapcraft-data/function/zone/5/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
 tag @s remove mc.z.5
 function #mapcraft-data:on/zone/5/exit
+execute unless entity @e[tag=mc.z.5] run function #mapcraft-data:on/zone/5/empty
 ",
     "data/mapcraft-data/function/zone/5/test.mcfunction": "execute if score #off5 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.5] run function mapcraft-data:zone/5/exit
 execute if entity @s[x=50,y=60,z=50,dx=2,dy=2,dz=2] run tag @s add mc.zn

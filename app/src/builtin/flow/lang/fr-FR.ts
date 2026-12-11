@@ -78,7 +78,7 @@ export default {
 			tag: 'Étiquette', objective: 'Objectif', item: 'Objet', slot: 'Main', gamemode: 'Mode de jeu', pos: 'Position', where: 'Où',
 			text: 'Texte', count: 'Quantité', effect: 'Effet', seconds: 'Secondes', amplifier: 'Niveau (0 = I)', add: 'Ajouter l\'étiquette',
 			who: 'Qui', now: 'Tout de suite', ticks: 'Ticks (20 = 1 s)', enabled: 'Activée', condition: 'Condition', commands: 'Commandes', entity: 'Type d\'entité',
-			selector: 'Sélecteur'
+			selector: 'Sélecteur', event: 'Événement de la cinématique'
 		},
 		opt: {
 			limit: { each: 'À chaque fois', once_player: 'Une fois par joueur', once_map: 'Une fois pour la carte', cooldown: 'Délai entre deux' },
@@ -113,6 +113,7 @@ export default {
 			no_event: 'Ce flux n\'a pas d\'événement : il ne fait rien.',
 			missing_zone: '{field} : la zone {value} n\'existe pas.',
 			missing_cutscene: '{field} : la cinématique {value} n\'existe pas.',
+			missing_cutscene_event: '{field} : la cinématique n\'a pas d\'événement {value}.',
 			missing_sound: '{field} : le son {value} n\'existe pas.',
 			missing_music: '{field} : la musique ou la liste {value} n\'existe pas.',
 			missing_flag: '{field} : le drapeau {value} n\'existe pas.',
@@ -126,6 +127,7 @@ export default {
 			one_event: 'Ce flux a déjà un événement.',
 			lack_zone: 'La carte n\'a encore aucune zone.',
 			lack_cutscene: 'La carte n\'a encore aucune cinématique.',
+			lack_cutscene_event: 'Aucune cinématique de la carte n\'a encore d\'événement (ajoutez-en un dans l\'éditeur de cinématiques).',
 			lack_sound: 'La carte n\'a encore aucun son de ce type.',
 			lack_music: 'La carte n\'a encore aucune musique.',
 			lack_flag: 'La carte n\'a encore aucun drapeau : ajoutez-en un dans l\'onglet Drapeaux.',
@@ -133,10 +135,10 @@ export default {
 		},
 		node: {
 			zone: {
-				enter: 'Un joueur entre dans une zone', exit: 'Un joueur sort d\'une zone', inside: 'Un joueur est dans une zone', entity_enter: 'Une entité entre dans une zone', entity_exit: 'Une entité sort d\'une zone',
+				enter: 'Un joueur entre dans une zone', exit: 'Un joueur sort d\'une zone', occupied: 'Une zone reçoit son premier joueur', empty: 'Le dernier joueur sort d\'une zone', inside: 'Un joueur est dans une zone', entity_enter: 'Une entité entre dans une zone', entity_exit: 'Une entité sort d\'une zone',
 				contains: 'Le joueur est dans une zone', count: 'Compter les entités d\'une zone', set: 'Activer ou désactiver une zone'
 			},
-			cutscene: { start: 'Une cinématique commence', end: 'Une cinématique se termine', play: 'Lancer une cinématique', stop: 'Arrêter la cinématique' },
+			cutscene: { start: 'Une cinématique commence', event: 'Une cinématique atteint un événement', end: 'Une cinématique se termine', play: 'Lancer une cinématique', stop: 'Arrêter la cinématique' },
 			sound: { play: 'Jouer un son', emit: 'Émettre un son en un point', say: 'Jouer une voix', stop: 'Arrêter les sons', music: 'Mettre une musique en file' },
 			player: {
 				has_tag: 'Le joueur a une étiquette', score: 'Tester un score', holds: 'Le joueur tient un objet', in_gamemode: 'Le joueur est dans un mode de jeu',
@@ -146,7 +148,7 @@ export default {
 			flow: { called: 'Le flux est appelé', call: 'Appeler un flux', set: 'Activer ou désactiver un flux' },
 			control: { wait: 'Attendre' },
 			random: 'Au hasard',
-			map: { load: 'La carte se charge', timer: 'Toutes les N secondes', join: 'Un joueur se connecte' },
+			map: { load: 'La carte se charge', timer: 'Toutes les N secondes', join: 'Un joueur se connecte', respawn: 'Un joueur réapparaît' },
 			raw: { if: 'Condition execute', cmd: 'Commandes', file: 'Fichier de fonction' }
 		}
 	}

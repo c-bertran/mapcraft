@@ -56,11 +56,13 @@ export function linkProblem(flow: Flow, link: Link): LinkProblem | undefined {
 type Defaults = { with: With } | { missing: string };
 const same = (v: Val): Val => typeof v === 'object' ? { ...v } : v;
 
-/** The first value of a field in the map, or undefined when the map has none (a zone field in a map without zones). */
-function firstOf(f: FieldDef, map: MapData, flow: Flow, act: Activator | undefined): Val | undefined {
+/** The first value of a field in the map, or undefined when the map has none (a zone field in a map without zones). `w`: the fields before it. */
+function firstOf(f: FieldDef, def: NodeDef, w: With, map: MapData, flow: Flow, act: Activator | undefined): Val | undefined {
 	switch (f.kind) {
 		case 'zone': return map.zones[0]?.id;
-		case 'cutscene': return map.cutscenes[0]?.id;
+		// a node that also picks an event of the cutscene starts on a cutscene that has one
+		case 'cutscene': return (def.fields.some((x) => x.kind === 'cutscene_event') ? map.cutscenes.find((c) => c.events.length) : map.cutscenes[0])?.id;
+		case 'cutscene_event': return map.cutscenes.find((c) => c.id === w.cutscene)?.events[0]?.id;
 		case 'flow': return map.flows?.find((x) => x.id !== flow.id)?.id;
 		case 'music': return map.sounds.lists[0]?.id ?? map.sounds.events.find((e) => e.kind === 'music')?.id;
 		case 'sound': return map.sounds.events.find((e) => !f.options || f.options.includes(e.kind))?.path;
@@ -84,7 +86,7 @@ export function defaultsFor(def: NodeDef, map: MapData, flow: Flow, over: With =
 	const act = activatorOfFlow(flow, map);
 	const w: With = {};
 	for (const f of def.fields) {
-		let v = over[f.key] ?? (f.default === undefined ? firstOf(f, map, flow, act) : f.default);
+		let v = over[f.key] ?? (f.default === undefined ? firstOf(f, def, w, map, flow, act) : f.default);
 		// "the triggering player" of a flow without one would be an error: everyone instead
 		if (f.kind === 'who' && act !== undefined && act !== 'player') v = { kind: 'all' };
 		if (v === undefined) return { missing: f.kind };

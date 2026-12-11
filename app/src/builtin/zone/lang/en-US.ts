@@ -52,7 +52,7 @@ export default {
 			everyTitle: 'Every entity is tested',
 			every: 'Every entity is tested each tick: items, arrows… Prefer a list of types.',
 			events: 'Events',
-			event: { zone: { enter: 'Enter', exit: 'Exit', inside: 'Inside', entity_enter: 'Entity enters', entity_exit: 'Entity leaves' } },
+			event: { zone: { enter: 'Enter', exit: 'Exit', occupied: 'First player in', empty: 'Last player out', inside: 'Inside', entity_enter: 'Entity enters', entity_exit: 'Entity leaves' } },
 			newFlow: 'New flow on this event',
 			noFlow: 'No flow yet.',
 			flowUse: '{flow} · {node}',

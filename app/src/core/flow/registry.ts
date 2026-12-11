@@ -39,7 +39,7 @@ const who = v.pipe(v.strictObject({
 // The valibot schema of one field, from its kind: the registry is the only place a node is described.
 function fieldSchema(f: FieldDef): v.GenericSchema<unknown, Val> {
 	switch (f.kind) {
-		case 'zone': case 'cutscene': case 'flow': case 'music': return id;
+		case 'zone': case 'cutscene': case 'cutscene_event': case 'flow': case 'music': return id;
 		case 'sound': return v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, 'A sound path is [a-z0-9_.-] segments joined by /'));
 		case 'flag': return v.pipe(v.string(), v.regex(FLAG_NAME, 'A flag name is [a-z0-9_], 1 to 32 characters'));
 		case 'int': return v.pipe(v.number(), v.integer());

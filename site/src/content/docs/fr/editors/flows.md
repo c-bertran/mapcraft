@@ -42,9 +42,10 @@ Chaque nœud événement a une **limite** :
 | Module | Événement | Activateur |
 |---|---|---|
 | Zone | entre, sort, est dedans | joueur |
+| Zone | premier joueur entré (*occupée*), dernier joueur sorti (*vide*) | le joueur entré ou sorti |
 | Zone | une entité entre, sort (la zone doit suivre les entités) | entité |
-| Cinématique | démarre, se termine | joueur |
-| Map | map chargée, toutes les N secondes, un joueur rejoint | aucun, aucun, joueur |
+| Cinématique | démarre, atteint un de ses événements (à son temps de début), se termine | joueur (chaque spectateur) |
+| Map | map chargée, toutes les N secondes, un joueur rejoint, un joueur réapparaît (vivant après une mort) | aucun, aucun, joueur, joueur |
 | Flux | drapeau modifié | aucun pour un drapeau de map, le joueur pour un drapeau joueur |
 | Flux | appelé par un autre flux | joueur |
 

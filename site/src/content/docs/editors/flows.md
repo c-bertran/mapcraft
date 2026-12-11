@@ -40,9 +40,10 @@ Every event node has a **limit**:
 | Module | Event | Activator |
 |---|---|---|
 | Zone | enters, leaves, is inside | player |
+| Zone | first player in (*occupied*), last player out (*empty*) | the player who came in or went out |
 | Zone | entity enters, entity leaves (the zone must track entities) | entity |
-| Cutscene | starts, ends | player |
-| Map | map loaded, every N seconds, player joins | none, none, player |
+| Cutscene | starts, reaches one of its events (at the event's start time), ends | player (each viewer) |
+| Map | map loaded, every N seconds, player joins, player respawns (alive again after a death) | none, none, player, player |
 | Flow | flag changed | none for a map flag, the player for a player flag |
 | Flow | called by another flow | player |
 

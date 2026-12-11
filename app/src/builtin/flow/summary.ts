@@ -16,6 +16,7 @@ export function summary(node: FlowNode, map: MapData, t: (key: string) => string
 		switch (f.kind) {
 			case 'zone': parts.push(named(map.zones, v as number, t(`${PREFIX}.field.zone`))); break;
 			case 'cutscene': parts.push(named(map.cutscenes, v as number, t(`${PREFIX}.field.cutscene`))); break;
+			case 'cutscene_event': parts.push(named(map.cutscenes.find((c) => c.id === node.with.cutscene)?.events ?? [], v as number, t(`${PREFIX}.field.event`))); break;
 			case 'flow': parts.push(named(map.flows ?? [], v as number, t(`${PREFIX}.field.flow`))); break;
 			case 'who': {
 				const w = v as Who;

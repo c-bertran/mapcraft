@@ -5,9 +5,10 @@ export type Who = { kind: 'activator' | 'all' | 'nearest' | 'zone' | 'selector';
 export type Val = string | number | boolean | Pos | Who;
 export type With = Record<string, Val>;
 
-export const FIELD_KINDS = ['zone', 'cutscene', 'sound', 'music', 'flag', 'flow', 'int', 'number', 'text', 'command', 'item', 'entity', 'effect', 'gamemode', 'select', 'pos', 'who', 'bool'] as const;
+export const FIELD_KINDS = ['zone', 'cutscene', 'cutscene_event', 'sound', 'music', 'flag', 'flow', 'int', 'number', 'text', 'command', 'item', 'entity', 'effect', 'gamemode', 'select', 'pos', 'who', 'bool'] as const;
 export type FieldKind = typeof FIELD_KINDS[number];
 // options: the values of a select; for a sound, the sound kinds allowed; for a music, nothing.
+// cutscene_event: an event id of the cutscene the node's `cutscene` field names.
 export interface FieldDef { key: string; kind: FieldKind; default?: Val; options?: string[] }
 
 export const MODULES = ['zone', 'cutscene', 'sound', 'player', 'flow', 'map', 'raw'] as const;

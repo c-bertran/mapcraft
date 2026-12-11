@@ -215,6 +215,8 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			if (start > last) { each.push(`# Event ${e.id} is after the cutscene end`); continue; }
 			if (e.to === undefined) atTick(start, `execute as @a[tag=mapcraft.cutscene.viewer] if score @s MC_CutsceneId = #id MC_CutsceneId at @s run ${command(e, file)}`);
 			else each.push(`execute if score #t MC_CutsceneTick matches ${start}..${Math.min(last, e.to === 'end' ? last : Math.round(e.to * TPS))} run ${command(e, file)}`);
+			// the flows' "cutscene reaches event" (tag written by the flow generator), once per viewer at the start time
+			each.push(`execute if score #t MC_CutsceneTick matches ${start} run function #mapcraft-data:on/cutscene/${c.id}/event/${e.id}`);
 		}
 		for (const d of c.dialogue ?? []) {
 			const start = Math.round(d.t * TPS);

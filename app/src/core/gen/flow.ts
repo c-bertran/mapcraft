@@ -15,8 +15,9 @@ const TPS = 20;
 export function generate(map: MapData): { datapack: Record<string, string> } {
 	const files: Record<string, string> = {};
 	const flags = map.flags ?? [];
-	const tags = new Set<string>(['load', 'join', ...flags.map((f) => `flag/${f.name}`), ...map.cutscenes.flatMap((c) => [`cutscene/${c.id}/start`, `cutscene/${c.id}/end`]),
-		...map.zones.flatMap((z) => ['enter', 'exit', 'inside', ...(z.entities ? ['entity_enter', 'entity_exit'] : [])].map((e) => `zone/${z.id}/${e}`))]);
+	const tags = new Set<string>(['load', 'join', 'respawn', ...flags.map((f) => `flag/${f.name}`),
+		...map.cutscenes.flatMap((c) => [`cutscene/${c.id}/start`, `cutscene/${c.id}/end`, ...c.events.map((e) => `cutscene/${c.id}/event/${e.id}`)]),
+		...map.zones.flatMap((z) => ['enter', 'exit', 'occupied', 'empty', 'inside', ...(z.entities ? ['entity_enter', 'entity_exit'] : [])].map((e) => `zone/${z.id}/${e}`))]);
 	const listeners = new Map<string, string[]>();
 	const objectives = new Set<string>(); // dummy objectives of the flows themselves, created on load
 	const waitTags: string[] = []; // pending waits are dropped when their player joins again
@@ -122,6 +123,8 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 	]);
 	const player = flags.filter((x) => x.scope === 'player').map((x) => initial('@s', `mcf.${x.name}`, x.initial));
 	files[`${base}/init.mcfunction`] = player.length ? lines(player) : '# no player flags\n';
+	// a player alive again after a death (the runtime's main tick, built_in/flow/respawn)
+	files[`${base}/respawn.mcfunction`] = 'function #mapcraft-data:on/respawn\n';
 	files[`${base}/debug.mcfunction`] = lines(debug.length ? debug : [say([txt('The map has no flow.')])]);
 	files[`${base}/join.mcfunction`] = lines(['function mapcraft-data:flow/init', ...waitTags.map((t) => `tag @s remove ${t}`), 'function #mapcraft-data:on/join']);
 	// timers: one counter, each period reads it

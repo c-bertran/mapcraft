@@ -53,8 +53,11 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			`execute if entity @s[tag=mc.zn,tag=${zt}] run function ${tagFn}/inside`,
 			'tag @s remove mc.zn');
 		files[`${dir}/test.mcfunction`] = lines(test);
-		files[`${dir}/enter.mcfunction`] = lines([trace([label, txt(': '), self, txt(' enters')]), `tag @s add ${zt}`, `function ${tagFn}/enter`]);
-		files[`${dir}/exit.mcfunction`] = lines([trace([label, txt(': '), self, txt(' leaves')]), `tag @s remove ${zt}`, `function ${tagFn}/exit`]);
+		// occupied: nobody (living) was inside before this player, fired before its enter; empty: the last one left, after its exit
+		files[`${dir}/enter.mcfunction`] = lines([trace([label, txt(': '), self, txt(' enters')]), `execute store success score #first MC_Zone unless entity @e[tag=${zt}]`,
+			`tag @s add ${zt}`, `execute if score #first MC_Zone matches 1 run function ${tagFn}/occupied`, `function ${tagFn}/enter`]);
+		files[`${dir}/exit.mcfunction`] = lines([trace([label, txt(': '), self, txt(' leaves')]), `tag @s remove ${zt}`, `function ${tagFn}/exit`,
+			`execute unless entity @e[tag=${zt}] run function ${tagFn}/empty`]);
 
 		const disable = [trace([label, txt(' disabled')]), `scoreboard players set ${off} 1`, `execute as @a[tag=${zt}] at @s run function ${fn}/exit`];
 		init.push(...initial(`#off${z.id}`, `#init${z.id}`, 'MC_Zone', z.enabled ? 0 : 1));

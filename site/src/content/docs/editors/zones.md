@@ -25,6 +25,8 @@ Zones overlap freely: each (player, zone) pair has its own state.
 |---|---|
 | **enter** | once, when a player goes from outside to inside |
 | **exit** | once, when a player goes from inside to outside (also after a teleport, a death, or when the zone is disabled) |
+| **occupied** | when the first player comes in (nobody alive was inside), just before its *enter* |
+| **empty** | when the last player goes out, just after its *exit* |
 | **inside** | every tick while a player is inside |
 | **entity enters** / **entity leaves** | same for a tracked entity (only on a zone that tracks entities) |
 
@@ -73,6 +75,6 @@ To hook a function of your own, add it to the tag file in your data pack:
 { "values": ["mymap:hello"] }
 ```
 
-The tags are `#mapcraft-data:on/zone/<id>/enter`, `…/exit`, `…/inside`, and `…/entity_enter`, `…/entity_exit` for a
+The tags are `#mapcraft-data:on/zone/<id>/enter`, `…/exit`, `…/occupied`, `…/empty`, `…/inside`, and `…/entity_enter`, `…/entity_exit` for a
 tracking zone. The function runs as the player (or entity) at its position. Mapcraft writes these tag files itself at each
 generation, so put your hook in your own data pack (with `"replace": false`, the default).

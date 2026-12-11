@@ -1,5 +1,6 @@
 <template>
 	<McSelect v-if="field.kind === 'zone' || field.kind === 'cutscene' || field.kind === 'flow'" :label="label" :model-value="Number(value)" :options="ids" @update:model-value="set($event)" />
+	<McSelect v-else-if="field.kind === 'cutscene_event'" :label="label" :model-value="Number(value)" :options="cutsceneEvents" @update:model-value="set($event)" />
 	<McSelect v-else-if="field.kind === 'music'" :label="label" :model-value="Number(value)" :options="musics" @update:model-value="set($event)" />
 	<McCombobox v-else-if="field.kind === 'sound'" :label="label" :model-value="String(value)" :options="sounds" @update:model-value="set($event)" />
 	<McSelect v-else-if="field.kind === 'flag'" :label="label" :model-value="String(value)" :options="flags" :help="flagHint" @update:model-value="set($event)" />
@@ -23,13 +24,14 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McCombobox, McCoords, McInput, McItemPicker, McSelect, McSwitch } from '@/app/ui';
-import type { Activator, FieldDef, Pos, Val, Who } from '@/app/core/flow/types';
+import type { Activator, FieldDef, Pos, Val, Who, With } from '@/app/core/flow/types';
 import type { MapData } from '@/app/core/mapFile';
 import { activeRegistries } from '@/app/core/versions';
 import { PREFIX as P } from '../summary';
 
 // One control per field kind. Nothing invalid is emitted: the map is validated whole when it is saved.
-const props = defineProps<{ field: FieldDef, modelValue: Val | undefined, map: MapData, act: Activator | undefined, flowId: number }>();
+// values: the node's other fields (an event of the cutscene its `cutscene` field names)
+const props = defineProps<{ field: FieldDef, modelValue: Val | undefined, map: MapData, act: Activator | undefined, flowId: number, values?: With }>();
 const emit = defineEmits<{ 'update:modelValue': [value: Val] }>();
 const { t } = useI18n();
 const value = computed(() => props.modelValue ?? '');
@@ -41,6 +43,7 @@ const zones = computed(() => props.map.zones.map((z) => ({ label: `#${z.id} ${z.
 const ids = computed(() => props.field.kind === 'zone' ? zones.value
 	: props.field.kind === 'cutscene' ? props.map.cutscenes.map((c) => ({ label: `#${c.id} ${c.name}`, value: c.id }))
 		: (props.map.flows ?? []).filter((f) => f.id !== props.flowId).map((f) => ({ label: `#${f.id} ${f.name}`, value: f.id })));
+const cutsceneEvents = computed(() => (props.map.cutscenes.find((c) => c.id === props.values?.cutscene)?.events ?? []).map((e) => ({ label: `#${e.id} ${e.name} · ${e.t} s`, value: e.id })));
 const musics = computed(() => [...props.map.sounds.lists.map((l) => ({ label: `#${l.id} ${l.name}`, value: l.id })), ...props.map.sounds.events.filter((e) => e.kind === 'music').map((e) => ({ label: `#${e.id} ${e.path}`, value: e.id }))]);
 // A flow sound is a path without a namespace (the schema's rule).
 const sounds = computed(() => props.map.sounds.events.filter((e) => !e.path.includes(':') && (!props.field.options || props.field.options.includes(e.kind))).map((e) => e.path));

@@ -4,7 +4,7 @@ import type { MapData } from '@/app/core/mapFile';
 import type { Flow, FlowNode } from './graph';
 
 /** The events of a zone, in the order the zone inspector lists them. */
-export const ZONE_EVENTS = ['zone.enter', 'zone.exit', 'zone.inside', 'zone.entity_enter', 'zone.entity_exit'] as const;
+export const ZONE_EVENTS = ['zone.enter', 'zone.exit', 'zone.occupied', 'zone.empty', 'zone.inside', 'zone.entity_enter', 'zone.entity_exit'] as const;
 
 export interface Use { flow: Flow; node: FlowNode }
 const each = (map: MapData): Use[] => (map.flows ?? []).flatMap((flow) => flow.nodes.map((node) => ({ flow, node })));

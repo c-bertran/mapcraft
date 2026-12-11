@@ -5,6 +5,8 @@
 # Flows: a player who joins (first time, or after leaving: MC_Leave) runs flow/join, once per tick the timers run
 	execute as @e[type=player] at @s unless score @s MC_PlayerID = @s MC_PlayerID run function mapcraft:built_in/flow/join
 	execute as @e[type=player] at @s if score @s MC_Leave matches 1.. run function mapcraft:built_in/flow/join
+# A dead player is not in @e: one with deaths not seen yet is alive again, at its respawn point
+	execute as @e[type=player,scores={MC_Death=1..}] at @s run function mapcraft:built_in/flow/respawn
 	function mapcraft:built_in/flow/call {fn:"tick"}
 # Player position + rotation, generate unique ID if not exist
 	execute as @e[type=player] at @s run function mapcraft:built_in/player/position
