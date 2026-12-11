@@ -15,3 +15,10 @@ export const zoneEvents = (map: MapData, zone: number, type: string): Use[] => e
 /** The nodes, events apart, that name this zone: a zone field or a target "players in the zone". */
 export const zoneUsers = (map: MapData, zone: number): Use[] => each(map).filter(({ node }) => NODES[node.type].kind !== 'event'
 	&& NODES[node.type].fields.some((f) => (f.kind === 'zone' && node.with[f.key] === zone) || (f.kind === 'who' && (node.with[f.key] as Who).kind === 'zone' && (node.with[f.key] as Who).zone === zone)));
+
+/** The flows whose event node is "advancement done" on this advancement. */
+export const advancementEvents = (map: MapData, advancement: number): Use[] => each(map).filter((u) => u.node.type === 'advancement.done' && u.node.with.advancement === advancement);
+
+/** The nodes, events apart, that name this advancement. */
+export const advancementUsers = (map: MapData, advancement: number): Use[] => each(map).filter(({ node }) => NODES[node.type].kind !== 'event'
+	&& NODES[node.type].fields.some((f) => f.kind === 'advancement' && node.with[f.key] === advancement));

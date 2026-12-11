@@ -81,6 +81,7 @@ const setField = (key: string, v: Val) => emit('editNode', (n) => {
 	// an event of the previous cutscene would be missing: the new cutscene's first event instead
 	const ev = NODES[n.type].fields.find((f) => f.kind === 'cutscene_event');
 	const first = key === 'cutscene' && ev ? props.map.cutscenes.find((c) => c.id === v)?.events[0]?.id : undefined;
+	if (key === 'advancement' && 'criterion' in n.with) n.with.criterion = '';
 	if (ev && first !== undefined) n.with[ev.key] = first;
 });
 </script>

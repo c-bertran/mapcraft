@@ -38,7 +38,7 @@ export default {
 		no: 'no',
 		addNext: 'Add the next node',
 		menu: { search: 'Search a node…', events: 'When…', conditions: 'If…', actions: 'Do…', empty: 'No node matches' },
-		module: { zone: 'Zones', cutscene: 'Cutscenes', sound: 'Sounds', player: 'Player', flow: 'Flows and flags', map: 'Map', raw: 'Commands' },
+		module: { zone: 'Zones', advancement: 'Advancements', cutscene: 'Cutscenes', sound: 'Sounds', player: 'Player', flow: 'Flows and flags', map: 'Map', raw: 'Commands' },
 		who: { activator: 'The triggering player', all: 'All players', nearest: 'The nearest player', zone: 'Players in a zone', selector: 'Selector' },
 		link: {
 			into_event: 'Nothing can lead into an event.',
@@ -64,6 +64,8 @@ export default {
 			deleteNode: 'Delete this node',
 			pickZone: 'Zone',
 			selector: 'Selector',
+			wholeAdvancement: 'The whole advancement',
+			advancementHint: { progress: 'A visible advancement', detector: 'A detector: hidden, revoked as soon as it is done' },
 			selectorHint: `For example {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Nothing is generated: the flow has no event.',
 			rawFile: 'The file is created once, then yours: edit it in function/flow/(flow)/user/.',
@@ -78,9 +80,11 @@ export default {
 			tag: 'Tag', objective: 'Objective', item: 'Item', slot: 'Hand', gamemode: 'Game mode', pos: 'Position', where: 'Where',
 			text: 'Text', count: 'Count', effect: 'Effect', seconds: 'Seconds', amplifier: 'Level (0 = I)', add: 'Add the tag',
 			who: 'Who', now: 'Right now', ticks: 'Ticks (20 = 1 s)', enabled: 'Enabled', condition: 'Condition', commands: 'Commands', entity: 'Entity type',
-			selector: 'Selector', event: 'Cutscene event'
+			selector: 'Selector', event: 'Cutscene event',
+			advancement: 'Advancement', criterion: 'Criterion', grant: 'Grant (off: revoke)', scope: 'Scope'
 		},
 		opt: {
+			scope: { only: 'Only this one', from: 'This one and its descendants', until: 'This one and its ancestors', through: 'Its ancestors, this one and its descendants' },
 			limit: { each: 'Each time', once_player: 'Once per player', once_map: 'Once for the map', cooldown: 'Cooldown' },
 			op: { eq: '=', ne: '≠', lt: '<', le: '≤', gt: '>', ge: '≥', set: 'set to', add: 'add', remove: 'remove' },
 			slot: { mainhand: 'Main hand', offhand: 'Off hand' },
@@ -117,6 +121,9 @@ export default {
 			missing_sound: '{field}: sound {value} does not exist.',
 			missing_music: '{field}: music or list {value} does not exist.',
 			missing_flag: '{field}: flag {value} does not exist.',
+			missing_advancement: '{field}: advancement {value} does not exist.',
+			missing_criterion: '{field}: the advancement has no criterion {value}.',
+			advancement_has_detector: 'A detector is revoked as soon as it is done: this test is always false.',
 			missing_flow: '{field}: flow {value} does not exist.',
 			zone_no_entities: 'This zone does not track entities: turn it on in the zone.',
 			zone_all_entities: 'This zone tracks every entity: pick the types in the zone.',
@@ -131,6 +138,7 @@ export default {
 			lack_sound: 'The map has no sound of this kind yet.',
 			lack_music: 'The map has no music yet.',
 			lack_flag: 'The map has no flag yet: add one in the Flags tab.',
+			lack_advancement: 'The map has no advancement yet.',
 			lack_flow: 'The map has no other flow yet.'
 		},
 		node: {
@@ -139,6 +147,7 @@ export default {
 				contains: 'The player is in a zone', count: 'Count the entities in a zone', set: 'Enable or disable a zone'
 			},
 			cutscene: { start: 'A cutscene starts', event: 'A cutscene reaches an event', end: 'A cutscene ends', play: 'Play a cutscene', stop: 'Stop the cutscene' },
+			advancement: { done: 'An advancement is done', has: 'The player has an advancement', set: 'Grant or revoke an advancement' },
 			sound: { play: 'Play a sound', emit: 'Emit a sound at a point', say: 'Play a voice line', stop: 'Stop the sounds', music: 'Queue a music' },
 			player: {
 				has_tag: 'The player has a tag', score: 'Test a score', holds: 'The player holds an item', in_gamemode: 'The player is in a game mode',

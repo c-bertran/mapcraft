@@ -38,7 +38,7 @@ export default {
 		no: 'non',
 		addNext: 'Ajouter la suite',
 		menu: { search: 'Chercher un nœud…', events: 'Quand…', conditions: 'Si…', actions: 'Faire…', empty: 'Aucun nœud ne correspond' },
-		module: { zone: 'Zones', cutscene: 'Cinématiques', sound: 'Sons', player: 'Joueur', flow: 'Flux et drapeaux', map: 'Carte', raw: 'Commandes' },
+		module: { zone: 'Zones', advancement: 'Progrès', cutscene: 'Cinématiques', sound: 'Sons', player: 'Joueur', flow: 'Flux et drapeaux', map: 'Carte', raw: 'Commandes' },
 		who: { activator: 'Le joueur déclencheur', all: 'Tous les joueurs', nearest: 'Le joueur le plus proche', zone: 'Les joueurs dans une zone', selector: 'Sélecteur' },
 		link: {
 			into_event: 'Rien ne peut mener à un événement.',
@@ -64,6 +64,8 @@ export default {
 			deleteNode: 'Supprimer ce nœud',
 			pickZone: 'Zone',
 			selector: 'Sélecteur',
+			wholeAdvancement: 'Tout le progrès',
+			advancementHint: { progress: 'Un progrès visible', detector: 'Un détecteur : caché, retiré dès qu\'il est obtenu' },
 			selectorHint: `Par exemple {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Rien n\'est généré : le flux n\'a pas d\'événement.',
 			rawFile: 'Le fichier est créé une fois, puis il est à vous : modifiez-le dans function/flow/(flux)/user/.',
@@ -78,9 +80,11 @@ export default {
 			tag: 'Étiquette', objective: 'Objectif', item: 'Objet', slot: 'Main', gamemode: 'Mode de jeu', pos: 'Position', where: 'Où',
 			text: 'Texte', count: 'Quantité', effect: 'Effet', seconds: 'Secondes', amplifier: 'Niveau (0 = I)', add: 'Ajouter l\'étiquette',
 			who: 'Qui', now: 'Tout de suite', ticks: 'Ticks (20 = 1 s)', enabled: 'Activée', condition: 'Condition', commands: 'Commandes', entity: 'Type d\'entité',
-			selector: 'Sélecteur', event: 'Événement de la cinématique'
+			selector: 'Sélecteur', event: 'Événement de la cinématique',
+			advancement: 'Progrès', criterion: 'Critère', grant: 'Donner (désactivé : retirer)', scope: 'Portée'
 		},
 		opt: {
+			scope: { only: 'Celui-ci seulement', from: 'Celui-ci et ses descendants', until: 'Celui-ci et ses ancêtres', through: 'Ses ancêtres, celui-ci et ses descendants' },
 			limit: { each: 'À chaque fois', once_player: 'Une fois par joueur', once_map: 'Une fois pour la carte', cooldown: 'Délai entre deux' },
 			op: { eq: '=', ne: '≠', lt: '<', le: '≤', gt: '>', ge: '≥', set: 'mettre à', add: 'ajouter', remove: 'retirer' },
 			slot: { mainhand: 'Main principale', offhand: 'Main secondaire' },
@@ -117,6 +121,9 @@ export default {
 			missing_sound: '{field} : le son {value} n\'existe pas.',
 			missing_music: '{field} : la musique ou la liste {value} n\'existe pas.',
 			missing_flag: '{field} : le drapeau {value} n\'existe pas.',
+			missing_advancement: '{field} : le progrès {value} n\'existe pas.',
+			missing_criterion: '{field} : le progrès n\'a pas de critère {value}.',
+			advancement_has_detector: 'Un détecteur est retiré dès qu\'il est obtenu : ce test est toujours faux.',
 			missing_flow: '{field} : le flux {value} n\'existe pas.',
 			zone_no_entities: 'Cette zone ne suit pas les entités : activez-le dans la zone.',
 			zone_all_entities: 'Cette zone suit toutes les entités : choisissez les types dans la zone.',
@@ -131,6 +138,7 @@ export default {
 			lack_sound: 'La carte n\'a encore aucun son de ce type.',
 			lack_music: 'La carte n\'a encore aucune musique.',
 			lack_flag: 'La carte n\'a encore aucun drapeau : ajoutez-en un dans l\'onglet Drapeaux.',
+			lack_advancement: 'La carte n\'a pas encore de progrès.',
 			lack_flow: 'La carte n\'a pas d\'autre flux.'
 		},
 		node: {
@@ -139,6 +147,7 @@ export default {
 				contains: 'Le joueur est dans une zone', count: 'Compter les entités d\'une zone', set: 'Activer ou désactiver une zone'
 			},
 			cutscene: { start: 'Une cinématique commence', event: 'Une cinématique atteint un événement', end: 'Une cinématique se termine', play: 'Lancer une cinématique', stop: 'Arrêter la cinématique' },
+			advancement: { done: 'Un progrès est obtenu', has: 'Le joueur a un progrès', set: 'Donner ou retirer un progrès' },
 			sound: { play: 'Jouer un son', emit: 'Émettre un son en un point', say: 'Jouer une voix', stop: 'Arrêter les sons', music: 'Mettre une musique en file' },
 			player: {
 				has_tag: 'Le joueur a une étiquette', score: 'Tester un score', holds: 'Le joueur tient un objet', in_gamemode: 'Le joueur est dans un mode de jeu',

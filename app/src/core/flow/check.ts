@@ -5,7 +5,7 @@ import type { NodeDef, Who } from './types.ts';
 export interface Problem { flow: number; node?: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
 export interface Ref { kind: string; field: string; value: string | number }
 
-/** What a node names that the map does not have (kind = the field kind: zone, cutscene, cutscene_event, sound, music, flag, flow). */
+/** What a node names that the map does not have (kind = the field kind: zone, cutscene, cutscene_event, advancement, criterion, sound, music, flag, flow). */
 export function missingRefs(node: FlowNode, map: MapData): Ref[] {
 	const out: Ref[] = [];
 	const music = (id: number) => map.sounds.lists.some((l) => l.id === id) || map.sounds.events.some((e) => e.id === id && e.kind === 'music');
@@ -16,6 +16,8 @@ export function missingRefs(node: FlowNode, map: MapData): Ref[] {
 				case 'zone': return map.zones.some((z) => z.id === value);
 				case 'cutscene': return map.cutscenes.some((c) => c.id === value);
 				case 'cutscene_event': return map.cutscenes.some((c) => c.id === node.with.cutscene && c.events.some((e) => e.id === value));
+				case 'advancement': return map.advancements.some((a) => a.id === value);
+				case 'criterion': return value === '' || map.advancements.some((a) => a.id === node.with.advancement && a.criteria.some((c) => c.name === value));
 				case 'flow': return (map.flows ?? []).some((x) => x.id === value);
 				case 'flag': return (map.flags ?? []).some((x) => x.name === value);
 				case 'sound': return map.sounds.events.some((e) => e.path === value && (!f.options || f.options.includes(e.kind)));
@@ -54,6 +56,7 @@ export function problems(map: MapData): Problem[] {
 				if (n.type.startsWith('zone.entity_') && map.zones.find((z) => z.id === n.with.zone)?.entities?.types.length === 0) add('warning', 'zone_all_entities', n.id, { zone: n.with.zone as number });
 				continue;
 			}
+			if (n.type === 'advancement.has' && map.advancements.find((a) => a.id === n.with.advancement)?.kind === 'detector') add('warning', 'advancement_has_detector', n.id);
 			if (event && !reached.has(n.id)) add('warning', 'unreachable', n.id);
 			if (event && act !== 'player' && needsPlayer(def, n, map)) add('error', act === 'none' ? 'activator_missing' : 'activator_not_player', n.id);
 			const called = n.type === 'flow.call' ? (map.flows ?? []).find((x) => x.id === n.with.flow) : undefined;

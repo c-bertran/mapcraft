@@ -296,6 +296,15 @@ flows:
       - { id: 2, type: player.text, x: 260, y: 120, with: { where: actionbar, text: 'Watch your step' } }
     links:
       - { from: 1, to: 2 }
+  - id: 18
+    name: Golden apple eaten
+    nodes:
+      - { id: 1, type: advancement.done, x: 40, y: 120, with: { advancement: 4 } }
+      - { id: 2, type: advancement.has, x: 260, y: 120, with: { advancement: 3, criterion: zombie } }
+      - { id: 3, type: advancement.set, x: 480, y: 120, with: { advancement: 3, grant: false, scope: from } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: yes, to: 3 }
   - id: 9
     name: Off at start
     enabled: false

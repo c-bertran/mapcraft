@@ -30,5 +30,7 @@ execute unless score #init13 MC_Flow matches 0 run scoreboard players set #off13
 scoreboard players set #init13 MC_Flow 0
 execute unless score #init14 MC_Flow matches 0 run scoreboard players set #off14 MC_Flow 0
 scoreboard players set #init14 MC_Flow 0
+execute unless score #init15 MC_Flow matches 0 run scoreboard players set #off15 MC_Flow 0
+scoreboard players set #init15 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load

@@ -11,6 +11,7 @@ const f = 'data/mapcraft-data/function/flow';
 const t = 'data/mapcraft-data/tags/function/on';
 const make = (flow: object, nodes: object[], links: object[] = []): MapData => parseMap(JSON.stringify({
 	version: 2, flags: [{ name: 'p', scope: 'player', initial: 3 }], zones: [{ id: 1, name: 'z', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }],
+	advancements: [{ id: 5, kind: 'detector', name: 'd', criteria: [{ name: 'c', trigger: 'tick' }] }],
 	flows: [{ id: 1, name: 'f', nodes: nodes.map((n, i) => ({ id: i + 1, x: 0, y: i, ...n })), links, ...flow }],
 }));
 
@@ -82,5 +83,15 @@ describe('flow generator', () => {
 	});
 	it('matches the stubs of the boot tests (node app/src/core/flow/fixture.ts rewrites them)', () => {
 		for (const [path, text] of Object.entries(fixtureFiles())) expect(readFileSync(join(fixtureDir, path), 'utf8'), path).toBe(text);
+	});
+	it('compiles the advancement nodes: has (whole or one criterion), set (grant, revoke, scopes, through who)', () => {
+		const n = generate(make({}, [{ type: 'advancement.done', with: { advancement: 5 } }, { type: 'advancement.has', with: { advancement: 5 } }, { type: 'advancement.has', with: { advancement: 5, criterion: 'c' } },
+			{ type: 'advancement.set', with: { advancement: 5 } }, { type: 'advancement.set', with: { advancement: 5, grant: false, scope: 'through', who: { kind: 'all' } } }],
+		[{ from: 1, to: 2 }, { from: 2, port: 'yes', to: 3 }, { from: 3, port: 'yes', to: 4 }, { from: 4, to: 5 }])).datapack;
+		expect(n[`${t}/advancement/5/done.json`]).toBe('{"values":["mapcraft-data:flow/1/entry"]}\n');
+		expect(code(n[`${f}/1/n2.mcfunction`])).toContain('execute store success score #c1_2 MC_Flow if entity @s[advancements={mapcraft-data:5=true}]\n');
+		expect(code(n[`${f}/1/n3.mcfunction`])).toContain('execute store success score #c1_3 MC_Flow if entity @s[advancements={mapcraft-data:5={c=true}}]\n');
+		expect(code(n[`${f}/1/n4.mcfunction`])).toBe('advancement grant @s only mapcraft-data:5\nfunction mapcraft-data:flow/1/n5\n');
+		expect(code(n[`${f}/1/n5.mcfunction`])).toBe('execute as @a at @s run advancement revoke @s through mapcraft-data:5\n');
 	});
 });

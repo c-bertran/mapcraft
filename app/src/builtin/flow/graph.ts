@@ -63,6 +63,8 @@ function firstOf(f: FieldDef, def: NodeDef, w: With, map: MapData, flow: Flow, a
 		// a node that also picks an event of the cutscene starts on a cutscene that has one
 		case 'cutscene': return (def.fields.some((x) => x.kind === 'cutscene_event') ? map.cutscenes.find((c) => c.events.length) : map.cutscenes[0])?.id;
 		case 'cutscene_event': return map.cutscenes.find((c) => c.id === w.cutscene)?.events[0]?.id;
+		case 'advancement': return map.advancements[0]?.id;
+		case 'criterion': return '';
 		case 'flow': return map.flows?.find((x) => x.id !== flow.id)?.id;
 		case 'music': return map.sounds.lists[0]?.id ?? map.sounds.events.find((e) => e.kind === 'music')?.id;
 		case 'sound': return map.sounds.events.find((e) => !f.options || f.options.includes(e.kind))?.path;

@@ -1,5 +1,7 @@
 <template>
 	<McSelect v-if="field.kind === 'zone' || field.kind === 'cutscene' || field.kind === 'flow'" :label="label" :model-value="Number(value)" :options="ids" @update:model-value="set($event)" />
+	<McSelect v-else-if="field.kind === 'advancement'" :label="label" :model-value="Number(value)" :options="advancements" :help="advancementHint" @update:model-value="set($event)" />
+	<McSelect v-else-if="field.kind === 'criterion'" :label="label" :model-value="String(value)" :options="criteria" @update:model-value="set($event)" />
 	<McSelect v-else-if="field.kind === 'cutscene_event'" :label="label" :model-value="Number(value)" :options="cutsceneEvents" @update:model-value="set($event)" />
 	<McSelect v-else-if="field.kind === 'music'" :label="label" :model-value="Number(value)" :options="musics" @update:model-value="set($event)" />
 	<McCombobox v-else-if="field.kind === 'sound'" :label="label" :model-value="String(value)" :options="sounds" @update:model-value="set($event)" />
@@ -44,6 +46,9 @@ const ids = computed(() => props.field.kind === 'zone' ? zones.value
 	: props.field.kind === 'cutscene' ? props.map.cutscenes.map((c) => ({ label: `#${c.id} ${c.name}`, value: c.id }))
 		: (props.map.flows ?? []).filter((f) => f.id !== props.flowId).map((f) => ({ label: `#${f.id} ${f.name}`, value: f.id })));
 const cutsceneEvents = computed(() => (props.map.cutscenes.find((c) => c.id === props.values?.cutscene)?.events ?? []).map((e) => ({ label: `#${e.id} ${e.name} · ${e.t} s`, value: e.id })));
+const advancements = computed(() => props.map.advancements.map((a) => ({ label: `#${a.id} ${a.name}`, value: a.id })));
+const advancementHint = computed(() => { const a = props.map.advancements.find((x) => x.id === value.value); return a ? t(`${P}.insp.advancementHint.${a.kind}`) : undefined; });
+const criteria = computed(() => [{ label: t(`${P}.insp.wholeAdvancement`), value: '' }, ...(props.map.advancements.find((a) => a.id === props.values?.advancement)?.criteria ?? []).map((c) => ({ label: c.name, value: c.name }))]);
 const musics = computed(() => [...props.map.sounds.lists.map((l) => ({ label: `#${l.id} ${l.name}`, value: l.id })), ...props.map.sounds.events.filter((e) => e.kind === 'music').map((e) => ({ label: `#${e.id} ${e.path}`, value: e.id }))]);
 // A flow sound is a path without a namespace (the schema's rule).
 const sounds = computed(() => props.map.sounds.events.filter((e) => !e.path.includes(':') && (!props.field.options || props.field.options.includes(e.kind))).map((e) => e.path));

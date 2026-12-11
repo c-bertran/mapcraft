@@ -148,6 +148,20 @@ function mapcraft-data:flow/17/n2
   "data/mapcraft-data/function/flow/17/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" › n2 player.text","color":"gray"}]
 title @s actionbar {text:"Watch your step"}
 ",
+  "data/mapcraft-data/function/flow/18/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off18 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" runs on advancement.done","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/18/n2
+",
+  "data/mapcraft-data/function/flow/18/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" › n2 advancement.has","color":"gray"}]
+execute store success score #c18_2 MC_Flow if entity @s[advancements={mapcraft-data:3={zombie=true}}]
+execute if score #on MC_Trace matches 1 if score #c18_2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c18_2 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"no","color":"red"}]
+execute if score #c18_2 MC_Flow matches 1 run function mapcraft-data:flow/18/n3
+",
+  "data/mapcraft-data/function/flow/18/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" › n3 advancement.set","color":"gray"}]
+advancement revoke @s from mapcraft-data:3
+",
   "data/mapcraft-data/function/flow/2/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
 execute if score #off2 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
@@ -345,6 +359,8 @@ execute if score #off16 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ",
 execute unless score #off16 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 16 \\"Bell rings\\"","color":"light_purple"},{"text":" on cutscene/1/event/1: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 execute if score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" on respawn: ","color":"gray"},{"text":"off","color":"red"}]
 execute unless score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" on respawn: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" on advancement/4/done: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" on advancement/4/done: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 ",
   "data/mapcraft-data/function/flow/init.mcfunction": "execute unless score @s mcf.visited = @s mcf.visited run scoreboard players set @s mcf.visited 0
 ",
@@ -395,6 +411,8 @@ execute unless score #init16 MC_Flow matches 0 run scoreboard players set #off16
 scoreboard players set #init16 MC_Flow 0
 execute unless score #init17 MC_Flow matches 0 run scoreboard players set #off17 MC_Flow 0
 scoreboard players set #init17 MC_Flow 0
+execute unless score #init18 MC_Flow matches 0 run scoreboard players set #off18 MC_Flow 0
+scoreboard players set #init18 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load
 ",
@@ -411,7 +429,7 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/advancement/3/done.json": "{"values":[]}
 ",
-  "data/mapcraft-data/tags/function/on/advancement/4/done.json": "{"values":[]}
+  "data/mapcraft-data/tags/function/on/advancement/4/done.json": "{"values":["mapcraft-data:flow/18/entry"]}
 ",
   "data/mapcraft-data/tags/function/on/cutscene/1/end.json": "{"values":["mapcraft-data:flow/11/entry"]}
 ",

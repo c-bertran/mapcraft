@@ -11,6 +11,7 @@ const sample = parseMap(readFileSync(join(__dirname, '../../../../tests/sample-m
 const one = (nodes: { type: string; with: object }[], extra: object = {}, flow: object = {}): MapData => parseMap(JSON.stringify({
 	version: 2,
 	zones: [{ id: 1, name: 'z', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }, { id: 2, name: 'e', boxes: [{ x1: 5, y1: 0, z1: 0, x2: 6, y2: 1, z2: 1 }], entities: { types: [] } }],
+	advancements: [{ id: 1, kind: 'progress', name: 'p', display: { icon: 'minecraft:stone', title: 'P', description: 'P' }, criteria: [{ name: 'c', trigger: 'tick' }] }, { id: 2, kind: 'detector', name: 'd', criteria: [{ name: 'e', trigger: 'tick' }] }],
 	flags: [{ name: 'm', scope: 'map' }, { name: 'p', scope: 'player' }],
 	flows: [{ id: 1, name: 'f', nodes: nodes.map((n, i) => ({ id: i + 1, x: 0, y: i, ...n })), links: nodes.slice(1).map((_, i) => ({ from: i + 1, to: i + 2, ...(NODES[nodes[i].type].kind === 'condition' ? { port: 'yes' } : {}) })), ...flow }],
 	...extra,
@@ -51,4 +52,13 @@ describe('flow problems', () => {
 		expect(codes(map)).toEqual(['warning:disabled_called@2', 'warning:no_event']);
 	});
 	it('refuses entity events on a zone that tracks no entity', () => expect(codes(one([{ type: 'zone.entity_exit', with: { zone: 1 } }]))).toEqual(['error:zone_no_entities@1']));
+	it('checks the advancement nodes: the advancement, its criterion, a detector read as a condition', () => {
+		const done = { type: 'advancement.done', with: { advancement: 1 } };
+		const has = (advancement: number, criterion: string) => ({ type: 'advancement.has', with: { advancement, criterion } });
+		expect(codes(one([done, has(1, ''), has(1, 'c'), { type: 'advancement.set', with: { advancement: 2 } }]))).toEqual([]);
+		expect(codes(one([{ type: 'advancement.done', with: { advancement: 9 } }, has(9, ''), has(1, 'zz'), { type: 'advancement.set', with: { advancement: 8 } }])))
+			.toEqual(['error:missing_advancement@1', 'error:missing_advancement@2', 'error:missing_criterion@3', 'error:missing_advancement@4']);
+		expect(codes(one([done, has(2, ''), has(2, 'e')]))).toEqual(['warning:advancement_has_detector@2', 'warning:advancement_has_detector@3']);
+		expect(codes(one([timer, has(1, '')]))).toEqual(['error:activator_missing@2']);
+	});
 });
