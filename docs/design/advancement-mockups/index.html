@@ -1,0 +1,29 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Maquettes · Avancements</title><link rel="stylesheet" href="shared.css">
+<style>body{overflow:auto;display:block}.wrap{max-width:900px;margin:0 auto;padding:32px 16px}h1{font-size:20px;margin:0 0 4px}p{color:var(--text-muted);margin:0 0 16px}
+.card{display:block;padding:16px;margin-bottom:12px;background:var(--bg-panel);border:1px solid var(--border);border-top:3px solid var(--kind-adv);border-radius:8px;color:var(--text)}
+.card h2{font-size:15px;margin:0 0 6px}.card h2 a{color:var(--text);text-decoration:none}.card h2 a:hover{color:var(--accent)}
+.card ul{margin:6px 0 0;padding-left:18px;color:var(--text-muted);font-size:12px}
+.card .go{font-size:12px;margin-top:8px;display:flex;gap:10px;flex-wrap:wrap}.card .go a{color:var(--accent)}
+ul.common{font-size:13px;color:var(--text-muted);padding-left:18px}ul.common li{margin-bottom:6px}</style></head><body><div class="wrap">
+<h1>Avancements : deux maquettes</h1>
+<p>Même carte d'exemple que les zones et les flux (« Le phare de Kerlann »). Conception : <code>docs/design/advancement-design.md</code>. Tout est cliquable, rien n'est enregistré. Un petit badge <span class="aq">A-Qn</span> marque ce que le document laisse ouvert : la maquette y suit la valeur par défaut recommandée.</p>
+
+<div class="card"><h2><a href="progress.html">Progression</a></h2>Les onglets que le joueur voit. Liste à gauche (onglets en arbre, détecteurs en groupe), l'onglet dessiné comme dans le jeu au centre (fond de pierre, cadres tâche / objectif / défi, disposition automatique), inspecteur à droite : affichage, critères pilotés par un schéma, exigences, récompenses, événements, JSON généré.
+<ul><li>Glisser un nœud sur un autre pour changer de parent ; un cycle est refusé, la cible s'éclaire.</li><li>Critères en trois niveaux : champs courants, « Plus de conditions », « Ajouter une condition » ; bascule <code>{ }</code> brut.</li><li>Exigences : Tout · Au moins un · Personnalisé, lues « (a ou b) et c ».</li><li>Les ids ne changent jamais : renommer ou déplacer garde la progression des joueurs.</li></ul>
+<div class="go"><a href="progress.html#a=1">Onglet « Le phare »</a><a href="progress.html#a=5">Défi « Le gardien » : exigences personnalisées</a><a href="progress.html#a=8">Maître du phare : « au moins un »</a><a href="progress.html#a=21">Second onglet : la grotte</a><a href="progress.html#a=7">Affichage incomplet (problème)</a></div></div>
+
+<div class="card"><h2><a href="detector.html">Détecteur</a></h2>Un avancement caché, révoqué aussitôt, qui transforme un des 58 déclencheurs vanilla en événement de flux. Le centre se lit comme une phrase : « Quand <i>un joueur mange</i> <i>une pomme dorée</i> → <i>3 flux</i> ».
+<ul><li>Pas d'affichage, de parent ni de récompense.</li><li>Déclencheur d'état (inventaire, position) : conseil de limiter le flux.</li><li>Une clé inconnue du formulaire reste visible en puce « brut » et n'est jamais perdue.</li></ul>
+<div class="go"><a href="detector.html#a=9">Mange une pomme dorée (3 flux)</a><a href="detector.html#a=12">Change de dimension : clé brute</a><a href="detector.html#a=13">Ramasse la clé : déclencheur d'état</a><a href="detector.html#a=11">Sonne la cloche : testé à tort</a></div></div>
+
+<h2 style="font-size:15px">À trancher</h2>
+<ul class="common">
+<li><span class="aq">A-Q1</span> <b>Un module ou deux.</b> Défaut (a) : un seul module, deux groupes (progression, détecteurs) ; « Nouveau détecteur… » depuis un flux donne le confort de (b).</li>
+<li><span class="aq">A-Q2</span> <b>Édition de l'arbre.</b> Défaut (a) : canevas façon jeu, disposition automatique, glisser pour changer de parent, plan dans la liste.</li>
+<li><span class="aq">A-Q3</span> <b><code>rewards.function</code>.</b> Défaut (a) : supprimée, les flux réagissent et <code>raw.file</code> couvre les fonctions écrites à la main.</li>
+<li><span class="aq">A-Q4</span> <b>JSON brut.</b> Défaut (a) : JSON du fichier en lecture seule, conditions brutes modifiables par critère.</li>
+<li><span class="aq">A-Q5</span> <b>Événement par critère.</b> Défaut (a) : pas dans la première tranche ; une quête à étapes = un onglet de nœuds à un seul critère.</li>
+<li><span class="aq">A-Q6</span> <b>Source du schéma des critères.</b> Défaut (a) : table écrite à la main depuis l'annexe de CONVERSION.md, plus un test de couverture des avancements vanilla.</li>
+<li><span class="aq">A-Q7</span> <b>Onglets vanilla.</b> Défaut (a) : hors périmètre pour l'instant ; (b) un réglage de carte en suivi.</li>
+<li><span class="aq">A-Q8</span> <b>Titre et description.</b> Défaut (a) : texte simple plus couleur, gras, italique (écrit comme un composant de texte).</li>
+</ul></div></body></html>

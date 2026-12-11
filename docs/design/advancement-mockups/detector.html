@@ -1,0 +1,15 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Maquette · Détecteur</title>
+<link rel="stylesheet" href="shared.css"><script src="data.js"></script></head><body data-mode="detector">
+<div class="mock-note">Maquette · <b>Détecteur</b> : un déclencheur vanilla devient un événement de flux. Rien n'est enregistré. <a href="index.html">← sommaire</a> · <a href="progress.html">Progression →</a></div>
+<div class="bar"><span class="kdot" style="--c:var(--kind-adv)"></span><span class="title">Avancements</span><div class="grow"></div><span class="faint" style="font-size:var(--fs-cap)">Enregistré à chaque modification</span></div>
+<div class="main">
+<div class="panel col" style="width:260px;flex:none">
+<div class="ph" style="position:relative"><span>Liste <span class="aq" title="A-Q1 · un seul module, deux groupes (défaut a)">A-Q1</span></span><button class="btn xs primary" id="new">+ Nouveau ▾</button>
+<div class="menu" id="newmenu" hidden style="right:6px;top:26px"><button data-new="tab">Onglet</button><button data-new="detector">Détecteur</button></div></div>
+<div style="padding:6px 8px;flex:none"><div class="search"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" placeholder="Titre, déclencheur ou n°"></div></div>
+<div class="tree advl" id="list" style="overflow:auto;flex:1;min-height:0"></div></div>
+<div class="dcentre" id="centre"></div>
+<div class="panel right col" style="width:350px;flex:none;overflow:hidden" id="insp"></div>
+</div>
+<div class="status"><span id="st"></span><span class="grow"></span><span>Pas de canevas : un détecteur n'a ni affichage, ni parent, ni récompense</span></div>
+<script src="app.js"></script></body></html>
