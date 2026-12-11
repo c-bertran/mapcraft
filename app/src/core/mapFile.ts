@@ -79,6 +79,60 @@ const soundRefs = (map: { zones: { id: number }[], sounds: Sounds, cutscenes: { 
 	if (map.cutscenes.some((c) => (c.dialogue ?? []).some((d) => d.voice !== undefined && !ev(d.voice, 'voice')))) return 'A dialogue line names a missing voice';
 };
 
+// Advancements: a flat list, a progress one is a node of a tab (root = no parent), a detector is hidden and fires a flow event.
+// Ids name the generated files, so renaming never changes them. Trigger validity per version is a generator Problem.
+const COLORS = ['black', 'dark_blue', 'dark_green', 'dark_aqua', 'dark_red', 'dark_purple', 'gold', 'gray', 'dark_gray', 'blue', 'green', 'aqua', 'red', 'light_purple', 'yellow', 'white'];
+const advText = v.union([v.string(), v.strictObject({
+	text: v.string(),
+	color: v.optional(v.pipe(v.string(), v.check((value) => COLORS.includes(value) || /^#[0-9a-fA-F]{6}$/.test(value), 'A colour is a name or #rrggbb'))),
+	bold: v.optional(v.boolean()), italic: v.optional(v.boolean()), underlined: v.optional(v.boolean()),
+	strikethrough: v.optional(v.boolean()), obfuscated: v.optional(v.boolean()),
+})]);
+const resourceId = v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+:[a-z0-9_./-]+$/, 'Expected a namespaced id like minecraft:stone'));
+const criterion = v.strictObject({
+	name: v.pipe(v.string(), v.regex(/^[a-z0-9_]{1,32}$/, 'A criterion name is 1 to 32 of [a-z0-9_]')),
+	trigger: v.pipe(v.string(), v.regex(/^[a-z0-9_]+$/, 'A trigger is [a-z0-9_], without minecraft:')),
+	conditions: v.optional(v.record(v.string(), v.unknown())),
+});
+const advCommon = {
+	id, name,
+	criteria: v.pipe(v.array(criterion), v.minLength(1)),
+	requirements: v.optional(v.union([v.picklist(['all', 'any']), v.array(v.pipe(v.array(v.string()), v.minLength(1)))]), 'all'),
+};
+const progress = v.strictObject({
+	...advCommon, kind: v.literal('progress'), parent: v.optional(id),
+	display: v.strictObject({
+		icon: resourceId, title: advText, description: advText,
+		frame: v.optional(v.picklist(['task', 'goal', 'challenge']), 'task'),
+		background: v.optional(v.string()),
+		show_toast: v.optional(v.boolean(), true), announce_to_chat: v.optional(v.boolean(), false), hidden: v.optional(v.boolean(), false),
+	}),
+	rewards: v.optional(v.strictObject({
+		experience: v.optional(v.pipe(num, v.integer(), v.minValue(0))),
+		recipes: v.optional(v.array(v.string())), loot: v.optional(v.array(v.string())), function: v.optional(resourceId),
+	})),
+});
+const detector = v.strictObject({ ...advCommon, kind: v.literal('detector') });
+const advancement = v.variant('kind', [progress, detector]);
+// Unique ids, parents are progress ids without cycle, background on a root only, unique criteria, custom groups name criteria.
+const advRefs = (list: v.InferOutput<typeof advancement>[]): string | undefined => {
+	if (new Set(list.map((a) => a.id)).size !== list.length) return 'Advancement ids must be unique';
+	for (const a of list) {
+		if (new Set(a.criteria.map((c) => c.name)).size !== a.criteria.length) return `Advancement ${a.id} has two criteria with the same name`;
+		if (Array.isArray(a.requirements) && a.requirements.some((g) => g.some((n) => !a.criteria.some((c) => c.name === n)))) return `Advancement ${a.id} requirements name a missing criterion`;
+		if (a.kind !== 'progress') continue;
+		if (a.parent !== undefined && a.display.background !== undefined) return `Advancement ${a.id} has a background but is not a root`;
+		const seen = new Set<number>();
+		for (let p: number | undefined = a.id; p !== undefined;) {
+			if (seen.has(p)) return `Advancement ${a.id} is its own ancestor`;
+			seen.add(p);
+			const q = list.find((x) => x.id === p);
+			if (q?.kind !== 'progress') return `Advancement ${a.id} names a missing parent`;
+			p = q.parent;
+		}
+	}
+};
+
 const transition = v.picklist(['linear', 'ease', 'ease_in', 'ease_out', 'ease_in_out']);
 const keyFields = { t: num, x: num, y: num, z: num, rx: num, ry: num, transition };
 const command = v.pipe(v.string(), v.minLength(1), v.regex(/^[^/\r\n][^\r\n]*$/));
@@ -212,14 +266,16 @@ const MapSchema = v.pipe(v.strictObject({
 	flags: v.optional(flagSchema),
 	flows: v.optional(flowSchema),
 	recipes: list(named),
-	advancements: list(named),
+	advancements: list(advancement),
+	advancement_settings: v.optional(v.strictObject({ hide_vanilla: v.optional(v.boolean()) })),
 }), v.check((value) => rigRefs(value), 'An actor names a missing rig, or a part its rig does not have (face parts must be item parts)'),
 v.rawCheck(({ dataset, addIssue }) => {
-	const problem = dataset.typed ? soundRefs(dataset.value) : undefined;
+	const problem = dataset.typed ? soundRefs(dataset.value) ?? advRefs(dataset.value.advancements) : undefined;
 	if (problem) addIssue({ message: problem });
 }));
 
 export type MapData = v.InferOutput<typeof MapSchema>;
+export type Advancement = MapData['advancements'][number];
 
 export class MapFileError extends Error {
 	readonly line?: number;

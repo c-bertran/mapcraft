@@ -405,6 +405,14 @@ scoreboard players operation #m MC_Flow = #tick MC_Flow
 scoreboard players operation #m MC_Flow %= #t1200 MC_Flow
 execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
+  "data/mapcraft-data/tags/function/on/advancement/1/done.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/advancement/2/done.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/advancement/3/done.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/advancement/4/done.json": "{"values":[]}
+",
   "data/mapcraft-data/tags/function/on/cutscene/1/end.json": "{"values":["mapcraft-data:flow/11/entry"]}
 ",
   "data/mapcraft-data/tags/function/on/cutscene/1/event/1.json": "{"values":["mapcraft-data:flow/16/entry"]}

@@ -1,11 +1,18 @@
-import type { MapData } from '../mapFile.ts';
-import { registriesOf } from '../versions.ts';
+import type { Advancement, MapData } from '../mapFile.ts';
+import { LATEST_VERSION } from '../versions.ts';
+import { entityKeys, triggersOf } from '../../builtin/advancement/triggers/triggers.ts';
+import { self, trace, txt } from './trace.ts';
 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-// Trigger fields that are context-aware entity predicates: the editor stores a bare predicate, 26.x wants it wrapped.
-const context = new Set(['player', 'entity', 'child', 'parent', 'partner', 'villager', 'zombie', 'source', 'lightning', 'bystander', 'projectile']);
+const adv = 'data/mapcraft-data/advancement';
+const fns = 'data/mapcraft-data/function/advancement';
+
+/** pack.mcmeta filter that removes the vanilla tabs (verified by boot); the pack generator writes it when the map asks. */
+export const HIDE_VANILLA_FILTER = { block: [{ namespace: 'minecraft', path: 'advancement/(story|nether|end|adventure|husbandry)/.*' }] };
+
+export interface Problem { id: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
 
 // Drops null, '', {} and [] recursively (26.2+ rejects what it does not know, and empties are never meaningful).
 function clean(v: unknown): unknown {
@@ -24,76 +31,77 @@ function clean(v: unknown): unknown {
 	return v === null || v === '' ? undefined : v;
 }
 
-const slug = (s: unknown) => String(s).toLowerCase().replace(/[^a-z0-9_.-]+/g, '_') || 'advancement';
+// A string stays a string; an object keeps only its set style flags.
+const text = (t: string | Obj) =>
+	typeof t === 'string' ? t : Object.fromEntries(Object.entries(t).filter(([, x]) => x !== false && x !== undefined));
 
-// Editor text model {text, color, bold...}: a false style flag is the default, not a field.
-const text = (t: unknown) => isObj(t) ? Object.fromEntries(Object.entries(t).filter(([, v]) => v !== false)) : t;
+const version = (map: MapData) => map.info?.minecraftVersion ?? LATEST_VERSION;
 
-function conditions(raw: unknown): Obj | undefined {
-	if (!isObj(raw)) return undefined;
-	let flat: Obj = raw;
-	if ('__at_root__' in raw) { // pre-26 editor files: sub-objects whose keys live at the root
-		flat = {};
-		for (const [k, v] of Object.entries(raw)) if (k !== '__at_root__' && isObj(v)) Object.assign(flat, v);
-	}
-	const out = clean(flat) as Obj | undefined;
+// The editor stores a bare entity predicate, 26.x only loads it wrapped.
+function conditions(raw: Obj | undefined, trigger: string, ver: string): Obj | undefined {
+	const out = clean(raw) as Obj | undefined;
 	if (!out) return undefined;
 	const wrap = (p: unknown) => isObj(p) && !('type' in p) ? { type: 'minecraft:entity_properties', entity: 'this', predicate: p } : p;
-	for (const k of context) out[k] = wrap(out[k]);
-	if (Array.isArray(out.victims)) out.victims = out.victims.map(wrap); // list of entity predicates
+	for (const k of entityKeys(trigger, ver)) if (k in out) out[k] = Array.isArray(out[k]) ? out[k].map(wrap) : wrap(out[k]);
 	return out;
 }
 
-function file(node: Obj, parent: string | undefined, background: unknown, triggers: Set<string>): string | undefined {
-	const d = isObj(node.data) ? node.data : {};
-	const criteria: Obj = {};
-	for (const c of Array.isArray(d.criteria) ? d.criteria : []) {
-		if (!isObj(c) || !c.name || !triggers.has(`minecraft:${c.trigger}`)) continue; // unknown trigger: dropped
-		criteria[String(c.name)] = clean({ trigger: `minecraft:${c.trigger}`, conditions: conditions(c.conditions) });
+const groups = (a: Advancement): string[][] => a.requirements === 'any' ? [a.criteria.map((c) => c.name)]
+	: Array.isArray(a.requirements) ? a.requirements : a.criteria.map((c) => [c.name]);
+
+/** What the game would reject or what is silently odd; the generator skips only the files named here. */
+export function problems(map: MapData): Problem[] {
+	const out: Problem[] = [];
+	const triggers = triggersOf(version(map));
+	const bad = new Set<number>();
+	for (const a of map.advancements) {
+		for (const c of a.criteria) if (!(c.trigger in triggers)) { bad.add(a.id); out.push({ id: a.id, level: 'error', code: 'unknown_trigger', params: { criterion: c.name, trigger: c.trigger } }); }
+		for (const c of a.criteria) {
+			const known = (triggers[c.trigger] ?? []).map((f) => f.key);
+			for (const k of Object.keys(c.conditions ?? {})) if (c.trigger in triggers && !known.includes(k)) out.push({ id: a.id, level: 'warning', code: 'unknown_condition', params: { criterion: c.name, key: k } });
+			if (Array.isArray(a.requirements) && !a.requirements.some((g) => g.includes(c.name))) out.push({ id: a.id, level: 'warning', code: 'unused_criterion', params: { criterion: c.name } });
+		}
 	}
-	if (!Object.keys(criteria).length) return undefined; // the game rejects an advancement without criteria
-	const requirements = (Array.isArray(d.requirements) ? d.requirements : [])
-		.map((g: unknown) => (Array.isArray(g) ? g : []).filter((n) => n in criteria))
-		.filter((g: unknown[]) => g.length);
-	const dis = isObj(d.display) ? d.display : {};
-	const icon = isObj(dis.icon) ? dis.icon.item : undefined;
-	const showDisplay = !d.utility && dis.title && dis.description && icon;
-	const rewards = isObj(d.rewards) ? d.rewards : {};
-	return JSON.stringify(clean({
-		parent,
-		display: showDisplay ? {
-			icon: { id: icon },
-			title: text(dis.title),
-			description: text(dis.description),
-			frame: dis.frame,
-			show_toast: dis.show_toast,
-			announce_to_chat: dis.announce_to_chat,
-			hidden: dis.hidden,
-			// the editor keeps a full texture path, the game wants the asset id
-			background: parent || typeof background !== 'string' ? undefined : background.replace(/:textures\//, ':').replace(/\.png$/, ''),
-		} : undefined,
-		criteria,
-		requirements,
-		rewards: { recipes: rewards.recipes, loot: rewards.loot, experience: rewards.experience || undefined, function: rewards.function },
-	}));
+	// the skipped set grows down the tree (any order in the list)
+	const skipped = (a: Advancement): boolean => bad.has(a.id) || (a.kind === 'progress' && a.parent !== undefined && ((q) => !q || skipped(q))(map.advancements.find((p) => p.id === a.parent)));
+	for (const a of map.advancements) if (!bad.has(a.id) && skipped(a)) out.push({ id: a.id, level: 'error', code: 'orphan' });
+	return out;
 }
 
 export function generate(map: MapData): { datapack: Record<string, string> } {
 	const files: Record<string, string> = {};
-	const triggers = new Set<string>(registriesOf(map.info?.minecraftVersion).trigger_type);
-	const used = new Set<string>();
-	for (const adv of map.advancements) {
-		let dir = slug(adv.name);
-		while (used.has(dir)) dir += '_';
-		used.add(dir);
-		const walk = (node: Obj, name: string, parent?: string) => {
-			const json = file(node, parent, adv.data.background, triggers);
-			if (!json) return; // no criteria: the subtree would point at a missing parent
-			files[`data/mapcraft-data/advancement/${dir}/${name}.json`] = json;
-			for (const c of Array.isArray(node.children) ? node.children : [])
-				if (isObj(c)) walk(c, slug(c.id), `mapcraft-data:${dir}/${name}`);
-		};
-		if (isObj(adv.data.data)) walk(adv.data.data, 'root');
+	const ver = version(map);
+	const skip = new Set(problems(map).filter((p) => p.level === 'error').map((p) => p.id));
+	for (const a of map.advancements) {
+		if (skip.has(a.id)) continue;
+		const criteria: Obj = {};
+		for (const c of a.criteria) criteria[c.name] = clean({ trigger: `minecraft:${c.trigger}`, conditions: conditions(c.conditions, c.trigger, ver) });
+		const p = a.kind === 'progress' ? a : undefined;
+		const r = p?.rewards;
+		const bg = p?.display.background;
+		files[`${adv}/${a.id}.json`] = JSON.stringify(clean({
+			parent: p?.parent === undefined ? undefined : `mapcraft-data:${p.parent}`,
+			display: p && {
+				icon: { id: p.display.icon },
+				title: text(p.display.title),
+				description: text(p.display.description),
+				frame: p.display.frame,
+				show_toast: p.display.show_toast,
+				announce_to_chat: p.display.announce_to_chat,
+				hidden: p.display.hidden,
+				// a full texture path is rewritten into the asset id
+				background: p.parent !== undefined || bg === undefined ? undefined : bg.replace(/:textures\//, ':').replace(/\.png$/, ''),
+			},
+			criteria,
+			requirements: groups(a),
+			rewards: { experience: r?.experience || undefined, recipes: r?.recipes, loot: r?.loot, function: `mapcraft-data:advancement/${a.id}/done` },
+		}));
+		files[`${fns}/${a.id}/done.mcfunction`] = [
+			...(a.kind === 'detector' ? [`advancement revoke @s only mapcraft-data:${a.id}`] : []),
+			trace([txt(`advancement ${a.id} "${a.name}" `), self]),
+			`execute at @s run function #mapcraft-data:on/advancement/${a.id}/done`,
+			...(r?.function ? [`function ${r.function}`] : []),
+		].join('\n') + '\n';
 	}
 	return { datapack: files };
 }

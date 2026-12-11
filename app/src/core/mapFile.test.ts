@@ -24,7 +24,12 @@ const full: MapData = {
 		areas: [{ id: 1, zone: 1, music: 3, priority: 1, now: true }],
 	},
 	recipes: [{ name: 'r', data: { type: 'crafting_shaped', n: [1, 2] } }],
-	advancements: [{ name: 'a', data: { criteria: {} } }],
+	advancements: [
+		{ id: 1, kind: 'progress', name: 'Root', display: { icon: 'minecraft:stone', title: { text: 'R', color: '#ff0000', bold: true }, description: 'd', frame: 'goal', background: 'minecraft:gui/advancements/backgrounds/stone', show_toast: true, announce_to_chat: false, hidden: false }, criteria: [{ name: 'c', trigger: 'tick' }], requirements: 'all', rewards: { experience: 5, function: 'my:fn' } },
+		{ id: 2, kind: 'progress', name: 'Child', parent: 1, display: { icon: 'minecraft:bow', title: 'C', description: 'd', frame: 'task', show_toast: true, announce_to_chat: false, hidden: false }, criteria: [{ name: 'a', trigger: 'consume_item', conditions: { item: { items: 'minecraft:apple' } } }, { name: 'b', trigger: 'tick' }], requirements: [['a', 'b']] },
+		{ id: 3, kind: 'detector', name: 'Eat', criteria: [{ name: 'eat', trigger: 'consume_item' }], requirements: 'any' },
+	],
+	advancement_settings: { hide_vanilla: true },
 };
 
 const memFs = () => {
@@ -236,5 +241,24 @@ describe('mapFile', () => {
 
 	it('rejects unknown top-level keys with their line', () => {
 		expect(() => parseMap('version: 2\nfoo: 1\n')).toThrow(/line 2/);
+	});
+
+	it('validates advancements', () => {
+		const disp = { icon: 'minecraft:stone', title: 't', description: 'd' };
+		const crit = [{ name: 'c', trigger: 'tick' }];
+		const p = (id: number, extra: object = {}) => ({ id, kind: 'progress', name: 'n', display: disp, criteria: crit, ...extra });
+		const file = (advancements: object[]) => `version: 2\nadvancements: ${JSON.stringify(advancements)}\n`;
+		const ok = parseMap(file([p(1), p(2, { parent: 1 }), { id: 3, kind: 'detector', name: 'd', criteria: crit }])).advancements;
+		expect(ok[0]).toMatchObject({ requirements: 'all', display: { frame: 'task', show_toast: true, hidden: false } });
+		for (const bad of [
+			file([{ name: 'a', data: { criteria: {} } }]), // the old shape
+			file([p(1, { parent: 2 }), p(2, { parent: 1 })]), // cycle
+			file([{ id: 1, kind: 'detector', name: 'd', criteria: crit, display: disp }]),
+			file([p(1, { criteria: [...crit, ...crit] })]),
+			file([p(1), p(2, { parent: 1, display: { ...disp, background: 'minecraft:gui/advancements/backgrounds/stone' } })]),
+			file([p(1), p(1)]),
+			file([p(1, { parent: 9 })]),
+			file([p(1, { requirements: [['zzz']] })]),
+		]) expect(() => parseMap(bad)).toThrow(MapFileError);
 	});
 });

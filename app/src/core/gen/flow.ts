@@ -16,6 +16,7 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 	const files: Record<string, string> = {};
 	const flags = map.flags ?? [];
 	const tags = new Set<string>(['load', 'join', 'respawn', ...flags.map((f) => `flag/${f.name}`),
+		...map.advancements.map((a) => `advancement/${a.id}/done`),
 		...map.cutscenes.flatMap((c) => [`cutscene/${c.id}/start`, `cutscene/${c.id}/end`, ...c.events.map((e) => `cutscene/${c.id}/event/${e.id}`)]),
 		...map.zones.flatMap((z) => ['enter', 'exit', 'occupied', 'empty', 'inside', ...(z.entities ? ['entity_enter', 'entity_exit'] : [])].map((e) => `zone/${z.id}/${e}`))]);
 	const listeners = new Map<string, string[]>();

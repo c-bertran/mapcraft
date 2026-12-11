@@ -2,7 +2,22 @@
 
 exports[`advancement generator > matches snapshot 1`] = `
 {
-  "data/mapcraft-data/advancement/my_quest/1.json": "{"parent":"mapcraft-data:my_quest/root","display":{"icon":{"id":"minecraft:stone"},"title":{"text":"kill","color":"gold"},"description":{"text":"d"},"frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false},"criteria":{"c":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:entity_type":"minecraft:creeper"}}}}},"requirements":[["c"]]}",
-  "data/mapcraft-data/advancement/my_quest/root.json": "{"display":{"icon":{"id":"minecraft:stone"},"title":{"text":"root","color":"gold"},"description":{"text":"d"},"frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false,"background":"minecraft:gui/advancements/backgrounds/stone"},"criteria":{"c":{"trigger":"minecraft:tick"}},"requirements":[["c"]]}",
+  "data/mapcraft-data/advancement/1.json": "{"display":{"icon":{"id":"minecraft:stone"},"title":{"text":"Root","color":"gold","bold":true},"description":"D","frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false,"background":"minecraft:gui/advancements/backgrounds/stone"},"criteria":{"c":{"trigger":"minecraft:tick"}},"requirements":[["c"]],"rewards":{"experience":5,"function":"mapcraft-data:advancement/1/done"}}",
+  "data/mapcraft-data/advancement/2.json": "{"parent":"mapcraft-data:1","display":{"icon":{"id":"minecraft:stone"},"title":"T","description":"D","frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false},"criteria":{"table":{"trigger":"minecraft:inventory_changed","conditions":{"items":[{"items":"minecraft:crafting_table"}]}}},"requirements":[["table"]],"rewards":{"function":"mapcraft-data:advancement/2/done"}}",
+  "data/mapcraft-data/advancement/3.json": "{"parent":"mapcraft-data:1","display":{"icon":{"id":"minecraft:stone"},"title":"T","description":"D","frame":"task","show_toast":true,"announce_to_chat":false,"hidden":false},"criteria":{"kill":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"minecraft:entity_properties","entity":"this","predicate":{"minecraft:entity_type":"minecraft:creeper"}}}}},"requirements":[["kill"]],"rewards":{"loot":["minecraft:chests/simple_dungeon"],"function":"mapcraft-data:advancement/3/done"}}",
+  "data/mapcraft-data/advancement/9.json": "{"criteria":{"eat":{"trigger":"minecraft:consume_item","conditions":{"item":{"items":"minecraft:golden_apple"}}}},"requirements":[["eat"]],"rewards":{"function":"mapcraft-data:advancement/9/done"}}",
+  "data/mapcraft-data/function/advancement/1/done.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"advancement 1 \\"n1\\" ","color":"gray"},{"selector":"@s"}]
+execute at @s run function #mapcraft-data:on/advancement/1/done
+",
+  "data/mapcraft-data/function/advancement/2/done.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"advancement 2 \\"n2\\" ","color":"gray"},{"selector":"@s"}]
+execute at @s run function #mapcraft-data:on/advancement/2/done
+",
+  "data/mapcraft-data/function/advancement/3/done.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"advancement 3 \\"n3\\" ","color":"gray"},{"selector":"@s"}]
+execute at @s run function #mapcraft-data:on/advancement/3/done
+",
+  "data/mapcraft-data/function/advancement/9/done.mcfunction": "advancement revoke @s only mapcraft-data:9
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"advancement 9 \\"Eat\\" ","color":"gray"},{"selector":"@s"}]
+execute at @s run function #mapcraft-data:on/advancement/9/done
+",
 }
 `;
