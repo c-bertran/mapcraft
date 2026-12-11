@@ -33,6 +33,8 @@ Read with: `docs/design/trigger-flow-design.md` (flows, the node registry, §4),
   `{type: entity_properties, entity: this, predicate: {"minecraft:entity_type": …}}` loads; a bare or old-style
   predicate makes the server refuse the **whole** datapack, so the sample fixture needs a criterion with a predicate
   (the user, 2026-12-11).
+- **A-D9** Mockups approved. The tab canvas is built on **Vue Flow** (`@vue-flow/core`), the flow editor's library,
+  not on hand-made SVG (the user, 2026-12-12).
 - **A-D7** (A-Q7) Hiding the vanilla tabs is **in this rework**, as a map setting (method to probe first) (the user, 2026-12-11).
 - **A-D4** (A-Q4) Read-only JSON of the whole file + editable raw conditions per criterion (the user, 2026-12-11).
 - **A-D8** (A-Q8) Title and description as in the current editor: text, colour, bold, italic, underlined,
@@ -269,7 +271,8 @@ listen). Create dialog: kind, name, and for a detector the trigger (combobox ove
   connecting lines, auto layout (no stored position). Click selects; **drag a node onto another** reparents (drop on
   the background of the tab = no change; onto another tab's node = move tab); the drop target highlights, an invalid
   drop (cycle) is refused. Toolbar: *Add child*, *Toast preview* (renders the toast with the frame's colour).
-  On SVG, as the zone 2D view and the flow graph do; no library.
+  On **Vue Flow** (`@vue-flow/core`, already used by the flow editor, A-D9): custom node = frame sprite + icon,
+  custom edge = the game's elbow line, positions from the auto layout (not stored), pan/zoom from Vue Flow.
 - **Detector selected**: no canvas; the centre shows a sentence: "When *a player eats* *a golden apple* → *3 flows*",
   each part a link to its inspector section or flow.
 
