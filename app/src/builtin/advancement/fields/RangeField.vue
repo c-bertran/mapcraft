@@ -7,7 +7,7 @@ import { draftOf, rangeOf, toNum, type Range } from './range';
 import { same } from './shape';
 
 // v-model: a number, a { min?, max? } range, or undefined. `integer`: whole numbers only.
-const props = defineProps<{ modelValue?: Range, label?: string, integer?: boolean, min?: number, max?: number }>();
+const props = defineProps<{ modelValue?: Range, label?: string, integer?: boolean, exact?: boolean, min?: number, max?: number }>();
 const emit = defineEmits<{ 'update:modelValue': [value: Range | undefined] }>();
 const t = useFields();
 const draft = ref(draftOf(props.modelValue));
@@ -27,7 +27,7 @@ watch(() => props.modelValue, (v) => { if (!same(rangeOf(draft.value), v)) draft
 				v-if="draft.range" type="number" mono :model-value="draft.max" :min="min" :max="max" :step="integer ? 1 : undefined"
 				:placeholder="t('fields.range.max')" @update:model-value="draft.max = toNum($event, !!integer)"
 			/>
-			<McSwitch v-model="draft.range" :label="t('fields.range.range')" />
+			<McSwitch v-if="!exact" v-model="draft.range" :label="t('fields.range.range')" />
 		</div>
 	</div>
 </template>

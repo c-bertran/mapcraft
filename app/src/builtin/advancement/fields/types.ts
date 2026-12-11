@@ -13,3 +13,11 @@ export type Location = {
 	block?: Block, biomes?: Ids, structures?: Ids, dimension?: string, position?: Distance,
 	fluid?: Fluid, light?: Light, smokey?: boolean, can_see_sky?: boolean
 };
+export type Entity = Record<string, unknown>;
+export type MobEffect = { amplifier?: Range, duration?: Range, ambient?: boolean, visible?: boolean };
+export type Effects = Record<string, MobEffect>;
+export const SLOTS = ['head', 'chest', 'legs', 'feet', 'mainhand', 'offhand', 'body', 'saddle'] as const;
+export type Equipment = Partial<Record<typeof SLOTS[number], Item>>;
+export type Damage = { dealt?: Range, taken?: Range, blocked?: boolean, source_entity?: Entity, type?: DamageSource };
+export type DamageSource = { tags?: { id: Ids, expected: boolean }[], source_entity?: Entity, direct_entity?: Entity, is_direct?: boolean };
+export type Slots = { occupied?: Range, full?: Range, empty?: Range };
