@@ -208,7 +208,9 @@ function pick(type: string) {
 
 // Links: the schema's rules are checked as the link is dragged (valid) and again when it is dropped.
 const linkOf = (c: { source: string, target: string, sourceHandle?: string | null }): Link => ({ from: Number(c.source), to: Number(c.target), ...(c.sourceHandle && c.sourceHandle !== OUT ? { port: c.sourceHandle as 'yes' | 'no' } : {}) });
-const valid = (c: { source: string, target: string, sourceHandle?: string | null }) => !!flow.value && !linkProblem(flow.value, linkOf(c));
+// Vue Flow also runs this on every stored edge (they carry an id) each time `edges` changes: those are links of the yaml,
+// always kept (they would read as duplicates of themselves); their problems go to the Problems panel.
+const valid = (c: { id?: string, source: string, target: string, sourceHandle?: string | null }) => !!c.id || (!!flow.value && !linkProblem(flow.value, linkOf(c)));
 let dragFrom: { node: number, port: string } | undefined, connected = false;
 function onConnectStart(e: { nodeId?: string, handleId: string | null, handleType?: string }) {
 	connected = false;
