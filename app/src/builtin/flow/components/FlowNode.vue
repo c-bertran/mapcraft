@@ -31,12 +31,12 @@ import { CTX } from './ctx';
 const props = defineProps<{ data: { id: number } }>();
 const { t } = useI18n();
 const ctx = inject(CTX)!;
-const node = computed(() => { void ctx.tick.value; return ctx.flow.value?.nodes.find((n) => n.id === props.data.id); });
+const node = computed(() => ctx.flow.value?.nodes.find((n) => n.id === props.data.id));
 const def = computed(() => NODES[node.value?.type ?? '']);
 const kind = computed(() => def.value.kind);
 const ports = computed(() => portsOf(def.value.type));
 // "+" after a port with no link yet, as n8n
-const linked = computed(() => { void ctx.tick.value; return new Set<string>((ctx.flow.value?.links ?? []).filter((l) => l.from === props.data.id).map((l) => l.port ?? OUT)); });
+const linked = computed(() => new Set<string>((ctx.flow.value?.links ?? []).filter((l) => l.from === props.data.id).map((l) => l.port ?? OUT)));
 const act = computed(() => ctx.map.value && node.value ? activatorOf(node.value, ctx.map.value) : 'none');
 const line = computed(() => ctx.map.value && node.value ? summary(node.value, ctx.map.value, t) : '');
 </script>

@@ -71,7 +71,7 @@
 					<span v-if="saveError" class="fl-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t(`${P}.saveFail`) }}</span>
 					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t(`${P}.deleteAction`)" @click="removeFlow(flow.id)" />
 				</header>
-				<Inspector :map="data" :flow="flow" :node="node" :tick="tick" @edit="editFlow" @edit-node="editNode" @remove="removeNode(node!.id)" />
+				<Inspector :map="data" :flow="flow" :node="node" @edit="editFlow" @edit-node="editNode" @remove="removeNode(node!.id)" />
 			</template>
 			<McEmpty v-else icon="account_tree" :title="$t(`${P}.select`)" />
 		</McSplitterPanel>
@@ -80,7 +80,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeMount, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue';
+import { computed, onBeforeMount, onBeforeUnmount, onMounted, provide, ref, toRaw, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import { VueFlow, useVueFlow, type Edge, type GraphNode, type NodeDragEvent } from '@vue-flow/core';
@@ -109,15 +109,14 @@ const router = useRouter();
 const mapDir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
 const { zoomIn, zoomOut, fitView, screenToFlowCoordinate } = useVueFlow();
 
-// The map data is plain, edited in place: `tick` tells the template it changed.
-const data = shallowRef<MapData>();
-const tick = ref(0);
-const flows = computed(() => { void tick.value; return data.value?.flows ?? []; });
+// Deeply reactive: the graph, the inspector sections and the lists follow every edit; saved through toRaw.
+const data = ref<MapData>();
+const flows = computed(() => data.value?.flows ?? []);
 const selId = ref<number>();
 const selNode = ref<number>();
 const selEdge = ref<string>();
 const flow = computed(() => flows.value.find((f) => f.id === selId.value));
-const node = computed(() => { void tick.value; return flow.value?.nodes.find((n) => n.id === selNode.value); });
+const node = computed(() => flow.value?.nodes.find((n) => n.id === selNode.value));
 const search = ref('');
 const shown = computed(() => flows.value.filter((f) => !search.value.trim() || `${f.name} #${f.id}`.toLowerCase().includes(search.value.trim().toLowerCase())));
 const tab = ref('flows');
@@ -126,27 +125,26 @@ const stage = ref<HTMLElement>();
 const menu = ref<{ x: number, y: number, from?: { node: number, port: string }, at?: { x: number, y: number } }>();
 
 // The graph is read from the yaml again after every edit; selection and the "+" ports are drawn by the nodes themselves.
-const graph = computed(() => { void tick.value; return flow.value ? toGraph(flow.value) : { nodes: [], edges: [] }; });
+const graph = computed(() => flow.value ? toGraph(flow.value) : { nodes: [], edges: [] });
 const edges = computed<Edge[]>(() => graph.value.edges.map((e) => e.id === selEdge.value ? { ...e, selected: true } : e));
-const allProblems = computed(() => { void tick.value; return data.value ? problems(data.value) : []; });
+const allProblems = computed(() => data.value ? problems(data.value) : []);
 const bad = computed(() => new Set(allProblems.value.filter((p) => p.flow === selId.value && p.node !== undefined && p.level === 'error').map((p) => p.node!)));
 const names = computed(() => new Map(flows.value.map((f) => [f.id, f.name])));
 const palette = computed(() => {
-	void tick.value;
 	const items = flow.value && data.value ? menuItems(flow.value, data.value, true) : [];
 	return [...new Set(items.map((i) => i.def.module))].map((module) => ({ module, items: items.filter((i) => i.def.module === module) }));
 });
-provide(CTX, { map: data, tick, flow, selected: selNode, bad, openMenu: (n, port, e) => { menu.value = { x: e.clientX, y: e.clientY, from: { node: n, port } }; } });
+provide(CTX, { map: data, flow, selected: selNode, bad, openMenu: (n, port, e) => { menu.value = { x: e.clientX, y: e.clientY, from: { node: n, port } }; } });
 
 const saveError = ref('');
 const errorNotif = (e: unknown) => { toast.error(String(e)); console.error('flow', e); };
 let ready = Promise.resolve();
-const save = () => saveMapData(mapDir, data.value!).then(() => { saveError.value = ''; }).catch((e) => { saveError.value = String(e); errorNotif(e); });
-const changed = () => { tick.value++; void save(); };
+const save = () => saveMapData(mapDir, toRaw(data.value!)).then(() => { saveError.value = ''; }).catch((e) => { saveError.value = String(e); errorNotif(e); });
+const changed = () => { void save(); };
 const editFlow = (fn: (f: Flow) => void) => { if (flow.value) { fn(flow.value); changed(); } };
 const editNode = (fn: (n: Flow['nodes'][number]) => void) => editFlow(() => { if (node.value) fn(node.value); });
 /** A deletion: saved, then offered back through the app's undo. */
-const deleted = (message: string) => saveMapData(mapDir, data.value!).then(() => toast.info(message, { action: { label: t(`${P}.undo`), run: () => { void undo().catch(errorNotif); } } })).catch(errorNotif);
+const deleted = (message: string) => saveMapData(mapDir, toRaw(data.value!)).then(() => toast.info(message, { action: { label: t(`${P}.undo`), run: () => { void undo().catch(errorNotif); } } })).catch(errorNotif);
 
 function open(id: number, n?: number) {
 	selId.value = id; selNode.value = n; selEdge.value = undefined;
@@ -166,7 +164,6 @@ function removeFlow(id: number) {
 	const name = names.value.get(id) ?? String(id);
 	data.value!.flows = flows.value.filter((f) => f.id !== id);
 	if (selId.value === id) { selId.value = undefined; clear(); }
-	tick.value++;
 	void deleted(t(`${P}.deleted`, { name }));
 }
 function removeNode(id: number) {
@@ -174,14 +171,14 @@ function removeNode(id: number) {
 	if (!f) return;
 	f.nodes = f.nodes.filter((n) => n.id !== id);
 	f.links = f.links.filter((l) => l.from !== id && l.to !== id);
-	clear(); tick.value++;
+	clear();
 	void deleted(t(`${P}.nodeDeleted`));
 }
 function removeLink(id: string) {
 	const f = flow.value, e = graph.value.edges.find((x) => x.id === id);
 	if (!f || !e) return;
 	f.links = f.links.filter((l) => `${l.from}-${l.port ?? OUT}-${l.to}` !== id);
-	clear(); tick.value++;
+	clear();
 	void deleted(t(`${P}.linkDeleted`));
 }
 
@@ -246,7 +243,6 @@ const addFlag = (name: string) => { (data.value!.flags ??= []).push({ name, scop
 const editFlag = (name: string, change: Partial<Flag>) => { const f = data.value?.flags?.find((x) => x.name === name); if (f) { Object.assign(f, change); changed(); } };
 function removeFlag(name: string) {
 	data.value!.flags = (data.value!.flags ?? []).filter((f) => f.name !== name);
-	tick.value++;
 	void deleted(t(`${P}.flags.deleted`, { name }));
 }
 
@@ -267,7 +263,7 @@ async function openQuery() {
 }
 watch(() => route.query, () => { void openQuery(); });
 
-const load = () => loadMapData(mapDir).then((m) => { data.value = m; tick.value++; if (selId.value !== undefined && !flows.value.some((f) => f.id === selId.value)) selId.value = undefined; }).catch(errorNotif);
+const load = () => loadMapData(mapDir).then((m) => { data.value = m; if (selId.value !== undefined && !flows.value.some((f) => f.id === selId.value)) selId.value = undefined; }).catch(errorNotif);
 let offRestore = () => {};
 onBeforeMount(() => {
 	ready = load().then(() => openQuery());

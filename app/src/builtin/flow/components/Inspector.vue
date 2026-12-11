@@ -65,7 +65,7 @@ import { COLOR } from './colors';
 import FieldControl from './FieldControl.vue';
 
 // Edits go up as functions applied to the flow or the node: the owner saves and redraws; nothing here mutates the props.
-const props = defineProps<{ map: MapData, flow: Flow, node?: FlowNode, tick: number }>();
+const props = defineProps<{ map: MapData, flow: Flow, node?: FlowNode }>();
 const emit = defineEmits<{ edit: [fn: (flow: Flow) => void]; editNode: [fn: (node: FlowNode) => void]; remove: [] }>();
 const open = reactive({ flow: true, files: true, node: true, gen: true });
 const def = computed(() => NODES[props.node?.type ?? '']);
@@ -73,7 +73,7 @@ const event = computed(() => eventOf(props.flow));
 const act = computed(() => activatorOfFlow(props.flow, props.map));
 // The cooldown only matters when the limit is a cooldown.
 const fields = computed(() => def.value.fields.filter((f) => f.key !== 'cooldown' || props.node?.with.limit === 'cooldown'));
-const files = computed(() => { void props.tick; return previewOf(props.map, props.flow.id, props.node?.id); });
+const files = computed(() => previewOf(props.map, props.flow.id, props.node?.id));
 const editFlow = (fn: (flow: Flow) => void) => emit('edit', fn);
 const name = (v: string | number) => { const s = String(v); if (s.trim()) editFlow((f) => { f.name = s; }); };
 const setField = (key: string, v: Val) => emit('editNode', (n) => { n.with[key] = v; });
