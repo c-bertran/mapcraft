@@ -1,303 +1,138 @@
+import { lang as fields } from '../fields/lang';
+
 export default {
 	menu: {
-		name: 'Advancement'
+		name: 'Advancements'
 	},
-
 	main: {
-		name: 'Name',
-		save: {
-			fail: 'save advancement failed',
+		search: 'Name or number',
+		new: 'New',
+		newTab: 'Tab',
+		newDetector: 'Detector',
+		tabs: 'Tabs',
+		detectors: 'Detectors',
+		noMatch: 'No advancement matches',
+		count: '{n} advancements',
+		flows: '{n} flows',
+		hideVanilla: 'Hide vanilla tabs',
+		hideVanillaHint: 'The Minecraft, Nether, End, Adventure and Husbandry tabs disappear from this map.',
+		emptyTitle: 'No advancement yet',
+		emptyHint: 'A tab is a tree of advancements the player sees. A detector is hidden and turns a game event into a flow event.',
+		select: 'Select an advancement to edit it.',
+		saveFail: 'Could not save the advancements',
+		deleteAction: 'Delete advancement',
+		deleted: '{name} deleted',
+		undo: 'Undo',
+		kind: { progress: 'Progress', detector: 'Detector' },
+		create: {
+			tab: 'New tab',
+			detector: 'New detector',
+			name: 'Name',
+			trigger: 'Event',
+			submit: 'Create',
+			cancel: 'Cancel'
 		},
-		autosave: {
-			fail: 'autosave advancement failed',
+		branch: {
+			title: 'Delete {name}?',
+			text: 'It has {n} advancements below it.',
+			deleteBranch: 'Delete the branch',
+			lift: 'Lift the children to the parent',
+			cancel: 'Cancel'
 		},
-		delete: {
-			fail: 'delete advancement failed',
+		detector: {
+			when: 'When',
+			arrow: '→',
+			flows: '{n} flows',
+			help: 'A detector is hidden and revoked at once, so it fires again on every matching game event. Limit the flow (once per player, cooldown) for state triggers.'
 		},
-		generate: {
-			fail: 'generate advancement failed',
+		canvas: {
+			title: 'Tab canvas',
+			hint: 'The game-like canvas is coming. For now, the tree of the tab as an outline.',
+			empty: 'Nothing here.'
 		},
-		fsError: 'an error while writing the file has occurred',
-		rmError: 'an error while deleting the file has occurred'
-	},
-
-	interface: {
-		common: {
-			block: 'block',
-			enchantement: 'enchantement',
-			nbt: 'nbt',
-			tag: 'tag',
-			state: 'state',
-			x: 'x',
-			y: 'y',
-			z: 'z'
+		criteria: {
+			hint: 'The criteria form comes next. For now, the criteria and their trigger.'
 		},
-		biome: {
-			biome: 'biome',
-			fluid: 'fluid',
-			feature: 'feature',
-			smokey: 'smokey',
-			position: 'position',
-			light: 'light'
+		insp: {
+			advancement: 'Advancement',
+			name: 'Name',
+			kind: 'Kind',
+			parent: 'Parent',
+			parentNone: 'None (a tab)',
+			id: 'Number',
+			display: 'Display',
+			icon: 'Icon',
+			title: 'Title',
+			description: 'Description',
+			frame: 'Frame',
+			frames: { task: 'Task', goal: 'Goal', challenge: 'Challenge' },
+			toast: 'Toast',
+			chat: 'Chat message',
+			hidden: 'Hidden until done',
+			hiddenSummary: 'hidden',
+			background: 'Background',
+			backgroundHint: 'Only on the root of a tab.',
+			backgroundNone: 'None',
+			backgroundFree: 'Other id',
+			criteria: 'Criteria',
+			rewards: 'Rewards',
+			experience: 'Experience',
+			recipes: 'Recipes',
+			recipesHint: 'id, Enter to add',
+			loot: 'Loot tables',
+			function: 'Function',
+			functionHint: 'Optional, called after the event. Flows are the recommended way to react.',
+			functionError: 'Expected a namespaced id like mypack:reward',
+			events: 'Events',
+			obtained: 'Obtained',
+			newFlow: 'New flow',
+			noFlow: 'No flow yet.',
+			usedBy: 'Used by',
+			nothing: 'Nothing.',
+			flowUse: '{flow} · {node}',
+			json: 'JSON',
+			copy: 'Copy',
+			copied: 'Copied',
+			jsonNone: 'Not generated: see the problems above.',
+			problems: 'Problems'
 		},
-		damage: {
-			damage: 'damage',
-			dealt: 'dealt',
-			taken: 'taken',
-			blocked: 'blocked',
-			type: 'type',
-			source: 'source entity'
+		text: {
+			text: 'Text',
+			color: 'Colour',
+			colorHint: 'name or #rrggbb',
+			colorError: 'A colour name or #rrggbb',
+			preview: 'Preview',
+			bold: 'Bold',
+			italic: 'Italic',
+			underlined: 'Underlined',
+			strikethrough: 'Strikethrough',
+			obfuscated: 'Obfuscated'
 		},
-		distance: {
-			absolute: 'absolute',
-			horizontal: 'horizontal',
+		problem: {
+			unknown_trigger: 'Criterion {criterion}: trigger {trigger} does not exist in this version. The file is not generated.',
+			orphan: 'This advancement is not generated: it, or one of its ancestors, has an error.',
+			unused_criterion: 'Criterion {criterion} is in no requirement group.',
+			unknown_condition: 'Criterion {criterion}: the condition {key} is unknown for this trigger.'
 		},
-		effect: {
-			amplifier: 'amplifier',
-			duration: 'duration'
-		},
-		entityPlayer: {
-			type: 'type',
-			isBaby: 'is baby ?',
-			isFire: 'is on fire ?',
-			isSneaking: 'is sneaking ?',
-			isSprinting: 'is sprinting ?',
-			isSwimming: 'is swimming ?',
-			distance: 'distance',
-			effect: 'effect',
-			location: 'location',
-			equipement: 'equipement',
-			passenger: 'passenger',
-			player: 'player',
-			lightningBolt: 'lightning bolt',
-			blocksSetOnFire: 'blocks set on fire',
-			entityStruck: 'entity struck',
-			team: 'team',
-			level: 'level',
-			recipes: 'recipes',
-			advancements: 'advancements',
-			stats: 'stats',
-			targetedEntity: 'targeted entity',
-			lookingAt: 'looking at',
-			vehicle: 'vehicle',
-			steppingOn: 'stepping on'
-		},
-		equipement: {
-			head: 'head',
-			chest: 'chest',
-			legs: 'legs',
-			feet: 'feet',
-			mainhand: 'mainhand',
-			offhand: 'offhand'
-		},
-		fluid: {
-			flags: 'flags',
-			id: 'id'
-		},
-		item: {
-			item: 'item',
-			items: 'items',
-			count: 'count',
-			delta: 'delta',
-			durability: 'durability',
-			potion: 'potion',
-			enchantements: 'enchantements',
-			storedEnchantements: 'stored enchantements'
-		},
-		slot: {
-			slot: 'slot',
-			empty: 'empty',
-			full: 'full',
-			occupied: 'occupied'
-		},
-		type: {
-			type: 'type',
-			directEntity: 'Direct entity',
-			sourceEntity: 'Source entity',
-			bypassArmor: 'bypass armor',
-			bypassInvulnerability: 'bypass invulnerability',
-			bypassMagic: 'bypass magic',
-			isExplosion: 'is explosion',
-			isFire: 'is fire',
-			isMagic: 'is magic',
-			isProjectile: 'is projectile',
-			isLightning: 'is lightning'
+		trigger: {
+			inventory_changed: 'a player\'s inventory changes',
+			player_killed_entity: 'a player kills an entity',
+			consume_item: 'a player eats or drinks',
+			location: 'a player is at a location',
+			tick: 'every tick',
+			impossible: 'only by command',
+			item_used_on_block: 'a player uses an item on a block',
+			entity_hurt_player: 'a player is hurt',
+			player_hurt_entity: 'a player hurts an entity',
+			changed_dimension: 'a player changes dimension',
+			enter_block: 'a player enters a block',
+			placed_block: 'a player places a block',
+			recipe_unlocked: 'a player unlocks a recipe',
+			using_item: 'a player uses an item',
+			player_interacted_with_entity: 'a player interacts with an entity',
+			villager_trade: 'a player trades with a villager',
+			effects_changed: 'a player\'s effects change'
 		}
 	},
-
-	tab: {
-		background: 'background image',
-		telemetry: 'sends telemetry event',
-		telemetryExplanation: 'determines whether telemetry data should be collected when this advancement is achieved or not',
-		display: {
-			utility: ['utility', 'disable the display tab, useful for advancements that are meant to run functions, etc...'],
-			title: 'title',
-			description: 'description',
-			iconItem: 'icon item',
-			nbt: 'nbt',
-			frame: 'frame',
-			toast: 'show toast ?',
-			chat: 'announce to chat ?',
-			hidden: 'hidden ?',
-			errors: ['title is needed', 'description is needed'],
-			text: 'text',
-			color: 'color',
-			noResult: 'no results',
-			bold: 'bold',
-			italic: 'italic',
-			obfuscated: 'obfuscated',
-			strikethrough: 'strikethrough',
-			underlined: 'underlined',
-			colorList: ['black', 'dark blue', 'dark green', 'dark aqua', 'dark red', 'dark purple', 'gold', 'gray', 'dark gray', 'blue', 'green', 'aqua', 'red', 'light purple', 'yellow', 'white']
-		},
-		requirements: {
-			no: 'no criteria exist',
-			and: 'and'
-		},
-		rewards: {
-			experience: 'experience',
-			recipes: 'recipes',
-			loot: 'loot tables',
-			function: 'function'
-		},
-
-		beeNestDestroyed: {
-			number: 'number of bee inside'
-		},
-		bredAnimals: {
-			child: 'child',
-			parent: 'parent',
-			partner: 'partner'
-		},
-		changedDimension: {
-			from: 'from',
-			to: 'to'
-		},
-		channeledLightning: {
-			victim: 'victim {x}'
-		},
-		curedZombieVillager: {
-			zombie: 'zombie'
-		},
-		fishingRodHooked: {
-			rod: 'rod'
-		},
-		inventoryChanged: {
-			item: 'Item {x}'
-		},
-		killedBy: {
-			unique: 'unique entity types',
-			victims: 'victims'
-		},
-		targetHit: {
-			strength: 'signal strength'
-		},
-		villagerTrade: {
-			villager: 'villager'
-		},
-		killingBlow: 'killing blow',
-		tags: {
-			title: 'tags',
-			id: 'id',
-			expected: 'expected'
-		},
-		lightningStrike: {
-			lightning: 'lightning',
-			bystander: 'bystander'
-		},
-		recipe_crafted: {
-			recipeId: 'recipe id',
-			ingredients: 'ingredients',
-			itemTag: 'item tag',
-		},
-		rideEntityInLava: {
-			startPosition: 'start position'
-		},
-		thrownItemPickedUpByPlayer: 'thrower entity'
-	},
-
-	select: {
-		block: 'block',
-		item: 'item',
-		color: 'color',
-		dimension: 'dimension',
-		entity: 'entity',
-		frame: 'frame',
-		gamemode: 'gamemode',
-		gamemodes: ['adventure', 'creative', 'spectator', 'survival'],
-		potion: 'potion',
-		stats: 'stats',
-		structure: 'structure',
-		loot: 'loot',
-		killingBlow: 'killing blow',
-		theEnd: 'the end',
-		overworld: 'overworld',
-		theNether: 'the nether'
-	},
-
-	type: {
-		range: 'set range',
-		recipe: 'recipe',
-		key: 'key',
-		value: 'value',
-		stat: 'stat'
-	},
-
-	trigger: {
-		allayDropItemOnBlock: 'allay drop item on block',
-		avoidVibration: 'avoid vibration',
-		
-		beeNestDestroyed: 'bee nest destroyed',
-		bredAnimals: 'bred animals',
-		brewedPotion: 'brewed potion',
-		changedDimension: 'changed dimension',
-		channeledLightning: 'channeled lightning',
-		constructBeacon: 'construct beacon',
-		consumeItem: 'consume item',
-		curedZombieVillager: 'cured zombie villager',
-		effectsChanged: 'effects changed',
-		enchantedItem: 'enchanted item',
-		enterBlock: 'enter block',
-		entityHurtPlayer: 'entity hurt player',
-		entityKilledPlayer: 'entity killed player',
-		fallFromHeight: 'fall from height',
-		filledBucket: 'filled bucket',
-		fishingRodHooked: 'fishing rod hooked',
-		heroOfTheVillage: 'hero of the village',
-		impossible: 'impossible',
-		inventoryChanged: 'inventory changed',
-		itemDurabilityChanged: 'item durability changed',
-		itemUsedOnBlock: 'item used on block',
-		killMobNearSculkCatalyst: 'kill mob near sculk catalyst',
-		killedByCrossbow: 'killed by crossbow',
-		levitation: 'levitation',
-		lightningStrike: 'lightning strike',
-		location: 'location',
-		netherTravel: 'nether travel',
-		placedBlock: 'placed block',
-		playerGeneratesContainerLoot: 'player generates container loot',
-		playerHurtEntity: 'player hurt entity',
-		playerInteractedWithEntity: 'player interacted with entity',
-		playerKilledEntity: 'player killed entity',
-		recipeCrafted: 'recipe crafted',
-		recipeUnlocked: 'recipe unlocked',
-		rideEntityInLava: 'ride entity in lava',
-		safelyHarvestHoney: 'safely harvest honey',
-		shotCrossbow: 'shot crossbow',
-		sleptInBed: 'slept in bed',
-		slideDownBlock: 'slide down block',
-		startedRinding: 'started rinding',
-		summonedEntity: 'summoned entity',
-		tameAnimal: 'tame animal',
-		targetHit: 'target hit',
-		thrownItemPickedUpByEntity: 'thrown item picked up by entity',
-		thrownItemPickedUpByPlayer: 'thrown item picked up by player',
-		tick: 'tick',
-		usedEnderEye: 'used ender eye',
-		usedTotem: 'used totem',
-		usingItem: 'using item',
-		villagerTrade: 'villager trade',
-		voluntaryExile: 'voluntary exile',
-		notFound: 'this criteria does not exist'
-	}
+	...fields['en-US']
 };
