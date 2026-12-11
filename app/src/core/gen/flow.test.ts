@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { fixture, dir as fixtureDir } from '../flow/fixture';
+import { files as fixtureFiles, dir as fixtureDir } from '../flow/fixture';
 import { NODES } from '../flow/registry';
 import { parseMap, type MapData } from '../mapFile';
 import { generate } from './flow';
@@ -81,6 +81,6 @@ describe('flow generator', () => {
 		expect(code(n[`${f}/1/n3.mcfunction`])).toBe('say 1\nsay 2\n');
 	});
 	it('matches the stubs of the boot tests (node app/src/core/flow/fixture.ts rewrites them)', () => {
-		for (const [path, text] of Object.entries(generate(fixture).datapack)) expect(readFileSync(join(fixtureDir, path), 'utf8'), path).toBe(text);
+		for (const [path, text] of Object.entries(fixtureFiles())) expect(readFileSync(join(fixtureDir, path), 'utf8'), path).toBe(text);
 	});
 });

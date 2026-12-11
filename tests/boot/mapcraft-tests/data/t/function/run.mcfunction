@@ -63,6 +63,8 @@ schedule function t:case/cutscene_unloaded 110t
 schedule function t:case/cutscene_from 130t
 forceload add 200 200 230 230
 schedule function t:case/zone_events 60t
+schedule function t:case/zone_occupancy 62t
+schedule function t:case/flow_events 64t
 schedule function t:case/flow_basic 70t
 schedule function t:case/flow_wait_a 120t
 schedule function t:case/flow_wait_b 123t
