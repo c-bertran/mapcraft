@@ -3,7 +3,7 @@ import { loadMap, saveMap, parseMap, stringifyMap, type MapData } from './core/m
 import { generate as zone } from './core/gen/zone';
 import { generate as recipe } from './core/gen/recipe';
 import { generate as cutscene } from './core/gen/cutscene';
-import { generate as advancement } from './core/gen/advancement';
+import { generate as advancement, HIDE_VANILLA_FILTER } from './core/gen/advancement';
 import { generate as sound } from './core/gen/sound';
 import { generate as flow } from './core/gen/flow';
 import { registriesOf } from './core/versions';
@@ -16,7 +16,7 @@ type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; edi
 // Each generator owns folders of the data pack and `overlay/<editor>` of the editor pack: all wiped before every write.
 // To add an editor: import its generate here and add `[generate, ['data/mapcraft-data/function/<editor>'], '<editor>']`.
 const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
-const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone'], 'zone'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound'], [flow, ['data/mapcraft-data/function/flow', 'data/mapcraft-data/tags/function/on'], 'flow']];
+const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone'], 'zone'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement', 'data/mapcraft-data/function/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound'], [flow, ['data/mapcraft-data/function/flow', 'data/mapcraft-data/tags/function/on'], 'flow']];
 
 const OPTIONAL_RESOURCES = ['assets/minecraft/sounds.json', 'assets/mapcraft_map/lang/en_us.json'];
 
@@ -106,7 +106,8 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	if (target) data.info = { name: data.info?.name ?? mapDir.split(/[\\/]/).pop()!, minecraftVersion: target };
 	const reg = registriesOf(data.info?.minecraftVersion);
 	const datapack: Files = {
-		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }),
+		// hide_vanilla: a filter drops the vanilla advancement tabs (story, nether…), recipe unlocks stay
+		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] }, ...(data.advancement_settings?.hide_vanilla ? { filter: HIDE_VANILLA_FILTER } : {}) }),
 	};
 	const resourcepack: Files = {
 		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft map resources', min_format: [reg.resource_major, reg.resource_minor], max_format: [reg.resource_major, reg.resource_minor] } }),

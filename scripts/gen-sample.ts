@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseMap } from '../app/src/core/mapFile.ts';
 import { registriesOf } from '../app/src/core/versions.ts';
+import { HIDE_VANILLA_FILTER } from '../app/src/core/gen/advancement.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, '.cache', 'sample');
@@ -18,7 +19,7 @@ const reg = registriesOf(map.info?.minecraftVersion);
 
 type Files = Record<string, string | Uint8Array>;
 const merged: Record<'datapack' | 'resourcepack' | 'editor', Files> = {
-	datapack: { 'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft sample', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }) },
+	datapack: { 'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft sample', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] }, ...(map.advancement_settings?.hide_vanilla ? { filter: HIDE_VANILLA_FILTER } : {}) }) },
 	editor: { 'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft sample editor', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }) },
 	resourcepack: { 'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft sample', min_format: [reg.resource_major, reg.resource_minor], max_format: [reg.resource_major, reg.resource_minor] } }) },
 };
