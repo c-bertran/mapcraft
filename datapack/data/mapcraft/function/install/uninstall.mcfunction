@@ -18,6 +18,8 @@
 	scoreboard objectives remove MC_Flow
 	scoreboard objectives remove MC_Flag
 	scoreboard objectives remove MC_Leave
+# Debug
+	scoreboard objectives remove MC_Trace
 # Sound
 	scoreboard objectives remove MC_Sound
 	scoreboard objectives remove MC_SoundMusic

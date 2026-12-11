@@ -29,6 +29,8 @@
 	scoreboard objectives add MC_Flow dummy
 	scoreboard objectives add MC_Flag dummy
 	scoreboard objectives add MC_Leave minecraft.custom:minecraft.leave_game
+# Debug trace (debug/on, debug/off): #on = 1 while on, #beat counts the ticks of main meanwhile
+	scoreboard objectives add MC_Trace dummy
 # Sound
 	scoreboard objectives add MC_Sound dummy
 	scoreboard objectives add MC_SoundMusic dummy

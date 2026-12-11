@@ -89,7 +89,9 @@ Un drapeau est un entier nommé (lettres a-z, chiffres, `_`, 32 caractères au p
 - **Map** : une valeur pour toute la map (score `#<nom>` dans `MC_Flag`).
 - **Joueur** : une valeur par joueur (objectif `mcf.<nom>`).
 
-La valeur initiale n’est posée que là où rien n’existe encore : un rechargement garde la progression. L’événement
+Un rechargement garde la progression : la valeur initiale d’un drapeau de carte, et l’état « actif au départ » d’une zone
+ou d’un flux, ne sont réappliqués que si vous les changez dans l’éditeur (un drapeau de joueur part de sa valeur initiale
+pour un joueur qui n’en a pas encore). L’événement
 **drapeau modifié** ne se déclenche que par l’action drapeau d’un flux : vos propres commandes ne sont pas vues. Pour le
 déclencher à la main, appelez `function #mapcraft-data:on/flag/<nom>` dans votre fonction.
 
@@ -99,6 +101,17 @@ Les flux sont vérifiés pendant l’édition. Erreurs : un nœud nomme une zone
 qui n’existe pas ; une action demande un activateur que l’événement ne donne pas ; un événement entité sur une zone qui ne
 suit pas les entités. Avertissements : un flux sans événement ; un nœud qu’aucun lien n’atteint ; une zone à liste
 d’entités vide ; un flux activé qui en appelle un désactivé.
+
+## Déboguer en jeu
+
+Lancez `/function mapcraft:debug/on` pour écrire dans le chat ce que font les zones et les flux : un joueur qui entre
+dans une zone ou en sort, un flux qui se lance (ou pourquoi il est ignoré : désactivé, déjà lancé, délai), chaque nœud,
+et la branche que prend une condition. Une demi-seconde après, il vérifie que le tick de Mapcraft tourne, puis liste
+les zones et les flux de la carte avec leur état. `/function mapcraft:debug/off` l’arrête. Coupée, chaque ligne de
+trace ne coûte qu’un test de score.
+
+S’il indique que le tick ne tourne pas, le jeu n’a pas pu charger le tag `minecraft:tick` (une seule fonction manquante
+suffit à écarter tout le tag) : cherchez `Couldn't load tag minecraft:tick` dans le log du jeu, puis `/reload`.
 
 ## Données générées
 

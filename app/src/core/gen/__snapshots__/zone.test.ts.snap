@@ -3,15 +3,19 @@
 exports[`zone generator > matches snapshot 1`] = `
 {
   "datapack": {
-    "data/mapcraft-data/function/zone/1/disable.mcfunction": "scoreboard players set #off1 MC_Zone 1
+    "data/mapcraft-data/function/zone/1/disable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":" disabled","color":"gray"}]
+scoreboard players set #off1 MC_Zone 1
 execute as @a[tag=mc.z.1] at @s run function mapcraft-data:zone/1/exit
 ",
-    "data/mapcraft-data/function/zone/1/enable.mcfunction": "scoreboard players set #off1 MC_Zone 0
+    "data/mapcraft-data/function/zone/1/enable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":" enabled","color":"gray"}]
+scoreboard players set #off1 MC_Zone 0
 ",
-    "data/mapcraft-data/function/zone/1/enter.mcfunction": "tag @s add mc.z.1
+    "data/mapcraft-data/function/zone/1/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.z.1
 function #mapcraft-data:on/zone/1/enter
 ",
-    "data/mapcraft-data/function/zone/1/exit.mcfunction": "tag @s remove mc.z.1
+    "data/mapcraft-data/function/zone/1/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.z.1
 function #mapcraft-data:on/zone/1/exit
 ",
     "data/mapcraft-data/function/zone/1/test.mcfunction": "execute if score #off1 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.1] run function mapcraft-data:zone/1/exit
@@ -22,15 +26,19 @@ execute if entity @s[tag=!mc.zn,tag=mc.z.1] run function mapcraft-data:zone/1/ex
 execute if entity @s[tag=mc.zn,tag=mc.z.1] run function #mapcraft-data:on/zone/1/inside
 tag @s remove mc.zn
 ",
-    "data/mapcraft-data/function/zone/2/disable.mcfunction": "scoreboard players set #off2 MC_Zone 1
+    "data/mapcraft-data/function/zone/2/disable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":" disabled","color":"gray"}]
+scoreboard players set #off2 MC_Zone 1
 execute as @a[tag=mc.z.2] at @s run function mapcraft-data:zone/2/exit
 ",
-    "data/mapcraft-data/function/zone/2/enable.mcfunction": "scoreboard players set #off2 MC_Zone 0
+    "data/mapcraft-data/function/zone/2/enable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":" enabled","color":"gray"}]
+scoreboard players set #off2 MC_Zone 0
 ",
-    "data/mapcraft-data/function/zone/2/enter.mcfunction": "tag @s add mc.z.2
+    "data/mapcraft-data/function/zone/2/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.z.2
 function #mapcraft-data:on/zone/2/enter
 ",
-    "data/mapcraft-data/function/zone/2/exit.mcfunction": "tag @s remove mc.z.2
+    "data/mapcraft-data/function/zone/2/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.z.2
 function #mapcraft-data:on/zone/2/exit
 ",
     "data/mapcraft-data/function/zone/2/test.mcfunction": "execute if score #off2 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.2] run function mapcraft-data:zone/2/exit
@@ -40,15 +48,19 @@ execute if entity @s[tag=!mc.zn,tag=mc.z.2] run function mapcraft-data:zone/2/ex
 execute if entity @s[tag=mc.zn,tag=mc.z.2] run function #mapcraft-data:on/zone/2/inside
 tag @s remove mc.zn
 ",
-    "data/mapcraft-data/function/zone/3/disable.mcfunction": "scoreboard players set #off3 MC_Zone 1
+    "data/mapcraft-data/function/zone/3/disable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":" disabled","color":"gray"}]
+scoreboard players set #off3 MC_Zone 1
 execute as @a[tag=mc.z.3] at @s run function mapcraft-data:zone/3/exit
 ",
-    "data/mapcraft-data/function/zone/3/enable.mcfunction": "scoreboard players set #off3 MC_Zone 0
+    "data/mapcraft-data/function/zone/3/enable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":" enabled","color":"gray"}]
+scoreboard players set #off3 MC_Zone 0
 ",
-    "data/mapcraft-data/function/zone/3/enter.mcfunction": "tag @s add mc.z.3
+    "data/mapcraft-data/function/zone/3/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.z.3
 function #mapcraft-data:on/zone/3/enter
 ",
-    "data/mapcraft-data/function/zone/3/exit.mcfunction": "tag @s remove mc.z.3
+    "data/mapcraft-data/function/zone/3/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.z.3
 function #mapcraft-data:on/zone/3/exit
 ",
     "data/mapcraft-data/function/zone/3/test.mcfunction": "execute if score #off3 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.3] run function mapcraft-data:zone/3/exit
@@ -58,23 +70,29 @@ execute if entity @s[tag=!mc.zn,tag=mc.z.3] run function mapcraft-data:zone/3/ex
 execute if entity @s[tag=mc.zn,tag=mc.z.3] run function #mapcraft-data:on/zone/3/inside
 tag @s remove mc.zn
 ",
-    "data/mapcraft-data/function/zone/4/disable.mcfunction": "scoreboard players set #off4 MC_Zone 1
+    "data/mapcraft-data/function/zone/4/disable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":" disabled","color":"gray"}]
+scoreboard players set #off4 MC_Zone 1
 execute as @a[tag=mc.z.4] at @s run function mapcraft-data:zone/4/exit
 execute as @e[tag=mc.ze.4] at @s run function mapcraft-data:zone/4/entity_exit
 ",
-    "data/mapcraft-data/function/zone/4/enable.mcfunction": "scoreboard players set #off4 MC_Zone 0
+    "data/mapcraft-data/function/zone/4/enable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":" enabled","color":"gray"}]
+scoreboard players set #off4 MC_Zone 0
 ",
-    "data/mapcraft-data/function/zone/4/enter.mcfunction": "tag @s add mc.z.4
+    "data/mapcraft-data/function/zone/4/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.z.4
 function #mapcraft-data:on/zone/4/enter
 ",
-    "data/mapcraft-data/function/zone/4/entity_enter.mcfunction": "tag @s add mc.ze.4
+    "data/mapcraft-data/function/zone/4/entity_enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": entity ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.ze.4
 function #mapcraft-data:on/zone/4/entity_enter
 ",
-    "data/mapcraft-data/function/zone/4/entity_exit.mcfunction": "tag @s remove mc.ze.4
+    "data/mapcraft-data/function/zone/4/entity_exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": entity ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.ze.4
 tag @s remove mc.zn
 function #mapcraft-data:on/zone/4/entity_exit
 ",
-    "data/mapcraft-data/function/zone/4/exit.mcfunction": "tag @s remove mc.z.4
+    "data/mapcraft-data/function/zone/4/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.z.4
 function #mapcraft-data:on/zone/4/exit
 ",
     "data/mapcraft-data/function/zone/4/test.mcfunction": "execute if score #off4 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.4] run function mapcraft-data:zone/4/exit
@@ -91,23 +109,29 @@ execute as @e[tag=mc.zn] at @s run function mapcraft-data:zone/4/entity_exit
 execute positioned 20 64 20 as @e[dx=10,dy=2,dz=2,type=minecraft:minecart,tag=cart,tag=!mc.ze.4] at @s run function mapcraft-data:zone/4/entity_enter
 execute positioned 20 64 20 as @e[dx=10,dy=2,dz=2,type=minecraft:boat,tag=cart,tag=!mc.ze.4] at @s run function mapcraft-data:zone/4/entity_enter
 ",
-    "data/mapcraft-data/function/zone/5/disable.mcfunction": "scoreboard players set #off5 MC_Zone 1
+    "data/mapcraft-data/function/zone/5/disable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":" disabled","color":"gray"}]
+scoreboard players set #off5 MC_Zone 1
 execute as @a[tag=mc.z.5] at @s run function mapcraft-data:zone/5/exit
 execute as @e[tag=mc.ze.5] at @s run function mapcraft-data:zone/5/entity_exit
 ",
-    "data/mapcraft-data/function/zone/5/enable.mcfunction": "scoreboard players set #off5 MC_Zone 0
+    "data/mapcraft-data/function/zone/5/enable.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":" enabled","color":"gray"}]
+scoreboard players set #off5 MC_Zone 0
 ",
-    "data/mapcraft-data/function/zone/5/enter.mcfunction": "tag @s add mc.z.5
+    "data/mapcraft-data/function/zone/5/enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.z.5
 function #mapcraft-data:on/zone/5/enter
 ",
-    "data/mapcraft-data/function/zone/5/entity_enter.mcfunction": "tag @s add mc.ze.5
+    "data/mapcraft-data/function/zone/5/entity_enter.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": entity ","color":"gray"},{"selector":"@s"},{"text":" enters","color":"gray"}]
+tag @s add mc.ze.5
 function #mapcraft-data:on/zone/5/entity_enter
 ",
-    "data/mapcraft-data/function/zone/5/entity_exit.mcfunction": "tag @s remove mc.ze.5
+    "data/mapcraft-data/function/zone/5/entity_exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": entity ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.ze.5
 tag @s remove mc.zn
 function #mapcraft-data:on/zone/5/entity_exit
 ",
-    "data/mapcraft-data/function/zone/5/exit.mcfunction": "tag @s remove mc.z.5
+    "data/mapcraft-data/function/zone/5/exit.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": ","color":"gray"},{"selector":"@s"},{"text":" leaves","color":"gray"}]
+tag @s remove mc.z.5
 function #mapcraft-data:on/zone/5/exit
 ",
     "data/mapcraft-data/function/zone/5/test.mcfunction": "execute if score #off5 MC_Zone matches 1 run return run execute if entity @s[tag=mc.z.5] run function mapcraft-data:zone/5/exit
@@ -123,10 +147,35 @@ execute positioned 50 60 50 as @e[dx=2,dy=2,dz=2,tag=mc.ze.5] run tag @s remove 
 execute as @e[tag=mc.zn] at @s run function mapcraft-data:zone/5/entity_exit
 execute positioned 50 60 50 as @e[dx=2,dy=2,dz=2,type=!player,type=!marker,type=!block_display,type=!item_display,type=!text_display,type=!interaction,type=!area_effect_cloud,tag=!mapcraft.cutscene.actor,tag=!mc.ze.5] at @s run function mapcraft-data:zone/5/entity_enter
 ",
+    "data/mapcraft-data/function/zone/debug.mcfunction": "execute if score #off1 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": 100 64 100 → 104 67 102, 103 64 100 → 108 67 106, detect body, ","color":"gray"},{"text":"disabled","color":"red"}]
+execute unless score #off1 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": 100 64 100 → 104 67 102, 103 64 100 → 108 67 106, detect body, ","color":"gray"},{"text":"enabled","color":"green"}]
+execute if entity @a[tag=mc.z.1] run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 1 \\"gate\\"","color":"aqua"},{"text":": inside now: ","color":"gray"},{"selector":"@a[tag=mc.z.1]"}]
+execute if score #off2 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": 10 5 -3 → 12 7 -1, detect feet, ","color":"gray"},{"text":"disabled","color":"red"}]
+execute unless score #off2 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": 10 5 -3 → 12 7 -1, detect feet, ","color":"gray"},{"text":"enabled","color":"green"}]
+execute if entity @a[tag=mc.z.2] run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 2 \\"well\\"","color":"aqua"},{"text":": inside now: ","color":"gray"},{"selector":"@a[tag=mc.z.2]"}]
+execute if score #off3 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": 0 0 0 → 1 1 1, detect body, ","color":"gray"},{"text":"disabled","color":"red"}]
+execute unless score #off3 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": 0 0 0 → 1 1 1, detect body, ","color":"gray"},{"text":"enabled","color":"green"}]
+execute if entity @a[tag=mc.z.3] run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 3 \\"cellar \\"x\\"\\"","color":"aqua"},{"text":": inside now: ","color":"gray"},{"selector":"@a[tag=mc.z.3]"}]
+execute if score #off4 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": 20 64 20 → 30 66 22, detect body, ","color":"gray"},{"text":"disabled","color":"red"}]
+execute unless score #off4 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": 20 64 20 → 30 66 22, detect body, ","color":"gray"},{"text":"enabled","color":"green"}]
+execute if entity @a[tag=mc.z.4] run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 4 \\"rails\\"","color":"aqua"},{"text":": inside now: ","color":"gray"},{"selector":"@a[tag=mc.z.4]"}]
+execute if score #off5 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": 50 60 50 → 52 62 52, detect body, ","color":"gray"},{"text":"disabled","color":"red"}]
+execute unless score #off5 MC_Zone matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": 50 60 50 → 52 62 52, detect body, ","color":"gray"},{"text":"enabled","color":"green"}]
+execute if entity @a[tag=mc.z.5] run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"zone 5 \\"anything\\"","color":"aqua"},{"text":": inside now: ","color":"gray"},{"selector":"@a[tag=mc.z.5]"}]
+",
     "data/mapcraft-data/function/zone/entities.mcfunction": "function mapcraft-data:zone/4/track
 function mapcraft-data:zone/5/track
 ",
-    "data/mapcraft-data/function/zone/init.mcfunction": "execute unless score #off3 MC_Zone = #off3 MC_Zone run scoreboard players set #off3 MC_Zone 1
+    "data/mapcraft-data/function/zone/init.mcfunction": "execute unless score #init1 MC_Zone matches 0 run scoreboard players set #off1 MC_Zone 0
+scoreboard players set #init1 MC_Zone 0
+execute unless score #init2 MC_Zone matches 0 run scoreboard players set #off2 MC_Zone 0
+scoreboard players set #init2 MC_Zone 0
+execute unless score #init3 MC_Zone matches 1 run scoreboard players set #off3 MC_Zone 1
+scoreboard players set #init3 MC_Zone 1
+execute unless score #init4 MC_Zone matches 0 run scoreboard players set #off4 MC_Zone 0
+scoreboard players set #init4 MC_Zone 0
+execute unless score #init5 MC_Zone matches 0 run scoreboard players set #off5 MC_Zone 0
+scoreboard players set #init5 MC_Zone 0
 ",
     "data/mapcraft-data/function/zone/tick.mcfunction": "execute if entity @s[tag=mc.z.1] run function mapcraft-data:zone/1/test
 execute unless entity @s[tag=mc.z.1] positioned 104.5 66.0 103.5 if entity @s[distance=..9] run function mapcraft-data:zone/1/test

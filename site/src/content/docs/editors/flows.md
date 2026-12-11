@@ -87,7 +87,8 @@ A flag is a named integer (letters a-z, digits, `_`, up to 32), with an **initia
 - **Map**: one value for the whole map (score `#<name>` in `MC_Flag`).
 - **Player**: one value per player (objective `mcf.<name>`).
 
-The initial value is set only where nothing was set yet, so a reload keeps progress. The **flag changed** event fires only
+A reload keeps progress: the initial value of a map flag, and the enabled at start of a zone or a flow, are applied
+again only after you change them in the editor (a player flag starts at its initial value for a player who has none yet). The **flag changed** event fires only
 from the flag action of a flow: commands you write yourself are not seen. Use `function #mapcraft-data:on/flag/<name>`
 in your own function to fire it by hand.
 
@@ -96,6 +97,16 @@ in your own function to fire it by hand.
 Flows are checked as you edit. Errors: a node names a missing zone, cutscene, sound, music, flag or flow; an action needs an
 activator the event does not give; an entity event on a zone that does not track entities. Warnings: a flow without an
 event; a node no link reaches; a zone with an empty entity list; an enabled flow that calls a disabled one.
+
+## Debugging in game
+
+Run `/function mapcraft:debug/on` to write in the chat what zones and flows do: a player entering or leaving a zone, a
+flow that runs (or why it is skipped: disabled, already ran, cooldown), each node, and the branch a condition takes.
+Half a second later it checks that the Mapcraft tick runs, then lists the zones and flows of the map with their state.
+`/function mapcraft:debug/off` stops it. While off, each traced line costs one score test.
+
+If it says the tick does not run, the game failed to load the `minecraft:tick` tag (one missing function is enough to
+drop the whole tag): look for `Couldn't load tag minecraft:tick` in the game log, then `/reload`.
 
 ## Generated data
 

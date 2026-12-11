@@ -1,5 +1,7 @@
 import type { MapData } from '../mapFile.ts';
 import { boxEdges } from './geometry.ts';
+import { initial } from './initial.ts';
+import { say, self, trace, txt } from './trace.ts';
 
 const base = 'data/mapcraft-data/function/zone';
 const overlay = 'data/mapcraft_editor_data/function/overlay/zone';
@@ -20,6 +22,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 	const init: string[] = [];
 	const track: string[] = [];
 	const ovTick: string[] = [];
+	const debug: string[] = [];
 	for (const z of [...map.zones].sort((a, b) => a.id - b.id)) {
 		const dir = `${base}/${z.id}`;
 		const fn = `mapcraft-data:zone/${z.id}`;
@@ -30,6 +33,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			x: Math.min(b.x1, b.x2), y: Math.min(b.y1, b.y2), z: Math.min(b.z1, b.z2),
 			dx: Math.abs(b.x2 - b.x1), dy: Math.abs(b.y2 - b.y1), dz: Math.abs(b.z2 - b.z1),
 		}));
+		const label = txt(`zone ${z.id} "${z.name}"`, 'aqua');
 		const sel = (b: typeof boxes[number]) => `x=${b.x},y=${b.y},z=${b.z},dx=${b.dx},dy=${b.dy},dz=${b.dz}`;
 
 		// bounding box: centre and the radius of the sphere around it, +2 for the player's hitbox
@@ -49,16 +53,16 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			`execute if entity @s[tag=mc.zn,tag=${zt}] run function ${tagFn}/inside`,
 			'tag @s remove mc.zn');
 		files[`${dir}/test.mcfunction`] = lines(test);
-		files[`${dir}/enter.mcfunction`] = lines([`tag @s add ${zt}`, `function ${tagFn}/enter`]);
-		files[`${dir}/exit.mcfunction`] = lines([`tag @s remove ${zt}`, `function ${tagFn}/exit`]);
+		files[`${dir}/enter.mcfunction`] = lines([trace([label, txt(': '), self, txt(' enters')]), `tag @s add ${zt}`, `function ${tagFn}/enter`]);
+		files[`${dir}/exit.mcfunction`] = lines([trace([label, txt(': '), self, txt(' leaves')]), `tag @s remove ${zt}`, `function ${tagFn}/exit`]);
 
-		const disable = [`scoreboard players set ${off} 1`, `execute as @a[tag=${zt}] at @s run function ${fn}/exit`];
-		if (!z.enabled) init.push(`execute unless score ${off} = ${off} run scoreboard players set ${off} 1`);
+		const disable = [trace([label, txt(' disabled')]), `scoreboard players set ${off} 1`, `execute as @a[tag=${zt}] at @s run function ${fn}/exit`];
+		init.push(...initial(`#off${z.id}`, `#init${z.id}`, 'MC_Zone', z.enabled ? 0 : 1));
 
 		if (z.entities) {
 			const ez = `mc.ze.${z.id}`;
-			files[`${dir}/entity_enter.mcfunction`] = lines([`tag @s add ${ez}`, `function ${tagFn}/entity_enter`]);
-			files[`${dir}/entity_exit.mcfunction`] = lines([`tag @s remove ${ez}`, 'tag @s remove mc.zn', `function ${tagFn}/entity_exit`]);
+			files[`${dir}/entity_enter.mcfunction`] = lines([trace([label, txt(': entity '), self, txt(' enters')]), `tag @s add ${ez}`, `function ${tagFn}/entity_enter`]);
+			files[`${dir}/entity_exit.mcfunction`] = lines([trace([label, txt(': entity '), self, txt(' leaves')]), `tag @s remove ${ez}`, 'tag @s remove mc.zn', `function ${tagFn}/entity_exit`]);
 			disable.push(`execute as @e[tag=${ez}] at @s run function ${fn}/entity_exit`);
 			// the user's tag and types go into a selector: ids and tags are checked by the schema
 			const extra = z.entities.tag === undefined ? '' : `,tag=${z.entities.tag}`;
@@ -73,7 +77,11 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			files[`${dir}/track.mcfunction`] = lines(t);
 			track.push(`function ${fn}/track`);
 		}
-		files[`${dir}/enable.mcfunction`] = lines([`scoreboard players set ${off} 0`]);
+		files[`${dir}/enable.mcfunction`] = lines([trace([label, txt(' enabled')]), `scoreboard players set ${off} 0`]);
+		const where = boxes.map((b) => `${b.x} ${b.y} ${b.z} → ${b.x + b.dx} ${b.y + b.dy} ${b.z + b.dz}`).join(', ');
+		debug.push(say([label, txt(`: ${where}, detect ${z.detect}, `), txt('disabled', 'red')], `if score ${off} matches 1`),
+			say([label, txt(`: ${where}, detect ${z.detect}, `), txt('enabled', 'green')], `unless score ${off} matches 1`),
+			say([label, txt(': inside now: '), { selector: `@a[tag=${zt}]` }], `if entity @a[tag=${zt}]`));
 		files[`${dir}/disable.mcfunction`] = lines(disable);
 
 		// editor overlay: the first box and the label under tag `zone.<id>`, each other box under its own tag, so a far box redraws alone
@@ -100,8 +108,9 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		editor[`${overlay}/${z.id}_tp.mcfunction`] = `tp @s ${num(cx)} ${Math.min(first.y1, first.y2)} ${num(cz)}\n`;
 	}
 	files[`${base}/tick.mcfunction`] = tick.length ? lines(tick) : '# no zones\n';
-	files[`${base}/init.mcfunction`] = init.length ? lines(init) : '# no zone starts disabled\n';
+	files[`${base}/init.mcfunction`] = init.length ? lines(init) : '# no zones\n';
 	files[`${base}/entities.mcfunction`] = track.length ? lines(track) : '# no zone tracks entities\n';
+	files[`${base}/debug.mcfunction`] = lines(debug.length ? debug : [say([txt('The map has no zone.')])]);
 	editor[`${overlay}/tick.mcfunction`] = ovTick.length ? lines(ovTick) : '# no zones\n';
 	return { datapack: files, editor };
 }

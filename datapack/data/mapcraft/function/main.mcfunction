@@ -1,5 +1,7 @@
 # MapCraft API (1.16 or upper)
 # Created by Vex345, 2020 - ...
+# Debug trace: proof that the tick runs (debug/check)
+	execute if score #on MC_Trace matches 1 run scoreboard players add #beat MC_Trace 1
 # Flows: a player who joins (first time, or after leaving: MC_Leave) runs flow/join, once per tick the timers run
 	execute as @e[type=player] at @s unless score @s MC_PlayerID = @s MC_PlayerID run function mapcraft:built_in/flow/join
 	execute as @e[type=player] at @s if score @s MC_Leave matches 1.. run function mapcraft:built_in/flow/join

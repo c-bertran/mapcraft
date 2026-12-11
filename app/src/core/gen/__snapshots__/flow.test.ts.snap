@@ -2,188 +2,309 @@
 
 exports[`flow generator > matches snapshot for a sample map that uses every node type 1`] = `
 {
-  "data/mapcraft-data/function/flow/1/entry.mcfunction": "execute if score #off1 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/1/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off1 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off1 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 if entity @s[tag=mc.f.1] run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" skipped: already ran for this player (once per player)","color":"yellow"}]
 execute if entity @s[tag=mc.f.1] run return 0
 tag @s add mc.f.1
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" runs on zone.enter","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/1/n2
 ",
-  "data/mapcraft-data/function/flow/1/n2.mcfunction": "execute store success score #c1_2 MC_Flow if score #gate_open MC_Flag matches 0
+  "data/mapcraft-data/function/flow/1/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n2 flag.test","color":"gray"}]
+execute store success score #c1_2 MC_Flow if score #gate_open MC_Flag matches 0
+execute if score #on MC_Trace matches 1 if score #c1_2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c1_2 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c1_2 MC_Flow matches 1 run function mapcraft-data:flow/1/n3
 execute if score #c1_2 MC_Flow matches 0 run function mapcraft-data:flow/1/n5
 ",
-  "data/mapcraft-data/function/flow/1/n3.mcfunction": "function mapcraft:cutscene/play {id:1}
+  "data/mapcraft-data/function/flow/1/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n3 cutscene.play","color":"gray"}]
+function mapcraft:cutscene/play {id:1}
 function mapcraft-data:flow/1/n4
 ",
-  "data/mapcraft-data/function/flow/1/n4.mcfunction": "scoreboard players set #gate_open MC_Flag 1
+  "data/mapcraft-data/function/flow/1/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n4 flag.set","color":"gray"}]
+scoreboard players set #gate_open MC_Flag 1
 function #mapcraft-data:on/flag/gate_open
 function mapcraft-data:flow/1/n6
 ",
-  "data/mapcraft-data/function/flow/1/n5.mcfunction": "title @s title {text:"The gate is \\"shut\\"."}
+  "data/mapcraft-data/function/flow/1/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n5 player.text","color":"gray"}]
+title @s title {text:"The gate is \\"shut\\"."}
 function mapcraft-data:flow/1/n7
 ",
-  "data/mapcraft-data/function/flow/1/n6.mcfunction": "function mapcraft:sound/play {sound:"sfx/step/gravel"}
+  "data/mapcraft-data/function/flow/1/n6.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n6 sound.play","color":"gray"}]
+function mapcraft:sound/play {sound:"sfx/step/gravel"}
 ",
-  "data/mapcraft-data/function/flow/1/n7.mcfunction": "execute store result score @s mc.w.1.7 run time query gametime
+  "data/mapcraft-data/function/flow/1/n7.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n7 waits 40 ticks","color":"gray"}]
+execute store result score @s mc.w.1.7 run time query gametime
 scoreboard players add @s mc.w.1.7 40
 tag @s add mc.w.1.7
 schedule function mapcraft-data:flow/1/n7_resume 40t append
 ",
-  "data/mapcraft-data/function/flow/1/n7_go.mcfunction": "tag @s remove mc.w.1.7
+  "data/mapcraft-data/function/flow/1/n7_go.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n7 wait over","color":"gray"}]
+tag @s remove mc.w.1.7
 function mapcraft-data:flow/1/n8
 ",
   "data/mapcraft-data/function/flow/1/n7_resume.mcfunction": "execute store result score #now MC_Flow run time query gametime
 execute as @e[tag=mc.w.1.7] if score @s mc.w.1.7 <= #now MC_Flow at @s run function mapcraft-data:flow/1/n7_go
 ",
-  "data/mapcraft-data/function/flow/1/n8.mcfunction": "execute as @p at @s run title @s actionbar {text:"Try again later"}
+  "data/mapcraft-data/function/flow/1/n8.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" › n8 player.text","color":"gray"}]
+execute as @p at @s run title @s actionbar {text:"Try again later"}
 ",
-  "data/mapcraft-data/function/flow/10/entry.mcfunction": "execute if score #off10 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/10/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off10 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 10 \\"Rails exit\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off10 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 10 \\"Rails exit\\"","color":"light_purple"},{"text":" runs on zone.entity_exit","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/10/n2
 ",
-  "data/mapcraft-data/function/flow/10/n2.mcfunction": "function mapcraft-data:flow/8/entry
+  "data/mapcraft-data/function/flow/10/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 10 \\"Rails exit\\"","color":"light_purple"},{"text":" › n2 flow.call","color":"gray"}]
+function mapcraft-data:flow/8/entry
 ",
-  "data/mapcraft-data/function/flow/11/entry.mcfunction": "execute if score #off11 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/11/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off11 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off11 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" runs on cutscene.end","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/11/n2
 ",
-  "data/mapcraft-data/function/flow/11/n2.mcfunction": "execute as @a at @s run function mapcraft:sound/music/queue {id:1}
+  "data/mapcraft-data/function/flow/11/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" › n2 sound.music","color":"gray"}]
+execute as @a at @s run function mapcraft:sound/music/queue {id:1}
 function mapcraft-data:flow/11/n3
 ",
-  "data/mapcraft-data/function/flow/11/n3.mcfunction": "execute as @a[tag=guest] at @s run function mapcraft:sound/stop_all
+  "data/mapcraft-data/function/flow/11/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" › n3 sound.stop","color":"gray"}]
+execute as @a[tag=guest] at @s run function mapcraft:sound/stop_all
 function mapcraft-data:flow/11/n4
 ",
-  "data/mapcraft-data/function/flow/11/n4.mcfunction": "tp @s 100.5 64.0 98.5
+  "data/mapcraft-data/function/flow/11/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" › n4 player.tp","color":"gray"}]
+tp @s 100.5 64.0 98.5
 function mapcraft-data:flow/11/n5
 ",
-  "data/mapcraft-data/function/flow/11/n5.mcfunction": "function mapcraft:cutscene/stop
+  "data/mapcraft-data/function/flow/11/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" › n5 cutscene.stop","color":"gray"}]
+function mapcraft:cutscene/stop
 ",
-  "data/mapcraft-data/function/flow/12/entry.mcfunction": "execute if score #off12 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/12/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off12 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off12 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" runs on map.timer","color":"gray"}]
 function mapcraft-data:flow/12/n2
 ",
-  "data/mapcraft-data/function/flow/12/n2.mcfunction": "scoreboard players add #keys MC_Flag 1
+  "data/mapcraft-data/function/flow/12/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" › n2 flag.set","color":"gray"}]
+scoreboard players add #keys MC_Flag 1
 function #mapcraft-data:on/flag/keys
 function mapcraft-data:flow/12/n3
 ",
-  "data/mapcraft-data/function/flow/12/n3.mcfunction": "schedule function mapcraft-data:flow/12/n3_go 10t append
+  "data/mapcraft-data/function/flow/12/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" › n3 waits 10 ticks","color":"gray"}]
+schedule function mapcraft-data:flow/12/n3_go 10t append
 ",
-  "data/mapcraft-data/function/flow/12/n3_go.mcfunction": "function mapcraft-data:flow/12/n4
+  "data/mapcraft-data/function/flow/12/n3_go.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" › n3 wait over","color":"gray"}]
+function mapcraft-data:flow/12/n4
 ",
-  "data/mapcraft-data/function/flow/12/n4.mcfunction": "say tick
+  "data/mapcraft-data/function/flow/12/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" › n4 raw.cmd","color":"gray"}]
+say tick
 ",
-  "data/mapcraft-data/function/flow/13/entry.mcfunction": "execute if score #off13 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/13/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off13 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off13 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" runs on flag.changed","color":"gray"}]
 function mapcraft-data:flow/13/n2
 ",
-  "data/mapcraft-data/function/flow/13/n2.mcfunction": "execute store success score #c13_2 MC_Flow if score #keys MC_Flag matches 3..
+  "data/mapcraft-data/function/flow/13/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n2 raw.if","color":"gray"}]
+execute store success score #c13_2 MC_Flow if score #keys MC_Flag matches 3..
+execute if score #on MC_Trace matches 1 if score #c13_2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c13_2 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c13_2 MC_Flow matches 1 run function mapcraft-data:flow/13/n3
 ",
-  "data/mapcraft-data/function/flow/13/n3.mcfunction": "schedule function mapcraft-data:flow/13/n3_go 20t append
+  "data/mapcraft-data/function/flow/13/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n3 waits 20 ticks","color":"gray"}]
+schedule function mapcraft-data:flow/13/n3_go 20t append
 ",
-  "data/mapcraft-data/function/flow/13/n3_go.mcfunction": "function mapcraft-data:flow/13/n4
+  "data/mapcraft-data/function/flow/13/n3_go.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n3 wait over","color":"gray"}]
+function mapcraft-data:flow/13/n4
 ",
-  "data/mapcraft-data/function/flow/13/n4.mcfunction": "function mapcraft-data:flow/8/entry
+  "data/mapcraft-data/function/flow/13/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" › n4 flow.call","color":"gray"}]
+function mapcraft-data:flow/8/entry
 ",
-  "data/mapcraft-data/function/flow/2/entry.mcfunction": "execute if score #off2 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/2/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off2 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
+execute if score #on MC_Trace matches 1 if score @s mc.fc.2 > #now MC_Flow run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" skipped: cooldown","color":"yellow"}]
 execute if score @s mc.fc.2 > #now MC_Flow run return 0
 scoreboard players operation @s mc.fc.2 = #now MC_Flow
 scoreboard players add @s mc.fc.2 600
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" runs on zone.exit","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/2/n2
 ",
-  "data/mapcraft-data/function/flow/2/n2.mcfunction": "execute store result score #r MC_Flow run random value 1..100
+  "data/mapcraft-data/function/flow/2/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n2 random","color":"gray"}]
+execute store result score #r MC_Flow run random value 1..100
 execute store success score #c2_2 MC_Flow if score #r MC_Flow matches ..25
+execute if score #on MC_Trace matches 1 if score #c2_2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c2_2 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c2_2 MC_Flow matches 1 run function mapcraft-data:flow/2/n3
 execute if score #c2_2 MC_Flow matches 0 run function mapcraft-data:flow/2/n5
 ",
-  "data/mapcraft-data/function/flow/2/n3.mcfunction": "give @s minecraft:diamond 2
+  "data/mapcraft-data/function/flow/2/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n3 player.give","color":"gray"}]
+give @s minecraft:diamond 2
 function mapcraft-data:flow/2/n4
 ",
-  "data/mapcraft-data/function/flow/2/n4.mcfunction": "effect give @s minecraft:speed 10 1
+  "data/mapcraft-data/function/flow/2/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n4 player.effect","color":"gray"}]
+effect give @s minecraft:speed 10 1
 ",
-  "data/mapcraft-data/function/flow/2/n5.mcfunction": "execute store success score #c2_5 MC_Flow if entity @s[tag=seen_well]
+  "data/mapcraft-data/function/flow/2/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n5 player.has_tag","color":"gray"}]
+execute store success score #c2_5 MC_Flow if entity @s[tag=seen_well]
+execute if score #on MC_Trace matches 1 if score #c2_5 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n5 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c2_5 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n5 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c2_5 MC_Flow matches 1 run function mapcraft-data:flow/2/n7
 execute if score #c2_5 MC_Flow matches 0 run function mapcraft-data:flow/2/n6
 ",
-  "data/mapcraft-data/function/flow/2/n6.mcfunction": "tag @s add seen_well
+  "data/mapcraft-data/function/flow/2/n6.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n6 player.tag","color":"gray"}]
+tag @s add seen_well
 ",
-  "data/mapcraft-data/function/flow/2/n7.mcfunction": "execute store success score #c2_7 MC_Flow if entity @s[gamemode=adventure]
+  "data/mapcraft-data/function/flow/2/n7.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n7 player.in_gamemode","color":"gray"}]
+execute store success score #c2_7 MC_Flow if entity @s[gamemode=adventure]
+execute if score #on MC_Trace matches 1 if score #c2_7 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n7 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c2_7 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n7 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c2_7 MC_Flow matches 0 run function mapcraft-data:flow/2/n8
 ",
-  "data/mapcraft-data/function/flow/2/n8.mcfunction": "gamemode survival @s
+  "data/mapcraft-data/function/flow/2/n8.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n8 player.gamemode","color":"gray"}]
+gamemode survival @s
 ",
-  "data/mapcraft-data/function/flow/3/entry.mcfunction": "execute if score #off3 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/3/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off3 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off3 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
 scoreboard players operation #now MC_Flow %= #t40 MC_Flow
 execute unless score #now MC_Flow matches 0 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" runs on zone.inside","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/3/n2
 ",
-  "data/mapcraft-data/function/flow/3/n2.mcfunction": "execute store result score #n MC_Flow if entity @e[tag=mc.ze.4]
+  "data/mapcraft-data/function/flow/3/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n2 zone.count","color":"gray"}]
+execute store result score #n MC_Flow if entity @e[tag=mc.ze.4]
 execute store success score #c3_2 MC_Flow if score #n MC_Flow matches 1..
+execute if score #on MC_Trace matches 1 if score #c3_2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c3_2 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c3_2 MC_Flow matches 1 run function mapcraft-data:flow/3/n3
 execute if score #c3_2 MC_Flow matches 0 run function mapcraft-data:flow/3/n6
 ",
-  "data/mapcraft-data/function/flow/3/n3.mcfunction": "execute store success score #c3_3 MC_Flow if items entity @s weapon.offhand minecraft:bell
+  "data/mapcraft-data/function/flow/3/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n3 player.holds","color":"gray"}]
+execute store success score #c3_3 MC_Flow if items entity @s weapon.offhand minecraft:bell
+execute if score #on MC_Trace matches 1 if score #c3_3 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n3 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c3_3 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n3 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c3_3 MC_Flow matches 1 run function mapcraft-data:flow/3/n4
 ",
-  "data/mapcraft-data/function/flow/3/n4.mcfunction": "function mapcraft-data:zone/3/disable
+  "data/mapcraft-data/function/flow/3/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n4 zone.set","color":"gray"}]
+function mapcraft-data:zone/3/disable
 ",
-  "data/mapcraft-data/function/flow/3/n5.mcfunction": "execute as @a[tag=mc.z.3] at @s run function mapcraft:sound/say {sound:"voice/guard/welcome"}
+  "data/mapcraft-data/function/flow/3/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n5 sound.say","color":"gray"}]
+execute as @a[tag=mc.z.3] at @s run function mapcraft:sound/say {sound:"voice/guard/welcome"}
 ",
-  "data/mapcraft-data/function/flow/3/n6.mcfunction": "execute store success score #c3_6 MC_Flow if entity @s[tag=mc.z.3]
+  "data/mapcraft-data/function/flow/3/n6.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n6 zone.contains","color":"gray"}]
+execute store success score #c3_6 MC_Flow if entity @s[tag=mc.z.3]
+execute if score #on MC_Trace matches 1 if score #c3_6 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n6 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c3_6 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" › n6 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c3_6 MC_Flow matches 1 run function mapcraft-data:flow/3/n5
 ",
-  "data/mapcraft-data/function/flow/4/entry.mcfunction": "execute if score #off4 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/4/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off4 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 4 \\"Rails enter\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off4 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 4 \\"Rails enter\\"","color":"light_purple"},{"text":" runs on zone.entity_enter","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/4/n2
 ",
-  "data/mapcraft-data/function/flow/4/n2.mcfunction": "say a cart came in
+  "data/mapcraft-data/function/flow/4/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 4 \\"Rails enter\\"","color":"light_purple"},{"text":" › n2 raw.cmd","color":"gray"}]
+say a cart came in
 say the second line
 function mapcraft-data:flow/4/n3
 ",
-  "data/mapcraft-data/function/flow/4/n3.mcfunction": "execute positioned 145.0 65.0 101.0 run function mapcraft:sound/emit {sound:"sfx/step/gravel"}
+  "data/mapcraft-data/function/flow/4/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 4 \\"Rails enter\\"","color":"light_purple"},{"text":" › n3 sound.emit","color":"gray"}]
+execute positioned 145.0 65.0 101.0 run function mapcraft:sound/emit {sound:"sfx/step/gravel"}
 ",
-  "data/mapcraft-data/function/flow/5/entry.mcfunction": "execute if score #off5 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/5/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off5 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 5 \\"Cutscene music\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off5 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 5 \\"Cutscene music\\"","color":"light_purple"},{"text":" runs on cutscene.start","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/5/n2
 ",
-  "data/mapcraft-data/function/flow/5/n2.mcfunction": "function mapcraft:sound/music/play {id:20}
+  "data/mapcraft-data/function/flow/5/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 5 \\"Cutscene music\\"","color":"light_purple"},{"text":" › n2 sound.music","color":"gray"}]
+function mapcraft:sound/music/play {id:20}
 ",
-  "data/mapcraft-data/function/flow/6/entry.mcfunction": "execute if score #off6 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/6/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off6 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off6 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" runs on map.load","color":"gray"}]
 function mapcraft-data:flow/6/n2
 ",
-  "data/mapcraft-data/function/flow/6/n2.mcfunction": "scoreboard players set #keys MC_Flag 0
+  "data/mapcraft-data/function/flow/6/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" › n2 flag.set","color":"gray"}]
+scoreboard players set #keys MC_Flag 0
 function #mapcraft-data:on/flag/keys
 function mapcraft-data:flow/6/n3
 ",
-  "data/mapcraft-data/function/flow/6/n3.mcfunction": "scoreboard players set #off9 MC_Flow 0
+  "data/mapcraft-data/function/flow/6/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" › n3 flow.set","color":"gray"}]
+scoreboard players set #off9 MC_Flow 0
 function mapcraft-data:flow/6/n4
 ",
-  "data/mapcraft-data/function/flow/6/n4.mcfunction": "function mapcraft-data:flow/6/user/n4
+  "data/mapcraft-data/function/flow/6/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" › n4 raw.file","color":"gray"}]
+function mapcraft-data:flow/6/user/n4
 ",
   "data/mapcraft-data/function/flow/6/user/n4.mcfunction": "# Flow 6 node 4
 ",
-  "data/mapcraft-data/function/flow/7/entry.mcfunction": "execute if score #off7 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/7/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off7 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off7 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" runs on map.join","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/7/n2
 ",
-  "data/mapcraft-data/function/flow/7/n2.mcfunction": "execute store success score #c7_2 MC_Flow if score @s mcf.visited matches 0
+  "data/mapcraft-data/function/flow/7/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n2 flag.test","color":"gray"}]
+execute store success score #c7_2 MC_Flow if score @s mcf.visited matches 0
+execute if score #on MC_Trace matches 1 if score #c7_2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c7_2 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n2 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c7_2 MC_Flow matches 1 run function mapcraft-data:flow/7/n3
 execute if score #c7_2 MC_Flow matches 0 run function mapcraft-data:flow/7/n5
 ",
-  "data/mapcraft-data/function/flow/7/n3.mcfunction": "execute as @a at @s run tellraw @s {text:"Welcome"}
+  "data/mapcraft-data/function/flow/7/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n3 player.text","color":"gray"}]
+execute as @a at @s run tellraw @s {text:"Welcome"}
 function mapcraft-data:flow/7/n4
 ",
-  "data/mapcraft-data/function/flow/7/n4.mcfunction": "scoreboard players set @s mcf.visited 1
+  "data/mapcraft-data/function/flow/7/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n4 flag.set","color":"gray"}]
+scoreboard players set @s mcf.visited 1
 function #mapcraft-data:on/flag/visited
 ",
-  "data/mapcraft-data/function/flow/7/n5.mcfunction": "execute store success score #c7_5 MC_Flow if score @s deaths matches 3..
+  "data/mapcraft-data/function/flow/7/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n5 player.score","color":"gray"}]
+execute store success score #c7_5 MC_Flow if score @s deaths matches 3..
+execute if score #on MC_Trace matches 1 if score #c7_5 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n5 → ","color":"gray"},{"text":"yes","color":"green"}]
+execute if score #on MC_Trace matches 1 if score #c7_5 MC_Flow matches 0 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n5 → ","color":"gray"},{"text":"no","color":"red"}]
 execute if score #c7_5 MC_Flow matches 1 run function mapcraft-data:flow/7/n6
 ",
-  "data/mapcraft-data/function/flow/7/n6.mcfunction": "title @s subtitle {text:"Careful out there"}
+  "data/mapcraft-data/function/flow/7/n6.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" › n6 player.text","color":"gray"}]
+title @s subtitle {text:"Careful out there"}
 ",
-  "data/mapcraft-data/function/flow/8/entry.mcfunction": "execute if score #off8 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/8/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off8 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 8 \\"Announce\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off8 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 8 \\"Announce\\"","color":"light_purple"},{"text":" runs on flow.called","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
 function mapcraft-data:flow/8/n2
 ",
-  "data/mapcraft-data/function/flow/8/n2.mcfunction": "say all keys found
+  "data/mapcraft-data/function/flow/8/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 8 \\"Announce\\"","color":"light_purple"},{"text":" › n2 raw.cmd","color":"gray"}]
+say all keys found
 ",
-  "data/mapcraft-data/function/flow/9/entry.mcfunction": "execute if score #off9 MC_Flow matches 1 run return 0
+  "data/mapcraft-data/function/flow/9/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off9 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 9 \\"Off at start\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off9 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 9 \\"Off at start\\"","color":"light_purple"},{"text":" runs on map.load","color":"gray"}]
 function mapcraft-data:flow/9/n2
 ",
-  "data/mapcraft-data/function/flow/9/n2.mcfunction": "say enabled by flow 6 for the next load
+  "data/mapcraft-data/function/flow/9/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 9 \\"Off at start\\"","color":"light_purple"},{"text":" › n2 raw.cmd","color":"gray"}]
+say enabled by flow 6 for the next load
+",
+  "data/mapcraft-data/function/flow/debug.mcfunction": "execute if score #off1 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" on zone/1/enter: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off1 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 1 \\"Village gate\\"","color":"light_purple"},{"text":" on zone/1/enter: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit once_player","color":"gray"}]
+execute if score #off2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" on zone/2/exit: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" on zone/2/exit: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit cooldown","color":"gray"}]
+execute if score #off3 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" on zone/3/inside: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off3 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" on zone/3/inside: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off4 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 4 \\"Rails enter\\"","color":"light_purple"},{"text":" on zone/4/entity_enter: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off4 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 4 \\"Rails enter\\"","color":"light_purple"},{"text":" on zone/4/entity_enter: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off5 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 5 \\"Cutscene music\\"","color":"light_purple"},{"text":" on cutscene/1/start: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off5 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 5 \\"Cutscene music\\"","color":"light_purple"},{"text":" on cutscene/1/start: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off6 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" on load: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off6 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 6 \\"Map load\\"","color":"light_purple"},{"text":" on load: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off7 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" on join: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off7 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 7 \\"Welcome\\"","color":"light_purple"},{"text":" on join: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off8 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 8 \\"Announce\\"","color":"light_purple"},{"text":" on flow.called: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off8 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 8 \\"Announce\\"","color":"light_purple"},{"text":" on flow.called: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off9 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 9 \\"Off at start\\"","color":"light_purple"},{"text":" on load: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off9 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 9 \\"Off at start\\"","color":"light_purple"},{"text":" on load: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off10 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 10 \\"Rails exit\\"","color":"light_purple"},{"text":" on zone/4/entity_exit: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off10 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 10 \\"Rails exit\\"","color":"light_purple"},{"text":" on zone/4/entity_exit: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off11 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" on cutscene/1/end: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off11 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 11 \\"Cutscene over\\"","color":"light_purple"},{"text":" on cutscene/1/end: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off12 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" on timer/60: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off12 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 12 \\"Every minute\\"","color":"light_purple"},{"text":" on timer/60: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off13 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" on flag/keys: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off13 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 13 \\"Keys changed\\"","color":"light_purple"},{"text":" on flag/keys: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 ",
   "data/mapcraft-data/function/flow/init.mcfunction": "execute unless score @s mcf.visited = @s mcf.visited run scoreboard players set @s mcf.visited 0
 ",
@@ -196,9 +317,36 @@ scoreboard objectives add mc.w.1.7 dummy
 scoreboard objectives add mc.fc.2 dummy
 scoreboard players set #t40 MC_Flow 40
 scoreboard players set #t1200 MC_Flow 1200
-execute unless score #gate_open MC_Flag = #gate_open MC_Flag run scoreboard players set #gate_open MC_Flag 0
-execute unless score #keys MC_Flag = #keys MC_Flag run scoreboard players set #keys MC_Flag 0
-execute unless score #off9 MC_Flow = #off9 MC_Flow run scoreboard players set #off9 MC_Flow 1
+execute unless score #init.gate_open MC_Flag matches 0 run scoreboard players set #gate_open MC_Flag 0
+scoreboard players set #init.gate_open MC_Flag 0
+execute unless score #init.keys MC_Flag matches 0 run scoreboard players set #keys MC_Flag 0
+scoreboard players set #init.keys MC_Flag 0
+execute unless score #init1 MC_Flow matches 0 run scoreboard players set #off1 MC_Flow 0
+scoreboard players set #init1 MC_Flow 0
+execute unless score #init2 MC_Flow matches 0 run scoreboard players set #off2 MC_Flow 0
+scoreboard players set #init2 MC_Flow 0
+execute unless score #init3 MC_Flow matches 0 run scoreboard players set #off3 MC_Flow 0
+scoreboard players set #init3 MC_Flow 0
+execute unless score #init4 MC_Flow matches 0 run scoreboard players set #off4 MC_Flow 0
+scoreboard players set #init4 MC_Flow 0
+execute unless score #init5 MC_Flow matches 0 run scoreboard players set #off5 MC_Flow 0
+scoreboard players set #init5 MC_Flow 0
+execute unless score #init6 MC_Flow matches 0 run scoreboard players set #off6 MC_Flow 0
+scoreboard players set #init6 MC_Flow 0
+execute unless score #init7 MC_Flow matches 0 run scoreboard players set #off7 MC_Flow 0
+scoreboard players set #init7 MC_Flow 0
+execute unless score #init8 MC_Flow matches 0 run scoreboard players set #off8 MC_Flow 0
+scoreboard players set #init8 MC_Flow 0
+execute unless score #init9 MC_Flow matches 1 run scoreboard players set #off9 MC_Flow 1
+scoreboard players set #init9 MC_Flow 1
+execute unless score #init10 MC_Flow matches 0 run scoreboard players set #off10 MC_Flow 0
+scoreboard players set #init10 MC_Flow 0
+execute unless score #init11 MC_Flow matches 0 run scoreboard players set #off11 MC_Flow 0
+scoreboard players set #init11 MC_Flow 0
+execute unless score #init12 MC_Flow matches 0 run scoreboard players set #off12 MC_Flow 0
+scoreboard players set #init12 MC_Flow 0
+execute unless score #init13 MC_Flow matches 0 run scoreboard players set #off13 MC_Flow 0
+scoreboard players set #init13 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load
 ",

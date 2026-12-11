@@ -14,6 +14,9 @@ const make = (flow: object, nodes: object[], links: object[] = []): MapData => p
 	flows: [{ id: 1, name: 'f', nodes: nodes.map((n, i) => ({ id: i + 1, x: 0, y: i, ...n })), links, ...flow }],
 }));
 
+// The compiled code without its debug trace lines (one test covers those)
+const code = (s: string) => s.split('\n').filter((l) => !l.includes('MC_Trace')).join('\n');
+
 describe('flow generator', () => {
 	const { datapack } = generate(sample);
 	it('matches snapshot for a sample map that uses every node type', () => expect(datapack).toMatchSnapshot());
@@ -33,9 +36,10 @@ describe('flow generator', () => {
 		expect(datapack[`${t}/flag/keys.json`]).toBe('{"values":["mapcraft-data:flow/13/entry"]}\n');
 		expect(datapack[`${t}/flag/visited.json`]).toBe('{"values":[]}\n');
 	});
-	it('starts flags and disabled flows only where unset, and creates the objectives', () => {
+	it('applies the starting values the author changed, player flags only where unset, and creates the objectives', () => {
 		const load = datapack[`${f}/load.mcfunction`];
-		expect(load).toContain('execute unless score #off9 MC_Flow = #off9 MC_Flow run scoreboard players set #off9 MC_Flow 1');
+		expect(load).toContain('execute unless score #init9 MC_Flow matches 1 run scoreboard players set #off9 MC_Flow 1\nscoreboard players set #init9 MC_Flow 1\n');
+		expect(load).toContain('execute unless score #init1 MC_Flow matches 0 run scoreboard players set #off1 MC_Flow 0\n');
 		expect(load).toContain('scoreboard objectives add mc.w.1.7 dummy');
 		expect(load).not.toContain('mc.w.12'); // a wait without activator has no deadline
 		expect(datapack[`${f}/join.mcfunction`]).toContain('tag @s remove mc.w.1.7');
@@ -44,13 +48,13 @@ describe('flow generator', () => {
 	it('stores a condition before its branches run, in the order drawn', () => {
 		const n = generate(make({}, [{ type: 'zone.enter', with: { zone: 1 } }, { type: 'player.has_tag', with: { tag: 'a b]' } }, { type: 'raw.cmd', with: { commands: 'say b' } }, { type: 'raw.cmd', with: { commands: 'say a' } }],
 			[{ from: 1, to: 2 }, { from: 2, port: 'yes', to: 3 }, { from: 2, port: 'yes', to: 4 }])).datapack;
-		expect(n[`${f}/1/n2.mcfunction`]).toBe('execute store success score #c1_2 MC_Flow if entity @s[tag=ab]\nexecute if score #c1_2 MC_Flow matches 1 run function mapcraft-data:flow/1/n3\nexecute if score #c1_2 MC_Flow matches 1 run function mapcraft-data:flow/1/n4\n');
+		expect(code(n[`${f}/1/n2.mcfunction`])).toBe('execute store success score #c1_2 MC_Flow if entity @s[tag=ab]\nexecute if score #c1_2 MC_Flow matches 1 run function mapcraft-data:flow/1/n3\nexecute if score #c1_2 MC_Flow matches 1 run function mapcraft-data:flow/1/n4\n');
 	});
 	it('keeps the chain going when a node names something missing', () => {
 		const n = generate(make({}, [{ type: 'zone.enter', with: { zone: 1 } }, { type: 'cutscene.play', with: { cutscene: 8 } }, { type: 'flag.test', with: { flag: 'zz' } }, { type: 'raw.cmd', with: { commands: 'say ok' } }],
 			[{ from: 1, to: 2 }, { from: 2, to: 3 }, { from: 3, port: 'no', to: 4 }])).datapack;
-		expect(n[`${f}/1/n2.mcfunction`]).toBe('# missing cutscene 8\nfunction mapcraft-data:flow/1/n3\n');
-		expect(n[`${f}/1/n3.mcfunction`]).toBe('# missing flag zz\nscoreboard players set #c1_3 MC_Flow 0\nexecute if score #c1_3 MC_Flow matches 0 run function mapcraft-data:flow/1/n4\n');
+		expect(code(n[`${f}/1/n2.mcfunction`])).toBe('# missing cutscene 8\nfunction mapcraft-data:flow/1/n3\n');
+		expect(code(n[`${f}/1/n3.mcfunction`])).toBe('# missing flag zz\nscoreboard players set #c1_3 MC_Flow 0\nexecute if score #c1_3 MC_Flow matches 0 run function mapcraft-data:flow/1/n4\n');
 	});
 	it('compiles nothing for a flow without event, and guards the limits', () => {
 		expect(Object.keys(generate(make({}, [{ type: 'raw.cmd', with: { commands: 'say hi' } }])).datapack).filter((p) => p.startsWith(`${f}/1/`))).toEqual([]);
@@ -60,11 +64,21 @@ describe('flow generator', () => {
 		expect(entry('cooldown')).toContain('scoreboard players add @s mc.fc.1 30');
 		expect(entry('cooldown', 'map.load')).toContain('scoreboard players add #cd1 MC_Flow 30');
 	});
+	it('traces the guards, the event, each node and the branch taken, behind one score test', () => {
+		const n = generate(make({}, [{ type: 'zone.enter', with: { zone: 1, limit: 'once_player' } }, { type: 'player.has_tag', with: { tag: 'a' } }, { type: 'cutscene.play', with: { cutscene: 8 } }],
+			[{ from: 1, to: 2 }, { from: 2, port: 'yes', to: 3 }])).datapack;
+		const traced = (path: string) => n[`${f}/1/${path}`].split('\n').filter((l) => l.includes('MC_Trace'));
+		expect(traced('entry.mcfunction').map((l) => /skipped: [^"]+|runs on [^"]+/.exec(l)?.[0])).toEqual(['skipped: flow disabled', 'skipped: already ran for this player (once per player)', 'runs on zone.enter']);
+		expect(traced('entry.mcfunction').every((l) => l.startsWith('execute if score #on MC_Trace matches 1 '))).toBe(true);
+		expect(traced('n2.mcfunction')).toHaveLength(3); // the node, then yes or no
+		expect(traced('n3.mcfunction')[0]).toContain('missing cutscene 8');
+		expect(n[`${f}/debug.mcfunction`]).toContain('on zone/1/enter');
+	});
 	it('escapes the text of a message and runs the commands of a node line by line', () => {
 		const n = generate(make({}, [{ type: 'zone.enter', with: { zone: 1 } }, { type: 'player.text', with: { where: 'chat', text: 'a "b" \\ c\nd', who: { kind: 'selector', selector: '@e[type=pig]' } } }, { type: 'raw.cmd', with: { commands: ' /say 1 \n\n say 2' } }],
 			[{ from: 1, to: 2 }, { from: 1, to: 3 }])).datapack;
-		expect(n[`${f}/1/n2.mcfunction`]).toBe('execute as @e[type=pig] at @s run tellraw @s {text:"a \\"b\\" \\\\ c\\nd"}\n');
-		expect(n[`${f}/1/n3.mcfunction`]).toBe('say 1\nsay 2\n');
+		expect(code(n[`${f}/1/n2.mcfunction`])).toBe('execute as @e[type=pig] at @s run tellraw @s {text:"a \\"b\\" \\\\ c\\nd"}\n');
+		expect(code(n[`${f}/1/n3.mcfunction`])).toBe('say 1\nsay 2\n');
 	});
 	it('matches the stubs of the boot tests (node app/src/core/flow/fixture.ts rewrites them)', () => {
 		for (const [path, text] of Object.entries(generate(fixture).datapack)) expect(readFileSync(join(fixtureDir, path), 'utf8'), path).toBe(text);
