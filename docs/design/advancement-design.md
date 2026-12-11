@@ -17,6 +17,12 @@ Read with: `docs/design/trigger-flow-design.md` (flows, the node registry, §4),
 ## Decisions
 
 - **A-D0** Design first, mockups next, no app code in this step (the user, 2026-12-11).
+- **A-D1** (A-Q1) One builtin: progress tabs and detectors together (the user, 2026-12-11).
+- **A-D2** (A-Q2) Game-like canvas with drag to reparent, drawn as close as possible to the real advancement screen
+  (the game's own frame and background sprites, read from the client jar) (the user, 2026-12-11).
+- **A-D4** (A-Q4) Read-only JSON of the whole file + editable raw conditions per criterion (the user, 2026-12-11).
+- **A-D8** (A-Q8) Title and description as in the current editor: text, colour, bold, italic, underlined,
+  strikethrough, obfuscated, with a live preview (the user, 2026-12-11).
 
 ## 0. What exists (HEAD `e61c7d1`)
 
