@@ -23,6 +23,16 @@ Read with: `docs/design/trigger-flow-design.md` (flows, the node registry, §4),
 - **A-D3** (A-Q3) `rewards.function` is **kept** as an optional field, so the vanilla model stays readable; flows
   stay the recommended way to react (the user, 2026-12-11).
 - **A-D5** (A-Q5) No criterion events: too complex (the user, 2026-12-11).
+- **A-D6** (A-Q6) The criteria schema is **generated from SpyglassMC `vanilla-mcdoc`** (MIT, pinned `ref`,
+  `api.spyglassmc.com/vanilla-mcdoc/symbols`), per supported version, by a script run at each version bump. The
+  generated files live **in the builtin** (`app/src/builtin/advancement/`), not in `core/`; the generator imports them
+  by relative path (erasable TS / JSON only). A coverage test against the vanilla advancements stays. Findings that
+  decided it (2026-12-11): 58/58 triggers in 26.3 and 26.4; the CONVERSION appendix is wrong on `fall_after_explosion`
+  (`cause`, not `source`) and misses `item_durability_changed.delta` and `bee_nest_destroyed.state`; the generator's
+  hand list of wrapped entity fields misses `cause`. Boot probe (26.3 and 26.4): only
+  `{type: entity_properties, entity: this, predicate: {"minecraft:entity_type": …}}` loads; a bare or old-style
+  predicate makes the server refuse the **whole** datapack, so the sample fixture needs a criterion with a predicate
+  (the user, 2026-12-11).
 - **A-D7** (A-Q7) Hiding the vanilla tabs is **in this rework**, as a map setting (method to probe first) (the user, 2026-12-11).
 - **A-D4** (A-Q4) Read-only JSON of the whole file + editable raw conditions per criterion (the user, 2026-12-11).
 - **A-D8** (A-Q8) Title and description as in the current editor: text, colour, bold, italic, underlined,
