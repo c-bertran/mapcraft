@@ -50,8 +50,8 @@ describe('in-game cutscene point', () => {
 describe('in-game point dialog verbs', () => {
 	const run = (line: string) => (shell.fn(line.split(' ')) as any).data;
 	it('parses delete-point and move-point', () => {
-		expect(run('cutscene p delete-point 1 2 40 sync:3')).toEqual({ type: 'delete-point', id: 1, index: 2, tick: 40 });
-		expect(run('cutscene p move-point 1 2 40 10.5d 70.0d 30.5d 90.0f 15.0f sync:3'))
+		expect(run('cutscene p delete-point 1 2 40')).toEqual({ type: 'delete-point', id: 1, index: 2, tick: 40 });
+		expect(run('cutscene p move-point 1 2 40 10.5d 70.0d 30.5d 90.0f 15.0f'))
 			.toMatchObject({ type: 'move-point', id: 1, index: 2, tick: 40, coordinates: { point: [10.5, 70, 30.5], rotation: [90, 15] } });
 		expect(() => run('cutscene p delete-point 1 0 40')).toThrow();
 		expect(() => run('cutscene p move-point 1 1 40 1d 2d')).toThrow();

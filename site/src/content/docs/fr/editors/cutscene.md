@@ -121,7 +121,7 @@ Activez **Relief** au-dessus de la carte pour afficher la surface lue dans les f
 
 ## Modifier les clés en jeu
 
-Avec l'édition activée en jeu, chaque clé de caméra affiche une étiquette (numéro et temps). Faites un clic droit sur une étiquette pour ouvrir un dialogue : **Supprimer ce point**, **Le déplacer à ma position** (vos yeux et votre rotation), **Me téléporter dessus** ou **Prévisualiser depuis ici** (lit la cinématique à partir du temps de cette clé). La suppression et le déplacement sont écrits dans la carte par l'app, qui recharge ensuite le jeu ; si la clé a changé dans l'app depuis l'affichage du calque, l'app refuse la modification.
+Avec l'édition activée en jeu, chaque clé de caméra affiche une étiquette (numéro et temps). Faites un clic droit sur une étiquette pour ouvrir un dialogue : **Supprimer ce point**, **Le déplacer à ma position** (vos yeux et votre rotation), **Me téléporter dessus** ou **Prévisualiser depuis ici** (lit la cinématique à partir du temps de cette clé). La suppression et le déplacement sont écrits dans la carte par l'app ; rechargez en jeu (bouton Reload du GUI ou `/reload`) pour les voir. Si la clé a changé dans l'app depuis l'affichage du calque, l'app refuse la modification.
 
 ## Fin et lecture en jeu
 

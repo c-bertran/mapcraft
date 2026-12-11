@@ -28,8 +28,6 @@ execute store result score #dx MC_Calc run data get entity @e[type=item_display,
 execute store result score #dy MC_Calc run data get entity @e[type=item_display,tag=Cursor,tag=One,scores={MC_CursorTemp=4747},limit=1] Pos[1] 10
 execute store result score #dz MC_Calc run data get entity @e[type=item_display,tag=Cursor,tag=One,scores={MC_CursorTemp=4747},limit=1] Pos[2] 10
 execute as @e[tag=t_ted] at @s run function mapcraft_editor:built_in/zone/create
-# Saving schedules a real reload (sync/sent): not during the tests
-schedule clear mapcraft_editor:sync/reload
 execute if score @e[tag=t_ted,limit=1] MC_ZoneEdit matches 7 run say FAIL:zone_edit_saved
 execute unless score @e[tag=t_ted,limit=1] MC_ZoneEdit matches 7 run say PASS:zone_edit_saved
 kill @e[type=item_display,tag=Cursor,scores={MC_CursorTemp=4747}]

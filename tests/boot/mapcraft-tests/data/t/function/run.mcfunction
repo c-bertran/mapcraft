@@ -29,7 +29,6 @@ function t:case/sel_box
 function t:case/shape_box
 function t:case/zone_edit
 function t:case/label_ray
-function t:case/sync_retry
 function t:case/sync_request
 function t:case/zone_delete
 function t:case/zone_add_box

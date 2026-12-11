@@ -121,7 +121,7 @@ Enable **Relief** above the map to show the surface read from the world's region
 
 ## Editing keys in game
 
-With editing on in game, each camera key shows a label (number and time). Right-click a label to open a dialog: **Delete this point**, **Move it to my position** (your eyes and rotation), **Teleport me to it**, or **Preview from it** (plays the cutscene from that key's time). Delete and move are written to the map by the app, which then reloads the game; if the key changed in the app since the overlay was drawn, the app refuses the edit.
+With editing on in game, each camera key shows a label (number and time). Right-click a label to open a dialog: **Delete this point**, **Move it to my position** (your eyes and rotation), **Teleport me to it**, or **Preview from it** (plays the cutscene from that key's time). Delete and move are written to the map by the app; reload in game (GUI Reload button or `/reload`) to see them. If the key changed in the app since the overlay was drawn, the app refuses the edit.
 
 ## End and playback
 

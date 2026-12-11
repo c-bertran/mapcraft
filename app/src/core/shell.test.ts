@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { commandFormat, type shellModel } from '../types';
-import { parseLog, parseReload, parseSync, rotate, type LogState } from './shell';
+import { parseLog, parseReload, rotate, type LogState } from './shell';
 
 const commands: shellModel[] = [
 	{ plugin: 'Zone', name: 'Zone', fn: (a) => commandFormat(a, { x: a[2] }) }
@@ -57,16 +57,11 @@ describe('shell log parser', () => {
 			expect(parseReload(bad)).toBeNull();
 	});
 
-	it('reads the sync number ending an in-game edit line, which the command parsers ignore', async () => {
+	it('dispatches an in-game zone edit line to its command parser', async () => {
 		const zone = (await import('../builtin/zone/shell')).default;
 		const real: shellModel[] = [{ ...zone, plugin: 'Zone' }];
-		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft zone Steve set-box 4 0 1 2 3 4 5 6 sync:12';
-		expect(parseSync(l)).toEqual({ player: 'Steve', n: 12 });
-		const p = parseLog(start, l + '\n', 0, real);
-		expect(p.syncs).toEqual([{ player: 'Steve', n: 12 }]);
-		expect(p.commands[0].ret.data).toEqual({ type: 'set-box', id: 4, index: 0, coordinates: { p1: [1, 2, 3], p2: [4, 5, 6] } });
-		for (const bad of ['/mapcraft zone Steve open 3', '/mapcraft zone Steve set-enabled 3 true sync:x', 'sync:3'])
-			expect(parseSync(bad)).toBeNull();
+		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft zone Steve set-box 4 0 1 2 3 4 5 6';
+		expect(parseLog(start, l + '\n', 0, real).commands[0].ret.data).toEqual({ type: 'set-box', id: 4, index: 0, coordinates: { p1: [1, 2, 3], p2: [4, 5, 6] } });
 	});
 
 	it('resets on rotation', () => {

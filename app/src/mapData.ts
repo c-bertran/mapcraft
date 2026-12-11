@@ -32,17 +32,21 @@ export async function loadMapData(mapDir: string): Promise<MapData> {
 	}
 }
 
-async function wipe(dir: string): Promise<void> {
+/** Deletes the files of `dir` this save did not write (`keep`: full paths); the user's own files stay. */
+async function prune(dir: string, keep: Set<string>): Promise<void> {
 	if (!(await exists(dir))) return;
 	for (const e of await readDir(dir)) {
 		const p = `${dir}/${e.name}`;
-		if (e.isDirectory) await wipe(p);
-		else if (!userFile(p)) await remove(p);
+		if (e.isDirectory) await prune(p, keep);
+		else if (!keep.has(p) && !userFile(p)) await remove(p);
 	}
 }
 
+// Tags last: a reload in the middle of a save then finds every function a written tag names.
+const tagsLast = (files: Files) => Object.entries(files).sort(([a], [b]) => Number(a.includes('/tags/')) - Number(b.includes('/tags/')));
+
 async function put(root: string, files: Files): Promise<void> {
-	for (const [path, data] of Object.entries(files)) {
+	for (const [path, data] of tagsLast(files)) {
 		const dest = `${root}/${path}`;
 		if (userFile(dest) && await exists(dest)) continue;
 		await mkdir(dest.slice(0, dest.lastIndexOf('/')), { recursive: true });
@@ -58,11 +62,6 @@ export const setAfterSave = (fn: (() => void) | undefined): void => { afterSave 
 // Registered by history.ts: receives the on-disk state before it is overwritten.
 let beforeSave: ((mapDir: string, prev: MapData, next: MapData) => void) | undefined;
 export const setBeforeSave = (fn: typeof beforeSave): void => { beforeSave = fn; };
-
-// Highest `sync:<n>` read on an in-game bridge line (shellWatch): written with every save, so after a reload the game
-// sees the app has written edit n (datapack-editor sync/after) and stops retrying.
-let syncSeen = 0;
-export const noteSync = (n: number): void => { syncSeen = Math.max(syncSeen, n); };
 
 // One-shot "play in game" request: the next save writes it into the editor pack (run on the next load), the save after writes none.
 // Target: the exact player name when it is a valid Minecraft name, else everyone in creative or spectator (the overlay's "editing" rule).
@@ -128,7 +127,7 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	// Written by the writer, never a generator; an empty list still loads on a server.
 	const ticks = Object.keys(editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
 	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
-	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add MC_Sync dummy\nscoreboard players set #applied MC_Sync ${syncSeen}\nschedule function mapcraft_editor_data:request 1t replace\n`;
+	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add MC_Sync dummy\nschedule function mapcraft_editor_data:request 1t replace\n`;
 		// Scheduled one tick after the load so every runtime function exists; n = Unix seconds, strictly increasing for a person clicking.
 		editor['data/mapcraft_editor_data/function/request.mcfunction'] = requestFunction(request, Math.floor(Date.now() / 1000));
 		request = undefined;
@@ -138,9 +137,13 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	if (prev) beforeSave?.(mapDir, prev, data);
 	const root = `${mapDir}/datapacks/mapcraft-data`;
 	const editorRoot = `${mapDir}/${EDITOR_DATA_DIR}`;
-	for (const [, dirs, name] of generators) { for (const dir of dirs) await wipe(`${root}/${dir}`); await wipe(`${editorRoot}/${EDITOR_NS}/${name}`); }
+	// Written over the previous files, then the ones no longer generated go (tags first): the game, if it reloads meanwhile,
+	// never sees a folder emptied for the rewrite (a tag naming a missing function fails whole, minecraft:tick included).
 	await put(root, datapack);
 	await put(editorRoot, editor);
+	const keep = new Set([...Object.keys(datapack).map((p) => `${root}/${p}`), ...Object.keys(editor).map((p) => `${editorRoot}/${p}`)]);
+	const owned = generators.flatMap(([, dirs, name]) => [...dirs.map((d) => `${root}/${d}`), `${editorRoot}/${EDITOR_NS}/${name}`]);
+	for (const dir of owned.sort((a, b) => Number(b.includes('/tags/')) - Number(a.includes('/tags/')))) await prune(dir, keep);
 	const resRoot = `${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`;
 	await put(resRoot, resourcepack);
 	// The resource pack also holds the user's sound files, so it is never wiped: drop the generated files a save no longer writes.

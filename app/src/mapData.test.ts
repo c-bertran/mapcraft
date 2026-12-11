@@ -19,7 +19,7 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 	},
 }));
 
-import { saveMapData, loadMapData, noteSync, queueRequest } from './mapData';
+import { saveMapData, loadMapData, queueRequest } from './mapData';
 
 const E = '/m/datapacks/mapcraft-editor-data';
 const OV = 'data/mapcraft_editor_data/function/overlay';
@@ -36,11 +36,11 @@ describe('saveMapData editor output', () => {
 		expect(tick()).toEqual({ replace: false, values: ['mapcraft_editor_data:overlay/zone/tick'] });
 	});
 
-	it('writes the highest sync number seen into a load function of the editor pack', async () => {
-		noteSync(7);
-		noteSync(5);
+	it('writes a load function of the editor pack that schedules the play request, never a reload', async () => {
 		await saveMapData('/m', await loadMapData('/m'));
-		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('scoreboard players set #applied MC_Sync 7');
+		const sync = state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)!;
+		expect(sync).toContain('schedule function mapcraft_editor_data:request 1t replace');
+		expect(sync).not.toMatch(/reload|#applied/);
 		expect(JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/load.json`)!)).toEqual({ replace: false, values: ['mapcraft_editor_data:sync'] });
 	});
 
@@ -63,6 +63,22 @@ describe('saveMapData editor output', () => {
 		await saveMapData('/m', await loadMapData('/m'));
 		expect(state.files.has(`${E}/${OV}/zone/stale.mcfunction`)).toBe(false);
 		expect(tick().values).toEqual([]);
+	});
+
+	it('writes over the previous files (never deleted on the way), functions before tags, then drops the stale ones', async () => {
+		const D = '/m/datapacks/mapcraft-data', fn = 'data/mapcraft-data/function/zone/tick.mcfunction', tag = 'data/mapcraft-data/tags/function/on/zone/1/enter.json';
+		state.files.set(`${D}/${fn}`, 'old');
+		state.files.set(`${D}/data/mapcraft-data/function/zone/9/enter.mcfunction`, 'gone');
+		state.out = { datapack: { [tag]: '{}', [fn]: 'new' } };
+		const removed: string[] = [], written: string[] = [];
+		const fs = await import('@tauri-apps/plugin-fs');
+		const rm = vi.spyOn(fs, 'remove').mockImplementation(async (p) => { removed.push(String(p)); state.files.delete(String(p)); });
+		const wr = vi.spyOn(fs, 'writeTextFile').mockImplementation(async (p, c) => { written.push(String(p)); state.files.set(String(p), String(c)); });
+		await saveMapData('/m', await loadMapData('/m'));
+		rm.mockRestore(); wr.mockRestore();
+		expect(removed).toEqual([`${D}/data/mapcraft-data/function/zone/9/enter.mcfunction`]);
+		expect(state.files.get(`${D}/${fn}`)).toBe('new');
+		expect(written.indexOf(`${D}/${fn}`)).toBeLessThan(written.indexOf(`${D}/${tag}`));
 	});
 
 	it.each(['/abs', '../x', 'a/../x', 'c:/x'])('rejects bad editor path %s', async (p) => {
