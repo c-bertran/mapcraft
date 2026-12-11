@@ -1,0 +1,10 @@
+.ff{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 10px;align-items:center}
+.ff.bare{grid-template-columns:minmax(0,1fr)}
+.ff.top{align-items:start}
+.ff.top > label{padding-top:6px}
+.ff > label,.ff-gl{font-size:var(--fs-sm);color:var(--text-muted)}
+.ff-row{display:flex;gap:6px;align-items:center}
+.ff-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ff-sub{display:flex;flex-direction:column;gap:6px;padding-left:10px;border-left:1px solid var(--border);min-width:0}
+.ff-opt{display:flex;gap:6px;align-items:flex-start}
+.ff-grow{flex:1;min-width:0}
