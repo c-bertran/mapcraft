@@ -194,7 +194,7 @@ onBeforeUnmount(() => offRestore());
 .adv-side { display: flex; flex-direction: column; min-height: 0; background: var(--bg-panel); border-right: 1px solid var(--border); }
 .adv-right { border-right: 0; border-left: 1px solid var(--border); overflow: auto; }
 .adv-bar { display: flex; gap: 6px; padding: 8px; }
-.adv-list { flex: 1; min-height: 0; overflow: auto; padding: 0 4px; }
+.adv-list { min-height: 0; overflow: auto; padding: 0 4px; outline: none; display: flex; flex-direction: column; justify-content: flex-start; height: 100%; overflow-x: auto; }
 .adv-pad { padding: 10px; }
 .adv-muted { color: var(--text-muted); font-size: 11.5px; }
 .adv-foot { padding: 8px 10px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; }
