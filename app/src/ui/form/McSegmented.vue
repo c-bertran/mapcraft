@@ -2,16 +2,29 @@
 import { ToggleGroupItem, ToggleGroupRoot } from 'reka-ui';
 import './form.css';
 
-defineProps<{ modelValue?: V, options: { label: string, value: V, disable?: boolean }[], disabled?: boolean, ariaLabel?: string }>();
+defineProps<{
+  modelValue?: V;
+  options: { label: string; value: V; disable?: boolean }[];
+  disabled?: boolean;
+  ariaLabel?: string;
+}>();
 const emit = defineEmits<{ 'update:modelValue': [value: V] }>();
-const onUpdate = (v: unknown) => { if (v !== undefined && v !== '') emit('update:modelValue', v as V); };
+const onUpdate = (v: unknown) => {
+  if (v !== undefined && v !== '') emit('update:modelValue', v as V);
+};
 </script>
 
 <template>
   <ToggleGroupRoot
-    class="mc-seg" type="single" :model-value="modelValue as never" :disabled="disabled" :aria-label="ariaLabel"
+    class="mc-seg"
+    type="single"
+    :model-value="modelValue as never"
+    :disabled="disabled"
+    :aria-label="ariaLabel"
     @update:model-value="onUpdate"
   >
-    <ToggleGroupItem v-for="o in options" :key="o.value" :value="o.value as never" :disabled="o.disable">{{ o.label }}</ToggleGroupItem>
+    <ToggleGroupItem v-for="o in options" :key="o.value" :value="o.value as never" :disabled="o.disable">
+      {{ o.label }}
+    </ToggleGroupItem>
   </ToggleGroupRoot>
 </template>

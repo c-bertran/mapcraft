@@ -13,7 +13,7 @@ const STONE = 'minecraft:gui/advancements/backgrounds/stone';
 // Written by the pack generator when the map asks to hide the vanilla tabs.
 export const HIDE_VANILLA_FILTER = { block: [{ namespace: 'minecraft', path: 'advancement/(story|nether|end|adventure|husbandry)/.*' }] };
 
-export interface Problem { id: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
+interface Problem { id: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
 
 // 26.2+ rejects what it does not know, and empties are never meaningful.
 function clean(v: unknown): unknown {

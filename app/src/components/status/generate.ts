@@ -15,7 +15,9 @@ export function useGenerate() {
 			useToast().info(t('components.status.generated'));
 		} catch (e) {
 			useToast().error(String(e));
-		} finally { busy.value = false; }
+		} finally {
+			busy.value = false;
+		}
 	};
 	return { busy, generate };
 }

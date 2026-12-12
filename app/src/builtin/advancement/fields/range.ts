@@ -1,5 +1,5 @@
 export type Range = number | { min?: number, max?: number };
-export interface RangeDraft { range: boolean, min: number | '', max: number | '' }
+interface RangeDraft { range: boolean, min: number | '', max: number | '' }
 
 export function toNum(v: string | number, integer: boolean): number | '' {
 	const n = typeof v === 'number' ? v : v.trim() === '' ? NaN : Number(v);

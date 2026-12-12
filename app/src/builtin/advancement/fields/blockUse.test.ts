@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { locationOf, setLocation, setTool, termsOf, toolOf } from './blockUse';
+import { locationOf, setLocation, setTool, toolOf } from './blockUse';
 
 const LOC = 'minecraft:location_check';
 const TOOL = 'minecraft:match_tool';
@@ -10,10 +10,6 @@ describe('advancement block use', () => {
 		{ type: TOOL, predicate: { items: 'minecraft:stick' } }
 	] };
 	it('reads the all_of wrapper, a list or a single condition', () => {
-		expect(termsOf(vanilla)).toHaveLength(2);
-		expect(termsOf(vanilla.terms)).toHaveLength(2);
-		expect(termsOf(vanilla.terms[0])).toHaveLength(1);
-		expect(termsOf(undefined)).toEqual([]);
 		expect(toolOf(vanilla)).toEqual({ items: 'minecraft:stick' });
 	});
 	it('builds the flat list: location_check then match_tool', () => {

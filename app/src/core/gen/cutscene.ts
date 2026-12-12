@@ -32,7 +32,10 @@ const onumf = (n: number) => `${onum(n)}f`;
 const list3 = (v: readonly number[]) => `[${v.map(onumf).join(',')}]`;
 const text = (lines: string[]) => lines.join('\n') + '\n';
 const tickOf = (seconds: number) => Math.round(seconds * TPS);
-const fmt = (p: Pose) => `${onum(p[0])} ${onum(p[1])} ${onum(p[2])} ${onum(p[3], 2)} ${onum(p[4], 2)}`;
+const pos3 = (v: readonly number[]) => v.slice(0, 3).map((n) => onum(n)).join(' ');
+const rot2 = (p: readonly number[]) => `${onum(p[3], 2)} ${onum(p[4], 2)}`;
+const kv = (prefix: string, v: readonly number[]) => [...'xyzw'].slice(0, v.length).map((k, i) => `${prefix}${k}:${onum(v[i])}`);
+const fmt = (p: readonly number[]) => `${pos3(p)} ${rot2(p)}`;
 
 type Curve = (t: number) => number;
 const bezier = (x1: number, y1: number, x2: number, y2: number): Curve => {
@@ -55,16 +58,14 @@ const curves: Record<string, Curve> = {
 	'ease-in-out': bezier(0.42, 0, 0.58, 1),
 };
 
-/** Progress 0..1 from key `a` to key `b` at `time`, through a's transition. */
 const progress = (a: { t: number; transition: string }, b: { t: number }, time: number) => {
 	const span = b.t - a.t;
 	const linear = span > 0 ? Math.min(1, Math.max(0, (time - a.t) / span)) : 1;
 	return (curves[a.transition.replace(/_/g, '-')] ?? ((t: number) => t))(linear);
 };
 
-const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
+export const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
 
-/** Keys by time, each yaw moved by whole turns so the camera turns the short way to it. */
 export function prepare<T extends Key>(keys: T[]): T[] {
 	const ks = [...keys].sort((a, b) => a.t - b.t).map((k) => ({ ...k }));
 	for (let i = 1; i < ks.length; i++) ks[i].rx = ks[i - 1].rx + wrap180(ks[i].rx - ks[i - 1].rx);
@@ -74,7 +75,6 @@ export function prepare<T extends Key>(keys: T[]): T[] {
 const catmull = (p0: number, p1: number, p2: number, p3: number, u: number) =>
 	0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
 
-/** Pose at `time` seconds on prepared keys; smooth runs a Catmull-Rom curve through them. */
 export function sample(ks: Key[], time: number, smooth: boolean): Pose {
 	let i = 0;
 	while (i < ks.length - 2 && ks[i + 1].t <= time) i++;
@@ -89,7 +89,6 @@ export function sample(ks: Key[], time: number, smooth: boolean): Pose {
 	return pose;
 }
 
-/** The part transformations of a rig actor at tick f: bones sampled on their keys, then forward kinematics. */
 export function rigTransforms(a: Actor, rig: Rig, f: number) {
 	const time = f / TPS;
 	const rot = (id: string) => {
@@ -106,7 +105,6 @@ export function rigTransforms(a: Actor, rig: Rig, f: number) {
 	return new Map(rig.parts.map((p) => [p.id, partTransform(p, poses.get(p.id)!)]));
 }
 
-/** rigTransforms as rounded SNBT: equal strings mean the part did not move. */
 const rigPose = (a: Actor, rig: Rig, f: number) => new Map([...rigTransforms(a, rig, f)].map(([id, t]) => [
 	id,
 	`{left_rotation:${list3(t.left_rotation)},right_rotation:[0f,0f,0f,1f],translation:${list3(t.translation)},scale:${list3(t.scale)}}`,
@@ -121,7 +119,6 @@ function cameraShots(c: Cutscene): CameraKey[][] {
 	return shots.map(prepare);
 }
 
-/** One pose per tick, from tick 0 to the tick of the last key. */
 export function frames(c: Cutscene): Pose[] {
 	const shots = cameraShots(c);
 	const n = tickOf(shots.at(-1)!.at(-1)!.t);
@@ -151,7 +148,7 @@ function leave(c: Cutscene): string {
 	if (c.end.mode === 'origin') return 'function mapcraft:built_in/cutscene/home/load';
 	if (c.end.mode === 'last') return `execute positioned as ${cam} rotated as ${cam} run tp @s ~ ~-${EYE_HEIGHT} ~ ~ ~`;
 	const e = c.end;
-	return `tp @s ${onum(e.x)} ${onum(e.y)} ${onum(e.z)} ${onum(e.rx, 2)} ${onum(e.ry, 2)}`;
+	return `tp @s ${fmt([e.x, e.y, e.z, e.rx, e.ry])}`;
 }
 
 function actorFiles(c: Cutscene, a: Actor, rig: Rig | undefined, af: Pose[], from: number, files: Record<string, string>) {
@@ -214,6 +211,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		const actorFrames: string[] = [];
 		const command = (h: { command?: string }, file: string) => h.command ?? `function mapcraft-data:cutscene/${c.id}/${file}`;
 		const each = [`execute if score #t MC_CutsceneTick matches 0..${last} run ${command(c.during, 'during')}`];
+		const late = (what: string, id: number) => each.push(`# ${what} ${id} is after the cutscene end`);
 		const lines = (c.dialogue ?? []).filter((d) => tickOf(d.t) <= last);
 
 		for (const a of c.actors) {
@@ -226,7 +224,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			actorFrames.push(`data modify storage mapcraft:cutscene actors.c${c.id}.a${a.id} set value [${af.map((p) => `{p:"${fmt(p)}"}`).join(',')}]`);
 			const rig = a.rig === undefined ? undefined : map.rigs?.find((r) => r.id === a.rig);
 			const p = af[0];
-			const where = `execute positioned ${p.slice(0, 3).map((n) => onum(n)).join(' ')} rotated ${onum(p[3], 2)} ${onum(p[4], 2)}`;
+			const where = `execute positioned ${pos3(p)} rotated ${rot2(p)}`;
 			atTick(from, `${where} summon ${rig ? 'minecraft:item_display' : a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
 
 			const who = `execute as ${ACTOR} if score @s MC_CutsceneActor matches ${a.id}`;
@@ -259,7 +257,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			files[`${dir}/${file}.mcfunction`] = `# Cutscene ${c.id} event ${e.id}: runs as each viewer\n`;
 			const start = tickOf(e.t);
 			if (start > last) {
-				each.push(`# Event ${e.id} is after the cutscene end`);
+				late('Event', e.id);
 				continue;
 			}
 			if (e.to === undefined) {
@@ -274,7 +272,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		for (const d of c.dialogue ?? []) {
 			const start = tickOf(d.t);
 			if (start > last) {
-				each.push(`# Dialogue ${d.id} is after the cutscene end`);
+				late('Dialogue', d.id);
 				continue;
 			}
 			const ticksLong = Math.max(1, tickOf(d.duration));
@@ -291,7 +289,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 
 		for (const s of c.sounds ?? []) {
 			const start = tickOf(s.t);
-			if (start > last) each.push(`# Sound ${s.id} is after the cutscene end`);
+			if (start > last) late('Sound', s.id);
 			else if (s.at !== 'camera' && !c.actors.some((a) => a.id === s.at)) each.push(`# Sound ${s.id} uses a missing actor`);
 			else atTick(start, soundCommand(s, c));
 		}
@@ -324,7 +322,7 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 	const tag = `mapcraft.ov.cutscene.${c.id}`;
 	const bar = (a: Vec3, b: Vec3, color: number) => {
 		const { pos, scale, quat } = segment(a, b);
-		const args = `x:${onum(pos[0])},y:${onum(pos[1])},z:${onum(pos[2])},sx:${onum(scale[0])},sy:${onum(scale[1])},sz:${onum(scale[2])},qx:${onum(quat[0])},qy:${onum(quat[1])},qz:${onum(quat[2])},qw:${onum(quat[3])}`;
+		const args = [...kv('', pos), ...kv('s', scale), ...kv('q', quat)].join(',');
 		return `function mapcraft_editor:overlay/spawn/bar {${args},color:${color},tag:"${tag}"}`;
 	};
 	const label = (k: Vec3, name: string, kind: string, id: number) =>
@@ -361,7 +359,7 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 		editor[`${overlay}/k${pid}_do.mcfunction`] = text([
 			`execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {${args}}`,
 			`execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {${args}}`,
-			`execute if score #ova mapcraft.state matches 3 run tp @s ${onum(k.x)} ${onum(k.y - EYE_HEIGHT)} ${onum(k.z)} ${onum(k.rx, 2)} ${onum(k.ry, 2)}`,
+			`execute if score #ova mapcraft.state matches 3 run tp @s ${fmt([k.x, k.y - EYE_HEIGHT, k.z, k.rx, k.ry])}`,
 			`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tickOf(k.t)}}`,
 		]);
 	});
@@ -375,5 +373,5 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 	});
 
 	editor[`${overlay}/${c.id}.mcfunction`] = text(lines);
-	tick.push(`execute positioned ${onum(ks[0].x)} ${onum(ks[0].y)} ${onum(ks[0].z)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/cutscene/${c.id}`);
+	tick.push(`execute positioned ${pos3([ks[0].x, ks[0].y, ks[0].z])} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/cutscene/${c.id}`);
 }

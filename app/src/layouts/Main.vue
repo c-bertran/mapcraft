@@ -3,13 +3,13 @@
 		<div class="main-body">
 			<menu-list />
 			<div class="main-content">
-					<router-view v-slot="{ Component }">
-						<transition name="fade">
-							<div class="page-view">
-								<component :is="Component" />
-							</div>
-						</transition>
-					</router-view>
+				<router-view v-slot="{ Component }">
+					<transition name="fade">
+						<div class="page-view">
+							<component :is="Component" />
+						</div>
+					</transition>
+				</router-view>
 			</div>
 		</div>
 		<status-bar />
@@ -37,7 +37,6 @@ import { goTo } from '@/components/palette/go';
 import { GO_KEYS } from '@/app/palette';
 import { builtinList } from '@/builtin/front';
 
-
 const store = globalStore();
 watch(() => mapStore().info.path, clearHistory, { flush: 'sync' });
 setAfterSave(() => store.noteSave());
@@ -45,14 +44,22 @@ setAfterSave(() => store.noteSave());
 const cheatOpen = ref(false);
 const toast = useToast();
 const { t } = useI18n();
-const restore = (back: boolean) => (back ? undo() : redo())
-	.then((done) => { if (done) toast.info(t(back ? 'layouts.main.undone' : 'layouts.main.redone')); })
-	.catch((e) => toast.error(String(e)));
-const onAction = (id: string) => { if (id === 'undo') void restore(true); else console.info(`[PALETTE] action ${id}`); };
+const restore = (back: boolean) =>
+	(back ? undo() : redo())
+		.then((done) => {
+			if (done) toast.info(t(back ? 'layouts.main.undone' : 'layouts.main.redone'));
+		})
+		.catch((e) => toast.error(String(e)));
+
+function onAction(id: string) {
+	if (id === 'undo') void restore(true);
+	else console.info(`[PALETTE] action ${id}`);
+}
 
 let goPending = false;
 let goTimer: ReturnType<typeof setTimeout> | undefined;
-const typing = (el: EventTarget | null) => el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const typing = (el: EventTarget | null) =>
+	el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 
 const onKey = (e: KeyboardEvent) => {
 	if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
@@ -76,7 +83,9 @@ const onKey = (e: KeyboardEvent) => {
 		}
 	} else if (e.key.toLowerCase() === 'g') {
 		goPending = true;
-		goTimer = setTimeout(() => { goPending = false; }, 1500);
+		goTimer = setTimeout(() => {
+			goPending = false;
+		}, 1500);
 	} else if (e.key === '?') {
 		cheatOpen.value = true;
 	}
@@ -86,8 +95,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey));
 </script>
 
 <style scoped>
-.main-layout { display: flex; flex-direction: column; height: calc(100% - 0px); }
-.main-body { flex: 1; display: flex; min-height: 0; }
-.page-view { height: 100%; }
-.main-content { flex: 1; min-width: 0; position: relative; background: var(--bg-panel); }
+.main-layout {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+.main-body {
+	flex: 1;
+	display: flex;
+	min-height: 0;
+}
+.page-view {
+	height: 100%;
+}
+.main-content {
+	flex: 1;
+	min-width: 0;
+	position: relative;
+	background: var(--bg-panel);
+}
 </style>

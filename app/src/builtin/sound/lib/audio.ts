@@ -52,9 +52,9 @@ export function peaks(buf: AudioBuffer, n: number): number[] {
 	});
 }
 
-export interface ImportOptions { mono: boolean, trim: boolean, normalize: boolean, quality: number }
+interface ImportOptions { mono: boolean, trim: boolean, normalize: boolean, quality: number }
 
-export function process(buf: AudioBuffer, o: ImportOptions): Float32Array[] {
+function process(buf: AudioBuffer, o: ImportOptions): Float32Array[] {
 	let chans = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c).slice());
 	if (o.mono && chans.length > 1) chans = [chans[0].map((_, i) => chans.reduce((s, c) => s + c[i], 0) / chans.length)];
 	if (o.trim) {

@@ -47,7 +47,7 @@ export function readType(d: J): string {
 	return d.type;
 }
 
-export interface Table { cases: string[], count: number, exact: boolean, group?: string }
+interface Table { cases: string[], count: number, exact: boolean, group?: string }
 
 export function readTable(d: J): Table {
 	const size = gridSize(d);
@@ -82,7 +82,7 @@ export function writeTable(t: Table): J {
 	return withGroup({ type: 'minecraft:crafting_shaped', key, pattern, ...out }, t.group);
 }
 
-export interface Furnace { recipe: string, result: string, experience: number, time: number, group?: string }
+interface Furnace { recipe: string, result: string, experience: number, time: number, group?: string }
 
 export const readFurnace = (d: J): Furnace => ({
 	recipe: ing(d.ingredient),
@@ -99,7 +99,7 @@ export function writeFurnace(type: string, f: Furnace): J {
 	return withGroup({ type, ingredient: f.recipe, result: { id: f.result }, experience: f.experience, cookingtime: Math.round(f.time * 20) }, f.group);
 }
 
-export interface Stonecutter { recipe: string, result: string, count: number, group?: string }
+interface Stonecutter { recipe: string, result: string, count: number, group?: string }
 
 export function readStonecutter(d: J): Stonecutter {
 	const { id, count } = res(d.result);
@@ -112,7 +112,7 @@ export function writeStonecutter(s: Stonecutter): J {
 	return withGroup({ type: 'minecraft:stonecutting', ingredient: s.recipe, result: { id: s.result, count: s.count } }, s.group);
 }
 
-export interface Smithing { template: string, base: string, addition: string, result: string }
+interface Smithing { template: string, base: string, addition: string, result: string }
 
 export const readSmithing = (d: J): Smithing => ({
 	template: ing(d.template),

@@ -42,5 +42,8 @@ const s = useSeq();
 </script>
 
 <style scoped>
-.tick { margin: 0 0 7px; white-space: nowrap; }
+.tick {
+	margin: 0 0 7px;
+	white-space: nowrap;
+}
 </style>

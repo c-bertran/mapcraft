@@ -9,8 +9,12 @@ const open = defineModel<boolean>('open', { default: false });
 <template>
   <CollapsibleRoot v-model:open="open" class="mc-section">
     <CollapsibleTrigger>
-      <span class="ms" aria-hidden="true">chevron_right</span>{{ title }}<span v-if="summary" class="sum">{{ summary }}</span>
+      <span class="ms" aria-hidden="true">chevron_right</span>
+      {{ title }}
+      <span v-if="summary" class="sum">{{ summary }}</span>
     </CollapsibleTrigger>
-    <CollapsibleContent class="body"><slot /></CollapsibleContent>
+    <CollapsibleContent class="body">
+      <slot />
+    </CollapsibleContent>
   </CollapsibleRoot>
 </template>

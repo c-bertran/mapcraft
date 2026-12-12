@@ -1,7 +1,12 @@
 <template>
-	<div v-if="node" class="fl-node" :class="[kind, { sel: ctx.selected.value === node.id, bad: ctx.bad.value.has(node.id), off: !ctx.flow.value?.enabled }]" :style="{ '--c': `var(${COLOR[def.module]})` }">
+	<div
+		v-if="node"
+		class="fl-node"
+		:class="[kind, { sel: ctx.selected.value === node.id, bad: ctx.bad.value.has(node.id), off: !ctx.flow.value?.enabled }]"
+		:style="{ '--c': `var(${COLOR[def.module]})` }"
+	>
 		<span v-if="kind === 'event'" class="act">{{ $t(`${P}.act.${act}`) }}</span>
-		<Handle v-if="kind !== 'event'" :id="IN" type="target" :position="Position.Left" class="in" />
+		<Handle v-else :id="IN" type="target" :position="Position.Left" class="in" />
 		<div class="hd">
 			<b>{{ $t(`${P}.kind.${kind}`) }}</b>{{ $t(`${P}.module.${def.module}`) }}<span class="k">n{{ node.id }}</span>
 		</div>
@@ -12,7 +17,15 @@
 		<template v-for="p in ports" :key="p">
 			<Handle :id="p" type="source" :position="Position.Right" :class="['out', p]" />
 			<span v-if="p !== OUT" class="pl" :class="p">{{ $t(`${P}.${p}`) }}</span>
-			<button v-if="!linked.has(p)" type="button" class="plus nodrag nopan" :class="p" :title="$t(`${P}.addNext`)" :aria-label="$t(`${P}.addNext`)" @click.stop="ctx.openMenu(node.id, p, $event)">+</button>
+			<button
+				v-if="!linked.has(p)"
+				type="button"
+				class="plus nodrag nopan"
+				:class="p"
+				:title="$t(`${P}.addNext`)"
+				:aria-label="$t(`${P}.addNext`)"
+				@click.stop="ctx.openMenu(node.id, p, $event)"
+			>+</button>
 		</template>
 	</div>
 </template>
@@ -40,26 +53,86 @@ const line = computed(() => ctx.map.value && node.value ? summary(node.value, ct
 </script>
 
 <style scoped>
-.fl-node { position: relative; width: 210px; background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); user-select: none; font-size: var(--fs-sm); }
+.fl-node {
+	position: relative;
+	width: 210px;
+	background: var(--bg-panel);
+	border: 1px solid var(--border-strong);
+	border-radius: 8px;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, .08);
+	user-select: none;
+	font-size: var(--fs-sm);
+}
 .fl-node.event { border-radius: 22px 8px 8px 22px; }
 .fl-node.sel { outline: 2px solid var(--focus); outline-offset: 1px; }
 .fl-node.bad { border-color: var(--danger); }
 .fl-node.off { opacity: .55; }
-.hd { height: 24px; display: flex; align-items: center; gap: 6px; padding: 0 8px; border-bottom: 1px solid var(--border); font-size: var(--fs-cap); color: var(--text-muted); cursor: grab; background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 8px 8px 0 0; }
+.hd {
+	height: 24px;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 8px;
+	border-bottom: 1px solid var(--border);
+	font-size: var(--fs-cap);
+	color: var(--text-muted);
+	cursor: grab;
+	background: color-mix(in srgb, var(--c) 10%, transparent);
+	border-radius: 8px 8px 0 0;
+}
 .event .hd { padding-left: 14px; border-top-left-radius: 22px; }
 .hd b { color: var(--c); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; font-size: 10px; }
 .hd .k { margin-left: auto; font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
 .bd { padding: 4px 8px 6px; line-height: 1.3; min-height: 38px; }
 .event .bd { padding-left: 14px; }
-.t { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.s { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--fs-cap); min-height: 14px; }
-.act { position: absolute; right: -1px; top: -20px; font-size: 10px; padding: 0 5px; line-height: 16px; border-radius: 4px 4px 0 0; background: var(--bg-panel); border: 1px solid var(--border); border-bottom: 0; color: var(--text-muted); }
+.t, .s { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t { font-weight: 600; }
+.s { color: var(--text-muted); font-size: var(--fs-cap); min-height: 14px; }
+.act {
+	position: absolute;
+	right: -1px;
+	top: -20px;
+	font-size: 10px;
+	padding: 0 5px;
+	line-height: 16px;
+	border-radius: 4px 4px 0 0;
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-bottom: 0;
+	color: var(--text-muted);
+}
 .pl { position: absolute; right: 12px; font-size: 10px; color: var(--text-muted); pointer-events: none; }
-.pl.yes { top: 17px; } .pl.no { top: 39px; }
-.plus { position: absolute; left: calc(100% + 18px); width: 18px; height: 18px; padding: 0; border-radius: 4px; border: 1px dashed var(--border-strong); background: var(--bg-panel); color: var(--text-muted); font-size: 13px; line-height: 15px; text-align: center; cursor: pointer; }
+.pl.yes { top: 17px; }
+.pl.no { top: 39px; }
+.plus {
+	position: absolute;
+	left: calc(100% + 18px);
+	width: 18px;
+	height: 18px;
+	margin-top: -9px;
+	padding: 0;
+	border-radius: 4px;
+	border: 1px dashed var(--border-strong);
+	background: var(--bg-panel);
+	color: var(--text-muted);
+	font-size: 13px;
+	line-height: 15px;
+	text-align: center;
+	cursor: pointer;
+}
 .plus:hover { border-color: var(--focus); color: var(--accent); }
-.plus.out { top: 33px; margin-top: -9px; } .plus.yes { top: 26px; margin-top: -9px; } .plus.no { top: 48px; margin-top: -9px; }
-:deep(.vue-flow__handle) { width: 12px; height: 12px; border-radius: 50%; background: var(--bg-panel); border: 2px solid var(--border-strong); min-width: 0; min-height: 0; }
+.plus.out { top: 33px; }
+.plus.yes { top: 26px; }
+.plus.no { top: 48px; }
+:deep(.vue-flow__handle) {
+	width: 12px;
+	height: 12px;
+	min-width: 0;
+	min-height: 0;
+	border-radius: 50%;
+	background: var(--bg-panel);
+	border: 2px solid var(--border-strong);
+}
 :deep(.vue-flow__handle:hover) { border-color: var(--focus); background: var(--focus-soft); }
 :deep(.vue-flow__handle.in), :deep(.vue-flow__handle.out) { top: 33px; }
 :deep(.vue-flow__handle.yes) { top: 26px; border-color: var(--success); }

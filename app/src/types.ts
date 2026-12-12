@@ -41,13 +41,13 @@ export interface userStorage {
 	remember: boolean
 }
 
-export interface packInstall {
+interface packInstall {
 	description: string;
 	url: string;
 	version: string;
 }
 
-export interface softwareInstall {
+interface softwareInstall {
 	installer: {
 		url: string;
 		type: 'exe' | 'dmg' | 'appimage';
@@ -69,10 +69,4 @@ export interface update {
 	software?: updateInfo;
 	datapack?: updateInfo;
 	resourcepack?: updateInfo;
-}
-
-export interface stat {
-	datapack: number;
-	resourcepack: number;
-	software: number;
 }

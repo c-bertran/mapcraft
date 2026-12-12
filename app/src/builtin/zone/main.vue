@@ -2,20 +2,20 @@
 	<McSplitter direction="horizontal" class="ed-root" style="--state: var(--kind-trg)">
 		<McSplitterPanel :default-size="20" :min-size="14" class="ed-side">
 			<div class="ed-bar">
-				<McInput v-model="search" :placeholder="$t('builtin.zone.main.search')" :aria-label="$t('builtin.zone.main.search')" class="grow" />
-				<McButton variant="primary" icon="add" :aria-label="$t('builtin.zone.main.create')" :title="$t('builtin.zone.main.create')" @click="create()" />
+				<McInput v-model="search" :placeholder="$t(`${P}.search`)" :aria-label="$t(`${P}.search`)" class="grow" />
+				<McButton variant="primary" icon="add" :aria-label="$t(`${P}.create`)" :title="$t(`${P}.create`)" @click="create()" />
 			</div>
-			<div class="ed-count ed-muted">{{ $t('builtin.zone.main.count', { n: zones.length }) }}</div>
+			<div class="ed-count ed-muted">{{ $t(`${P}.count`, { n: zones.length }) }}</div>
 			<McList class="ed-list">
 				<McRow v-for="z in shown" :key="z.id" :selected="z.id === selId" @click="selId = z.id">
-					<span class="ed-state" :class="{ off: !z.enabled }" :title="z.enabled ? $t('builtin.zone.main.enabled') : $t('builtin.zone.main.disabled')" />
+					<span class="ed-state" :class="{ off: !z.enabled }" :title="z.enabled ? $t(`${P}.enabled`) : $t(`${P}.disabled`)" />
 					<span class="ed-name">{{ z.name }}</span>
 					<span class="grow" />
-					<span v-if="z.boxes.length > 1" class="mc-chip" :title="$t('builtin.zone.main.boxes', { n: z.boxes.length })">{{ z.boxes.length }}▭</span>
-					<span v-if="soundZones.has(z.id)" class="mc-chip" :title="$t('builtin.zone.main.sound')">♪</span>
+					<span v-if="z.boxes.length > 1" class="mc-chip" :title="$t(`${P}.boxes`, { n: z.boxes.length })">{{ z.boxes.length }}▭</span>
+					<span v-if="soundZones.has(z.id)" class="mc-chip" :title="$t(`${P}.sound`)">♪</span>
 					<small class="mono ed-muted">#{{ z.id }}</small>
 				</McRow>
-				<div v-if="zones.length && !shown.length" class="ed-muted ed-pad">{{ $t('builtin.zone.main.noMatch') }}</div>
+				<div v-if="zones.length && !shown.length" class="ed-muted ed-pad">{{ $t(`${P}.noMatch`) }}</div>
 			</McList>
 		</McSplitterPanel>
 		<McSplitterHandle />
@@ -23,7 +23,7 @@
 			<template v-if="data">
 				<WorldView3D v-if="opened3d" v-show="mode3d" ref="view3d" :world="world" :map-dir="mapDir" :home="home" :paint="paint" :grab="grab3d" :click="pick3d" @dblclick="addOnTerrain">
 					<template #tools><McButton :size="24" icon="map" :label="$t('components.world.view2d')" @click="mode3d = false" /></template>
-					<template #notes>{{ $t('builtin.zone.main.pickHint3d') }}</template>
+					<template #notes>{{ $t(`${P}.pickHint3d`) }}</template>
 				</WorldView3D>
 				<McWorld2D v-show="!mode3d" ref="view2d" :world="world" :map-dir="mapDir" :chunks="chunks" :fit="fit" :margin="40">
 					<template #default="{ px, view }">
@@ -40,10 +40,10 @@
 							/>
 						</template>
 					</template>
-					<template #empty><McEmpty icon="select_all" :title="$t('builtin.zone.main.emptyTitle')">{{ $t('builtin.zone.main.emptyHint') }}</McEmpty></template>
+					<template #empty><McEmpty icon="select_all" :title="$t(`${P}.emptyTitle`)">{{ $t(`${P}.emptyHint`) }}</McEmpty></template>
 					<template #tools><McButton :size="24" icon="view_in_ar" :label="$t('components.world.view3d')" @click="mode3d = opened3d = true" /></template>
 				</McWorld2D>
-				<div v-if="!mode3d && fit.length" class="zn-hintbar"><span class="zn-note">{{ $t('builtin.zone.main.pickHint') }}</span></div>
+				<div v-if="!mode3d && fit.length" class="zn-hintbar"><span class="zn-note">{{ $t(`${P}.pickHint`) }}</span></div>
 			</template>
 		</McSplitterPanel>
 		<McSplitterHandle />
@@ -53,12 +53,12 @@
 					<span class="ed-state" :class="{ off: !selected.enabled }" />
 					<b class="ed-name">{{ selected.name }}</b>
 					<span class="grow" />
-					<span v-if="saveError" class="ed-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t('builtin.zone.main.saveFail') }}</span>
-					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t('builtin.zone.main.deleteAction')" @click="remove(selected.id)" />
+					<span v-if="saveError" class="ed-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t(`${P}.saveFail`) }}</span>
+					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t(`${P}.deleteAction`)" @click="remove(selected.id)" />
 				</header>
 				<Inspector :zone="selected" :areas="areasOf(selected.id)" :map="data!" @edit="edit" @add-box="addBox" />
 			</template>
-			<McEmpty v-else icon="select_all" :title="$t('builtin.zone.main.select')" />
+			<McEmpty v-else icon="select_all" :title="$t(`${P}.select`)" />
 		</McSplitterPanel>
 	</McSplitter>
 </template>
@@ -78,6 +78,7 @@ import Inspector from './components/Inspector.vue';
 import shell from './shell';
 
 const route = useRoute();
+const P = 'builtin.zone.main';
 const router = useRouter();
 const { t, mapDir, data, saveError, save, saveUndoable, ready } = useMapEditor('zone', () => refit());
 const world = tauriWorld();
@@ -133,7 +134,7 @@ function centre(): [number, number] {
 
 function add(box: Box) {
 	const id = nextId(zones.value);
-	data.value!.zones.push({ id, name: `${t('builtin.zone.main.insp.zone')} ${id}`, boxes: [box], detect: 'body', enabled: true });
+	data.value!.zones.push({ id, name: `${t(`${P}.insp.zone`)} ${id}`, boxes: [box], detect: 'body', enabled: true });
 	selId.value = id;
 	refit();
 	void save();
@@ -154,7 +155,7 @@ function remove(id: number) {
 	data.value!.zones = data.value!.zones.filter((z) => z.id !== id);
 	if (selId.value === id) selId.value = undefined;
 	refit();
-	void saveUndoable(t('builtin.zone.main.deleted', { name }));
+	void saveUndoable(t(`${P}.deleted`, { name }));
 }
 
 // 2D drag: on a zone it moves every box (whole blocks), on a corner square it resizes that box.

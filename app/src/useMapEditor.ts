@@ -6,7 +6,10 @@ import { onRestore, undo } from '@/app/history';
 import { mapStore } from '@/store/map';
 import type { MapData } from '@/app/core/mapFile';
 
-export const currentMapDir = () => mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
+export const currentMapDir = () =>
+	mapStore()
+		.getMapPath()
+		.datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
 
 export function useMapEditor(name: string, onLoad?: (data: MapData) => void) {
 	const { t } = useI18n();
@@ -29,20 +32,33 @@ export function useMapEditor(name: string, onLoad?: (data: MapData) => void) {
 		.catch(fail);
 
 	const save = () => saveMapData(mapDir, toRaw(data.value!))
-		.then(() => { saveError.value = ''; })
+		.then(() => {
+			saveError.value = '';
+		})
 		.catch((e) => {
 			saveError.value = String(e);
 			fail(e);
 		});
 
 	const saveUndoable = (message: string) => saveMapData(mapDir, toRaw(data.value!))
-		.then(() => toast.info(message, { action: { label: t('app.undo'), run: () => { void undo().catch(fail); } } }))
+		.then(() =>
+			toast.info(message, {
+				action: {
+					label: t('app.undo'),
+					run: () => {
+						void undo().catch(fail);
+					},
+				},
+			}),
+		)
 		.catch(fail);
 
 	let offRestore = () => {};
 	onBeforeMount(() => {
 		ready = load();
-		offRestore = onRestore(() => { ready = load(); });
+		offRestore = onRestore(() => {
+			ready = load();
+		});
 	});
 	onBeforeUnmount(() => offRestore());
 

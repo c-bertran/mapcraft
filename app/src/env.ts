@@ -2,34 +2,32 @@ import { appLogDir, appDataDir, dataDir, homeDir, resourceDir, sep, tempDir } fr
 import { getVersion } from '@tauri-apps/api/app';
 import { platform } from '@tauri-apps/plugin-os';
 
-export const gameDir = (os: string, home: string, data: string, s: string): string => {
-	const join = (...p: string[]) => p.join(s);
-	switch (os) {
-	case 'windows':
-		return join(data, '.minecraft');
-	case 'macos':
-		return join(data, 'minecraft');
-	default:
-		return join(home, '.minecraft');
-	}
-};
-
-export interface Env {
-	os: string, version: string, app: string, appData: string, log: string, date: string,
-	game: string, save: string, resource: string, temp: string
+interface Env {
+	os: string;
+	version: string;
+	app: string;
+	appData: string;
+	log: string;
+	date: string;
+	game: string;
+	save: string;
+	resource: string;
+	temp: string;
 }
 
 export const env = {} as Env;
 
 const directoryKeys = ['game', 'save', 'resource', 'temp'] as const;
 export function saveDirectories(): void {
-	window.localStorage.setItem('mapcraft-directories', JSON.stringify(Object.fromEntries(directoryKeys.map((key) => [key, env[key]]))));
+	const directories = Object.fromEntries(directoryKeys.map((key) => [key, env[key]]));
+	window.localStorage.setItem('mapcraft-directories', JSON.stringify(directories));
 }
 
 export async function initEnv(): Promise<void> {
 	const os = platform();
 	const s = sep();
-	const game = gameDir(os, await homeDir(), await dataDir(), s);
+	const base = os === 'windows' || os === 'macos' ? await dataDir() : await homeDir();
+	const game = [base, os === 'macos' ? 'minecraft' : '.minecraft'].join(s);
 	Object.assign(env, {
 		os,
 		version: await getVersion(),
@@ -50,5 +48,7 @@ export async function initEnv(): Promise<void> {
 				if (typeof value === 'string' && value.length) env[key] = value;
 			}
 		}
-	} catch (error) { console.error('Could not restore directory settings', error); }
+	} catch (error) {
+		console.error('Could not restore directory settings', error);
+	}
 }

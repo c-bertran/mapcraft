@@ -28,7 +28,7 @@ const parseLine = (line: string, commands: shellModel[]): { plugin: string; ret:
 	}
 };
 
-export const parseReload = (line: string): { player: string; generation: number } | null => {
+const parseReload = (line: string): { player: string; generation: number } | null => {
 	const m = RELOAD.exec(line);
 	return m ? { player: m[1], generation: Number(m[2]) } : null;
 };

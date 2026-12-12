@@ -1,17 +1,23 @@
 import { getCurrentWindow, LogicalSize, type PhysicalPosition, type PhysicalSize } from '@tauri-apps/api/window';
 import type { Router } from 'vue-router';
 
-let previous: { size: PhysicalSize, position: PhysicalPosition, maximized: boolean, alwaysOnTop: boolean, route: string } | undefined;
-
-export const inCompanion = () => previous !== undefined;
+let previous:
+	| { size: PhysicalSize; position: PhysicalPosition; maximized: boolean; alwaysOnTop: boolean; route: string }
+	| undefined;
 
 export async function enterCompanion(router: Router): Promise<void> {
 	if (previous) return;
 	const w = getCurrentWindow();
 	const maximized = await w.isMaximized();
-	previous = { size: await w.innerSize(), position: await w.outerPosition(), maximized, alwaysOnTop: await w.isAlwaysOnTop(), route: router.currentRoute.value.fullPath };
+	previous = {
+		size: await w.innerSize(),
+		position: await w.outerPosition(),
+		maximized,
+		alwaysOnTop: await w.isAlwaysOnTop(),
+		route: router.currentRoute.value.fullPath,
+	};
 	try {
-		if (maximized) await w.unmaximize(); // a maximized window ignores setSize
+		if (maximized) await w.unmaximize();
 		await w.setSize(new LogicalSize(380, 720));
 		await w.setAlwaysOnTop(true);
 		await router.push('/companion');

@@ -37,10 +37,14 @@ const nodes = computed<Node[]>(() => {
 		id: String(id), type: 'adv', position: { ...p }, data: { adv: advs.value.get(id), selected: id === props.selected, drop: id === dropNode.value }
 	}));
 });
-const edges = computed<Edge[]>(() => [...places.value.keys()].flatMap((id) => {
-	const parent = advs.value.get(id)?.parent;
-	return parent !== undefined && places.value.has(parent) ? [{ id: `${parent}-${id}`, type: 'adv', source: String(parent), target: String(id) }] : [];
-}));
+// All black outlines go before all white lines, so a sibling's outline never cuts a line where they share the trunk.
+const edges = computed<Edge[]>(() => {
+	const links = [...places.value.keys()].flatMap((id) => {
+		const parent = advs.value.get(id)?.parent;
+		return parent !== undefined && places.value.has(parent) ? [{ source: String(parent), target: String(id) }] : [];
+	});
+	return ['out', 'line'].flatMap((layer) => links.map((l) => ({ ...l, id: `${layer}-${l.source}-${l.target}`, type: 'adv', data: { layer } })));
+});
 
 const onClick = (e: NodeMouseEvent) => emit('select', Number(e.node.id));
 

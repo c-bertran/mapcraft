@@ -12,9 +12,9 @@ export interface Row {
 	get?: (v: any) => unknown;
 	set?: (v: any, x: any) => unknown;
 }
-export interface Spec { prefix: string, open: Row[], opt: Row[], pre?: string }
+interface Spec { prefix: string, open: Row[], opt: Row[], pre?: string }
 
-export const SLOTS = ['head', 'chest', 'legs', 'feet', 'mainhand', 'offhand', 'body', 'saddle'];
+const SLOTS = ['head', 'chest', 'legs', 'feet', 'mainhand', 'offhand', 'body', 'saddle'];
 
 const ofRegistry = (kind: 'entity_type' | 'mob_effect') => () => activeRegistries()[kind] as string[];
 const r = (w: string, key: string, p?: Row['p'], extra: Partial<Row> = {}): Row => ({ key, w, p, ...extra });

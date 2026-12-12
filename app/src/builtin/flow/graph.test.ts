@@ -1,12 +1,57 @@
 import { describe, expect, it } from 'vitest';
 import { parseMap } from '@/app/core/mapFile';
-import { fixture } from '@/app/core/flow/fixture';
 import type { MapData } from '@/app/core/mapFile';
 import { fromGraph, linkProblem, menuItems, newFlow, newNode, previewOf, toGraph, type Flow } from './graph';
 import { zoneEvents, zoneUsers } from './uses';
 
 const zone = { id: 3, name: 'gate', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }], detect: 'body' as const, enabled: true };
-const map: MapData = { ...fixture, zones: [zone] };
+const node = (id: number, type: string, w: object, y = 0) => ({ id, type, x: 0, y, with: w as never });
+const probe = (id: number, y: number, command: string) => node(id, 'raw.cmd', { commands: command }, y);
+const called = node(1, 'flow.called', { limit: 'each', cooldown: 0 });
+const map: MapData = {
+	version: 2,
+	cutscenes: [],
+	zones: [zone],
+	sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] },
+	recipes: [],
+	advancements: [],
+	flags: [{ name: 'f_a', scope: 'map', initial: 0 }],
+	flows: [
+		{
+			id: 1,
+			name: 'branch',
+			enabled: true,
+			nodes: [
+				called,
+				node(2, 'flag.test', { flag: 'f_a', op: 'eq', value: 1 }),
+				probe(3, 0, 'scoreboard players add #fl_yes MC_Calc 1'),
+				probe(4, 10, 'scoreboard players add #fl_no MC_Calc 1'),
+			],
+			links: [{ from: 1, to: 2 }, { from: 2, port: 'yes', to: 3 }, { from: 2, port: 'no', to: 4 }],
+		},
+		{
+			id: 4,
+			name: 'wait',
+			enabled: true,
+			nodes: [called, node(2, 'control.wait', { ticks: 10 }), probe(3, 0, 'say x')],
+			links: [{ from: 1, to: 2 }, { from: 2, to: 3 }],
+		},
+		{
+			id: 5,
+			name: 'changed',
+			enabled: true,
+			nodes: [node(1, 'flag.changed', { flag: 'f_a', limit: 'each', cooldown: 0 }), probe(2, 0, 'say x')],
+			links: [{ from: 1, to: 2 }],
+		},
+		{
+			id: 6,
+			name: 'load',
+			enabled: true,
+			nodes: [node(1, 'map.load', { limit: 'each', cooldown: 0 }), probe(2, 0, 'say x')],
+			links: [{ from: 1, to: 2 }],
+		},
+	],
+};
 const flow = (id: number) => map.flows!.find((f) => f.id === id)!;
 
 describe('graph <-> yaml', () => {
@@ -54,7 +99,7 @@ describe('new nodes', () => {
 	it('creates a flow on a zone event that the schema accepts', () => {
 		const made = newFlow(map, 'n', 'zone.enter', 3);
 		expect(made.nodes[0]).toMatchObject({ id: 1, type: 'zone.enter', with: { zone: 3, limit: 'each', cooldown: 0 } });
-		expect(parseMap(JSON.stringify({ ...map, cutscenes: [], flows: [...map.flows!, made] }))).toBeDefined();
+		expect(parseMap(JSON.stringify({ ...map, flows: [...map.flows!, made] }))).toBeDefined();
 		expect(newFlow(map, 'n').nodes).toEqual([]);
 	});
 });

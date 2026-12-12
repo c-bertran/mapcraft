@@ -5,7 +5,7 @@ import type { Flow, FlowNode } from './graph';
 
 export const ZONE_EVENTS = ['zone.enter', 'zone.exit', 'zone.occupied', 'zone.empty', 'zone.inside', 'zone.entity_enter', 'zone.entity_exit'] as const;
 
-export interface Use { flow: Flow; node: FlowNode }
+interface Use { flow: Flow; node: FlowNode }
 
 const each = (map: MapData): Use[] => (map.flows ?? []).flatMap((flow) => flow.nodes.map((node) => ({ flow, node })));
 

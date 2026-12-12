@@ -35,7 +35,9 @@ const emit = defineEmits<{ select: [id: number], create: [name: string], delete:
 const s = useSeq();
 const open = ref(false);
 const name = ref('');
-watch(() => props.createRequest, () => { open.value = true; });
+watch(() => props.createRequest, () => {
+	open.value = true;
+});
 
 function create() {
 	if (!name.value.trim()) return;

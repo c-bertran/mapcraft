@@ -3,7 +3,7 @@ import { NODES, activatorOf, type FlowNode } from './registry.ts';
 import type { FieldDef, NodeDef, Who } from './types.ts';
 
 export interface Problem { flow: number; node?: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
-export interface Ref { kind: string; field: string; value: string | number }
+interface Ref { kind: string; field: string; value: string | number }
 
 const exists = (f: FieldDef, value: unknown, node: FlowNode, map: MapData): boolean => {
 	const w = node.with;

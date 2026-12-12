@@ -2,7 +2,15 @@
 import { TreeItem, TreeRoot } from 'reka-ui';
 import './ui.css';
 
-export interface TreeNode { id: string, label: string, icon?: string, kind?: string, dirty?: boolean, meta?: string | number, children?: TreeNode[] }
+export interface TreeNode {
+  id: string;
+  label: string;
+  icon?: string;
+  kind?: string;
+  dirty?: boolean;
+  meta?: string | number;
+  children?: TreeNode[];
+}
 defineProps<{ items: TreeNode[] }>();
 const selected = defineModel<TreeNode>();
 const expanded = defineModel<string[]>('expanded', { default: () => [] });
@@ -10,14 +18,27 @@ const expanded = defineModel<string[]>('expanded', { default: () => [] });
 
 <template>
   <TreeRoot
-    v-slot="{ flattenItems }" v-model="selected as TreeNode" v-model:expanded="expanded"
-    class="mc-list" :items="items" :get-key="(n: TreeNode) => n.id" :get-children="(n: TreeNode) => n.children"
+    v-slot="{ flattenItems }"
+    v-model="selected as TreeNode"
+    v-model:expanded="expanded"
+    class="mc-list"
+    :items="items"
+    :get-key="(n: TreeNode) => n.id"
+    :get-children="(n: TreeNode) => n.children"
   >
     <TreeItem
-      v-for="it in flattenItems" :key="it._id" v-slot="{ isExpanded }" v-bind="it.bind" as="div" class="mc-row"
-      :class="{ group: !!it.value.children }" :style="{ paddingLeft: `${8 + (it.level - 1) * 18}px` }"
+      v-for="it in flattenItems"
+      :key="it._id"
+      v-slot="{ isExpanded }"
+      v-bind="it.bind"
+      as="div"
+      class="mc-row"
+      :class="{ group: !!it.value.children }"
+      :style="{ paddingLeft: `${8 + (it.level - 1) * 18}px` }"
     >
-      <span v-if="it.value.children" class="ms" aria-hidden="true">{{ isExpanded ? 'expand_more' : 'chevron_right' }}</span>
+      <span v-if="it.value.children" class="ms" aria-hidden="true">
+        {{ isExpanded ? 'expand_more' : 'chevron_right' }}
+      </span>
       <span v-else-if="it.value.icon" class="ms" :class="it.value.kind" aria-hidden="true">{{ it.value.icon }}</span>
       {{ it.value.label }}
       <span v-if="it.value.dirty" class="dirty" />

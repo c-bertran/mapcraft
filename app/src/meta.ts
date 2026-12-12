@@ -1,6 +1,6 @@
 import * as info from '@/main/package.json';
 
-export interface MetaData {
+interface MetaData {
 	title: string;
 	titleTemplate(str: string): string;
 }

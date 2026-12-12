@@ -11,7 +11,11 @@ const emit = defineEmits<{ 'update:modelValue': [value: string], close: [value: 
 </script>
 
 <template>
-  <TabsRoot class="mc-tabs-root" :model-value="modelValue" @update:model-value="emit('update:modelValue', String($event))">
+  <TabsRoot
+    class="mc-tabs-root"
+    :model-value="modelValue"
+    @update:model-value="emit('update:modelValue', String($event))"
+  >
     <div class="mc-tabs-bar">
       <TabsList class="mc-tabs">
         <TabsTrigger v-for="t in tabs" :key="t.value" :value="t.value" class="mc-tab">
@@ -19,12 +23,19 @@ const emit = defineEmits<{ 'update:modelValue': [value: string], close: [value: 
           {{ t.label }}
           <span v-if="t.dirty" class="dot" />
           <span
-            v-if="t.closable" class="ms x" role="button" :aria-label="closeLabel ?? 'Close'"
-            @click.stop="emit('close', t.value)" @pointerdown.stop @mousedown.stop
+            v-if="t.closable"
+            class="ms x"
+            role="button"
+            :aria-label="closeLabel ?? 'Close'"
+            @click.stop="emit('close', t.value)"
+            @pointerdown.stop
+            @mousedown.stop
           >close</span>
         </TabsTrigger>
       </TabsList>
-      <div v-if="$slots.actions" class="mc-tabs-actions"><slot name="actions" /></div>
+      <div v-if="$slots.actions" class="mc-tabs-actions">
+        <slot name="actions" />
+      </div>
     </div>
     <TabsContent v-for="t in tabs" :key="t.value" :value="t.value" class="mc-tab-panel">
       <slot :name="t.value" />

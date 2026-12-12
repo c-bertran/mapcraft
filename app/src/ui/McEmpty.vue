@@ -9,7 +9,9 @@ defineProps<{ icon?: string, title: string }>();
   <div class="mc-empty block">
     <McIcon v-if="icon" :name="icon" />
     <b>{{ title }}</b>
-    <p v-if="$slots.default"><slot /></p>
+    <p v-if="$slots.default">
+      <slot />
+    </p>
     <slot name="action" />
   </div>
 </template>

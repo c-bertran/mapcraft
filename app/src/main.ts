@@ -21,11 +21,17 @@ applyTheme(readTheme());
 if ('__TAURI_INTERNALS__' in window)
 	await initEnv();
 
+function savedLocale() {
+	const saved = localStorage.getItem('lang');
+	const value = saved?.startsWith('__q_strn|') ? saved.slice(9) : saved;
+	return value === 'fr-FR' ? value : 'en-US';
+}
+
 const i18n = createI18n({
 	fallbackLocale: 'en-US',
 	globalInjection: true,
 	legacy: false,
-	locale: (() => { const saved = localStorage.getItem('lang'); const value = saved?.startsWith('__q_strn|') ? saved.slice(9) : saved; return value === 'fr-FR' ? value : 'en-US'; })(),
+	locale: savedLocale(),
 	messages
 });
 const pinia = createPinia();

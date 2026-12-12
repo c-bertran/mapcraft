@@ -37,7 +37,9 @@ const go = (data: { name: string, path: string } | null = null) => {
 	console.info(`[PLUGIN] ${data ? data.name : '/'} is selected`);
 	void router.push({ path: data ? `/${data.path}` : '/' });
 };
-const docs = () => { void openUrl(`https://mapcraft.app/${store.lang}/docs`).catch(console.error); };
+const docs = () => {
+	void openUrl(`https://mapcraft.app/${store.lang}/docs`).catch(console.error);
+};
 const settings = () => {
 	store.plugin = null;
 	void router.push({ path: '/options' });
@@ -45,9 +47,26 @@ const settings = () => {
 </script>
 
 <style scoped>
-.rail { width: 196px; flex: none; padding: 8px; display: flex; flex-direction: column; gap: 1px; border-right: 1px solid var(--border); background: var(--bg-app); }
-.rail .mc-row { font-weight: 500; }
-.rail .mc-row :deep(.ms), .rail .mc-row .ms { color: var(--text-muted); }
-.rail .mc-row.sel .ms { color: var(--accent); }
-.sp { flex: 1; }
+.rail {
+	width: 196px;
+	flex: none;
+	padding: 8px;
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	border-right: 1px solid var(--border);
+	background: var(--bg-app);
+}
+.rail .mc-row {
+	font-weight: 500;
+}
+.rail .mc-row :deep(.ms), .rail .mc-row .ms {
+	color: var(--text-muted);
+}
+.rail .mc-row.sel .ms {
+	color: var(--accent);
+}
+.sp {
+	flex: 1;
+}
 </style>

@@ -79,14 +79,40 @@ function triangle(px: number) {
 </script>
 
 <style scoped>
-.path { fill: none; stroke: var(--kind-cut); stroke-linejoin: round; stroke-linecap: round; }
-.apath { fill: none; stroke: var(--c); opacity: .85; }
-.akey { fill: var(--c); stroke: var(--bg-panel); cursor: pointer; }
+.path {
+	fill: none;
+	stroke: var(--kind-cut);
+	stroke-linejoin: round;
+	stroke-linecap: round;
+}
+.apath {
+	fill: none;
+	stroke: var(--c);
+	opacity: .85;
+}
+.akey {
+	fill: var(--c);
+	stroke: var(--bg-panel);
+	cursor: pointer;
+}
 .actor, .ckey { cursor: pointer; }
-.actor rect { fill: var(--c); stroke: var(--text); }
-.ckey rect { fill: var(--kind-cut); stroke: var(--bg-panel); }
+.actor rect {
+	fill: var(--c);
+	stroke: var(--text);
+}
+.ckey rect {
+	fill: var(--kind-cut);
+	stroke: var(--bg-panel);
+}
 .ckey.sel rect { stroke: var(--focus); }
-text { fill: var(--text); paint-order: stroke; stroke: var(--bg-panel); stroke-linejoin: round; font-family: var(--font-ui); pointer-events: none; }
+text {
+	fill: var(--text);
+	paint-order: stroke;
+	stroke: var(--bg-panel);
+	stroke-linejoin: round;
+	font-family: var(--font-ui);
+	pointer-events: none;
+}
 .cam line { stroke: var(--danger); }
 .cam polygon { fill: var(--danger); }
 </style>

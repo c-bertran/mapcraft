@@ -11,7 +11,7 @@ export type { FlowNode };
 export const OUT = 'out';
 export const IN = 'in';
 export const portsOf = (type: string): string[] => NODES[type].kind === 'condition' ? ['yes', 'no'] : [OUT];
-export const kindOf = (node: FlowNode) => NODES[node.type].kind;
+const kindOf = (node: FlowNode) => NODES[node.type].kind;
 export const eventOf = (flow: Flow): FlowNode | undefined => flow.nodes.find((n) => kindOf(n) === 'event');
 const nextId = (ids: number[]): number => Math.max(0, ...ids) + 1;
 
@@ -48,7 +48,7 @@ export function fromGraph(flow: Flow, nodes: Pick<Node, 'id' | 'position'>[], ed
 	};
 }
 
-export type LinkProblem = 'into_event' | 'cycle' | 'port' | 'duplicate' | 'missing';
+type LinkProblem = 'into_event' | 'cycle' | 'port' | 'duplicate' | 'missing';
 
 export function linkProblem(flow: Flow, link: Link): LinkProblem | undefined {
 	const from = flow.nodes.find((n) => n.id === link.from);
@@ -102,7 +102,7 @@ const DEFAULTS: Partial<Record<FieldDef['kind'], Val>> = {
 	who: { kind: 'activator' },
 };
 
-export function defaultsFor(def: NodeDef, map: MapData, flow: Flow, over: With = {}): Defaults {
+function defaultsFor(def: NodeDef, map: MapData, flow: Flow, over: With = {}): Defaults {
 	const act = activatorOfFlow(flow, map);
 	const w: With = {};
 	for (const f of def.fields) {
@@ -143,7 +143,7 @@ export function newFlow(map: MapData, name: string, type?: string, zone?: number
 const SHIFT: Record<string, number> = { yes: -40, no: 80 };
 export const placeAfter = (from: FlowNode, port: string): { x: number; y: number } => ({ x: from.x + 260, y: from.y + (SHIFT[port] ?? 0) });
 
-export interface Preview { path: string; text: string }
+interface Preview { path: string; text: string }
 
 const PACK = 'data/mapcraft-data/';
 

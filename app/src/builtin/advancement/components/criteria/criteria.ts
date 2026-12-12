@@ -1,10 +1,10 @@
 import type { CondField } from '../../triggers/triggers';
 import type { Obj } from '../../fields/shape';
 
-export type Requirements = 'all' | 'any' | string[][];
+type Requirements = 'all' | 'any' | string[][];
 export type Mode = 'all' | 'any' | 'custom';
 
-export const NAME = /^[a-z0-9_]{1,32}$/;
+const NAME = /^[a-z0-9_]{1,32}$/;
 // These fire on every matching state change, not once: a detector on them needs a limit.
 export const STATE_TRIGGERS = ['inventory_changed', 'location', 'tick', 'enter_block', 'effects_changed'];
 
@@ -30,7 +30,7 @@ const leaf = (v: unknown): string => {
 export const firstSet = (conditions: Obj | undefined, fields: CondField[]): string =>
 	fields.filter((f) => f.key !== 'player').map((f) => leaf(conditions?.[f.key])).find(Boolean) ?? '';
 
-export interface Split { open: CondField[], more: CondField[], player?: CondField, raw: string[] }
+interface Split { open: CondField[], more: CondField[], player?: CondField, raw: string[] }
 
 // Progressive disclosure: the required (else the first) non-player field and the set ones are open, the rest folded.
 export function split(fields: CondField[], conditions: Obj | undefined): Split {

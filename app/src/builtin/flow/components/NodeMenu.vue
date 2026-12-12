@@ -39,8 +39,13 @@ const groups = computed(() => (['event', 'condition', 'action'] as const).map((k
 	items: props.items.filter((i) => i.def.kind === kind).map((i) => ({ ...i, label: t(`${P}.node.${i.type}`) })).filter((i) => i.label.toLowerCase().includes(query.value.trim().toLowerCase())),
 })).filter((g) => g.items.length));
 
-const away = (e: PointerEvent) => { if (!root.value?.contains(e.target as Node)) emit('close'); };
-onMounted(() => { input.value?.focus(); window.addEventListener('pointerdown', away, true); });
+const away = (e: PointerEvent) => {
+	if (!root.value?.contains(e.target as Node)) emit('close');
+};
+onMounted(() => {
+	input.value?.focus();
+	window.addEventListener('pointerdown', away, true);
+});
 onBeforeUnmount(() => window.removeEventListener('pointerdown', away, true));
 </script>
 

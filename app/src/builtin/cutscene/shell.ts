@@ -24,7 +24,7 @@ export function receivePoint(cutscene: Cutscene, selection: Selection, time: num
 	return { kind: 'key', key: cameraKey };
 }
 
-export type PointEdit = { type: 'delete-point' | 'move-point'; id: number; index: number; tick: number };
+type PointEdit = { type: 'delete-point' | 'move-point'; id: number; index: number; tick: number };
 
 export function applyPointEdit(cutscene: Cutscene, edit: PointEdit, position?: Position): boolean {
 	const key = [...cutscene.camera.keys].sort((a, b) => a.t - b.t)[edit.index - 1];

@@ -11,8 +11,7 @@ const JITTER = [0, 5, -3, 7, -6, 2, -4, 6];
 
 const shapeOf = (ch: string): Shape => 'ao'.includes(ch) ? 'wide' : 'eiuy'.includes(ch) ? 'open' : 'closed';
 
-/** One mouth shape per character; accents read as their base letter. */
-export function lipShapes(text: string, start: number, ticks: number): { t: number; shape: Shape }[] {
+function lipShapes(text: string, start: number, ticks: number): { t: number; shape: Shape }[] {
 	const chars = [...text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()];
 	if (!chars.length || ticks < 2) return [];
 	const out: { t: number; shape: Shape }[] = [];
@@ -30,8 +29,7 @@ export function lipShapes(text: string, start: number, ticks: number): { t: numb
 	return out;
 }
 
-/** Blink starts every `blink` seconds, nudged by a fixed jitter table so they are not metronomic. */
-export function blinkTicks(blink: number, from: number, to: number, seed: number): number[] {
+function blinkTicks(blink: number, from: number, to: number, seed: number): number[] {
 	const period = Math.round(blink * TPS);
 	if (blink <= 0 || period < 8) return [];
 	const cap = Math.floor(period / 4);

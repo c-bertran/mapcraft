@@ -45,7 +45,7 @@ export function groupFiles(names: string[]): { name: string, files: string[] }[]
 	return [...groups].map(([name, files]) => files.length > 1 ? { name, files: files.sort() } : { name: files[0], files });
 }
 
-export type Use = { type: 'cutscene', id: number, name: string, voice: boolean } | { type: 'list' | 'intro', id: number, name: string } | { type: 'area', id: number, zone: string } | { type: 'spawn' };
+type Use = { type: 'cutscene', id: number, name: string, voice: boolean } | { type: 'list' | 'intro', id: number, name: string } | { type: 'area', id: number, zone: string } | { type: 'spawn' };
 
 export function usedBy(map: MapData, e: SoundEvent): Use[] {
 	const s = map.sounds;
@@ -100,7 +100,7 @@ export function deleteSound(map: MapData, e: SoundEvent): void {
 }
 
 export interface FileInfo { channels?: number, duration?: number }
-export interface Problem { level: 'err' | 'warn', key: string, path?: string, file?: string }
+interface Problem { level: 'err' | 'warn', key: string, path?: string, file?: string }
 
 export function problems(map: MapData, files: Map<string, FileInfo>): Problem[] {
 	const out: Problem[] = [];

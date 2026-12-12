@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui';
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle
+} from 'reka-ui';
 import './ui.css';
 import McButton from './form/McButton.vue';
 
@@ -14,13 +22,17 @@ const open = defineModel<boolean>('open', { default: false });
       <DialogContent class="mc-dialog" :aria-describedby="description ? undefined : ''">
         <header>
           <DialogTitle as="h4">{{ title }}</DialogTitle>
-          <DialogClose as-child><McButton variant="ghost" :size="24" icon="close" :aria-label="closeLabel ?? 'Close'" /></DialogClose>
+          <DialogClose as-child>
+            <McButton variant="ghost" :size="24" icon="close" :aria-label="closeLabel ?? 'Close'" />
+          </DialogClose>
         </header>
         <div class="body">
           <DialogDescription v-if="description">{{ description }}</DialogDescription>
           <slot />
         </div>
-        <footer v-if="$slots.footer"><slot name="footer" /></footer>
+        <footer v-if="$slots.footer">
+          <slot name="footer" />
+        </footer>
       </DialogContent>
     </DialogPortal>
   </DialogRoot>

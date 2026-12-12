@@ -1,0 +1,41 @@
+.mc-world2d,
+.mc-world3d {
+	position: relative;
+	height: 100%;
+	overflow: hidden;
+	background: var(--bg-sunken);
+}
+.mc-world2d .tools,
+.mc-world3d .tools {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: flex;
+	gap: 4px;
+}
+.mc-world2d .notes,
+.mc-world3d .notes {
+	position: absolute;
+	left: 8px;
+	right: 8px;
+	bottom: 8px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	pointer-events: none;
+}
+.mc-world2d .note,
+.mc-world3d .note {
+	max-width: 100%;
+	padding: 2px 6px;
+	font-size: var(--fs-cap);
+	color: var(--text-muted);
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-radius: var(--r-chip);
+}
+.mc-world2d .note.error,
+.mc-world3d .note.error {
+	color: var(--danger);
+}

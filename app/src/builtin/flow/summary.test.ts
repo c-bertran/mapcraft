@@ -1,9 +1,15 @@
 import { expect, it } from 'vitest';
-import { fixture } from '@/app/core/flow/fixture';
 import type { MapData } from '@/app/core/mapFile';
 import { summary } from './summary';
 
-const map: MapData = { ...fixture, zones: [{ id: 3, name: 'gate', boxes: [], detect: 'body', enabled: true }] };
+const map: MapData = {
+	version: 2,
+	cutscenes: [],
+	sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] },
+	recipes: [],
+	advancements: [],
+	zones: [{ id: 3, name: 'gate', boxes: [], detect: 'body', enabled: true }],
+};
 const t = (k: string) => k.split('.').slice(3).join('.');
 const node = (type: string, w: object) => ({ id: 1, type, x: 0, y: 0, with: w as never });
 

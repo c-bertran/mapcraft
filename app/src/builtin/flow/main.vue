@@ -68,9 +68,9 @@
 					@connect="onConnect"
 					@connect-start="onConnectStart"
 					@connect-end="onConnectEnd"
-					@node-click="onNodeClick"
-					@edge-click="onEdgeClick"
-					@pane-click="clear"
+					@node-click="select(Number($event.node.id))"
+					@edge-click="select(undefined, $event.edge.id)"
+					@pane-click="select()"
 					@node-drag-stop="onDragStop"
 				>
 					<template #node-flow="p"><FlowNode :data="p.data" /></template>
@@ -106,7 +106,7 @@
 <script setup lang="ts">
 import { computed, onBeforeMount, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { VueFlow, useVueFlow, type Edge, type GraphNode, type NodeDragEvent } from '@vue-flow/core';
+import { VueFlow, useVueFlow, type Edge, type NodeDragEvent } from '@vue-flow/core';
 import '@vue-flow/core/dist/style.css';
 import { McButton, McEmpty, McIcon, McInput, McList, McRow, McSplitter, McSplitterHandle, McSplitterPanel, McTabs } from '@/app/ui';
 import { problems } from '@/app/core/flow/check';
@@ -169,9 +169,7 @@ provide(CTX, {
 	},
 });
 
-const changed = () => {
-	void save();
-};
+const changed = () => void save();
 const editFlow = (fn: (f: Flow) => void) => {
 	if (!flow.value) return;
 	fn(flow.value);
@@ -181,15 +179,14 @@ const editNode = (fn: (n: Flow['nodes'][number]) => void) => editFlow(() => {
 	if (node.value) fn(node.value);
 });
 
-function open(id: number, n?: number) {
-	selId.value = id;
-	selNode.value = n;
-	selEdge.value = undefined;
+function select(node?: number, edge?: string) {
+	selNode.value = node;
+	selEdge.value = edge;
 }
 
-function clear() {
-	selNode.value = undefined;
-	selEdge.value = undefined;
+function open(id: number, n?: number) {
+	selId.value = id;
+	select(n);
 }
 
 function create(type?: string, zone?: number) {
@@ -207,7 +204,7 @@ function removeFlow(id: number) {
 	data.value!.flows = flows.value.filter((f) => f.id !== id);
 	if (selId.value === id) {
 		selId.value = undefined;
-		clear();
+		select();
 	}
 	void saveUndoable(t(`${P}.deleted`, { name }));
 }
@@ -217,7 +214,7 @@ function removeNode(id: number) {
 	if (!f) return;
 	f.nodes = f.nodes.filter((n) => n.id !== id);
 	f.links = f.links.filter((l) => l.from !== id && l.to !== id);
-	clear();
+	select();
 	void saveUndoable(t(`${P}.nodeDeleted`));
 }
 
@@ -225,7 +222,7 @@ function removeLink(id: string) {
 	const f = flow.value;
 	if (!f) return;
 	f.links = f.links.filter((l) => `${l.from}-${l.port ?? OUT}-${l.to}` !== id);
-	clear();
+	select();
 	void saveUndoable(t(`${P}.linkDeleted`));
 }
 
@@ -243,8 +240,7 @@ function add(type: string, from?: Port, at?: { x: number, y: number }) {
 	if (!n) return;
 	f.nodes.push(n);
 	if (src) f.links.push({ from: src.id, to: n.id, ...(from!.port === OUT ? {} : { port: from!.port as 'yes' | 'no' }) });
-	selNode.value = n.id;
-	selEdge.value = undefined;
+	select(n.id);
 	changed();
 }
 
@@ -282,16 +278,6 @@ function onConnectEnd(e?: MouseEvent | TouchEvent) {
 	const at = screenToFlowCoordinate({ x: e.clientX, y: e.clientY });
 	menu.value = { x: e.clientX, y: e.clientY, from: dragFrom, at: { x: at.x, y: at.y - 33 } };
 	dragFrom = undefined;
-}
-
-function onNodeClick(e: { node: GraphNode }) {
-	selNode.value = Number(e.node.id);
-	selEdge.value = undefined;
-}
-
-function onEdgeClick(e: { edge: Edge }) {
-	selEdge.value = e.edge.id;
-	selNode.value = undefined;
 }
 
 const onDragStop = (e: NodeDragEvent) => editFlow((f) => {

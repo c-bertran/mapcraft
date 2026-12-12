@@ -9,9 +9,12 @@ const num = v.number();
 const int = v.pipe(num, v.integer());
 const nonNegative = v.pipe(num, v.minValue(0));
 const bool = v.optional(v.boolean());
+const flag = (fallback: boolean) => v.optional(v.boolean(), fallback);
+const opt = v.optional;
+const str = (re: RegExp, message?: string) => v.pipe(v.string(), v.regex(re, message));
 const nsId = /^[a-z0-9_.-]+:[a-z0-9_./-]+$/;
 // Ids are kept because the generated datapack names functions and scores after them.
-const id = v.pipe(num, v.integer(), v.minValue(1));
+const id = v.pipe(int, v.minValue(1));
 const list = <T extends v.GenericSchema>(item: T) => v.optional(v.array(item), []);
 const unique = (items: { id: number }[]) => new Set(items.map((item) => item.id)).size === items.length;
 const named = v.strictObject({ name, data: v.record(v.string(), v.unknown()) });
@@ -19,14 +22,14 @@ const named = v.strictObject({ name, data: v.record(v.string(), v.unknown()) });
 const SOUND_KINDS = ['music', 'ambience', 'voice', 'sfx', 'ui'] as const;
 export const SOUND_SOURCES = ['master', 'music', 'record', 'weather', 'block', 'hostile', 'neutral', 'player', 'ambient', 'voice', 'ui'] as const;
 const soundPathMessage = 'A sound path is [a-z0-9_.-] segments joined by /';
-const soundPath = v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, soundPathMessage));
+const soundPath = str(/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, soundPathMessage);
 const pitch = v.pipe(num, v.minValue(0.5), v.maxValue(2));
 
 const variant = v.pipe(
 	v.strictObject({
 		file: v.optional(soundPath),
-		event: v.optional(v.pipe(v.string(), v.regex(nsId))),
-		weight: v.optional(v.pipe(int, v.minValue(1))),
+		event: opt(str(nsId)),
+		weight: opt(id),
 		volume: v.optional(v.pipe(num, v.gtValue(0), v.maxValue(1))),
 		pitch: v.optional(pitch),
 		stream: bool,
@@ -38,14 +41,14 @@ const variant = v.pipe(
 const soundEvent = v.pipe(
 	v.strictObject({
 		id,
-		path: v.pipe(v.string(), v.regex(/^(minecraft:)?[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, soundPathMessage)),
+		path: str(/^(minecraft:)?[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, soundPathMessage),
 		kind: v.picklist(SOUND_KINDS),
 		source: v.optional(v.picklist(SOUND_SOURCES)),
 		subtitle: v.optional(v.string()),
 		replace: bool,
 		loop: bool,
 		intro: v.optional(soundPath),
-		range: v.optional(v.pipe(int, v.minValue(1))),
+		range: opt(id),
 		everywhere: bool,
 		speaker: v.optional(v.string()),
 		text: v.optional(v.string()),
@@ -59,7 +62,7 @@ const soundEvent = v.pipe(
 const sounds = v.strictObject({
 	settings: v.optional(
 		v.strictObject({
-			mute_vanilla_music: v.optional(v.boolean(), false),
+			mute_vanilla_music: flag(false),
 			spawn_music: v.optional(id),
 		}),
 		{},
@@ -142,10 +145,10 @@ const advText = v.union([
 		obfuscated: bool,
 	}),
 ]);
-const resourceId = v.pipe(v.string(), v.regex(nsId, 'Expected a namespaced id like minecraft:stone'));
+const resourceId = str(nsId, 'Expected a namespaced id like minecraft:stone');
 const criterion = v.strictObject({
-	name: v.pipe(v.string(), v.regex(/^[a-z0-9_]{1,32}$/, 'A criterion name is 1 to 32 of [a-z0-9_]')),
-	trigger: v.pipe(v.string(), v.regex(/^[a-z0-9_]+$/, 'A trigger is [a-z0-9_], without minecraft:')),
+	name: str(/^[a-z0-9_]{1,32}$/, 'A criterion name is 1 to 32 of [a-z0-9_]'),
+	trigger: str(/^[a-z0-9_]+$/, 'A trigger is [a-z0-9_], without minecraft:'),
 	conditions: v.optional(v.record(v.string(), v.unknown())),
 });
 const advCommon = {
@@ -164,13 +167,13 @@ const progress = v.strictObject({
 		description: advText,
 		frame: v.optional(v.picklist(['task', 'goal', 'challenge']), 'task'),
 		background: v.optional(v.string()),
-		show_toast: v.optional(v.boolean(), true),
-		announce_to_chat: v.optional(v.boolean(), false),
-		hidden: v.optional(v.boolean(), false),
+		show_toast: flag(true),
+		announce_to_chat: flag(false),
+		hidden: flag(false),
 	}),
 	rewards: v.optional(
 		v.strictObject({
-			experience: v.optional(v.pipe(int, v.minValue(0))),
+			experience: opt(v.pipe(int, v.minValue(0))),
 			recipes: v.optional(v.array(v.string())),
 			loot: v.optional(v.array(v.string())),
 			function: v.optional(resourceId),
@@ -225,8 +228,8 @@ const stateData = v.pipe(
 	v.check(snbt, 'State data must be an SNBT compound {…}'),
 	v.check((value) => !/[{,]\s*["']?(Tags|Pos|Rotation|UUID)["']?\s*:/.test(value), 'State data must not set Tags, Pos, Rotation or UUID'),
 );
-const model = v.pipe(v.string(), v.regex(nsId));
-const partId = v.pipe(v.string(), v.regex(/^[a-z0-9_]+$/));
+const model = str(nsId);
+const partId = str(/^[a-z0-9_]+$/);
 const part = v.optional(partId);
 
 const face = v.pipe(
@@ -280,14 +283,14 @@ const actor = v.pipe(
 	v.strictObject({
 		id,
 		name,
-		entity: v.pipe(v.string(), v.regex(nsId), v.check((value) => value !== 'minecraft:player')),
+		entity: v.pipe(model, v.check((value) => value !== 'minecraft:player')),
 		data: v.optional(v.pipe(v.string(), v.check((value) => value === '' || snbt(value))), ''),
 		from: v.optional(num),
 		to: v.optional(endTime),
-		ai: v.optional(v.boolean(), false),
-		silent: v.optional(v.boolean(), true),
-		invulnerable: v.optional(v.boolean(), true),
-		gravity: v.optional(v.boolean(), true),
+		ai: flag(false),
+		silent: flag(true),
+		invulnerable: flag(true),
+		gravity: flag(true),
 		keys: list(v.strictObject(keyFields)),
 		states: v.optional(v.array(v.strictObject({ t: nonNegative, data: stateData }))),
 		face: v.optional(face),
@@ -347,7 +350,7 @@ const dialogue = v.pipe(
 const sceneSound = v.strictObject({
 	id,
 	t: nonNegative,
-	sound: v.pipe(v.string(), v.regex(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/)),
+	sound: str(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/),
 	source: v.optional(v.picklist(SOUND_SOURCES), 'master'),
 	volume: v.optional(nonNegative, 1),
 	pitch: v.optional(pitch, 1),
@@ -359,12 +362,12 @@ const zone = v.strictObject({
 	name,
 	boxes: v.pipe(v.array(v.strictObject({ x1: int, y1: int, z1: int, x2: int, y2: int, z2: int })), v.minLength(1)),
 	detect: v.optional(v.picklist(['body', 'feet']), 'body'),
-	enabled: v.optional(v.boolean(), true),
+	enabled: flag(true),
 	// entities absent = players only; types [] = every entity but Mapcraft's technical ones. Types and tag go into a selector, so they are checked.
 	entities: v.optional(
 		v.strictObject({
-			types: v.array(v.pipe(v.string(), v.regex(/^#?[a-z0-9_.-]+:[a-z0-9_./-]+$/))),
-			tag: v.optional(v.pipe(v.string(), v.regex(/^[A-Za-z0-9_.+-]+$/))),
+			types: v.array(str(/^#?[a-z0-9_.-]+:[a-z0-9_./-]+$/)),
+			tag: opt(str(/^[A-Za-z0-9_.+-]+$/)),
 		}),
 	),
 });
@@ -384,7 +387,7 @@ const cutscene = v.pipe(
 		),
 		camera: v.optional(
 			v.strictObject({
-				smooth: v.optional(v.boolean(), false),
+				smooth: flag(false),
 				keys: list(v.strictObject({ ...keyFields, cut: v.optional(v.boolean(), false) })),
 			}),
 			{ smooth: false, keys: [] },

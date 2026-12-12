@@ -13,9 +13,18 @@ const emit = defineEmits<{ select: [row: R] }>();
 <template>
   <div class="tbl-scroll">
     <table class="mc-table">
-      <thead><tr><th v-for="c in columns" :key="c.key">{{ c.label }}</th></tr></thead>
+      <thead>
+        <tr>
+          <th v-for="c in columns" :key="c.key">{{ c.label }}</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr v-for="r in rows" :key="String(r[rowKey])" :class="{ sel: r[rowKey] === selected }" @click="emit('select', r)">
+        <tr
+          v-for="r in rows"
+          :key="String(r[rowKey])"
+          :class="{ sel: r[rowKey] === selected }"
+          @click="emit('select', r)"
+        >
           <td v-for="c in columns" :key="c.key" :class="{ num: c.num }">
             <slot :name="`cell-${c.key}`" :row="r">{{ r[c.key] }}</slot>
           </td>

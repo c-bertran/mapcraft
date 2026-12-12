@@ -6,8 +6,12 @@
 				{{ logWatched ? $t('components.status.bridgeOn') : $t('components.status.bridgeOff') }}
 			</span>
 			<mc-button
-				class="back" variant="ghost" :size="24" icon="close_fullscreen"
-				:label="$t('pages.companion.back')" @click="back"
+				class="back"
+				variant="ghost"
+				:size="24"
+				icon="close_fullscreen"
+				:label="$t('pages.companion.back')"
+				@click="back"
 			/>
 		</header>
 
@@ -17,8 +21,13 @@
 			</span>
 			<span v-else class="ok">{{ $t('pages.companion.synced') }}</span>
 			<mc-button
-				variant="generate" :size="24" icon="deployed_code"
-				:label="$t('components.status.generate')" :loading="busy" :disabled="!map.info.path" @click="generate"
+				variant="generate"
+				:size="24"
+				icon="deployed_code"
+				:label="$t('components.status.generate')"
+				:loading="busy"
+				:disabled="!map.info.path"
+				@click="generate"
 			/>
 		</section>
 
@@ -54,38 +63,115 @@ const { busy, generate } = useGenerate();
 const back = () => leaveCompanion(router).catch((e) => useToast().error(String(e)));
 
 const KEEP = 10;
-const events = ref<{ id: number, kind: string, coords: string, time: string }[]>([]);
+const events = ref<{ id: number; kind: string; coords: string; time: string }[]>([]);
 let seq = 0;
 const fmt = (p: number[]) => p.map((n) => Math.round(Number(n) * 10) / 10).join(', ');
+
 const unsubscribe = onShellCommand((c: ipcCommand) => {
 	const d = c.ret.data;
-	let kind: string, coords: string;
+	let kind: string;
+	let coords: string;
 	if (d?.type === 'add-point' && d.coordinates?.point) {
 		kind = t('pages.companion.point');
 		coords = fmt(d.coordinates.point);
 	} else if (d?.coordinates?.p1 && d.coordinates.p2) {
 		kind = t('pages.companion.zone');
 		coords = `${fmt(d.coordinates.p1)} → ${fmt(d.coordinates.p2)}`;
-	} else return; // open / set-once and the like carry no captured position
-	events.value = [{ id: seq++, kind, coords, time: new Date().toLocaleTimeString() }, ...events.value].slice(0, KEEP);
+	} else {
+		return;
+	}
+	const event = { id: seq++, kind, coords, time: new Date().toLocaleTimeString() };
+	events.value = [event, ...events.value].slice(0, KEEP);
 });
 onBeforeUnmount(unsubscribe);
 </script>
 
 <style scoped>
-.companion { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px; overflow: auto; font-size: var(--fs-sm); }
-header { display: flex; align-items: center; gap: 10px; }
-.back { margin-left: auto; }
-.live, .off { display: flex; align-items: center; gap: 6px; color: var(--text-muted); }
-.live { color: var(--success); }
-.live::before, .off::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.gap-box { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; }
-.gap { color: var(--warning); display: flex; align-items: center; gap: 4px; }
-.ok { color: var(--text-muted); }
-h3 { margin: 0; font-size: var(--fs-sm); color: var(--text-muted); font-weight: 600; }
-ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding: 6px 8px; background: var(--bg-panel); border: 1px solid var(--border); border-radius: 4px; }
-.kind { font-weight: 600; }
-.coords { font-family: monospace; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; }
-time { color: var(--text-faint); }
+.companion {
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding: 10px;
+	overflow: auto;
+	font-size: var(--fs-sm);
+}
+header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.back {
+	margin-left: auto;
+}
+.live, .off {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--text-muted);
+}
+.live {
+	color: var(--success);
+}
+.live::before, .off::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.gap-box {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px;
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+}
+.gap {
+	color: var(--warning);
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.ok {
+	color: var(--text-muted);
+}
+h3 {
+	margin: 0;
+	font-size: var(--fs-sm);
+	color: var(--text-muted);
+	font-weight: 600;
+}
+ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+li {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	gap: 8px;
+	padding: 6px 8px;
+	background: var(--bg-panel);
+	border: 1px solid var(--border);
+	border-radius: 4px;
+}
+.kind {
+	font-weight: 600;
+}
+.coords {
+	font-family: monospace;
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+time {
+	color: var(--text-faint);
+}
 </style>

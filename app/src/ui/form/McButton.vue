@@ -2,16 +2,19 @@
 import './form.css';
 import McIcon from './McIcon.vue';
 
-const props = withDefaults(defineProps<{
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'generate',
-  size?: 32 | 24,
-  icon?: string,
-  label?: string,
-  ariaLabel?: string,
-  loading?: boolean,
-  disabled?: boolean,
-  type?: 'button' | 'submit'
-}>(), { variant: 'secondary', size: 32, type: 'button' });
+const props = withDefaults(
+  defineProps<{
+    variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'generate';
+    size?: 32 | 24;
+    icon?: string;
+    label?: string;
+    ariaLabel?: string;
+    loading?: boolean;
+    disabled?: boolean;
+    type?: 'button' | 'submit';
+  }>(),
+  { variant: 'secondary', size: 32, type: 'button' }
+);
 const slots = defineSlots<{ default?: () => unknown }>();
 const iconOnly = () => !!props.icon && !props.label && !slots.default;
 </script>

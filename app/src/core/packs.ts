@@ -1,7 +1,7 @@
 import { strFromU8, unzipSync } from 'fflate';
 
 export type PackFiles = Record<string, Uint8Array | string>;
-export type PackVersion = Record<'data_major' | 'data_minor' | 'resource_major' | 'resource_minor', number>;
+type PackVersion = Record<'data_major' | 'data_minor' | 'resource_major' | 'resource_minor', number>;
 
 export const DATAPACK_DIR = 'datapacks/mapcraft';
 export const EDITOR_DATAPACK_DIR = 'datapacks/mapcraft-editor';

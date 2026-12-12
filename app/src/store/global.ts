@@ -2,7 +2,10 @@ import { env, saveDirectories } from '../env';
 import { defineStore } from 'pinia';
 import { ref, reactive, watch } from 'vue';
 
-const stored = (key: string): string | undefined => { const value = window.localStorage.getItem(key); return value?.startsWith('__q_strn|') ? value.slice(9) : value ?? undefined; };
+function stored(key: string): string | undefined {
+	const value = window.localStorage.getItem(key);
+	return value?.startsWith('__q_strn|') ? value.slice(9) : (value ?? undefined);
+}
 
 export const globalStore = defineStore('global', () => {
 	const directory = reactive({
@@ -32,8 +35,13 @@ export const globalStore = defineStore('global', () => {
 		lang.value = val;
 	};
 
-
-	watch(lastReload, () => { unsynced.value = 0; }, { flush: 'sync' });
+	watch(
+		lastReload,
+		() => {
+			unsynced.value = 0;
+		},
+		{ flush: 'sync' },
+	);
 
 	watch(() => directory.game, () => {
 		directory.save = `${directory.game}/saves`;

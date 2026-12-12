@@ -18,7 +18,7 @@ vi.mock('./mapData', () => {
 }; });
 
 import { saveMapData } from './mapData';
-import { clearHistory, onRestore, redo, undo, HISTORY_LIMIT } from './history';
+import { clearHistory, onRestore, redo, undo } from './history';
 
 const map = (n: number): MapData => ({ version: 2, zones: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [], n } as unknown as MapData);
 const n = () => (disk.data as { n: number }).n;
@@ -28,10 +28,10 @@ describe('history', () => {
 	beforeEach(() => { clearHistory(); disk.data = map(0); disk.failRead = false; });
 
 	it('keeps the last 50 states', async () => {
-		for (let i = 1; i <= HISTORY_LIMIT + 1; i++) await save(i);
+		for (let i = 1; i <= 51; i++) await save(i);
 		let count = 0;
 		while (await undo()) count++;
-		expect(count).toBe(HISTORY_LIMIT);
+		expect(count).toBe(50);
 		expect(n()).toBe(1); // state 0 fell off the bottom
 	});
 

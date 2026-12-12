@@ -41,5 +41,7 @@ async function change(version: string) {
 </script>
 
 <style scoped>
-.version { max-width: 320px; }
+.version {
+	max-width: 320px;
+}
 </style>

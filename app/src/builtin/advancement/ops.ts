@@ -1,9 +1,9 @@
 import type { Advancement, MapData } from '../../core/mapFile.ts';
 
 export type Progress = Extract<Advancement, { kind: 'progress' }>;
-export type Detector = Extract<Advancement, { kind: 'detector' }>;
+type Detector = Extract<Advancement, { kind: 'detector' }>;
 export type Text = Progress['display']['title'];
-export type Frame = NonNullable<Progress['display']['frame']>;
+type Frame = NonNullable<Progress['display']['frame']>;
 
 export const BACKGROUNDS = ['stone', 'adventure', 'end', 'husbandry', 'nether'].map((n) => `minecraft:gui/advancements/backgrounds/${n}`);
 
@@ -25,7 +25,7 @@ export const newDetector = (list: Advancement[], name: string, trigger: string):
 const progressOf = (list: Advancement[]) => list.filter((a): a is Progress => a.kind === 'progress');
 const childrenIds = (list: Advancement[], id: number) => progressOf(list).filter((a) => a.parent === id).map((a) => a.id);
 
-export function descendants(list: Advancement[], id: number): number[] {
+function descendants(list: Advancement[], id: number): number[] {
 	const out: number[] = [];
 	for (let i = -1; i < out.length; i++) {
 		const kids = childrenIds(list, i < 0 ? id : out[i]);

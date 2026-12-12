@@ -2,7 +2,7 @@ import type { ComputedRef, InjectionKey, Ref } from 'vue';
 import type { MapData } from '@/app/core/mapFile';
 import type { Flow } from '../graph';
 
-export interface FlowCtx {
+interface FlowCtx {
 	map: Ref<MapData | undefined>;
 	flow: ComputedRef<Flow | undefined>;
 	selected: Ref<number | undefined>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { commandFormat, type shellModel } from '../types';
-import { parseLog, parseReload, rotate, type LogState } from './shell';
+import { parseLog, rotate, type LogState } from './shell';
 
 const commands: shellModel[] = [
 	{ plugin: 'Zone', name: 'Zone', fn: (a) => commandFormat(a, { x: a[2] }) }
@@ -52,10 +52,9 @@ describe('shell log parser', () => {
 
 	it('parses the editor reloaded line and rejects malformed ones', () => {
 		const l = '[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft editor Steve reloaded 3';
-		expect(parseReload(l)).toEqual({ player: 'Steve', generation: 3 });
 		expect(parseLog(start, l + '\n', 0, commands).reloads).toEqual([{ player: 'Steve', generation: 3 }]);
 		for (const bad of ['/mapcraft editor Steve reloaded', '/mapcraft editor Steve reloaded x', '/mapcraft editor reloaded 3', '/mapcraft editor Steve loaded 3', 'hello'])
-			expect(parseReload(bad)).toBeNull();
+			expect(parseLog(start, bad + '\n', 0, commands).reloads).toEqual([]);
 	});
 
 	it('dispatches an in-game zone edit line to its command parser', async () => {

@@ -37,8 +37,30 @@ const s = useSeq();
 </script>
 
 <style scoped>
-.cs-bar { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; background: var(--bg-panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-.cs-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 260px; }
-.cs-vsep { width: 1px; height: 20px; background: var(--border); }
-.cs-time { font: var(--fs-sm) var(--font-mono); min-width: 96px; color: var(--text-muted); }
+.cs-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 0 12px;
+	background: var(--bg-panel);
+	border-bottom: 1px solid var(--border);
+	flex-wrap: wrap;
+}
+.cs-title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 260px;
+}
+.cs-vsep {
+	width: 1px;
+	height: 20px;
+	background: var(--border);
+}
+.cs-time {
+	font: var(--fs-sm) var(--font-mono);
+	min-width: 96px;
+	color: var(--text-muted);
+}
 </style>

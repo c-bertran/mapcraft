@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { unzipSync } from 'fflate';
-import { CHUNK_SIZE, exportMap, selectFiles } from './export';
+import { exportMap, selectFiles } from './export';
 
 const MB = 1024 * 1024;
 
@@ -76,7 +76,7 @@ describe('exportMap', () => {
 				const base = produced - written;
 				for (const c of bigChunks(seed, rep)) {
 					produced += c.length;
-					if (!rep) maxLagChunks = Math.max(maxLagChunks, (produced - written - base) / CHUNK_SIZE);
+					if (!rep) maxLagChunks = Math.max(maxLagChunks, (produced - written - base) / MB);
 					yield c;
 				}
 			},

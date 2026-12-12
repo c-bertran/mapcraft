@@ -14,18 +14,39 @@ type Files = Record<string, string | Uint8Array>;
 type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; editor?: Files };
 
 const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
-const generators: [Generator, string[], string][] = [[zone, ['data/mapcraft-data/function/zone'], 'zone'], [recipe, ['data/mapcraft-data/recipe'], 'recipe'], [cutscene, ['data/mapcraft-data/function/cutscene'], 'cutscene'], [advancement, ['data/mapcraft-data/advancement', 'data/mapcraft-data/function/advancement'], 'advancement'], [sound, ['data/mapcraft-data/function/sound'], 'sound'], [flow, ['data/mapcraft-data/function/flow', 'data/mapcraft-data/tags/function/on'], 'flow']];
+const DATA = 'data/mapcraft-data/';
+const generators: [Generator, string[], string][] = [
+	[zone, [`${DATA}function/zone`], 'zone'],
+	[recipe, [`${DATA}recipe`], 'recipe'],
+	[cutscene, [`${DATA}function/cutscene`], 'cutscene'],
+	[advancement, [`${DATA}advancement`, `${DATA}function/advancement`], 'advancement'],
+	[sound, [`${DATA}function/sound`], 'sound'],
+	[flow, [`${DATA}function/flow`, `${DATA}tags/function/on`], 'flow'],
+];
 
 const OPTIONAL_RESOURCES = ['assets/minecraft/sounds.json', 'assets/mapcraft_map/lang/en_us.json'];
 
-const userFile = (path: string) => /\/function\/(cutscene\/\d+\/(start|during|end|event\/\d+)|flow\/\d+\/user\/n\d+)\.mcfunction$/.test(path);
+const userFile = (path: string) =>
+	/\/function\/(cutscene\/\d+\/(start|during|end|event\/\d+)|flow\/\d+\/user\/n\d+)\.mcfunction$/.test(path);
+
+const mcmeta = (description: string, major: number, minor: number, extra?: object) =>
+	JSON.stringify({ pack: { description, min_format: [major, minor], max_format: [major, minor] }, ...extra });
+
+const lastName = (dir: string) => dir.split(/[\\/]/).pop()!;
 
 export async function loadMapData(mapDir: string): Promise<MapData> {
 	try {
 		return await loadMap(mapDir, { readTextFile, writeTextFile, rename });
 	} catch (e) {
 		if (await exists(`${mapDir}/mapcraft.yaml`)) throw e;
-		return { version: 2, zones: [], cutscenes: [], sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] }, recipes: [], advancements: [] };
+		return {
+			version: 2,
+			zones: [],
+			cutscenes: [],
+			sounds: { settings: { mute_vanilla_music: false }, events: [], lists: [], areas: [] },
+			recipes: [],
+			advancements: [],
+		};
 	}
 }
 
@@ -38,7 +59,8 @@ async function prune(dir: string, keep: Set<string>): Promise<void> {
 	}
 }
 
-const tagsLast = (files: Files) => Object.entries(files).sort(([a], [b]) => Number(a.includes('/tags/')) - Number(b.includes('/tags/')));
+const isTag = (path: string) => Number(path.includes('/tags/'));
+const tagsLast = (files: Files) => Object.entries(files).sort(([a], [b]) => isTag(a) - isTag(b));
 
 async function put(root: string, files: Files): Promise<void> {
 	for (const [path, data] of tagsLast(files)) {
@@ -51,17 +73,29 @@ async function put(root: string, files: Files): Promise<void> {
 }
 
 let afterSave: (() => void) | undefined;
-export const setAfterSave = (fn: (() => void) | undefined): void => { afterSave = fn; };
+export const setAfterSave = (fn: (() => void) | undefined): void => {
+	afterSave = fn;
+};
 
 let beforeSave: ((mapDir: string, prev: MapData, next: MapData) => void) | undefined;
-export const setBeforeSave = (fn: typeof beforeSave): void => { beforeSave = fn; };
+export const setBeforeSave = (fn: typeof beforeSave): void => {
+	beforeSave = fn;
+};
 
-let request: { id: number, t: number, player?: string } | undefined;
-export const queueRequest = (id: number, t: number, player?: string): void => { request = { id, t: Math.max(0, Math.round(t)), player: player && /^\w{3,16}$/.test(player.trim()) ? player.trim() : undefined }; };
-export function requestFunction(r: typeof request, n: number): string {
-	if (!r) return '# no request\n';
-	const target = r.player ? `@a[name=${r.player}]` : '@a[gamemode=!survival,gamemode=!adventure]';
-	const play = r.t > 0 ? `play_from {id:${r.id},t:${r.t}}` : `play {id:${r.id}}`;
+let request: { id: number; t: number; player?: string } | undefined;
+export const queueRequest = (id: number, t: number, player?: string): void => {
+	request = {
+		id,
+		t: Math.max(0, Math.round(t)),
+		player: player && /^\w{3,16}$/.test(player.trim()) ? player.trim() : undefined,
+	};
+};
+
+function requestFunction(n: number): string {
+	if (!request) return '# no request\n';
+	const { id, t, player } = request;
+	const target = player ? `@a[name=${player}]` : '@a[gamemode=!survival,gamemode=!adventure]';
+	const play = t > 0 ? `play_from {id:${id},t:${t}}` : `play {id:${id}}`;
 	return `function mapcraft_editor:sync/request {n:${n},run:"execute as ${target} run function mapcraft:cutscene/${play}"}\n`;
 }
 
@@ -88,16 +122,21 @@ export async function setMapVersion(mapDir: string, version: string): Promise<vo
 export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordHistory = true): Promise<void> {
 	data = parseMap(stringifyMap(data));
 	const target = targets.get(mapDir);
-	if (target) data.info = { name: data.info?.name ?? mapDir.split(/[\\/]/).pop()!, minecraftVersion: target };
+	if (target) data.info = { name: data.info?.name ?? lastName(mapDir), minecraftVersion: target };
 	const reg = registriesOf(data.info?.minecraftVersion);
 	const datapack: Files = {
-		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] }, ...(data.advancement_settings?.hide_vanilla ? { filter: HIDE_VANILLA_FILTER } : {}) }),
+		'pack.mcmeta': mcmeta(
+			'Mapcraft data',
+			reg.data_major,
+			reg.data_minor,
+			data.advancement_settings?.hide_vanilla ? { filter: HIDE_VANILLA_FILTER } : undefined,
+		),
 	};
 	const resourcepack: Files = {
-		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft map resources', min_format: [reg.resource_major, reg.resource_minor], max_format: [reg.resource_major, reg.resource_minor] } }),
+		'pack.mcmeta': mcmeta('Mapcraft map resources', reg.resource_major, reg.resource_minor),
 	};
 	const editor: Files = {
-		'pack.mcmeta': JSON.stringify({ pack: { description: 'Mapcraft editor data', min_format: [reg.data_major, reg.data_minor], max_format: [reg.data_major, reg.data_minor] } }),
+		'pack.mcmeta': mcmeta('Mapcraft editor data', reg.data_major, reg.data_minor),
 	};
 	for (const [gen] of generators) {
 		const out = gen(data);
@@ -109,12 +148,21 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 		if (!path || /^[\\/]/.test(path) || path.split(/[\\/]/).some((part) => part === '..' || part.includes(':')))
 			throw new Error(`Invalid generated file path: ${path}`);
 	}
-	const ticks = Object.keys(editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
-	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
-	editor['data/mapcraft_editor_data/function/sync.mcfunction'] = `scoreboard objectives add MC_Sync dummy\nschedule function mapcraft_editor_data:request 1t replace\n`;
-		editor['data/mapcraft_editor_data/function/request.mcfunction'] = requestFunction(request, Math.floor(Date.now() / 1000));
-		request = undefined;
-	editor['data/minecraft/tags/function/load.json'] = JSON.stringify({ replace: false, values: ['mapcraft_editor_data:sync'] });
+	const ticks = Object.keys(editor).flatMap(
+		(p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? [],
+	);
+	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({
+		replace: false,
+		values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`),
+	});
+	editor['data/mapcraft_editor_data/function/sync.mcfunction'] =
+		'scoreboard objectives add MC_Sync dummy\nschedule function mapcraft_editor_data:request 1t replace\n';
+	editor['data/mapcraft_editor_data/function/request.mcfunction'] = requestFunction(Math.floor(Date.now() / 1000));
+	request = undefined;
+	editor['data/minecraft/tags/function/load.json'] = JSON.stringify({
+		replace: false,
+		values: ['mapcraft_editor_data:sync'],
+	});
 	const prev = beforeSave && recordHistory ? await loadMapData(mapDir) : undefined;
 	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });
 	if (prev) beforeSave?.(mapDir, prev, data);
@@ -122,11 +170,19 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 	const editorRoot = `${mapDir}/${EDITOR_DATA_DIR}`;
 	await put(root, datapack);
 	await put(editorRoot, editor);
-	const keep = new Set([...Object.keys(datapack).map((p) => `${root}/${p}`), ...Object.keys(editor).map((p) => `${editorRoot}/${p}`)]);
-	const owned = generators.flatMap(([, dirs, name]) => [...dirs.map((d) => `${root}/${d}`), `${editorRoot}/${EDITOR_NS}/${name}`]);
-	for (const dir of owned.sort((a, b) => Number(b.includes('/tags/')) - Number(a.includes('/tags/')))) await prune(dir, keep);
-	const resRoot = `${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}`;
+	const keep = new Set([
+		...Object.keys(datapack).map((p) => `${root}/${p}`),
+		...Object.keys(editor).map((p) => `${editorRoot}/${p}`),
+	]);
+	const owned = generators.flatMap(([, dirs, name]) => [
+		...dirs.map((d) => `${root}/${d}`),
+		`${editorRoot}/${EDITOR_NS}/${name}`,
+	]);
+	for (const dir of owned.sort((a, b) => isTag(b) - isTag(a))) await prune(dir, keep);
+	const resRoot = `${env.resource}/${mapPackDir(lastName(mapDir))}`;
 	await put(resRoot, resourcepack);
-	for (const p of OPTIONAL_RESOURCES) if (!(p in resourcepack) && await exists(`${resRoot}/${p}`)) await remove(`${resRoot}/${p}`);
+	for (const p of OPTIONAL_RESOURCES) {
+		if (!(p in resourcepack) && (await exists(`${resRoot}/${p}`))) await remove(`${resRoot}/${p}`);
+	}
 	afterSave?.();
 }

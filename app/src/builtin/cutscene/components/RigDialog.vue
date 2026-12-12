@@ -22,24 +22,55 @@
 						<McInput :model-value="row.part.id" mono :error="error(row.part, 'id')" @update:model-value="rename(row.part, String($event))" />
 					</template>
 					<template #cell-parent="{ row }">
-						<McSelect :model-value="row.part.parent ?? NONE" :options="parentOptions(row.part)" :error="error(row.part, 'parent')" @update:model-value="setParent(row.part, String($event))" />
+						<McSelect
+							:model-value="row.part.parent ?? NONE"
+							:options="parentOptions(row.part)"
+							:error="error(row.part, 'parent')"
+							@update:model-value="setOpt(row.part, 'parent', String($event), NONE)"
+						/>
 					</template>
 					<template #cell-kind="{ row }">
-						<McSegmented :model-value="row.part.item === undefined ? 'block' : 'item'" :options="s.options(['block', 'item'])" :aria-label="s('partKind')" @update:model-value="setKind(row.part, $event)" />
+						<McSegmented
+							:model-value="row.part.item === undefined ? 'block' : 'item'"
+							:options="s.options(['block', 'item'])"
+							:aria-label="s('partKind')"
+							@update:model-value="setKind(row.part, $event)"
+						/>
 					</template>
 					<template #cell-ref="{ row }">
 						<McInput :model-value="row.part.block ?? row.part.item" mono :error="error(row.part, 'ref')" @update:model-value="setRef(row.part, String($event))" />
 					</template>
 					<template #cell-model="{ row }">
-						<McInput v-if="row.part.item !== undefined" :model-value="row.part.model ?? ''" mono :error="error(row.part, 'model')" @update:model-value="setModel(row.part, String($event))" />
+						<McInput
+							v-if="row.part.item !== undefined"
+							:model-value="row.part.model ?? ''"
+							mono
+							:error="error(row.part, 'model')"
+							@update:model-value="setOpt(row.part, 'model', String($event), '')"
+						/>
 					</template>
 					<template v-for="key in VECTORS" :key="key" #[`cell-${key}`]="{ row }">
 						<div class="rg-vec">
-							<McInput v-for="axis in [0, 1, 2]" :key="axis" :model-value="vec(row.part, key)[axis]" type="number" :step="0.05" @update:model-value="setVec(row.part, key, axis, $event)" />
+							<McInput
+								v-for="axis in [0, 1, 2]"
+								:key="axis"
+								:model-value="vec(row.part, key)[axis]"
+								type="number"
+								:step="0.05"
+								@update:model-value="setVec(row.part, key, axis, $event)"
+							/>
 						</div>
 					</template>
 					<template #cell-del="{ row }">
-						<McButton variant="ghost" :size="24" icon="delete" :aria-label="s('partDelete')" :title="locked(row.part) ?? s('partDelete')" :disabled="!!locked(row.part)" @click="rig.parts.splice(row.i, 1)" />
+						<McButton
+							variant="ghost"
+							:size="24"
+							icon="delete"
+							:aria-label="s('partDelete')"
+							:title="locked(row.part) ?? s('partDelete')"
+							:disabled="!!locked(row.part)"
+							@click="rig.parts.splice(row.i, 1)"
+						/>
 					</template>
 				</McTable>
 				<div><McButton icon="add" :label="s('partAdd')" @click="addPart" /></div>
@@ -61,7 +92,6 @@ const props = defineProps<{ data: MapData }>();
 const open = defineModel<boolean>('open', { default: false });
 const s = useSeq();
 const toast = useToast();
-// McSelect refuses '', and '-' is not a valid part id
 const NONE = '-';
 const VECTORS = ['pivot', 'offset', 'scale'] as const;
 const DEFAULT = { pivot: 0, offset: 0, scale: 1 };
@@ -118,7 +148,6 @@ function addPart() {
 	parts.push({ id: `part${n}`, block: 'minecraft:stone', pivot: [0, 0, 0], offset: [0, 0, 0], scale: [0.5, 0.5, 0.5] });
 }
 
-// Bones and faces follow a rename only while the new id is valid, from the last id that was
 const committed = new WeakMap<RigPart, string>();
 function rename(part: RigPart, id: string) {
 	const r = rig.value;
@@ -130,9 +159,9 @@ function rename(part: RigPart, id: string) {
 	committed.set(part, valid ? id : from);
 }
 
-function setParent(part: RigPart, id: string) {
-	if (id === NONE) delete part.parent;
-	else part.parent = id;
+function setOpt(part: RigPart, key: 'parent' | 'model', value: string, none: string) {
+	if (value === none) delete part[key];
+	else part[key] = value;
 }
 
 function setKind(part: RigPart, kind: string) {
@@ -149,11 +178,6 @@ function setRef(part: RigPart, id: string) {
 	else part.block = id;
 }
 
-function setModel(part: RigPart, id: string) {
-	if (id) part.model = id;
-	else delete part.model;
-}
-
 const vec = (part: RigPart, key: Vector) => part[key] ?? [DEFAULT[key], DEFAULT[key], DEFAULT[key]];
 
 function setVec(part: RigPart, key: Vector, axis: number, value: string | number) {
@@ -165,14 +189,45 @@ function setVec(part: RigPart, key: Vector, axis: number, value: string | number
 </script>
 
 <style>
-.mc-dialog:has(.rg-root) { width: min(1480px, calc(100vw - 32px)); }
+.mc-dialog:has(.rg-root) {
+	width: min(1480px, calc(100vw - 32px));
+}
 </style>
 <style scoped>
-.rg-root { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 12px; height: min(560px, 70vh); }
-.rg-list { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); border-radius: var(--r-chip); }
-.rg-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow: auto; }
-.rg-vec { display: grid; grid-template-columns: repeat(3, 64px); gap: 3px; }
-.rg-main :deep(td:nth-child(1)), .rg-main :deep(td:nth-child(2)) { min-width: 96px; }
-.rg-main :deep(td:nth-child(4)) { min-width: 180px; }
-.rg-main :deep(td:nth-child(5)) { min-width: 150px; }
+.rg-root {
+	display: grid;
+	grid-template-columns: 200px minmax(0, 1fr);
+	gap: 12px;
+	height: min(560px, 70vh);
+}
+.rg-list {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	border: 1px solid var(--border);
+	border-radius: var(--r-chip);
+}
+.rg-main {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+	min-height: 0;
+	overflow: auto;
+}
+.rg-vec {
+	display: grid;
+	grid-template-columns: repeat(3, 64px);
+	gap: 3px;
+}
+.rg-main :deep(td:nth-child(1)),
+.rg-main :deep(td:nth-child(2)) {
+	min-width: 96px;
+}
+.rg-main :deep(td:nth-child(4)) {
+	min-width: 180px;
+}
+.rg-main :deep(td:nth-child(5)) {
+	min-width: 150px;
+}
 </style>

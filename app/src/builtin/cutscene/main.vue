@@ -1,26 +1,63 @@
 <template>
 	<div class="ed-root column no-wrap">
 		<Toolbar
-			v-if="current" :cutscene="current" :playing="playing" :zoom="zoom" :time="time" :duration="duration"
-			@play="playing = !playing" @first="time = 0" @zoom="zoom = $event" @copy="copyPlay" @undo="step(true)" @redo="step(false)"
-			@add-key="addKey()" @options="selection = { kind: 'options' }" @rigs="rigsOpen = true"
+			v-if="current"
+			:cutscene="current"
+			:playing="playing"
+			:zoom="zoom"
+			:time="time"
+			:duration="duration"
+			@play="playing = !playing"
+			@first="time = 0"
+			@zoom="zoom = $event"
+			@copy="copyPlay"
+			@undo="step(true)"
+			@redo="step(false)"
+			@add-key="addKey()"
+			@options="selection = { kind: 'options' }"
+			@rigs="rigsOpen = true"
 		/>
 		<McSplitter direction="horizontal" auto-save-id="cutscene.h" class="grow">
 			<McSplitterPanel :default-size="15" :min-size="10">
-				<CutsceneList :items="data?.cutscenes ?? []" :selected="current?.id" :create-request="createRequest" @select="select" @create="create" @delete="remove" />
+				<CutsceneList
+					:items="data?.cutscenes ?? []"
+					:selected="current?.id"
+					:create-request="createRequest"
+					@select="select"
+					@create="create"
+					@delete="remove"
+				/>
 			</McSplitterPanel>
 			<McSplitterHandle />
 			<McSplitterPanel :default-size="63" :min-size="30">
 				<McSplitter v-if="current" direction="vertical" auto-save-id="cutscene.v" class="full-height">
 					<McSplitterPanel :default-size="62" :min-size="15">
-						<TopView :cutscene="current" :rigs="data?.rigs ?? []" :time="time" :selection="selection" @select="selection = $event" @add-key="addKey" />
+						<TopView
+							:cutscene="current"
+							:rigs="data?.rigs ?? []"
+							:time="time"
+							:selection="selection"
+							@select="selection = $event"
+							@add-key="addKey"
+						/>
 					</McSplitterPanel>
 					<McSplitterHandle />
 					<McSplitterPanel :default-size="38" :min-size="15">
 						<Timeline
-							:cutscene="current" :time="time" :zoom="zoom" :selection="selection"
-							@time="time = $event" @zoom="zoom = $event" @select="selection = $event" @add-actor="addActor" @add-state="addState" @add-face-key="addFaceKey"
-							@add-bone="addBone" @add-event="addEvent" @add-dialogue="addDialogue" @add-sound="addSound"
+							:cutscene="current"
+							:time="time"
+							:zoom="zoom"
+							:selection="selection"
+							@time="time = $event"
+							@zoom="zoom = $event"
+							@select="selection = $event"
+							@add-actor="addActor"
+							@add-state="addState"
+							@add-face-key="addFaceKey"
+							@add-bone="addBone"
+							@add-event="addEvent"
+							@add-dialogue="addDialogue"
+							@add-sound="addSound"
 						/>
 					</McSplitterPanel>
 				</McSplitter>
@@ -29,8 +66,16 @@
 			<McSplitterHandle />
 			<McSplitterPanel :default-size="22" :min-size="15">
 				<Inspector
-					v-if="current" :cutscene="current" :selection="selection" :armed="armed" :rigs="data?.rigs ?? []"
-					@add-key="addKey()" @delete="deleteSelection" @open="openFile" @arm="armed = !armed" @copy="copy"
+					v-if="current"
+					:cutscene="current"
+					:selection="selection"
+					:armed="armed"
+					:rigs="data?.rigs ?? []"
+					@add-key="addKey()"
+					@delete="deleteSelection"
+					@open="openFile"
+					@arm="armed = !armed"
+					@copy="copyText"
 				/>
 			</McSplitterPanel>
 		</McSplitter>
@@ -139,10 +184,9 @@ function remove(id: number) {
 }
 
 function addActor() {
-	const scene = current.value;
-	if (!scene) return;
-	scene.actors.push({ id: nextId(scene.actors), name: s('actor'), entity: 'minecraft:armor_stand', data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [] });
-	selection.value = { kind: 'actor', actor: scene.actors.at(-1)! };
+	const { actors } = current.value!;
+	actors.push({ id: nextId(actors), name: s('actor'), entity: 'minecraft:armor_stand', data: '', ai: false, silent: true, invulnerable: true, gravity: true, keys: [] });
+	selection.value = { kind: 'actor', actor: actors.at(-1)! };
 }
 
 function addState(actor: Actor) {
@@ -165,22 +209,19 @@ function addFaceKey(actor: Actor) {
 }
 
 function addEvent(span = false) {
-	const scene = current.value;
-	if (!scene) return;
-	scene.events.push({ id: nextId(scene.events), name: s('event'), t: here(), ...span ? { to: 'end' as const } : {} });
-	selection.value = { kind: 'event', event: scene.events.at(-1)! };
+	const { events } = current.value!;
+	events.push({ id: nextId(events), name: s('event'), t: here(), ...span ? { to: 'end' as const } : {} });
+	selection.value = { kind: 'event', event: events.at(-1)! };
 }
 
 function addDialogue() {
-	const list = current.value && (current.value.dialogue ??= []);
-	if (!list) return;
+	const list = current.value!.dialogue ??= [];
 	list.push({ id: nextId(list), t: here(), text: s('dialogueText'), duration: 3, display: 'subtitle' });
 	selection.value = { kind: 'dialogue', dialogue: list.at(-1)! };
 }
 
 function addSound() {
-	const list = current.value && (current.value.sounds ??= []);
-	if (!list) return;
+	const list = current.value!.sounds ??= [];
 	list.push({ id: nextId(list), t: here(), sound: 'minecraft:entity.villager.ambient', source: 'master', volume: 1, pitch: 1, at: 'camera' });
 	selection.value = { kind: 'sound', sound: list.at(-1)! };
 }
@@ -207,48 +248,50 @@ function addKey(position?: Position) {
 	selection.value = { kind: 'key', key: keys.find((k) => k.t === key.t && k.x === key.x)!, actor };
 }
 
+function drop(list: unknown[] | undefined, item: unknown) {
+	const i = list?.indexOf(item) ?? -1;
+	if (i >= 0) list!.splice(i, 1);
+}
+
 function deleteSelection() {
 	const scene = current.value;
 	if (!scene) return;
 	const sel = selection.value;
 	switch (sel.kind) {
-	case 'key': {
-		const keys = sel.actor?.keys ?? scene.camera.keys;
-		const i = keys.indexOf(sel.key as never);
-		if (i >= 0) keys.splice(i, 1);
+	case 'key':
+		drop(sel.actor?.keys ?? scene.camera.keys, sel.key);
 		break;
-	}
 	case 'actor':
-		scene.actors = scene.actors.filter((a) => a !== sel.actor);
+		drop(scene.actors, sel.actor);
 		for (const d of scene.dialogue ?? []) {
 			if (d.actor === sel.actor.id) delete d.actor;
 		}
 		break;
 	case 'faceKey':
-		if (sel.actor.face) sel.actor.face.keys = sel.actor.face.keys.filter((k) => k !== sel.key);
+		drop(sel.actor.face?.keys, sel.key);
 		break;
 	case 'bone':
-		sel.actor.bones = sel.actor.bones?.filter((b) => b !== sel.bone);
+		drop(sel.actor.bones, sel.bone);
 		if (!sel.actor.bones?.length) delete sel.actor.bones;
 		break;
 	case 'state':
-		sel.actor.states = sel.actor.states?.filter((st) => st !== sel.state);
+		drop(sel.actor.states, sel.state);
 		if (!sel.actor.states?.length) delete sel.actor.states;
 		break;
 	case 'event':
-		scene.events = scene.events.filter((e) => e !== sel.event);
+		drop(scene.events, sel.event);
 		break;
 	case 'dialogue':
-		scene.dialogue = scene.dialogue?.filter((d) => d !== sel.dialogue);
+		drop(scene.dialogue, sel.dialogue);
 		break;
 	case 'sound':
-		scene.sounds = scene.sounds?.filter((x) => x !== sel.sound);
+		drop(scene.sounds, sel.sound);
 		break;
 	}
 	selection.value = { kind: 'options' };
 }
 
-async function copyText(text: string, message: string) {
+async function copyText(text: string, message = s('copied')) {
 	try {
 		await writeText(text);
 		toast.info(message);
@@ -256,8 +299,6 @@ async function copyText(text: string, message: string) {
 		toast.error(String(e));
 	}
 }
-
-const copy = (text: string) => copyText(text, s('copied'));
 
 async function copyPlay(fromPlayhead = false) {
 	const c = current.value;
@@ -349,7 +390,9 @@ async function load() {
 	}
 }
 
-watch(selection, () => { armed.value = false; });
+watch(selection, () => {
+	armed.value = false;
+});
 watch(() => route.query.id, (id) => {
 	if (id) select(Number(id));
 });
@@ -377,5 +420,8 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.ed-root > .grow, .full-height { min-height: 0; }
+.ed-root > .grow,
+.full-height {
+	min-height: 0;
+}
 </style>

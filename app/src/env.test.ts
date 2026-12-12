@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { env, gameDir, initEnv, saveDirectories } from './env';
+import { env, initEnv, saveDirectories } from './env';
 
 vi.mock('@tauri-apps/api/path', () => ({
 	appLogDir: async () => '/logs', appDataDir: async () => '/app', dataDir: async () => '/data',
@@ -8,12 +8,6 @@ vi.mock('@tauri-apps/api/path', () => ({
 vi.mock('@tauri-apps/api/app', () => ({ getVersion: async () => '2.0.0' }));
 vi.mock('@tauri-apps/plugin-os', () => ({ platform: () => 'linux' }));
 afterEach(() => vi.unstubAllGlobals());
-
-test('gameDir per OS', () => {
-	expect(gameDir('windows', 'C:\\Users\\a', 'C:\\Users\\a\\AppData\\Roaming', '\\')).toBe('C:\\Users\\a\\AppData\\Roaming\\.minecraft');
-	expect(gameDir('macos', '/Users/a', '/Users/a/Library/Application Support', '/')).toBe('/Users/a/Library/Application Support/minecraft');
-	expect(gameDir('linux', '/home/a', '/home/a/.local/share', '/')).toBe('/home/a/.minecraft');
-});
 
 test('directory settings round trip while invalid values do not replace defaults', async () => {
 	const storage = new Map<string, string>([['mapcraft-directories', JSON.stringify({ game: '/custom-game', save: '/custom-save', resource: 123, version: 'wrong' })]]);

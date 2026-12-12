@@ -11,5 +11,7 @@ import { McToastHost } from '@/app/ui';
 </script>
 
 <style scoped>
-.map-layout { height: 100%; }
+.map-layout {
+	height: 100%;
+}
 </style>

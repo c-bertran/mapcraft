@@ -7,7 +7,7 @@ const ALL = 'minecraft:all_of';
 type Term = Obj & { type?: string };
 
 // A list of loot conditions, a single one or the vanilla all_of wrapper.
-export function termsOf(v: unknown): Term[] {
+function termsOf(v: unknown): Term[] {
 	const list = Array.isArray(v) ? v as Term[] : v && typeof v === 'object' ? [v as Term] : [];
 	return list.flatMap((t) => t.type === ALL && Array.isArray(t.terms) ? t.terms as Term[] : [t]);
 }

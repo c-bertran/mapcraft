@@ -1,8 +1,8 @@
 import type { TabNode } from '../../ops';
 
-export const COL = 56;
-export const ROW = 30;
-export const SIZE = 26;
+const COL = 56;
+const ROW = 30;
+const SIZE = 26;
 
 export interface Place { x: number, y: number }
 

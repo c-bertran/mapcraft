@@ -1,5 +1,5 @@
 export type State = Record<string, string | { min?: string, max?: string }>;
-export interface StateRow { key: string, range: boolean, value: string, min: string, max: string }
+interface StateRow { key: string, range: boolean, value: string, min: string, max: string }
 
 export const rowsOf = (s: State | undefined): StateRow[] => Object.entries(s ?? {}).map(([key, v]) =>
 	typeof v === 'string'

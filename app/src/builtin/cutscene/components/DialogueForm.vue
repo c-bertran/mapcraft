@@ -62,5 +62,10 @@ function setVoice(value: string | string[]) {
 </script>
 
 <style scoped>
-.cs-voice { padding: 6px 8px; border-radius: var(--r-input, 4px); background: var(--bg-sunken); font-size: 13px; }
+.cs-voice {
+	padding: 6px 8px;
+	border-radius: var(--r-input, 4px);
+	background: var(--bg-sunken);
+	font-size: 13px;
+}
 </style>

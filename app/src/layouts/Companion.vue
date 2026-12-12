@@ -11,5 +11,9 @@ import { McToastHost } from '@/app/ui';
 </script>
 
 <style scoped>
-.companion-layout { height: 100%; background: var(--bg-app); color: var(--text); }
+.companion-layout {
+	height: 100%;
+	background: var(--bg-app);
+	color: var(--text);
+}
 </style>

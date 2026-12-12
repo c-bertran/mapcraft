@@ -1,7 +1,7 @@
 import { decodePng } from './png.ts';
 import { blockTint } from './tints.ts';
 
-export type ZipReader = { read(path: string): Uint8Array | undefined };
+type ZipReader = { read(path: string): Uint8Array | undefined };
 export type Texture = { layer: number; average: number; opaque: boolean };
 type Vec = [number, number, number];
 type FaceName = 'down' | 'up' | 'north' | 'south' | 'west' | 'east';

@@ -1,12 +1,27 @@
 <template>
 	<McWorld3D
-		ref="view" :world="world" :map-dir="mapDir" :home="home" :pose="preview ? playhead() : undefined"
-		:paint="paint" :grab="grab" :click="pick" @dblclick="addOnTerrain" @navigate="preview = false"
+		ref="view"
+		:world="world"
+		:map-dir="mapDir"
+		:home="home"
+		:pose="preview ? playhead() : undefined"
+		:paint="paint"
+		:grab="grab"
+		:click="pick"
+		@dblclick="addOnTerrain"
+		@navigate="preview = false"
 	>
 		<template #tools>
 			<McButton :size="24" icon="map" :label="$t('components.world.view2d')" @click="$emit('top')" />
 			<McButton :size="24" icon="photo_camera" :label="s('keyFromView')" :disabled="!cameraKey" @click="keyFromView" />
-			<McButton :size="24" icon="videocam" :variant="preview ? 'primary' : 'secondary'" :label="s('cameraPreview')" :aria-pressed="preview" @click="preview = !preview" />
+			<McButton
+				:size="24"
+				icon="videocam"
+				:variant="preview ? 'primary' : 'secondary'"
+				:label="s('cameraPreview')"
+				:aria-pressed="preview"
+				@click="preview = !preview"
+			/>
 		</template>
 		<template #notes>{{ s('worldHint') }}</template>
 	</McWorld3D>
@@ -15,6 +30,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
 import { McButton, McWorld3D } from '@/app/ui';
+import { wrap180 } from '@/app/core/gen/cutscene';
 import { EYE_HEIGHT } from '@/app/core/mapFile';
 import type { Projector } from '@/app/ui/world/camera';
 import { rayPlane } from '@/app/ui/world/camera';
@@ -30,9 +46,11 @@ const s = useSeq();
 const view = ref<InstanceType<typeof McWorld3D>>();
 const preview = ref(false);
 
-const keysOf = (cutscene: Cutscene) => [...cutscene.camera.keys, ...cutscene.actors.flatMap((actor) => actor.keys)];
-const home = shallowRef(keysOf(props.cutscene).map((k) => [k.x, k.y, k.z]));
-watch(() => props.cutscene, (c) => { home.value = keysOf(c).map((k) => [k.x, k.y, k.z]); });
+const homeOf = (c: Cutscene) => [...c.camera.keys, ...c.actors.flatMap((actor) => actor.keys)].map((k) => [k.x, k.y, k.z]);
+const home = shallowRef(homeOf(props.cutscene));
+watch(() => props.cutscene, (c) => {
+	home.value = homeOf(c);
+});
 
 const allFrames = computed(() => framesOf(props.cutscene));
 const shots = computed(() => shotsOf(props.cutscene, (p) => [p[0], p[1], p[2]]));
@@ -156,7 +174,6 @@ function pick(x: number, y: number) {
 }
 
 const round = (v: number) => Math.round(v * 10) / 10;
-const wrap = (deg: number) => ((deg + 180) % 360 + 360) % 360 - 180;
 
 /** Press on a key: it is dragged in the horizontal plane at its height, or with Alt in the vertical plane facing the eye. */
 function grab(x: number, y: number, e: PointerEvent) {
@@ -203,7 +220,7 @@ function addOnTerrain({ x, y, hit }: { x: number; y: number; hit?: Awaited<Retur
 	const at = origin.map((c, i) => c + dir[i] * hit.t + hit.face[i] * .3);
 	const feet = hit.block[1] + hit.face[1];
 	const sel = props.selection;
-	const rotation = sel.kind === 'key' ? [sel.key.rx, sel.key.ry] : [round(wrap(pose[3])), 0];
+	const rotation = sel.kind === 'key' ? [sel.key.rx, sel.key.ry] : [round(wrap180(pose[3])), 0];
 	emit('addKey', { point: [round(at[0]), feet + EYE_HEIGHT, round(at[2])], rotation });
 }
 
@@ -211,7 +228,7 @@ function addOnTerrain({ x, y, hit }: { x: number; y: number; hit?: Awaited<Retur
 function keyFromView() {
 	const key = cameraKey.value;
 	const [x, y, z, yaw, pitch] = view.value!.viewPose();
-	if (key) Object.assign(key, { x: round(x), y: round(y), z: round(z), rx: round(wrap(yaw)), ry: round(pitch) });
+	if (key) Object.assign(key, { x: round(x), y: round(y), z: round(z), rx: round(wrap180(yaw)), ry: round(pitch) });
 }
 
 watch([() => props.time, () => props.selection, preview, () => props.cutscene, () => props.rigs], () => view.value?.invalidate(), { deep: true });

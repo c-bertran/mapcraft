@@ -6,7 +6,14 @@ import { worldClient, type WorldClient } from './client';
 export function tauriWorld(): WorldClient {
 	const v = activeVersion();
 	return worldClient({
-		stat: async (path) => { try { const info = await stat(path); return { size: info.size, mtime: info.mtime?.getTime() ?? 0 }; } catch { return undefined; } },
+		stat: async (path) => {
+			try {
+				const info = await stat(path);
+				return { size: info.size, mtime: info.mtime?.getTime() ?? 0 };
+			} catch {
+				return undefined;
+			}
+		},
 		read: (path) => readFile(path),
 	}, { path: `${env.game}/versions/${v}/${v}.jar`, version: v });
 }

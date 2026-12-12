@@ -1,7 +1,7 @@
 import { prune, type Obj } from './shape';
 
 // Lists edited as rows: `to` builds the rows from the stored value, `from` stores them back (rows being typed are left out).
-export interface RowConv {
+interface RowConv {
 	spec: string;
 	blank: Obj;
 	to: (v: any) => Obj[];

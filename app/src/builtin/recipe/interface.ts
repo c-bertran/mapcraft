@@ -7,7 +7,7 @@ export type Station = 'minecraft:smelting' | 'minecraft:blasting' | 'minecraft:c
 	| 'minecraft:stonecutting' | 'minecraft:smithing' | 'crafting' | 'player';
 export type Layout = 'grid2' | 'grid3' | 'furnace' | 'stonecutter' | 'smithing';
 
-export interface StationInfo { type: Station, label: string, image: string, layout: Layout }
+interface StationInfo { type: Station, label: string, image: string, layout: Layout }
 export const STATIONS: readonly StationInfo[] = [
 	{ type: 'player', label: 'grid2', image: 'player.png', layout: 'grid2' },
 	{ type: 'crafting', label: 'grid3', image: 'block/crafting_table.webp', layout: 'grid3' },

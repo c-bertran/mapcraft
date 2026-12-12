@@ -1,18 +1,30 @@
 <script setup lang="ts" generic="V extends string | number">
 import { computed } from 'vue';
-import { SelectContent, SelectItem, SelectItemIndicator, SelectItemText, SelectPortal, SelectRoot, SelectTrigger, SelectValue, SelectViewport } from 'reka-ui';
+import {
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectItemText,
+  SelectPortal,
+  SelectRoot,
+  SelectTrigger,
+  SelectValue,
+  SelectViewport
+} from 'reka-ui';
 import './form.css';
 import McField from './McField.vue';
 import McIcon from './McIcon.vue';
 
-type Opt = V | { label: string, value: V, disable?: boolean };
+type Opt = V | { label: string; value: V; disable?: boolean };
 const props = defineProps<{
-  modelValue?: V | V[] | null,
-  options: Opt[],
-  label?: string, help?: string, error?: string,
-  placeholder?: string,
-  multiple?: boolean,
-  disabled?: boolean
+  modelValue?: V | V[] | null;
+  options: Opt[];
+  label?: string;
+  help?: string;
+  error?: string;
+  placeholder?: string;
+  multiple?: boolean;
+  disabled?: boolean;
 }>();
 const emit = defineEmits<{ 'update:modelValue': [value: V | V[]] }>();
 
@@ -28,7 +40,9 @@ function update(v: unknown) {
   emit('update:modelValue', Array.isArray(v) ? v.map(fromReka) : fromReka(v));
 }
 
-const items = computed(() => props.options.map((o) => typeof o === 'object' ? o : { label: String(o), value: o, disable: false }));
+const items = computed(() =>
+  props.options.map((o) => (typeof o === 'object' ? o : { label: String(o), value: o, disable: false }))
+);
 const shown = computed(() => {
   const m = props.modelValue;
   const vals = Array.isArray(m) ? m : m == null ? [] : [m];
@@ -39,7 +53,9 @@ const shown = computed(() => {
 <template>
   <McField :label="label" :help="help" :error="error">
     <SelectRoot
-      :model-value="rekaModel as never" :multiple="multiple" :disabled="disabled"
+      :model-value="rekaModel as never"
+      :multiple="multiple"
+      :disabled="disabled"
       @update:model-value="update"
     >
       <SelectTrigger class="mc-input select" :class="{ error: !!error, disabled }" :aria-label="label">
@@ -49,9 +65,17 @@ const shown = computed(() => {
       <SelectPortal>
         <SelectContent class="mc-pop sel-pop" position="popper" :side-offset="4">
           <SelectViewport class="vp">
-            <SelectItem v-for="o in items" :key="o.value" :value="toReka(o.value)" :disabled="o.disable" class="mc-opt">
+            <SelectItem
+              v-for="o in items"
+              :key="o.value"
+              :value="toReka(o.value)"
+              :disabled="o.disable"
+              class="mc-opt"
+            >
               <SelectItemText>{{ o.label }}</SelectItemText>
-              <SelectItemIndicator class="chk"><McIcon name="check" :size="16" /></SelectItemIndicator>
+              <SelectItemIndicator class="chk">
+                <McIcon name="check" :size="16" />
+              </SelectItemIndicator>
             </SelectItem>
           </SelectViewport>
         </SelectContent>

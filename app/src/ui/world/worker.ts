@@ -13,7 +13,10 @@ export type Request =
 type Cached = { pixels: Uint8Array; textures: Record<string, Texture>; json: Record<string, ZipEntry> };
 
 const port = self as unknown as { postMessage(message: unknown, transfer?: Transferable[]): void; onmessage: (e: MessageEvent) => void };
-let cache: Cached | undefined, scene: Scene | undefined, sceneKey = '', current = 0;
+let cache: Cached | undefined;
+let scene: Scene | undefined;
+let sceneKey = '';
+let current = 0;
 let loaded: { sent: Set<string> } | undefined;
 
 function db(): Promise<IDBDatabase> {
@@ -26,55 +29,82 @@ function db(): Promise<IDBDatabase> {
 }
 async function idb<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest | void): Promise<T | undefined> {
 	try {
-		const tx = (await db()).transaction('jar', mode), request = run(tx.objectStore('jar'));
+		const tx = (await db()).transaction('jar', mode);
+		const request = run(tx.objectStore('jar'));
 		return await new Promise((resolve, reject) => {
 			tx.oncomplete = () => resolve(request?.result as T);
 			tx.onerror = () => reject(tx.error);
 		});
-	} catch { return undefined; } // no cache (private mode, quota): bake again next time
+	} catch {
+		// no cache (private mode, quota): bake again next time
+		return undefined;
+	}
 }
 
 function bake(bytes: Uint8Array): Cached {
-	const zip = indexZip(bytes), json: Record<string, ZipEntry> = {};
-	for (const name of zip.names) if (/^assets\/minecraft\/(models|blockstates)\/.+\.json$/.test(name)) {
-		const entry = zip.entry(name)!;
-		json[name] = { ...entry, data: entry.data.slice() }; // own copy: the jar buffer is dropped
+	const zip = indexZip(bytes);
+	const json: Record<string, ZipEntry> = {};
+	for (const name of zip.names) {
+		if (/^assets\/minecraft\/(models|blockstates)\/.+\.json$/.test(name)) {
+			const entry = zip.entry(name)!;
+			// own copy: the jar buffer is dropped
+			json[name] = { ...entry, data: entry.data.slice() };
+		}
 	}
 	return { ...bakeTextures(zip), json };
 }
 
 async function handle(call: number, data: Request, timings: Record<string, number>): Promise<{ result?: unknown; transfer?: Transferable[] }> {
-	const lap = (label: string, start: number) => { timings[label] = Math.round(performance.now() - start); };
+	const lap = (label: string, start: number) => {
+		timings[label] = Math.round(performance.now() - start);
+	};
 	let start = performance.now();
 	switch (data.type) {
 	case 'resources': {
-		if (scene && data.key === sceneKey) return { result: true };
+		if (scene && data.key === sceneKey) {
+			return { result: true };
+		}
 		cache = await idb<Cached>('readonly', (s) => s.get(data.key));
 		lap('cache read', start);
 		if (!cache) {
-			if (!data.bytes) return { result: false };
+			if (!data.bytes) {
+				return { result: false };
+			}
 			start = performance.now();
 			cache = bake(data.bytes);
 			lap('jar bake', start);
-			void idb('readwrite', (s) => { s.clear(); s.put(cache, data.key); });
+			void idb('readwrite', (s) => {
+				s.clear();
+				s.put(cache, data.key);
+			});
 		}
 		const json = cache.json;
 		scene = new Scene(bakeResources({ read: (path) => json[path] && unpackEntry(json[path]) }, cache.textures));
-		sceneKey = data.key; loaded = undefined;
+		sceneKey = data.key;
+		loaded = undefined;
 		return { result: true };
 	}
-	case 'textures': return { result: cache?.pixels.slice() };
-	case 'regions': return { result: scene ? scene.missing(data.keys) : Object.keys(data.keys) };
-	case 'region': if (scene!.setRegion(data.rr, data.key, data.bytes)) loaded = undefined; return {};
+	case 'textures':
+		return { result: cache?.pixels.slice() };
+	case 'regions':
+		return { result: scene ? scene.missing(data.keys) : Object.keys(data.keys) };
+	case 'region':
+		if (scene!.setRegion(data.rr, data.key, data.bytes)) {
+			loaded = undefined;
+		}
+		return {};
 	case 'relief': {
 		scene!.load(data.chunks);
-		lap('chunks', start); start = performance.now();
-		const bounds = chunkBounds(data.chunks), only = new Set(data.chunks.map((c) => `${c[0]},${c[1]}`));
+		lap('chunks', start);
+		start = performance.now();
+		const bounds = chunkBounds(data.chunks);
+		const only = new Set(data.chunks.map((c) => `${c[0]},${c[1]}`));
 		const blob = new Blob([scene!.reliefBmp(bounds, only)], { type: 'image/bmp' });
 		lap('relief', start);
 		return { result: { bounds, blob } };
 	}
-	case 'ray': return { result: scene && voxelRay(data.origin, data.dir, data.max, scene.solid) };
+	case 'ray':
+		return { result: scene && voxelRay(data.origin, data.dir, data.max, scene.solid) };
 	case 'world': {
 		const id = ++current;
 		scene!.load(data.chunks);
@@ -84,21 +114,37 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 			port.postMessage({ type: 'clear', call });
 		}
 		const [low, high] = scene!.heights(data.chunks) ?? [0, -1];
-		const { sent } = loaded, list = scene!.sections(data.chunks, low - 8, high, data.points);
-		const keep = new Set(list.map(([sx, sy, sz]) => `${sx * 16},${sy * 16},${sz * 16}`)), drop = [...sent].filter((key) => !keep.has(key));
-		for (const key of drop) { sent.delete(key); const [x, y, z] = key.split(',').map(Number); scene!.meshes.delete(`${x >> 4},${y >> 4},${z >> 4}`); }
-		if (drop.length) port.postMessage({ type: 'drop', call, keys: drop });
-		let slice = performance.now(), count = 0;
+		const { sent } = loaded;
+		const list = scene!.sections(data.chunks, low - 8, high, data.points);
+		const keep = new Set(list.map(([sx, sy, sz]) => `${sx * 16},${sy * 16},${sz * 16}`));
+		const drop = [...sent].filter((key) => !keep.has(key));
+		for (const key of drop) {
+			sent.delete(key);
+			const [x, y, z] = key.split(',').map(Number);
+			scene!.meshes.delete(`${x >> 4},${y >> 4},${z >> 4}`);
+		}
+		if (drop.length) {
+			port.postMessage({ type: 'drop', call, keys: drop });
+		}
+		let slice = performance.now();
+		let count = 0;
 		start = performance.now();
 		for (const [sx, sy, sz] of list) {
 			const key = `${sx * 16},${sy * 16},${sz * 16}`;
-			if (sent.has(key)) continue;
+			if (sent.has(key)) {
+				continue;
+			}
 			sent.add(key);
 			const mesh = scene!.mesh(sx, sy, sz);
-			if (mesh) { port.postMessage({ type: 'section', call, mesh }); count++; }
+			if (mesh) {
+				port.postMessage({ type: 'section', call, mesh });
+				count++;
+			}
 			if (performance.now() - slice > 12) {
 				await new Promise((resolve) => setTimeout(resolve));
-				if (id !== current) return { result: 'cancelled' };
+				if (id !== current) {
+					return { result: 'cancelled' };
+				}
 				slice = performance.now();
 			}
 		}
@@ -115,6 +161,6 @@ port.onmessage = async ({ data }: MessageEvent<{ id: number; request: Request }>
 		const { result, transfer } = await handle(data.id, data.request, timings);
 		port.postMessage({ id: data.id, result, timings }, transfer);
 	} catch (e) {
-		port.postMessage({ id: data.id, error: String(e instanceof Error ? e.message : e) });
+		port.postMessage({ id: data.id, error: e instanceof Error ? e.message : String(e) });
 	}
 };

@@ -8,7 +8,7 @@ type SoundEvent = Sounds['events'][number];
 export const DEFAULT_SOURCE = { music: 'music', ambience: 'ambient', voice: 'voice', sfx: 'block', ui: 'ui' } as const;
 export const sourceOf = (e: SoundEvent): string => e.source ?? DEFAULT_SOURCE[e.kind];
 export const soundId = (path: string): string => path.includes(':') ? path : `mapcraft:${path}`;
-export const subtitleKey = (path: string): string => `subtitles.mapcraft.${path.replace(':', '.').replaceAll('/', '.')}`;
+const subtitleKey = (path: string): string => `subtitles.mapcraft.${path.replace(':', '.').replaceAll('/', '.')}`;
 export const voiceLine = (e: SoundEvent): string => e.speaker ? `${e.speaker}: ${e.text ?? ''}` : e.text ?? '';
 
 // A sound whose length is unknown (an event variant, a file not imported yet) never ends on its own.

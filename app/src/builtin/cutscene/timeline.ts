@@ -3,7 +3,7 @@ export const snapToTick = (time: number) => Math.round(time * 20) / 20;
 export const rulerStep = (pixelsPerSecond: number) => pixelsPerSecond >= 140 ? 0.25 : pixelsPerSecond >= 60 ? 0.5 : 1;
 export const isModelId = (id: string) => /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id);
 
-export type InstantLabel = { t: number; name: string; flip?: boolean };
+type InstantLabel = { t: number; name: string; flip?: boolean };
 
 export function stackLabels<T extends InstantLabel>(labels: readonly T[], pixelsPerSecond: number): { label: T; line: 0 | 1 }[] {
 	const ends = [-Infinity, -Infinity];

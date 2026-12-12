@@ -7,9 +7,13 @@ const props = defineProps<{ id: string }>();
 const src = ref<string>();
 watchEffect((onCleanup) => {
   let live = true;
-  onCleanup(() => { live = false; });
+  onCleanup(() => {
+    live = false;
+  });
   src.value = undefined;
-  void textureUrl(props.id).then((u) => { if (live) src.value = u; });
+  void textureUrl(props.id).then((u) => {
+    if (live) src.value = u;
+  });
 });
 </script>
 

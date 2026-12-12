@@ -10,7 +10,9 @@ catch { }
 export const userStore = defineStore('user', () => {
 	// No default name: an empty Minecraft username means "detect every player's commands"
 	const username = ref<string | null>(typeof stored.username === 'string' ? stored.username : null);
-	const minecraftUsername = ref<string | null>(typeof stored.minecraftUsername === 'string' ? stored.minecraftUsername : username.value);
+	const minecraftUsername = ref<string | null>(
+		typeof stored.minecraftUsername === 'string' ? stored.minecraftUsername : username.value,
+	);
 	const offline = ref<boolean>(stored.offline ?? false);
 	const remember = ref<boolean>(stored.remember ?? false);
 

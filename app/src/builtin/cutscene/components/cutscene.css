@@ -1,10 +1,46 @@
-.cs-pad { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
-.cs-cols { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
-.cs-line { display: flex; gap: 6px; align-items: flex-end; }
+.cs-pad {
+	padding: 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.cs-cols {
+	display: grid;
+	grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+	gap: 6px;
+}
+.cs-line {
+	display: flex;
+	gap: 6px;
+	align-items: flex-end;
+}
 .cs-line > .grow { min-width: 0; }
-.cs-sep { height: 1px; background: var(--border); margin: 0 -12px; }
-.cs-pad .mc-seg { display: flex; width: 100%; box-sizing: border-box; }
-.cs-pad .mc-seg button { flex: 1; min-width: 0; padding: 0 6px; white-space: normal; height: auto; min-height: 26px; line-height: 1.2; font-size: var(--fs-sm); }
-.cs-pad .mc-input input { min-width: 0; width: 100%; }
-.cs-pad .mc-input { box-sizing: border-box; max-width: 100%; }
+.cs-sep {
+	height: 1px;
+	background: var(--border);
+	margin: 0 -12px;
+}
+.cs-pad .mc-seg {
+	display: flex;
+	width: 100%;
+	box-sizing: border-box;
+}
+.cs-pad .mc-seg button {
+	flex: 1;
+	min-width: 0;
+	padding: 0 6px;
+	white-space: normal;
+	height: auto;
+	min-height: 26px;
+	line-height: 1.2;
+	font-size: var(--fs-sm);
+}
+.cs-pad .mc-input input {
+	min-width: 0;
+	width: 100%;
+}
+.cs-pad .mc-input {
+	box-sizing: border-box;
+	max-width: 100%;
+}
 .cs-pad .ed-hint.mono { word-break: break-all; }

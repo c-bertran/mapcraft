@@ -1,38 +1,78 @@
 <script setup lang="ts">
-import { ContextMenuContent, ContextMenuItem, ContextMenuPortal, ContextMenuRoot, ContextMenuSeparator, ContextMenuTrigger } from 'reka-ui';
-import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuTrigger } from 'reka-ui';
+import { computed } from 'vue';
+import {
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuPortal,
+  ContextMenuRoot,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRoot,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from 'reka-ui';
 import './ui.css';
 
-export interface MenuItem { id?: string, label?: string, icon?: string, shortcut?: string, danger?: boolean, disabled?: boolean, separator?: boolean }
-defineProps<{ items: MenuItem[], type?: 'context' | 'dropdown' }>();
+interface MenuItem {
+  id?: string;
+  label?: string;
+  icon?: string;
+  shortcut?: string;
+  danger?: boolean;
+  disabled?: boolean;
+  separator?: boolean;
+}
+
+const props = defineProps<{ items: MenuItem[]; type?: 'context' | 'dropdown' }>();
 const emit = defineEmits<{ select: [id: string] }>();
+
+const parts = computed(() =>
+  props.type === 'dropdown'
+    ? {
+        Root: DropdownMenuRoot,
+        Trigger: DropdownMenuTrigger,
+        Portal: DropdownMenuPortal,
+        Content: DropdownMenuContent,
+        Separator: DropdownMenuSeparator,
+        Item: DropdownMenuItem,
+        content: { sideOffset: 4, align: 'start' }
+      }
+    : {
+        Root: ContextMenuRoot,
+        Trigger: ContextMenuTrigger,
+        Portal: ContextMenuPortal,
+        Content: ContextMenuContent,
+        Separator: ContextMenuSeparator,
+        Item: ContextMenuItem,
+        content: {}
+      }
+);
 </script>
 
 <template>
-  <ContextMenuRoot v-if="type !== 'dropdown'">
-    <ContextMenuTrigger as-child><slot /></ContextMenuTrigger>
-    <ContextMenuPortal>
-      <ContextMenuContent class="mc-pop">
+  <component :is="parts.Root">
+    <component :is="parts.Trigger" as-child><slot /></component>
+    <component :is="parts.Portal">
+      <component :is="parts.Content" class="mc-pop" v-bind="parts.content">
         <template v-for="(it, i) in items" :key="it.id ?? i">
-          <ContextMenuSeparator v-if="it.separator" class="mc-sep" />
-          <ContextMenuItem v-else class="mc-opt" :class="{ danger: it.danger }" :disabled="it.disabled" @select="emit('select', it.id!)">
-            <span v-if="it.icon" class="ms" aria-hidden="true">{{ it.icon }}</span>{{ it.label }}<kbd v-if="it.shortcut">{{ it.shortcut }}</kbd>
-          </ContextMenuItem>
+          <component :is="parts.Separator" v-if="it.separator" class="mc-sep" />
+          <component
+            :is="parts.Item"
+            v-else
+            class="mc-opt"
+            :class="{ danger: it.danger }"
+            :disabled="it.disabled"
+            @select="emit('select', it.id!)"
+          >
+            <span v-if="it.icon" class="ms" aria-hidden="true">{{ it.icon }}</span>
+            {{ it.label }}
+            <kbd v-if="it.shortcut">{{ it.shortcut }}</kbd>
+          </component>
         </template>
-      </ContextMenuContent>
-    </ContextMenuPortal>
-  </ContextMenuRoot>
-  <DropdownMenuRoot v-else>
-    <DropdownMenuTrigger as-child><slot /></DropdownMenuTrigger>
-    <DropdownMenuPortal>
-      <DropdownMenuContent class="mc-pop" :side-offset="4" align="start">
-        <template v-for="(it, i) in items" :key="it.id ?? i">
-          <DropdownMenuSeparator v-if="it.separator" class="mc-sep" />
-          <DropdownMenuItem v-else class="mc-opt" :class="{ danger: it.danger }" :disabled="it.disabled" @select="emit('select', it.id!)">
-            <span v-if="it.icon" class="ms" aria-hidden="true">{{ it.icon }}</span>{{ it.label }}<kbd v-if="it.shortcut">{{ it.shortcut }}</kbd>
-          </DropdownMenuItem>
-        </template>
-      </DropdownMenuContent>
-    </DropdownMenuPortal>
-  </DropdownMenuRoot>
+      </component>
+    </component>
+  </component>
 </template>

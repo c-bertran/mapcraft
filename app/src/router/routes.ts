@@ -43,9 +43,6 @@ const routes: RouteRecordRaw[] = [
 			}
 		]
 	},
-	...(import.meta.env.DEV
-		? [{ path: '/dev/ui', component: () => import('@/pages/DevUi.vue') }]
-		: []),
 	{
 		path: '/:catchAll(.*)*',
 		component: () => import('@/layouts/Main.vue'),

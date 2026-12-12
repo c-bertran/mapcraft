@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import './form.css';
+
 defineProps<{ name: string, size?: 16 | 18 }>();
 </script>
 

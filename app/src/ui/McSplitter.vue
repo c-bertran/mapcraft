@@ -6,5 +6,7 @@ defineProps<{ direction: 'horizontal' | 'vertical', autoSaveId?: string }>();
 </script>
 
 <template>
-  <SplitterGroup class="mc-split" :direction="direction" :auto-save-id="autoSaveId"><slot /></SplitterGroup>
+  <SplitterGroup class="mc-split" :direction="direction" :auto-save-id="autoSaveId">
+    <slot />
+  </SplitterGroup>
 </template>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Advancement } from '../../core/mapFile.ts';
-import { buildTabs, childrenOf, descendants, liftChildren, newDetector, newProgress, nextId, parentChoices, readText, removeBranch, reparent, writeText } from './ops.ts';
+import { buildTabs, childrenOf, liftChildren, newDetector, newProgress, nextId, parentChoices, readText, removeBranch, reparent, writeText } from './ops.ts';
 
 type P = ReturnType<typeof newProgress>;
 
@@ -28,8 +28,6 @@ describe('creation', () => {
 
 describe('tree', () => {
 	it('finds descendants at any depth and builds tabs in list order', () => {
-		expect(descendants(sample(), 1).sort()).toEqual([2, 3, 4]);
-		expect(descendants(sample(), 3)).toEqual([]);
 		const tabs = buildTabs(sample());
 		expect(tabs.map((t) => t.adv.id)).toEqual([1, 5]);
 		expect(tabs[0].children.map((c) => c.adv.id)).toEqual([2, 4]);

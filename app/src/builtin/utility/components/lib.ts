@@ -10,7 +10,7 @@ export interface list {
 	name: string
 }
 
-export interface tagEl {
+interface tagEl {
 	type: tabsType,
 	name: string,
 	tag?: string

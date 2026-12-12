@@ -5,7 +5,7 @@ import { drawVariant, type SoundEvent } from './model';
 let source: AudioBufferSourceNode | undefined;
 let raf = 0;
 export const playing = reactive<{ path?: string, variant?: number, start: number, duration: number, loop: boolean }>({ start: 0, duration: 0, loop: false });
-export const now = ref(0);
+const now = ref(0);
 
 const tickNow = () => {
 	now.value = audioContext().currentTime;
