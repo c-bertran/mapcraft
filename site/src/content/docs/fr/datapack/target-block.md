@@ -3,9 +3,7 @@ title: "Bloc visé"
 description: "Lisez les coordonnées du bloc visé par chaque joueur avec le pack éditeur de Mapcraft."
 ---
 
-## Bloc visé
-
-Cette fonction appartient au **pack éditeur**. Mapcraft l’exclut de la [carte exportée](/fr/build/).
+<span id="bloc-visé"></span>Cette fonction appartient au **pack éditeur**. Mapcraft l’exclut de la [carte exportée](/fr/build/).
 
 ## Modèle
 

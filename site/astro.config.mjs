@@ -13,6 +13,12 @@ export default defineConfig({
     vue(),
     starlight({
       title: 'Mapcraft',
+      logo: { src: './src/mapcraft.png', alt: '' },
+      customCss: ['./src/styles/base.css'],
+      components: {
+        Hero: './src/components/Hero.astro',
+        Footer: './src/components/Footer.astro',
+      },
       favicon: '/favicon.ico',
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/mapcraft-app/mapcraft' },
@@ -23,7 +29,7 @@ export default defineConfig({
         root: { label: 'English', lang: 'en' },
         fr: { label: 'Français', lang: 'fr' },
       },
-      expressiveCode: { shiki: { langs: [mcfunction] } },
+      expressiveCode: { defaultProps: { wrap: true }, shiki: { langs: [mcfunction] } },
       sidebar: [
         { ...t('Download', 'Télécharger'), slug: 'download' },
         { ...t('Welcome', 'Bienvenue'), slug: 'about' },
@@ -35,7 +41,10 @@ export default defineConfig({
         },
         {
           ...t('Datapack commands', 'Commandes du pack de données'),
-          items: ['datapack', 'datapack/instant-teleportation', 'datapack/mathematics', 'datapack/player', 'datapack/target-block'].map((s) => ({ slug: s })),
+          items: [
+            { ...t('Overview', 'Présentation'), slug: 'datapack' },
+            ...['instant-teleportation', 'mathematics', 'player', 'target-block'].map((s) => ({ slug: `datapack/${s}` })),
+          ],
         },
       ],
     }),

@@ -3,9 +3,7 @@ title: "Targeted block"
 description: "Read the coordinates of the block each player is looking at with the Mapcraft editor pack."
 ---
 
-## Targeted block
-
-This function belongs to the **editor pack**. Mapcraft excludes it from the [exported map](/build/).
+<span id="targeted-block"></span>This function belongs to the **editor pack**. Mapcraft excludes it from the [exported map](/build/).
 
 ## Template
 

@@ -1,0 +1,114 @@
+---
+import Mark from './Mark.astro';
+const { lang, entry } = Astro.locals.starlightRoute;
+const fr = lang === 'fr';
+const base = fr ? '/fr' : '';
+---
+<section class="hero">
+  <div class="intro">
+    <h1 id="_top">{entry.data.hero?.title}</h1>
+    <p>{entry.data.hero?.tagline}</p>
+    <div class="actions">
+      <a class="mc-primary" href={base + '/download/'}><Mark name="download" />{fr ? 'Télécharger' : 'Download'}</a>
+      <a class="manual" href={base + '/about/'}><Mark name="book" />Documentation</a>
+    </div>
+    <small>{fr ? 'Application gratuite pour Windows, macOS et Linux' : 'Free desktop app for Windows, macOS and Linux'}</small>
+  </div>
+  <figure>
+    <img src="/gate.webp" width="2400" height="2100" fetchpriority="high"
+      alt={fr ? 'Une zone en bleu délimite l’entrée du portail.' : 'A blue zone marks the entrance to the portal.'} />
+    <figcaption>
+      <a href={base + '/editors/zones/'}><Mark name="trg" />{fr ? 'Entrée dans la zone' : 'Player enters zone'}</a>
+      <a href={base + '/editors/cutscene/'}><Mark name="cut" />{fr ? 'Lancer la cinématique' : 'Play cutscene'}</a>
+    </figcaption>
+  </figure>
+</section>
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: 46% minmax(0, 1fr);
+    align-items: center;
+    min-height: clamp(36rem, 82svh, 48rem);
+    padding-block: var(--space-xl);
+  }
+  .intro { position: relative; z-index: 1; }
+  h1 {
+    min-width: 0;
+    overflow-wrap: break-word;
+    font-size: clamp(3rem, 5.15vw, 4.875rem);
+    line-height: 1.03;
+    font-weight: 700;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+  }
+  p {
+    margin-top: var(--space-lg);
+    color: var(--text-muted);
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    line-height: 1.5;
+    max-width: 45ch;
+    text-wrap: pretty;
+  }
+  .actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin-block: var(--space-xl) var(--space-md); }
+  small { font-size: .9375rem; color: var(--text-muted); }
+  figure {
+    position: relative;
+    background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: center;
+    border-radius: 30%;
+  }
+  img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 12px var(--shade)); }
+  figcaption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: clamp(.875rem, 1.1vw, 1rem);
+  }
+  figcaption a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    background: var(--bg-panel);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius);
+    box-shadow: 0 4px 16px var(--shade), 0 0 0 1px var(--border-strong);
+    color: var(--text);
+    text-decoration: none;
+  }
+  figcaption a:first-child :global(svg) { color: var(--kind-trg); }
+  figcaption a:last-child :global(svg) { color: var(--kind-cut); }
+  figcaption a:hover { background: var(--bg-selected); }
+  figcaption::before {
+    content: '';
+    order: 1;
+    width: 12%;
+    height: 3px;
+    background: var(--accent);
+    box-shadow: 0 0 0 1px var(--bg-panel);
+  }
+  figcaption a:last-child { order: 2; }
+  @media(min-width: 62.01rem) {
+    figcaption { position: relative; }
+  }
+  @media(max-width: 62rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-lg); }
+    .intro { max-width: 38rem; }
+    figure { width: min(100%, 34rem); }
+    h1 { font-size: clamp(2.375rem, 8.6vw, 3.75rem); }
+    .actions { margin-top: var(--space-lg); }
+  }
+  @media(max-width: 35rem) {
+    .actions { gap: var(--space-xs); }
+    .actions a, figcaption a { padding-inline: var(--space-sm); gap: var(--space-2xs); }
+    figcaption { inset-block-end: 0; font-size: .8125rem; }
+    figcaption::before { width: 6%; }
+    figcaption :global(svg) { display: none; }
+  }
+  @media(max-width: 24rem) {
+    .actions :global(svg) { display: none; }
+  }
+</style>
