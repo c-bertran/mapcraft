@@ -3,6 +3,7 @@ import './sass/css.sass';
 import './ui/tokens.css';
 import './ui/base.css';
 import './ui/layout.css';
+import './ui/editor.css';
 
 import { createApp } from 'vue';
 import { createI18n } from 'vue-i18n';
@@ -17,7 +18,6 @@ import messages from '@/i18n/index';
 
 applyTheme(readTheme());
 
-// Tauri path/os APIs are async: fill env before anything reads it. Skipped in a plain browser.
 if ('__TAURI_INTERNALS__' in window)
 	await initEnv();
 
@@ -38,7 +38,6 @@ app.use(appPlugin);
 try {
 	app.mount('#main-app');
 } finally {
-	// Outside Tauri (plain browser dev) there is no window API; skip.
 	if ('__TAURI_INTERNALS__' in window) {
 		const main = Window.getCurrent();
 		const splash = await Window.getByLabel('splash');

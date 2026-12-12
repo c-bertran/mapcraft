@@ -50,7 +50,6 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 	gl.enable(gl.DEPTH_TEST);
 	gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 	function remove(tile: Tile) { gl!.deleteVertexArray(tile.vao); gl!.deleteBuffer(tile.buffer); }
-	// Every quad is 0 1 2 0 2 3 from its first vertex: one index buffer serves all sections.
 	const indices = gl.createBuffer()!;
 	let capacity = 0;
 	function reserve(quads: number) {
@@ -64,7 +63,6 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 		gl!.bindVertexArray(null);
 		gl!.bindBuffer(gl!.ELEMENT_ARRAY_BUFFER, indices);
 		gl!.bufferData(gl!.ELEMENT_ARRAY_BUFFER, data, gl!.STATIC_DRAW);
-		// A VAO keeps its element buffer binding: rebind it in the ones made before.
 		for (const tile of tiles.values()) { gl!.bindVertexArray(tile.vao); gl!.bindBuffer(gl!.ELEMENT_ARRAY_BUFFER, indices); }
 		gl!.bindVertexArray(null);
 	}
@@ -72,11 +70,9 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 	return {
 		clear,
 		size: () => tiles.size,
-		/** Free a section by its origin key ("x,y,z" in blocks). */
 		remove(key: string) { const tile = tiles.get(key); if (tile) { remove(tile); tiles.delete(key); } },
 		texture(pixels: Uint8Array) {
 			const layers = pixels.length / 1024;
-			// shortcut: one texture array, so at most MAX_ARRAY_TEXTURE_LAYERS (2048 on desktop GPUs, vanilla needs ~1300); split it if a GPU ever reports less
 			if (layers > maxLayers) throw new Error(`${layers} block textures, this GPU holds ${maxLayers}`);
 			if (texture) gl.deleteTexture(texture);
 			texture = gl.createTexture()!;

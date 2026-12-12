@@ -5,9 +5,6 @@ import './form.css';
 import McField from './McField.vue';
 import McIcon from './McIcon.vue';
 
-// Selection behavior: emit-value + map-options are always on. Reka refuses an item valued '': it gets a stand-in here,
-// so '' works as a value ("none", "default") and the model still reads and emits ''.
-// multiple: the model is an array. use-input / use-chips / new-value-mode (tag entry) are NOT covered.
 type Opt = V | { label: string, value: V, disable?: boolean };
 const props = defineProps<{
   modelValue?: V | V[] | null,
@@ -25,7 +22,6 @@ const fromReka = (v: unknown) => (v === EMPTY ? '' : v) as V;
 const rekaModel = computed(() => {
   const m = props.modelValue;
   if (Array.isArray(m)) return m.map(toReka);
-  // '' with no '' option: nothing selected, the placeholder shows
   return m == null || (m === '' && !items.value.some((i) => i.value === '')) ? undefined : toReka(m);
 });
 function update(v: unknown) {

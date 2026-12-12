@@ -31,7 +31,9 @@ describe('shell log parser', () => {
 	it('ignores unrelated, unknown and garbage lines without throwing', () => {
 		const text = ['hello', '/mapcraft', '/mapcraft nope Steve', '/mapcraft \u0000 ￿', ''].join('\n');
 		expect(parseLog(start, text + '\n', 0, commands).commands).toEqual([]);
-		const bad: shellModel[] = [{ plugin: 'X', name: 'boom', fn: () => { throw new Error('x'); } }];
+		const bad: shellModel[] = [{ plugin: 'X', name: 'boom', fn: () => {
+			throw new Error('x');
+		} }];
 		expect(parseLog(start, '/mapcraft boom Steve\n', 0, bad).commands).toEqual([]);
 	});
 
@@ -39,7 +41,6 @@ describe('shell log parser', () => {
 		const zone = (await import('../builtin/zone/shell')).default;
 		const cutscene = (await import('../builtin/cutscene/shell')).default;
 		const real: shellModel[] = [{ ...zone, plugin: 'Zone' }, { ...cutscene, plugin: 'Cutscene' }];
-		// Format from the client's ChatComponent: "[{}] [CHAT] {}"
 		const text = [
 			'[19:47:12] [Render thread/INFO]: [System] [CHAT] /mapcraft zone Steve 1 -60 2 10 -50 20',
 			'[19:47:13] [Render thread/INFO]: [System] [CHAT] /mapcraft cutscene Steve add-point 12.53d -59.0d 7.5d 90.0f 12.25f'

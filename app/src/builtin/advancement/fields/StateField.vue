@@ -1,19 +1,18 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { McButton, McInput, McSwitch } from '@/app/ui';
-import './fields.css';
 import { useFields } from './i18n';
 import { same } from './shape';
-import { rowsOf, stateOf } from './state';
-import type { State } from './types';
+import { rowsOf, stateOf, type State } from './state';
 
-// Block state properties: { property: 'value' | { min, max } }. Rows being typed stay here until they are complete.
 const props = defineProps<{ modelValue?: State, label?: string }>();
 const emit = defineEmits<{ 'update:modelValue': [value: State | undefined] }>();
 const t = useFields();
 const rows = ref(rowsOf(props.modelValue));
 watch(rows, (r) => emit('update:modelValue', stateOf(r)), { deep: true });
-watch(() => props.modelValue, (v) => { if (!same(stateOf(rows.value), v)) rows.value = rowsOf(v); });
+watch(() => props.modelValue, (v) => {
+	if (!same(stateOf(rows.value), v)) rows.value = rowsOf(v);
+});
 </script>
 <template>
 	<div class="ff top" :class="{ bare: !label }">

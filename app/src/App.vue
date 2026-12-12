@@ -35,7 +35,6 @@ export default defineComponent({
   const toast = useToast();
   const { t } = useI18n();
   const storeMap = mapStore();
-  // Freeze the editor route while the companion is visible so its shell listeners stay mounted.
   const editorRoute = shallowRef(router.currentRoute.value);
   watch(router.currentRoute, (route) => {
    if (route.path !== '/companion') editorRoute.value = route;
@@ -68,7 +67,6 @@ export default defineComponent({
   let unsubscribe = () => {};
   let interval: ReturnType<typeof setInterval>;
   let logWarning: number | undefined;
-  // pnpm dev:app: a pack folder of the repo changed (vite.config devPacks), reinstall Mapcraft's packs in the open map; one at a time
   let devInstall = false, devAgain = false;
   const reinstallDevPacks = () => {
    if (devInstall) { devAgain = true; return; }
@@ -84,7 +82,6 @@ export default defineComponent({
    stopWatch = startLogWatch();
    import.meta.hot?.on('mapcraft:packs', reinstallDevPacks);
    unsubscribe = onShellCommand((command) => {
-    // Keep the active editor mounted to handle captures while the companion is visible.
     if (router.currentRoute.value.path === '/companion') return;
     if (!storeMap.info.path) { console.info('[shellWatch] command ignored: no map is open'); return; }
     const builtin = getBuiltin(command.plugin);

@@ -1,24 +1,21 @@
 import { ref, toRaw } from 'vue';
-import { loadMapData, saveMapData } from '@/app/mapData';
+import { saveMapData } from '@/app/mapData';
 import type { MapData } from '@/app/core/mapFile';
 import { checkName, readType } from '@/app/core/gen/recipe';
+import { currentMapDir } from '@/app/useMapEditor';
 import { emptyDraft, fromData, toData, type Draft, type Station } from './interface';
 
-export interface listInterface {
-	group: string,
-	el: { name: string, station: string }[]
-}
+interface Group { group: string, el: { name: string, station: string }[] }
 
-/** The recipe open in the editor, null when none. `selectedRecipeName` is its name on disk (null: not saved yet). */
 export const draft = ref<Draft | null>(null);
+// Name on disk of the open recipe; null while it is not saved yet.
 export const selectedRecipeName = ref<string | null>(null);
-export const recipeList = ref<listInterface[]>([]);
+export const recipeList = ref<Group[]>([]);
 
-let mapDir = '';
 let map: MapData;
 
 const refresh = () => {
-	const groups = new Map<string, listInterface['el']>([['default', []]]);
+	const groups = new Map<string, Group['el']>([['default', []]]);
 	for (const r of map.recipes) {
 		const g = typeof r.data.group === 'string' && r.data.group ? r.data.group : 'default';
 		groups.set(g, [...(groups.get(g) ?? []), { name: r.name, station: readType(r.data) }]);
@@ -26,17 +23,18 @@ const refresh = () => {
 	recipeList.value = [...groups].map(([group, el]) => ({ group, el }));
 };
 
-export async function initRecipes(dir: string): Promise<void> {
-	mapDir = dir;
-	map = await loadMapData(dir);
+export function setRecipes(m: MapData) {
+	map = m;
 	refresh();
 }
 
-export const recipeData = (name: string) => map?.recipes.find((r) => r.name === name)?.data;
+const save = async () => {
+	await saveMapData(currentMapDir(), map);
+	refresh();
+};
 
-/** Opens a saved recipe; a file that does not read opens empty on its station. */
 export function openRecipe(name: string): boolean {
-	const data = recipeData(name);
+	const data = map?.recipes.find((r) => r.name === name)?.data;
 	if (!data) return false;
 	const raw = structuredClone(toRaw(data));
 	try {
@@ -48,36 +46,31 @@ export function openRecipe(name: string): boolean {
 	return true;
 }
 
-export function newRecipe(station: Station, name?: string): void {
+export function newRecipe(station: Station, name?: string) {
 	draft.value = emptyDraft(station, name || undefined);
 	selectedRecipeName.value = null;
 }
 
-export function closeRecipe(): void {
+export function closeRecipe() {
 	draft.value = null;
 	selectedRecipeName.value = null;
 }
 
-export async function putRecipe(name: string | undefined, data: Record<string, unknown>): Promise<void> {
+// Throws the error codes of core/gen/recipe.
+export async function saveDraft() {
+	if (!draft.value) return;
+	const name = draft.value.name.trim();
+	const data = toData(draft.value);
 	if (!name) throw new Error('empty_name');
 	checkName(name);
 	const old = map.recipes.find((r) => r.name === name);
 	if (old) old.data = data;
 	else map.recipes.push({ name, data });
-	await saveMapData(mapDir, map);
-	refresh();
-}
-
-/** Writes the draft under its name. Throws the error codes of core/gen/recipe. */
-export async function saveDraft(): Promise<void> {
-	if (!draft.value) return;
-	const name = draft.value.name.trim();
-	await putRecipe(name, toData(draft.value));
+	await save();
 	selectedRecipeName.value = name;
 }
 
-export async function deleteRecipe(name: string): Promise<void> {
+export async function deleteRecipe(name: string) {
 	map.recipes = map.recipes.filter((r) => r.name !== name);
-	await saveMapData(mapDir, map);
-	refresh();
+	await save();
 }

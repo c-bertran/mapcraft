@@ -7,7 +7,6 @@ export default {
 	settings: 'Ouvrir les réglages',
 	navigate: 'naviguer',
 	open: 'lancer',
-	close: 'fermer',
 	cheat: {
 		title: 'Raccourcis clavier',
 		palette: 'Palette de commandes',

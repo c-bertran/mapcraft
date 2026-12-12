@@ -3,7 +3,6 @@ import './ui.css';
 import McIcon from './form/McIcon.vue';
 import { useToast } from './toast';
 
-// Mount once per layout. Renders the queue of useToast().
 defineProps<{ closeLabel?: string }>();
 const { items, dismiss, runAction } = useToast();
 </script>

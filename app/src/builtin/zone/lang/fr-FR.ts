@@ -7,7 +7,6 @@ export default {
 		create: 'Nouvelle zone',
 		deleteAction: 'Supprimer la zone',
 		deleted: '{name} supprimé',
-		undo: 'Annuler',
 		search: 'Nom ou numéro',
 		count: '{n} zones',
 		boxes: '{n} boîtes',

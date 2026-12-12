@@ -31,6 +31,7 @@ const emit = defineEmits<{ create: [station: Station, name: string] }>();
 const name = ref('');
 const station = ref<Station>('crafting');
 watch(open, (o) => { if (o) name.value = randomName(); });
+
 const create = () => {
 	emit('create', station.value, name.value.trim());
 	open.value = false;

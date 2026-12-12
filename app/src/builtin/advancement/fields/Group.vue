@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import './fields.css';
-// A nested predicate: its label, then its fields indented under it. No label: the fields as they are.
 defineProps<{ label?: string }>();
 </script>
 <template>

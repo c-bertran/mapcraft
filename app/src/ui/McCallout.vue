@@ -2,7 +2,6 @@
 import './ui.css';
 import McIcon from './form/McIcon.vue';
 
-// Replaces q-banner. `icon` overrides the default of the variant.
 const props = withDefaults(defineProps<{ variant?: 'info' | 'warn' | 'danger', title?: string, icon?: string }>(), { variant: 'info' });
 const defaultIcon = { info: 'info', warn: 'sync_problem', danger: 'error' } as const;
 </script>

@@ -19,5 +19,5 @@ export function applyTheme(theme: Theme): void {
 
 export function setTheme(theme: Theme): void {
 	applyTheme(theme);
-	try { localStorage.setItem(key, theme); } catch { /* The choice still applies for this session. */ }
+	try { localStorage.setItem(key, theme); } catch { }
 }

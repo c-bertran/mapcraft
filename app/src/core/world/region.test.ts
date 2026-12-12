@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gzipSync, zlibSync } from 'fflate';
-import { Region, surface, blocks } from './region.ts';
+import { Region } from './region.ts';
+import { sectionValue, type Chunk } from './nbt.ts';
 
 const str = (s: string) => Buffer.from(s);
 function int(value: number) {
@@ -9,7 +10,8 @@ function int(value: number) {
 	return b;
 }
 function string(value: string) {
-	const b = str(value), size = Buffer.alloc(2);
+	const b = str(value);
+	const size = Buffer.alloc(2);
 	size.writeUInt16BE(b.length);
 	return Buffer.concat([size, b]);
 }
@@ -51,57 +53,58 @@ function fixture({
 	return bytes;
 }
 
+const at = (chunk: Chunk, x: number, y: number, z: number) => {
+	const section = chunk.sections.get(y >> 4);
+	return section?.palette[sectionValue(section, (y & 15) * 256 + (z & 15) * 16 + (x & 15))];
+};
+const read = (bytes: Buffer, cx = 0, cz = 0) => new Region(bytes).chunk(cx, cz)!;
+
 describe('region reader', () => {
 	it.each([1, 2, 3])('decodes compression %s, negative heights and packed palettes', (compression) => {
-		const heights = Array<number>(256).fill(1), values = Array<number>(4096).fill(0);
+		const heights = Array<number>(256).fill(1);
+		const values = Array<number>(4096).fill(0);
 		heights[7] = 2;
 		values[15] = values[256 + 7] = 8;
 		const palette = list(10, ...Array.from({ length: 9 }, (_, i) => compound(tag(8, 'Name', string(i === 8 ? 'minecraft:grass_block' : 'minecraft:stone')))));
-		const result = surface(fixture({ slot: 1023, compression, heights, values, palette }), { x0: -16, z0: -16, x1: -1, z1: -16 });
-		expect([result.x0, result.z0, result.w, result.h]).toEqual([-16, -16, 16, 1]);
-		expect([result.top[0], result.top[7], result.top[15]]).toEqual([-64, -63, -64]);
-		expect([result.block[0], result.block[7], result.block[15]]).toEqual(['minecraft:stone', 'minecraft:grass_block', 'minecraft:grass_block']);
+		const chunk = read(fixture({ slot: 1023, compression, heights, values, palette }), -1, -1);
+		expect([chunk.top[0], chunk.top[7], chunk.top[15]]).toEqual([-64, -63, -64]);
+		expect([0, 7, 15].map((x) => at(chunk, x, chunk.top[x], 0)?.id)).toEqual(['minecraft:stone', 'minecraft:grass_block', 'minecraft:grass_block']);
 	});
 
 	it('reads the 26.4 lowercase status key', () => {
-		const result = surface(fixture({ statusKey: 'status' }), { x0: 0, z0: 0, x1: 0, z1: 0 });
-		expect(result.block[0]).toBe('minecraft:stone');
+		expect(at(read(fixture({ statusKey: 'status' })), 0, -64, 0)?.id).toBe('minecraft:stone');
 	});
 
 	it('skips unfinished or absent chunks', () => {
-		const result = surface(fixture({ status: 'minecraft:empty' }), { x0: 0, z0: 0, x1: 16, z1: 0 });
-		expect([...result.top]).toEqual(Array(17).fill(-32768));
-		expect(result.block).toEqual(Array(17).fill(''));
+		const region = new Region(fixture({ status: 'minecraft:empty' }));
+		expect(region.chunk(0, 0)).toBeUndefined();
+		expect(region.chunk(1, 0)).toBeUndefined();
 	});
 
 	it('caches parsed chunks and reads uniform sections without data', () => {
 		const region = new Region(fixture({ values: [], palette: list(8, string('minecraft:water')) }));
-		expect(region.chunk(0, 0)).toBe(region.chunk(0, 0));
-		const result = region.surface({ x0: 0, z0: 0, x1: 0, z1: 0 });
-		expect(result.block).toEqual(['minecraft:water']);
-		expect(result.top[0]).toBe(-64);
+		const chunk = region.chunk(0, 0)!;
+		expect(chunk).toBe(region.chunk(0, 0));
+		expect(at(chunk, 0, -64, 0)?.id).toBe('minecraft:water');
+		expect(chunk.top[0]).toBe(-64);
 	});
 
 	it.each([
 		['bare ids', list(8, string('minecraft:air'), string('minecraft:stone')), 'minecraft:stone', {}],
 		['mixed', list(10, compound(tag(8, '', string('minecraft:air'))), compound(tag(8, 'id', string('minecraft:oak_stairs')), tag(10, 'properties', compound(tag(8, 'facing', string('north')))))), 'minecraft:oak_stairs', { facing: 'north' }],
 		['legacy', list(10, compound(tag(8, 'Name', string('minecraft:cave_air'))), compound(tag(8, 'Name', string('minecraft:oak_stairs')), tag(10, 'Properties', compound(tag(8, 'facing', string('south')))))), 'minecraft:oak_stairs', { facing: 'south' }],
-	] as const)('reads %s palettes and properties inside the box', (_, palette, id, properties) => {
+	] as const)('reads %s palettes and properties', (_, palette, id, properties) => {
 		const values = Array<number>(4096).fill(0);
 		values[15] = values[271] = 1;
-		const bytes = fixture({ slot: 1023, values, palette });
-		expect(surface(bytes, { x0: -1, x1: -1, z0: -16, z1: -16 }).block).toEqual([id]);
-		expect(blocks(bytes, { x0: -2, x1: -1, z0: -16, z1: -16 }, { y0: -64, y1: -63 })).toEqual([
-			{ x: -1, y: -64, z: -16, id, properties }, { x: -1, y: -63, z: -16, id, properties },
-		]);
+		const chunk = read(fixture({ slot: 1023, values, palette }), -1, -1);
+		expect([-64, -63].map((y) => at(chunk, 15, y, 0))).toEqual([{ id, properties }, { id, properties }]);
 	});
 
 	it('decodes palette indices split across the halves of a long', () => {
 		const values = Array<number>(4096).fill(0);
 		values[6] = 30;
 		const palette = list(8, ...Array.from({ length: 31 }, (_, i) => string(String(i))));
-		const result = surface(fixture({ values, palette, bits: 5 }), { x0: 6, x1: 6, z0: 0, z1: 0 });
-		expect(result.block).toEqual(['30']);
+		expect(at(read(fixture({ values, palette, bits: 5 })), 6, -64, 0)?.id).toBe('30');
 	});
 
 	it('reports unsupported compression and truncated allocation', () => {

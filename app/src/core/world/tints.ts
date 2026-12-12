@@ -1,6 +1,5 @@
 const grass = new Set(['grass_block', 'short_grass', 'tall_grass', 'fern', 'large_fern', 'sugar_cane', 'vine', 'lily_pad']);
 
-/** Minecraft's fixed map tints, or white when the texture needs no tint. */
 export function blockTint(id: string): number {
 	const name = id.replace(/^minecraft:/, '');
 	if (grass.has(name)) return 0x91bd59;

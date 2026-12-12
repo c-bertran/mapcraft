@@ -49,11 +49,9 @@ const { t } = useI18n();
 const global = globalStore();
 const map = mapStore();
 const data = ref<MapData>();
-// shortcut: loaded once per visit, no refresh while the page stays open.
 watchEffect(() => {
 	if (map.info.path) loadMapData(map.info.path).then((d) => { data.value = d; }).catch(console.error);
 });
-// Sections are named after the editor path plus "s"; sounds count their events; utility has none.
 const count = (p: string): number | undefined => {
 	if (p === 'sound') return data.value?.sounds.events.length;
 	const s = (data.value as Record<string, unknown> | undefined)?.[`${p}s`];

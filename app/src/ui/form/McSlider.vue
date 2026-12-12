@@ -9,7 +9,6 @@ const props = withDefaults(defineProps<{
   label?: string, help?: string, disabled?: boolean
 }>(), { min: 0, max: 100, step: 1 });
 const emit = defineEmits<{ 'update:modelValue': [value: number] }>();
-// Displayed value keeps the step's decimals (0.05 -> 2).
 const shown = computed(() => props.modelValue.toFixed(props.step.toString().split('.')[1]?.length ?? 0));
 </script>
 

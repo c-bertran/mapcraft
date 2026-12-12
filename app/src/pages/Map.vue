@@ -51,7 +51,7 @@ import { loadMapData } from '@/app/mapData';
 import type { MapItem } from '@/app/core/maps';
 import { LATEST_VERSION } from '@/app/core/versions';
 
-let askedUsername = false; // once per app session
+let askedUsername = false;
 
 export default defineComponent({
 	components: { McButton, McCallout, McDialog, McInput },
@@ -81,7 +81,6 @@ export default defineComponent({
 		const reportStage = async (stage: InstallWorldStage | 'loadingEditor' | 'openingEditor') => {
 			openingStage.value = stage;
 			await nextTick();
-			// Let the browser paint before synchronous pack generation begins.
 			await new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 		};
 		const search = ref('');

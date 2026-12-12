@@ -2,7 +2,6 @@ import { appLogDir, appDataDir, dataDir, homeDir, resourceDir, sep, tempDir } fr
 import { getVersion } from '@tauri-apps/api/app';
 import { platform } from '@tauri-apps/plugin-os';
 
-// `.minecraft` folder per OS. `data` is the OS roaming data dir (%APPDATA% on Windows, ~/Library/Application Support on macOS).
 export const gameDir = (os: string, home: string, data: string, s: string): string => {
 	const join = (...p: string[]) => p.join(s);
 	switch (os) {
@@ -20,7 +19,6 @@ export interface Env {
 	game: string, save: string, resource: string, temp: string
 }
 
-// Filled once by initEnv() before the app is mounted, then read synchronously.
 export const env = {} as Env;
 
 const directoryKeys = ['game', 'save', 'resource', 'temp'] as const;

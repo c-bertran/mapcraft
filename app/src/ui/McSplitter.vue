@@ -2,7 +2,6 @@
 import { SplitterGroup } from 'reka-ui';
 import './ui.css';
 
-// Group: put McSplitterPanel and McSplitterHandle inside. autoSaveId persists the sizes in localStorage.
 defineProps<{ direction: 'horizontal' | 'vertical', autoSaveId?: string }>();
 </script>
 

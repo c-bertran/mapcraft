@@ -22,23 +22,23 @@ describe('rig forward kinematics', () => {
 
 	it('a parent turned 90 degrees about Y carries its child corner to an exact point', () => {
 		const poses = partPoses(rig, only({ body: boneQuat(0, 90, 0) }));
-		// body pivot is the origin: Ry(90) maps (x,y,z) to (z,y,-x); the arm corner (1,1,0) goes to (0,1,-1)
+
 		near(partTransform(rig.parts[1], poses.get('arm')!).translation, [0, 1, -1]);
 		near(poses.get('arm')!.q, [0, S, 0, S]);
 	});
 
 	it('a child of a rotated parent rotated again composes both levels', () => {
-		// arm pivots on (1,1,0): Rz(90) maps hand corner-centre (2.25,1.25,0.25) about it to (1,1,0) + (-0.25,1.25,0.25)
+
 		const poses = partPoses(rig, only({ arm: boneQuat(0, 0, 90), body: boneQuat(0, 90, 0) }));
 		const t = partTransform(rig.parts[2], poses.get('hand')!).translation;
-		// in the body frame the hand centre is (0.75, 2.25, 0.25); Ry(90) then gives (0.25, 2.25, -0.75)
+
 		near(t, [0.25, 2.25, -0.75]);
 	});
 
 	it('applies Z, then X, then Y', () => {
-		// Z first: (1,0,0) -> (0,1,0) by Rz(90); X(90) turns it to (0,0,1); Y(90) then gives (1,0,0)
+
 		near(rotateBy(boneQuat(90, 90, 90), [1, 0, 0]), [1, 0, 0]);
-		// the other order (Y, then X, then Z) would end elsewhere: (1,0,0) -> (0,0,-1) -> (0,1,0) -> (-1,0,0)
+
 		near(rotateBy(boneQuat(90, 90, 0), [1, 0, 0]), [0, 0, -1]);
 		near(rotateBy(boneQuat(90, 0, 90), [1, 0, 0]), [0, 0, 1]);
 	});

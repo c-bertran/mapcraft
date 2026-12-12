@@ -3,14 +3,13 @@ import { computed, onBeforeUnmount, useId } from 'vue';
 import './form.css';
 import McField from './McField.vue';
 
-// Quasar mapping: v-model(.number) -> type="number"; hint -> help; rules/bottom-slots -> error string.
 const props = defineProps<{
   modelValue?: string | number | null,
   type?: 'text' | 'number',
   label?: string, help?: string, error?: string,
   mono?: boolean, prefix?: string, suffix?: string,
   placeholder?: string, min?: number, max?: number, step?: number,
-  rows?: number, // textarea when set
+  rows?: number,
   readonly?: boolean, disabled?: boolean,
   debounce?: number
 }>();
@@ -22,7 +21,6 @@ onBeforeUnmount(() => clearTimeout(timer));
 const value = computed(() => props.modelValue ?? '');
 function onInput(e: Event): void {
   const raw = (e.target as HTMLInputElement | HTMLTextAreaElement).value;
-  // number: an empty/unparsable field emits the raw string (like q-input) instead of NaN
   const out = props.type === 'number' && raw.trim() !== '' && !Number.isNaN(Number(raw)) ? Number(raw) : raw;
   clearTimeout(timer);
   if (props.debounce) timer = setTimeout(() => emit('update:modelValue', out), props.debounce);

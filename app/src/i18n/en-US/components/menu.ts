@@ -7,7 +7,6 @@ export default {
 		settings: 'Settings'
 	},
 	profile: {
-		disconnect: 'Disconnect',
 		documentation: 'Documentation'
 	}
 };

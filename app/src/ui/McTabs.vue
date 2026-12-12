@@ -2,9 +2,6 @@
 import { TabsContent, TabsList, TabsRoot, TabsTrigger } from 'reka-ui';
 import './ui.css';
 
-// Panels go in one slot per tab, named by its value. `kind` is a page colour class (k-rec, k-adv...).
-// The `actions` slot sits at the end of the tab bar (search, buttons). Give the root a bounded height
-// (flex child or height) and the active panel scrolls on its own, under a fixed tab bar.
 defineProps<{
   modelValue: string,
   tabs: { value: string, label: string, icon?: string, kind?: string, dirty?: boolean, closable?: boolean }[],

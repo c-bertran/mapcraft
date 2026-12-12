@@ -1,13 +1,12 @@
-// Pure auto layout of one tab, after the game's: root on the left, children to the right, siblings stacked, a parent centred on its children.
 import type { TabNode } from '../../ops';
 
-export const COL = 56; // px between two depths (vanilla spacing is 28 per unit, doubled here so the connecting lines show)
-export const ROW = 30; // px between two siblings
-export const SIZE = 26; // frame sprite size
+export const COL = 56;
+export const ROW = 30;
+export const SIZE = 26;
 
 export interface Place { x: number, y: number }
 
-/** Position (px, top-left of the frame) of every advancement of the tree. */
+// Like the game: root on the left, children to the right, siblings stacked, a parent centred on its children.
 export function layout(root: TabNode): Map<number, Place> {
 	const out = new Map<number, Place>();
 	let row = 0;
@@ -21,8 +20,10 @@ export function layout(root: TabNode): Map<number, Place> {
 	return out;
 }
 
-/** Id of the node whose frame holds the centre of the frame at `at` (not `self`), if any. */
 export function dropTarget(places: Map<number, Place>, self: number, at: Place): number | undefined {
-	const cx = at.x + SIZE / 2, cy = at.y + SIZE / 2;
-	for (const [id, p] of places) if (id !== self && cx >= p.x && cx <= p.x + SIZE && cy >= p.y && cy <= p.y + SIZE) return id;
+	const cx = at.x + SIZE / 2;
+	const cy = at.y + SIZE / 2;
+	for (const [id, p] of places) {
+		if (id !== self && cx >= p.x && cx <= p.x + SIZE && cy >= p.y && cy <= p.y + SIZE) return id;
+	}
 }

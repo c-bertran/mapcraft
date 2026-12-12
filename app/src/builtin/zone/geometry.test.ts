@@ -19,13 +19,10 @@ it('gives the SVG footprint with width and height attributes', () => {
 });
 
 it('drags a corner to the nearest block edge, never past the opposite side', () => {
-	const b = { x1: 0, y1: 60, z1: 0, x2: 3, y2: 63, z2: 3 }, c = corners(b);
-	// corner 7 is the far top corner (4, 64, 4): pulled out by two blocks on x and z, height kept
-	expect(c[7]).toEqual([4, 64, 4]);
+	const b = { x1: 0, y1: 60, z1: 0, x2: 3, y2: 63, z2: 3 };
+	expect(corners(b)[7]).toEqual([4, 64, 4]);
 	expect(moveCorner(b, 7, [6.2, 99, 5.8], 'xz')).toEqual({ x1: 0, y1: 60, z1: 0, x2: 5, y2: 63, z2: 5 });
-	// corner 0 is the near bottom corner: on y only, the bottom goes down
 	expect(moveCorner(b, 0, [50, 57.4, 50], 'y')).toEqual({ x1: 0, y1: 57, z1: 0, x2: 3, y2: 63, z2: 3 });
-	// pushed through the box: one block thick at least
 	expect(moveCorner(b, 1, [-8, 0, 0], 'xz')).toMatchObject({ x1: 0, x2: 0 });
 	expect(moveCorner(b, 4, [0, 90, 0], 'y')).toMatchObject({ y1: 60, y2: 89 });
 	expect(moveCorner(b, 4, [0, 50, 0], 'y')).toMatchObject({ y1: 60, y2: 60 });

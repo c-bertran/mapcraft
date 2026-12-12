@@ -52,7 +52,6 @@ export default defineComponent({
 
 		const map = mapStore(), toast = useToast(), { t } = useI18n();
 		const confirming = ref(false), reinstalling = ref(false);
-		// First click arms the button, second click wipes and reinstalls Mapcraft's packs.
 		const reinstall = async () => {
 			if (!confirming.value) { confirming.value = true; return; }
 			confirming.value = false;

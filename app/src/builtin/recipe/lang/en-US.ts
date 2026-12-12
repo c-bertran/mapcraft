@@ -12,7 +12,6 @@ export default {
 	removeItem: 'Remove item',
 	cancel: 'Cancel',
 	create: 'Create',
-	undo: 'Undo',
 	slot: {
 		input: 'ingredient',
 		result: 'result',
@@ -67,8 +66,6 @@ export default {
 	tabs: {
 		grid2: 'Crafting 2×2',
 		grid3: 'Crafting 3×3',
-		player: 'player',
-		table: 'table',
 		furnace: 'furnace',
 		blast: 'blast furnace',
 		campfire: 'campfire',

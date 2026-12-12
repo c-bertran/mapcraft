@@ -7,8 +7,6 @@ import { PACKS, ZIP_MTIME, collect, packDir } from '../scripts/packs.ts';
 
 const src = (p: string) => fileURLToPath(new URL(`./src/${p}`, import.meta.url));
 
-// pnpm dev:app only: the app fetches the packs from /__packs/<zip>, zipped from the repo on each request (the src-tauri/resources
-// copies are frozen at the Rust build), and a change under a pack folder tells it to reinstall them in the open map (App.vue).
 const devPacks = (): Plugin => ({
   name: 'mapcraft-dev-packs',
   apply: (_, env) => env.command === 'serve' && !process.env.VITEST,
@@ -32,11 +30,9 @@ const devPacks = (): Plugin => ({
 
 export default defineConfig({
   plugins: [vue(), devPacks()],
-  // Keep in sync with "paths" in tsconfig.json.
   resolve: {
     alias: {
       '@/main': fileURLToPath(new URL('.', import.meta.url)),
-      '@/api': src('api'),
       '@/app': src('.'),
       '@/builtin': src('builtin'),
       '@/components': src('components'),

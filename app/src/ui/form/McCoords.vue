@@ -10,7 +10,6 @@ const axes: Axis[] = ['x', 'y', 'z'];
 const text = ref<Record<Axis, string>>({ x: '', y: '', z: '' });
 const bad = ref<Record<Axis, boolean>>({ x: false, y: false, z: false });
 
-// The external value wins unless it equals what is being typed (so "-" or "1." are not rewritten mid-typing).
 watch(() => props.modelValue, (v) => {
   for (const a of axes) if (parseCoord(text.value[a]) !== v[a]) { text.value[a] = formatCoord(v[a]); bad.value[a] = false; }
 }, { immediate: true, deep: true });
@@ -21,7 +20,7 @@ function onInput(a: Axis, raw: string): void {
   bad.value[a] = n === undefined;
   if (n !== undefined) emit('update:modelValue', { ...props.modelValue, [a]: n });
 }
-function onBlur(a: Axis): void { // an invalid text falls back to the model value
+function onBlur(a: Axis): void {
   text.value[a] = formatCoord(props.modelValue[a]);
   bad.value[a] = false;
 }

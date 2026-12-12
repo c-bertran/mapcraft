@@ -12,7 +12,6 @@ export default {
 	removeItem: 'Retirer l’objet',
 	cancel: 'Annuler',
 	create: 'Créer',
-	undo: 'Annuler',
 	slot: {
 		input: 'ingrédient',
 		result: 'résultat',
@@ -67,8 +66,6 @@ export default {
 	tabs: {
 		grid2: 'Fabrication 2×2',
 		grid3: 'Fabrication 3×3',
-		player: 'joueur',
-		table: 'table',
 		furnace: 'fourneau',
 		blast: 'haut fourneau',
 		campfire: 'feu de camp',

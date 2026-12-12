@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import './ui.css';
 
-// 28 px row. `kind` is a page colour class (k-adv...). Click / Enter / Space emit `click`. level 1..3 indents.
 const props = defineProps<{
   icon?: string, kind?: string, level?: 1 | 2 | 3, group?: boolean,
   selected?: boolean, dirty?: boolean, dirtyLabel?: string, meta?: string | number

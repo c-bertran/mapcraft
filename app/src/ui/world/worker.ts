@@ -1,5 +1,3 @@
-// The world pipeline off the UI thread: jar resources, region scans, relief and section meshes.
-// The page only reads files and transfers their bytes here.
 import { bakeResources, bakeTextures, type Texture } from '../../core/world/baker.ts';
 import { chunkBounds, Scene, voxelRay } from '../../core/world/scene.ts';
 import { indexZip, unpackEntry, type ZipEntry } from '../../core/world/zip.ts';
@@ -16,7 +14,6 @@ type Cached = { pixels: Uint8Array; textures: Record<string, Texture>; json: Rec
 
 const port = self as unknown as { postMessage(message: unknown, transfer?: Transferable[]): void; onmessage: (e: MessageEvent) => void };
 let cache: Cached | undefined, scene: Scene | undefined, sceneKey = '', current = 0;
-// Sections the page holds, by mesh origin (the renderer's key).
 let loaded: { sent: Set<string> } | undefined;
 
 function db(): Promise<IDBDatabase> {
@@ -37,7 +34,6 @@ async function idb<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => 
 	} catch { return undefined; } // no cache (private mode, quota): bake again next time
 }
 
-/** Texture layers, plus the model and blockstate JSON kept compressed (inflated when a block first shows up). */
 function bake(bytes: Uint8Array): Cached {
 	const zip = indexZip(bytes), json: Record<string, ZipEntry> = {};
 	for (const name of zip.names) if (/^assets\/minecraft\/(models|blockstates)\/.+\.json$/.test(name)) {
@@ -87,10 +83,8 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 			loaded = { sent: new Set() };
 			port.postMessage({ type: 'clear', call });
 		}
-		// Up to the highest block, down to a little under the lowest surface: caves would cost 2 to 3 times the quads.
 		const [low, high] = scene!.heights(data.chunks) ?? [0, -1];
 		const { sent } = loaded, list = scene!.sections(data.chunks, low - 8, high, data.points);
-		// Drop what left the window first, so GPU memory stays bounded however far the view travels.
 		const keep = new Set(list.map(([sx, sy, sz]) => `${sx * 16},${sy * 16},${sz * 16}`)), drop = [...sent].filter((key) => !keep.has(key));
 		for (const key of drop) { sent.delete(key); const [x, y, z] = key.split(',').map(Number); scene!.meshes.delete(`${x >> 4},${y >> 4},${z >> 4}`); }
 		if (drop.length) port.postMessage({ type: 'drop', call, keys: drop });
@@ -102,7 +96,6 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 			sent.add(key);
 			const mesh = scene!.mesh(sx, sy, sz);
 			if (mesh) { port.postMessage({ type: 'section', call, mesh }); count++; }
-			// Let a newer request (or a cancel) in between slices of work.
 			if (performance.now() - slice > 12) {
 				await new Promise((resolve) => setTimeout(resolve));
 				if (id !== current) return { result: 'cancelled' };

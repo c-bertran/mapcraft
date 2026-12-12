@@ -7,7 +7,6 @@ import { problems } from './check';
 
 const sample = parseMap(readFileSync(join(__dirname, '../../../../tests/sample-map/mapcraft.yaml'), 'utf8'));
 
-// A one-flow map: the event, then the nodes given (all chained in a row from the event, one link each)
 const one = (nodes: { type: string; with: object }[], extra: object = {}, flow: object = {}): MapData => parseMap(JSON.stringify({
 	version: 2,
 	zones: [{ id: 1, name: 'z', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }] }, { id: 2, name: 'e', boxes: [{ x1: 5, y1: 0, z1: 0, x2: 6, y2: 1, z2: 1 }], entities: { types: [] } }],

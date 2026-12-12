@@ -1,7 +1,6 @@
 <script setup lang="ts" generic="R extends Record<string, unknown>">
 import './ui.css';
 
-// Cell content: slot `cell-<key>` ({ row }), else row[key]. `num` columns are mono tabular.
 defineProps<{
   columns: { key: string, label: string, num?: boolean }[],
   rows: R[],

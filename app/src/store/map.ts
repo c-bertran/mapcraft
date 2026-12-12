@@ -2,7 +2,6 @@ import type { minecraftVersion } from '@/types';
 import { LATEST_VERSION, setActiveVersion } from '../core/versions';
 import { mapPackDir } from '../core/packs';
 import { defineStore } from 'pinia';
-import deepClone from '@/api/deepClone';
 import { reactive, ref } from 'vue';
 import type { update } from '@/types';
 
@@ -14,7 +13,7 @@ export const mapStore = defineStore('map', () => {
 	});
 	const path = reactive({
 		datapack: {
-			base: '', // mapcraft-data
+			base: '',
 			default: '' // mapcraft
 		},
 		resourcepack: ''
@@ -46,7 +45,7 @@ export const mapStore = defineStore('map', () => {
 	}
 
 	function getMapPath() {
-		return deepClone(path);
+		return { datapack: { ...path.datapack }, resourcepack: path.resourcepack };
 	}
 
 	return {

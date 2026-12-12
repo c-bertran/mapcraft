@@ -3,7 +3,6 @@ import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPor
 import './ui.css';
 import McButton from './form/McButton.vue';
 
-// v-model:open. Slots: default (body), footer (buttons). For creating or choosing, not for "are you sure?".
 defineProps<{ title: string, description?: string, closeLabel?: string }>();
 const open = defineModel<boolean>('open', { default: false });
 </script>

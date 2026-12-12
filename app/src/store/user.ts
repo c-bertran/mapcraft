@@ -5,7 +5,7 @@ import { ref, watch } from 'vue';
 // Local-only profile (accounts are dropped, D4); Quasar LocalStorage format '__q_objt|{json}'.
 let stored: Partial<userStorage> = {};
 try { stored = JSON.parse(window.localStorage.getItem('user')?.split('|').slice(1).join('|') ?? '{}') ?? {}; }
-catch { /* An invalid local profile must not prevent opening maps. */ }
+catch { }
 
 export const userStore = defineStore('user', () => {
 	// No default name: an empty Minecraft username means "detect every player's commands"

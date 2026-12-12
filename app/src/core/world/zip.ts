@@ -1,6 +1,5 @@
 import { inflateSync } from 'fflate';
 
-/** Index a single-disk ZIP32 jar. Local entries can use data descriptors. */
 export function indexZip(bytes: Uint8Array) {
 	const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	const u16 = (offset: number) => view.getUint16(offset, true);
@@ -8,16 +7,24 @@ export function indexZip(bytes: Uint8Array) {
 	const decoder = new TextDecoder();
 	let end = bytes.length - 22;
 	const earliest = Math.max(0, end - 65535);
-	while (end >= earliest && (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== bytes.length)) end--;
-	if (end < earliest) throw new Error('Missing ZIP central directory');
-	if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== u16(end + 10)) throw new Error('Unsupported multi-disk ZIP');
-	const count = u16(end + 10), directory = u32(end + 16);
+	while (end >= earliest && (u32(end) !== 0x06054b50 || end + 22 + u16(end + 20) !== bytes.length)) {
+		end--;
+	}
+	if (end < earliest) {
+		throw new Error('Missing ZIP central directory');
+	}
+	if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== u16(end + 10)) {
+		throw new Error('Unsupported multi-disk ZIP');
+	}
+	const count = u16(end + 10);
+	const directory = u32(end + 16);
 	if (directory + u32(end + 12) !== end) throw new Error('Invalid ZIP central directory');
 	const entries = new Map<string, { local: number; size: number; full: number; method: number }>();
 	let offset = directory;
 	for (let i = 0; i < count; i++) {
 		if (offset + 46 > end || u32(offset) !== 0x02014b50) throw new Error('Invalid ZIP entry');
-		const length = u16(offset + 28), next = offset + 46 + length + u16(offset + 30) + u16(offset + 32);
+		const length = u16(offset + 28);
+		const next = offset + 46 + length + u16(offset + 30) + u16(offset + 32);
 		if (next > end) throw new Error('Invalid ZIP filename');
 		if (u16(offset + 8) & 1) throw new Error('Unsupported encrypted ZIP');
 		const name = decoder.decode(bytes.subarray(offset + 46, offset + 46 + length));
@@ -25,7 +32,6 @@ export function indexZip(bytes: Uint8Array) {
 		offset = next;
 	}
 	if (offset !== end) throw new Error('Invalid ZIP entry count');
-	/** An entry still compressed: a view into the archive. */
 	function entry(name: string): ZipEntry | undefined {
 		const found = entries.get(name);
 		if (!found) return;
@@ -36,7 +42,9 @@ export function indexZip(bytes: Uint8Array) {
 		return { data: bytes.subarray(start, start + size), full, method };
 	}
 	return {
-		get names() { return entries.keys(); },
+		get names() {
+			return entries.keys();
+		},
 		entry,
 		read(name: string): Uint8Array | undefined {
 			const found = entry(name);

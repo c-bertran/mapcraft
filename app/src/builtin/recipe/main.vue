@@ -1,7 +1,7 @@
 <template>
 	<McSplitter direction="horizontal" class="rc-root">
 		<McSplitterPanel :default-size="22" :min-size="14">
-			<RecipeList @select="select" @create="createOpen = true" />
+			<RecipeList @select="openRecipe" @create="createOpen = true" />
 		</McSplitterPanel>
 		<McSplitterHandle />
 		<McSplitterPanel :default-size="78" :min-size="50">
@@ -21,14 +21,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, onBeforeMount, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import { onRestore, undo } from '@/app/history';
-import { mapStore } from '@/store/map';
+import { undo } from '@/app/history';
+import { useMapEditor } from '@/app/useMapEditor';
 import { capitalize } from '@/app/plugins/app';
-import { useToast, McButton, McEmpty, McSplitter, McSplitterPanel, McSplitterHandle } from '@/app/ui';
-import { closeRecipe, deleteRecipe, draft, initRecipes, newRecipe, openRecipe, saveDraft, selectedRecipeName } from './store';
+import { McButton, McEmpty, McSplitter, McSplitterPanel, McSplitterHandle } from '@/app/ui';
+import { closeRecipe, deleteRecipe, draft, newRecipe, openRecipe, saveDraft, selectedRecipeName, setRecipes } from './store';
 import { stationOf } from './interface';
 import RecipeList from './components/RecipeList.vue';
 import RecipeCanvas from './components/RecipeCanvas.vue';
@@ -37,13 +37,18 @@ import CreateDialog from './components/CreateDialog.vue';
 import PickDialog from './components/PickDialog.vue';
 import './components/recipe.css';
 
-// List | station canvas | inspector. Reading and writing the files stays in interface.ts / core/gen/recipe.ts.
 defineOptions({ name: 'BuiltinRecipeMain' });
 
-const toast = useToast();
-const { t, te } = useI18n();
-const storeMap = mapStore();
 const route = useRoute();
+closeRecipe();
+// An undo or redo rewrote the file: reload and reopen the recipe that was open.
+const { te } = useI18n();
+const { t, toast, ready } = useMapEditor('recipe', (m) => {
+	const name = selectedRecipeName.value;
+	closeRecipe();
+	setRecipes(m);
+	if (name) openRecipe(name);
+});
 
 const createOpen = ref(false);
 const pickOpen = ref(false);
@@ -51,9 +56,13 @@ const saving = ref(false);
 let pickIndex = 0;
 const layout = computed(() => stationOf(draft.value?.station ?? 'crafting').layout);
 
-const select = (name: string) => { openRecipe(name); };
-const pick = (index: number) => { pickIndex = index; pickOpen.value = true; };
-const picked = (id: string) => { if (draft.value) draft.value.slots[pickIndex] = id; };
+const pick = (index: number) => {
+	pickIndex = index;
+	pickOpen.value = true;
+};
+const picked = (id: string) => {
+	if (draft.value) draft.value.slots[pickIndex] = id;
+};
 
 const reason = (e: unknown) => {
 	const code = e instanceof Error ? e.message : String(e);
@@ -75,45 +84,34 @@ const save = async () => {
 	}
 };
 
-// Deleting a recipe never saved only closes it; a saved one goes with a toast that can undo it.
-const remove = () => {
+// A recipe that was never saved is only closed.
+const remove = async () => {
 	const name = selectedRecipeName.value;
-	if (!name) { closeRecipe(); return; }
-	deleteRecipe(name)
-		.then(() => {
-			closeRecipe();
-			toast.info(capitalize(t('builtin.recipe.notify.deleted', { name })), {
-				action: { label: t('builtin.recipe.undo'), run: () => { void undo().catch((e) => toast.error(String(e))); } }
-			});
-		})
-		.catch((e) => {
-			console.error('delete', e);
-			toast.error(capitalize(t('builtin.recipe.notify.deleteError', { name })));
-		});
+	if (!name) {
+		closeRecipe();
+		return;
+	}
+	try {
+		await deleteRecipe(name);
+	} catch (e) {
+		console.error('delete', e);
+		toast.error(capitalize(t('builtin.recipe.notify.deleteError', { name })));
+		return;
+	}
+	closeRecipe();
+	toast.info(capitalize(t('builtin.recipe.notify.deleted', { name })), {
+		action: { label: t('app.undo'), run: () => { void undo().catch((e) => toast.error(String(e))); } }
+	});
 };
 
-// <save>/<map>/datapacks/mapcraft-data/data/mapcraft-data -> <save>/<map>
-let ready: Promise<void> = Promise.resolve();
-let offRestore = () => {};
-// ?name=<recipe> (palette): select that recipe once the list is loaded; ?create=1 opens the new recipe dialog
+// ?name=<recipe> (palette) selects that recipe once loaded; ?create=1 opens the new recipe dialog.
 const selectFromQuery = async () => {
-	await ready;
+	await ready();
 	if (typeof route.query.name === 'string') openRecipe(route.query.name);
 };
 watch(() => route.query.name, selectFromQuery);
 watch(() => route.query.create, (create) => { if (create === '1') createOpen.value = true; }, { immediate: true });
-onBeforeMount(() => {
-	const load = () => initRecipes(storeMap.getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '')).catch((e) => console.error('recipe', e));
-	closeRecipe();
-	ready = load();
-	offRestore = onRestore(() => {
-		const name = selectedRecipeName.value;
-		closeRecipe();
-		ready = load().then(() => { if (name) openRecipe(name); });
-	});
-	void selectFromQuery();
-});
-onBeforeUnmount(() => offRestore());
+onBeforeMount(() => void selectFromQuery());
 </script>
 
 <style scoped>

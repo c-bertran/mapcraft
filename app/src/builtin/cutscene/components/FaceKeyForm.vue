@@ -1,16 +1,17 @@
 <template>
 	<div class="cs-pad">
-		<McInput v-model.number="faceKey.t" :label="$t('builtin.cutscene.seq.when')" type="number" :min="0" :step="0.05" suffix="s" />
-		<McSelect v-if="rig" v-model="faceKey.part" :options="rig.parts.filter((p) => p.item !== undefined).map((p) => p.id)" :label="$t('builtin.cutscene.seq.facePart')" />
-		<McInput v-model="faceKey.model" :label="$t('builtin.cutscene.seq.faceModel')" mono :error="isModelId(faceKey.model) ? undefined : $t('builtin.cutscene.seq.faceModelInvalid')" :help="$t('builtin.cutscene.seq.faceModelHint')" />
+		<TimeInput :item="faceKey" :label="s('when')" />
+		<McSelect v-if="rig" v-model="faceKey.part" :options="rig.parts.filter((p) => p.item !== undefined).map((p) => p.id)" :label="s('part')" />
+		<McInput v-model="faceKey.model" :label="s('faceModel')" mono :error="isModelId(faceKey.model) ? undefined : s('faceModelInvalid')" :help="s('faceModelHint')" />
 	</div>
 </template>
 
 <script setup lang="ts">
 import { McInput, McSelect } from '@/app/ui';
-import type { FaceKey, Rig } from '../interface';
+import { useSeq, type FaceKey, type Rig } from '../interface';
 import { isModelId } from '../timeline';
+import TimeInput from './TimeInput.vue';
 
-// shortcut: plain input, McCombobox only picks from its list so it cannot take a free model id
 defineProps<{ faceKey: FaceKey, rig?: Rig }>();
+const s = useSeq();
 </script>

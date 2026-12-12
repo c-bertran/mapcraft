@@ -1,9 +1,5 @@
-import { lang as fields } from '../fields/lang';
-
 export default {
-	menu: {
-		name: 'Advancements'
-	},
+	menu: { name: 'Advancements' },
 	main: {
 		search: 'Name or number',
 		new: 'New',
@@ -12,8 +8,6 @@ export default {
 		tabs: 'Tabs',
 		detectors: 'Detectors',
 		noMatch: 'No advancement matches',
-		count: '{n} advancements',
-		flows: '{n} flows',
 		hideVanilla: 'Hide vanilla tabs',
 		hideVanillaHint: 'The Minecraft, Nether, End, Adventure and Husbandry tabs disappear from this map.',
 		emptyTitle: 'No advancement yet',
@@ -22,16 +16,8 @@ export default {
 		saveFail: 'Could not save the advancements',
 		deleteAction: 'Delete advancement',
 		deleted: '{name} deleted',
-		undo: 'Undo',
 		kind: { progress: 'Progress', detector: 'Detector' },
-		create: {
-			tab: 'New tab',
-			detector: 'New detector',
-			name: 'Name',
-			trigger: 'Event',
-			submit: 'Create',
-			cancel: 'Cancel'
-		},
+		create: { tab: 'New tab', detector: 'New detector', name: 'Name', trigger: 'Event', submit: 'Create', cancel: 'Cancel' },
 		branch: {
 			title: 'Delete {name}?',
 			text: 'It has {n} advancements below it.',
@@ -113,11 +99,9 @@ export default {
 			json: 'JSON',
 			copy: 'Copy',
 			copied: 'Copied',
-			jsonNone: 'Not generated: see the problems above.',
-			problems: 'Problems'
+			jsonNone: 'Not generated: see the problems above.'
 		},
 		text: {
-			text: 'Text',
 			color: 'Colour',
 			colorHint: 'name or #rrggbb',
 			colorError: 'A colour name or #rrggbb',
@@ -163,5 +147,40 @@ export default {
 		hint: 'Drag a node onto another or onto a tab to move it',
 		refused: 'Can\'t move it there (it would loop)'
 	},
-	...fields['en-US']
+	fields: {
+		common: { add: 'Add condition', remove: 'Remove', invalidJson: 'Invalid JSON', notObject: 'Must be a JSON object ({ ... })', addRow: 'Add' },
+		tri: { any: 'Any', yes: 'Yes', no: 'No' },
+		entity: {
+			entity_type: 'Type', nbt: 'NBT', flags: 'Flags', location: 'Location', stepping_on: 'Standing on', distance: 'Distance', effects: 'Effects',
+			equipment: 'Equipment', vehicle: 'Vehicle', passenger: 'Passenger', targeted_entity: 'Targeted entity', team: 'Team',
+			components: 'Components (JSON)', predicates: 'Predicates (JSON)', other: 'Other predicates (JSON)'
+		},
+		entityFlags: {
+			is_on_fire: 'On fire', is_sneaking: 'Sneaking', is_sprinting: 'Sprinting', is_swimming: 'Swimming', is_baby: 'Baby',
+			is_on_ground: 'On the ground', is_flying: 'Flying', is_in_water: 'In water', is_fall_flying: 'Gliding'
+		},
+		effects: { effect: 'Effect', amplifier: 'Amplifier', duration: 'Duration (ticks)', ambient: 'Ambient', visible: 'Visible', add: 'Add effect', remove: 'Remove effect' },
+		equipment: { head: 'Head', chest: 'Chest', legs: 'Legs', feet: 'Feet', mainhand: 'Main hand', offhand: 'Off hand', body: 'Body', saddle: 'Saddle' },
+		damage: { dealt: 'Dealt', taken: 'Taken', blocked: 'Blocked', source_entity: 'Source entity', type: 'Damage type' },
+		damageType: { tag: 'Tag', expected: 'Expected', source_entity: 'Source entity', direct_entity: 'Direct entity', is_direct: 'Direct', add: 'Add tag', remove: 'Remove tag' },
+		slots: { empty: 'Empty', occupied: 'Occupied', full: 'Full' },
+		blockUse: { location: 'Clicked block', tool: 'Tool used' },
+		range: { range: 'Range', min: 'Min', max: 'Max' },
+		ids: {
+			pick: 'Pick from the list', type: 'id or #tag, Enter to add',
+			tagInList: 'A #tag must stand alone: it cannot be mixed with other ids.',
+			recipes: 'Recipes', loot_tables: 'Loot tables'
+		},
+		item: { items: 'Items', count: 'Count', components: 'Components (JSON)', predicates: 'Predicates (JSON)' },
+		block: { blocks: 'Blocks', state: 'State', nbt: 'NBT' },
+		state: { key: 'Property', value: 'Value', add: 'Add property', remove: 'Remove property' },
+		fluid: { fluids: 'Fluids', state: 'State' },
+		potion: { potion: 'Potion' },
+		dimension: { dimension: 'Dimension' },
+		distance: { x: 'X', y: 'Y', z: 'Z', horizontal: 'Horizontal', absolute: 'Absolute' },
+		location: {
+			block: 'Block', biomes: 'Biomes', structures: 'Structures', dimension: 'Dimension', position: 'Position',
+			fluid: 'Fluid', light: 'Light level', smokey: 'Smoky (campfire)', can_see_sky: 'Sees the sky'
+		}
+	}
 };

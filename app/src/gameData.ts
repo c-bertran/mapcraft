@@ -1,18 +1,16 @@
-// Vanilla lists (registries of the open map's version) and textures (read from the player's client jar on demand, never copied to disk).
-// Reused by the utility, recipe and advancement editors.
 import { readFile } from '@tauri-apps/plugin-fs';
 import { indexZip } from './core/world/zip';
 import { activeRegistries, activeVersion } from './core/versions';
 import { textureOf, type Reader } from './core/textures';
 import { env } from './env';
 
-export interface GameEntry { id: string, name: string, path: string | undefined } // path is always undefined, see textureUrl
+export interface GameEntry { id: string, name: string, path: string | undefined }
 export type Kind = 'block' | 'item' | 'entity_type';
 
 const TAG = /^data\/minecraft\/tags\/(block|item|entity_type)\/(.*)\.json$/;
 type GameJar = Reader & { names: string[] };
 let jar: Promise<GameJar | undefined> | undefined;
-let jarGame: string | undefined; // game folder + version the cache was built for
+let jarGame: string | undefined;
 const urls = new Map<string, Promise<string | undefined>>();
 
 function checkGame(): void {
@@ -23,7 +21,6 @@ function checkGame(): void {
   urls.clear();
 }
 
-/** Opened once per session; entries are inflated (and JSON parsed) on first read only. undefined when the client jar is missing. */
 export function gameJar(): Promise<GameJar | undefined> {
   checkGame();
   jar ??= (async () => {
@@ -32,7 +29,7 @@ export function gameJar(): Promise<GameJar | undefined> {
       const bytes = await readFile(`${env.game}/versions/${v}/${v}.jar`);
       const index = indexZip(bytes);
       const decoder = new TextDecoder();
-      const json = new Map<string, unknown>(); // parsed once: models are shared by many items (block/cube_all...)
+      const json = new Map<string, unknown>();
       return {
         names: [...index.names],
         read: index.read,
@@ -52,15 +49,12 @@ export function gameJar(): Promise<GameJar | undefined> {
   return jar;
 }
 
-// data: URL of a PNG. Textures are a few hundred bytes: base64 costs ~0.01 ms where URL.createObjectURL
-// costs ~0.5 ms in WebView2 (a round trip to the browser process), and there is nothing to revoke.
 function dataUrl(png: Uint8Array): string {
   let s = '';
   for (let i = 0; i < png.length; i += 0x8000) s += String.fromCharCode(...png.subarray(i, i + 0x8000));
   return `data:image/png;base64,${btoa(s)}`;
 }
 
-/** data: URL of an item/block texture (inflated on first ask, then cached by id), or undefined. */
 export function textureUrl(id: string): Promise<string | undefined> {
   checkGame();
   let u = urls.get(id);
@@ -74,7 +68,6 @@ export function textureUrl(id: string): Promise<string | undefined> {
   return u;
 }
 
-/** Registry list in the {id, name, path} shape the UI expects; name = en_us display name, else the id with spaces. */
 export async function gameList(kind: Kind): Promise<GameEntry[]> {
   const j = await gameJar();
   const lang = j?.readJson<Record<string, string>>('assets/minecraft/lang/en_us.json') ?? {};
@@ -86,7 +79,6 @@ export async function gameList(kind: Kind): Promise<GameEntry[]> {
   });
 }
 
-/** Vanilla tags as `{ kind_name: [values] }` (`#kind_name` for nested tags). */
 export async function gameTags(): Promise<Record<string, string[]>> {
   const j = await gameJar();
   const out: Record<string, string[]> = {};

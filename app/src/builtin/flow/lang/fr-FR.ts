@@ -17,9 +17,7 @@ export default {
 		deleted: '{name} supprimé',
 		nodeDeleted: 'Nœud supprimé',
 		linkDeleted: 'Lien supprimé',
-		undo: 'Annuler',
 		saveFail: 'Impossible d\'enregistrer les flux',
-		gone: 'Le flux {id} n\'existe pas',
 		tab: { flows: 'Flux', nodes: 'Nœuds', flags: 'Drapeaux' },
 		enabled: 'Actif',
 		disabled: 'Désactivé',
@@ -49,7 +47,6 @@ export default {
 		},
 		insp: {
 			flow: 'Flux',
-			node: 'Nœud',
 			event: 'Événement',
 			none: 'aucun',
 			player: 'Joueur',
@@ -71,10 +68,7 @@ export default {
 			selectorHint: `Par exemple {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Rien n\'est généré : le flux n\'a pas d\'événement.',
 			rawFile: 'Le fichier est créé une fois, puis il est à vous : modifiez-le dans function/flow/(flux)/user/.',
-			flagHint: { map: 'Une valeur pour toute la carte', player: 'Une valeur par joueur' },
-			everyHint: 'secondes entre deux passages',
-			limitHint: 'Combien de fois le flux peut s\'exécuter',
-			listen: 'Cet événement est levé par {what}'
+			flagHint: { map: 'Une valeur pour toute la carte', player: 'Une valeur par joueur' }
 		},
 		field: {
 			zone: 'Zone', cutscene: 'Cinématique', sound: 'Son', music: 'Musique ou liste', flag: 'Drapeau', flow: 'Flux',
@@ -82,7 +76,7 @@ export default {
 			tag: 'Étiquette', objective: 'Objectif', item: 'Objet', slot: 'Main', gamemode: 'Mode de jeu', pos: 'Position', where: 'Où',
 			text: 'Texte', count: 'Quantité', effect: 'Effet', seconds: 'Secondes', amplifier: 'Niveau (0 = I)', add: 'Ajouter l\'étiquette',
 			who: 'Qui', now: 'Tout de suite', ticks: 'Ticks (20 = 1 s)', enabled: 'Activée', condition: 'Condition', commands: 'Commandes', entity: 'Type d\'entité',
-			selector: 'Sélecteur', event: 'Événement de la cinématique',
+			event: 'Événement de la cinématique',
 			advancement: 'Progrès', criterion: 'Critère', grant: 'Donner (désactivé : retirer)', scope: 'Portée'
 		},
 		opt: {

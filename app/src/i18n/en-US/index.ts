@@ -4,27 +4,15 @@ import pages from './pages';
 
 export default {
 	app: {
+		undo: 'Undo',
+		redo: 'Redo',
 		title: 'Mapcraft',
-		update: 'Update',
-		dev: 'Dev tools',
 		fullscreen: 'Fullscreen',
 		minimize: 'Minimize',
 		maximize: 'Maximize',
 		close: 'Close',
 		logError: 'Waiting for the game log file',
 		search: 'Search or act'
-	},
-	update: {
-		banner: 'Do not close the window during update(s)',
-		beforeRestart: 'Mapcraft will restart in {n} seconds',
-		data: 'Data pack',
-		resource: 'Resource pack',
-		software: 'Software',
-		start: 'Start update(s)',
-		cancel: 'Cancel update(s)'
-	},
-	sql: {
-		busy: 'Database is used by another process'
 	},
 	builtin: {} as Record<string, unknown>,
 	plugin: {} as Record<string, unknown>,

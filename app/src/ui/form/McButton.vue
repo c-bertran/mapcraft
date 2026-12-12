@@ -2,7 +2,6 @@
 import './form.css';
 import McIcon from './McIcon.vue';
 
-// Icon-only (icon, no label, no default slot) needs ariaLabel.
 const props = withDefaults(defineProps<{
   variant?: 'primary' | 'secondary' | 'ghost' | 'danger' | 'generate',
   size?: 32 | 24,

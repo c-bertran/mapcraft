@@ -34,10 +34,8 @@ import McButton from '../form/McButton.vue';
 import McTooltip from '../McTooltip.vue';
 import type { WorldClient } from './client';
 
-// Slots: default (SVG content in world units, with px = world units per CSS pixel), tools (extra buttons), empty (when nothing is framed).
 const props = withDefaults(defineProps<{ world: WorldClient, mapDir: string, chunks: number[][], fit: number[][], margin?: number }>(), { margin: 16 });
 
-// Size of the element, to keep marks and text at a fixed pixel size whatever the zoom
 const root = ref<HTMLElement>();
 const size = ref({ w: 600, h: 300 });
 let observer: ResizeObserver | undefined;
@@ -47,7 +45,6 @@ onMounted(() => {
 });
 onBeforeUnmount(() => observer?.disconnect());
 
-// North up: screen x = world x, screen y = world z. Fits every point with the margin around, keeping the element ratio.
 const view = computed(() => {
 	if (!props.fit.length) return undefined;
 	const xs = props.fit.map((p) => p[0]), zs = props.fit.map((p) => p[1]), m = props.margin;
@@ -63,16 +60,13 @@ const grid = computed(() => {
 	const steps = (from: number, len: number) => { const out: number[] = []; for (let g = Math.ceil(from / 16) * 16; g < from + len; g += 16) out.push(g); return out; };
 	return { xs: steps(v.x, v.w), zs: steps(v.z, v.h) };
 });
-/** World x, z under a screen point. */
 function toWorld(clientX: number, clientY: number): [number, number] {
 	const r = root.value!.getBoundingClientRect(), v = view.value!;
 	return [v.x + (clientX - r.left) / r.width * v.w, v.z + (clientY - r.top) / r.height * v.h];
 }
 defineExpose({ toWorld });
 
-// Relief, read from the world's region files (on by default: it makes the view readable).
 const showRelief = ref(true), loading = ref(false), error = ref('');
-// One relief image per region the chunks cross: each shows up as soon as it is ready, replacing its old version in place.
 const tiles = ref(new Map<string, { url: string; bounds: Bounds }>());
 function setTile(rr: string, tile?: { url: string; bounds: Bounds }) {
 	const old = tiles.value.get(rr);
@@ -100,14 +94,12 @@ async function loadRelief() {
 		if (id === generation) loading.value = false;
 	}
 }
-// The worker re-reads every region whose mtime changed.
 function refresh() { clearTimeout(timer); void loadRelief(); }
 watch(() => [showRelief.value, JSON.stringify(props.chunks)] as const, () => {
 	clearTimeout(timer); generation++;
 	if (!showRelief.value) { for (const rr of [...tiles.value.keys()]) setTile(rr); loading.value = false; return; }
 	timer = setTimeout(() => void loadRelief(), 250);
 }, { immediate: true });
-// The world client belongs to the caller, who disposes it.
 onBeforeUnmount(() => { clearTimeout(timer); generation++; for (const rr of [...tiles.value.keys()]) setTile(rr); });
 </script>
 

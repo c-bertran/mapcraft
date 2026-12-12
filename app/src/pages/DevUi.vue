@@ -1,5 +1,4 @@
 <script setup lang="ts">
-// Dev-only gallery of the Mapcraft kit (route /dev/ui, registered only when import.meta.env.DEV).
 import { reactive, ref } from 'vue';
 import {
   McButton, McCallout, McCheckbox, McCoords, McDialog, McEmpty, McField, McInput, McItemPicker, McList, McMenu, McRow, McSection,
@@ -10,7 +9,6 @@ import type { TreeNode } from '@/app/ui/McTree.vue';
 const toast = useToast();
 const themes = [{ cls: 't-light', tag: 'CLAIR' }, { cls: 't-dark', tag: 'SOMBRE' }];
 
-// One state shared by both themes: editing one side shows on the other.
 const s = reactive({
   text: 'epee_de_braise', num: 3, area: 'Une ligne\nDeux lignes', coords: { x: -142, y: 62, z: 318 }, sel: 'once', item: 'minecraft:iron_ingot' as string,
   sw: true, chk: true as boolean | 'indeterminate', seg: 'a', slider: 40,
@@ -143,7 +141,6 @@ const undo = { label: 'Annuler', run: () => { last.value = 'undo'; } };
       </div>
     </div>
 
-    <!-- Popups are portaled to body: they follow the OS theme, not the pane. -->
     <McDialog v-model:open="s.dialog" title="Nouvelle recette">
       <McInput v-model="s.text" label="Nom" mono />
       <template #footer>

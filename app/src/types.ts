@@ -1,4 +1,3 @@
-// Plain types (and one pure helper) the UI used to import from Electron / mapcraft-api.
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 export type minecraftVersion = string;

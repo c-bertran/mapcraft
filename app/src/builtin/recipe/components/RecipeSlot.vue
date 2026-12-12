@@ -13,7 +13,6 @@
 import { McIcon } from '@/app/ui';
 import ItemTexture from '@/app/ui/form/ItemTexture.vue';
 
-// One slot of the station: a click picks an item, the corner button empties it.
 defineProps<{ id: string, label: string, big?: boolean }>();
 defineEmits<{ pick: [], clear: [] }>();
 </script>
@@ -26,7 +25,6 @@ defineEmits<{ pick: [], clear: [] }>();
 .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pick :deep(.it) { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; }
 .clear { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; padding: 0; display: none; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--bg-elevated); color: var(--text-muted); box-shadow: var(--shadow-pop); cursor: pointer; }
-.clear .ms { font-size: 14px; }
 .clear:hover { color: var(--danger); }
 .rc-slot:hover .clear, .rc-slot:focus-within .clear { display: flex; }
 </style>

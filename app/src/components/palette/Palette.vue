@@ -48,7 +48,6 @@ import { buildEntries, rank, type Entry } from '@/app/palette';
 import { goTarget } from './go';
 
 const open = defineModel<boolean>('open', { default: false });
-// `undo` becomes true once app-level undo exists (T7.5).
 const props = defineProps<{ undo?: boolean }>();
 const emit = defineEmits<{ action: [id: string] }>();
 
@@ -80,7 +79,6 @@ watch(query, () => { index.value = 0; });
 watch(open, (o) => {
 	if (!o) return;
 	query.value = '';
-	// Re-read on each open so edits made in an editor show up; no map open => editors and actions only.
 	map.value = undefined;
 	const dir = mapStore().getMapPath().datapack.base.replace(/[\\/]datapacks[\\/]mapcraft-data.*$/, '');
 	loadMapData(dir).then((m) => { map.value = m; }).catch((e) => console.error('palette', e));

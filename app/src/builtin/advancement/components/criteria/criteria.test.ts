@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CondField } from '../../triggers/triggers.ts';
-import { addGroup, firstSet, keepConditions, modeOf, nameError, parseRaw, removeFrom, renameIn, setCondition, split, toggleIn, uniqueName, unused, withMode } from './criteria.ts';
+import { addGroup, firstSet, modeOf, nameError, removeFrom, renameIn, split, toggleIn, uniqueName, unused, withMode } from './criteria.ts';
 
 const kill: CondField[] = [{ key: 'player', kind: 'entity' }, { key: 'entity', kind: 'entity' }, { key: 'killing_blow', kind: 'damage_type' }];
 
@@ -27,16 +27,6 @@ describe('summary and disclosure', () => {
 		expect(s.raw).toEqual(['weird']);
 		expect(split(kill, undefined).more.map((f) => f.key)).toEqual(['killing_blow']);
 		expect(split([{ key: 'a', kind: 'int' }, { key: 'b', kind: 'int', required: true }], undefined).open.map((f) => f.key)).toEqual(['b']);
-	});
-	it('prunes conditions', () => {
-		expect(setCondition({ a: 1 }, 'a', undefined)).toBeUndefined();
-		expect(setCondition(undefined, 'a', { b: 1 })).toEqual({ a: { b: 1 } });
-		expect(keepConditions({ a: {}, b: 1 })).toEqual({ b: 1 });
-	});
-	it('parses raw text: invalid is an error, never a value', () => {
-		expect(parseRaw('{').error).toBe('json');
-		expect(parseRaw('[]').error).toBe('object');
-		expect(parseRaw('{"a":1}').value).toEqual({ a: 1 });
 	});
 });
 

@@ -1,5 +1,5 @@
 <template>
-	<aside class="rc-list">
+	<aside class="rc-panel">
 		<div class="rc-head">
 			<span>{{ $t('builtin.recipe.list') }}</span>
 			<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.recipe.newRecipe')" :title="$t('builtin.recipe.newRecipe')" @click="$emit('create')" />
@@ -31,8 +31,7 @@ const count = computed(() => recipeList.value.reduce((n, g) => n + g.el.length, 
 </script>
 
 <style scoped>
-.rc-list { height: 100%; display: flex; flex-direction: column; background: var(--bg-panel); min-width: 0; }
 .rc-items { padding: 4px; overflow: auto; flex: 1; align-content: start; }
-.rc-ico { width: 18px; height: 18px; object-fit: contain; image-rendering: pixelated; flex: none; }
+.rc-items .rc-ico { width: 18px; height: 18px; }
 .rc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-family: var(--font-mono); font-size: 12.5px; }
 </style>

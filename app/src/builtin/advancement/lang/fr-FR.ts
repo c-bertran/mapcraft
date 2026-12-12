@@ -1,9 +1,5 @@
-import { lang as fields } from '../fields/lang';
-
 export default {
-	menu: {
-		name: 'Progrès'
-	},
+	menu: { name: 'Progrès' },
 	main: {
 		search: 'Nom ou numéro',
 		new: 'Nouveau',
@@ -12,8 +8,6 @@ export default {
 		tabs: 'Onglets',
 		detectors: 'Détecteurs',
 		noMatch: 'Aucun progrès ne correspond',
-		count: '{n} progrès',
-		flows: '{n} flux',
 		hideVanilla: 'Masquer les onglets vanilla',
 		hideVanillaHint: 'Les onglets Minecraft, Nether, End, Aventure et Agriculture disparaissent de cette carte.',
 		emptyTitle: 'Aucun progrès',
@@ -22,16 +16,8 @@ export default {
 		saveFail: 'Impossible d\'enregistrer les progrès',
 		deleteAction: 'Supprimer le progrès',
 		deleted: '{name} supprimé',
-		undo: 'Annuler',
 		kind: { progress: 'Progression', detector: 'Détecteur' },
-		create: {
-			tab: 'Nouvel onglet',
-			detector: 'Nouveau détecteur',
-			name: 'Nom',
-			trigger: 'Événement',
-			submit: 'Créer',
-			cancel: 'Annuler'
-		},
+		create: { tab: 'Nouvel onglet', detector: 'Nouveau détecteur', name: 'Nom', trigger: 'Événement', submit: 'Créer', cancel: 'Annuler' },
 		branch: {
 			title: 'Supprimer {name} ?',
 			text: 'Il a {n} progrès en dessous.',
@@ -113,11 +99,9 @@ export default {
 			json: 'JSON',
 			copy: 'Copier',
 			copied: 'Copié',
-			jsonNone: 'Non généré : voir les problèmes ci-dessus.',
-			problems: 'Problèmes'
+			jsonNone: 'Non généré : voir les problèmes ci-dessus.'
 		},
 		text: {
-			text: 'Texte',
 			color: 'Couleur',
 			colorHint: 'nom ou #rrggbb',
 			colorError: 'Un nom de couleur ou #rrggbb',
@@ -163,5 +147,40 @@ export default {
 		hint: 'Glisser un nœud sur un autre ou sur un onglet pour le déplacer',
 		refused: 'Déplacement impossible (cela ferait une boucle)'
 	},
-	...fields['fr-FR']
+	fields: {
+		common: { add: 'Ajouter une condition', remove: 'Retirer', invalidJson: 'JSON invalide', notObject: 'Doit être un objet JSON ({ ... })', addRow: 'Ajouter' },
+		tri: { any: 'Peu importe', yes: 'Oui', no: 'Non' },
+		entity: {
+			entity_type: 'Type', nbt: 'NBT', flags: 'États', location: 'Position', stepping_on: 'Posée sur', distance: 'Distance', effects: 'Effets',
+			equipment: 'Équipement', vehicle: 'Monture', passenger: 'Passager', targeted_entity: 'Entité ciblée', team: 'Équipe',
+			components: 'Composants (JSON)', predicates: 'Prédicats (JSON)', other: 'Autres prédicats (JSON)'
+		},
+		entityFlags: {
+			is_on_fire: 'En feu', is_sneaking: 'Accroupie', is_sprinting: 'Court', is_swimming: 'Nage', is_baby: 'Bébé',
+			is_on_ground: 'Au sol', is_flying: 'Vole', is_in_water: 'Dans l\'eau', is_fall_flying: 'Plane'
+		},
+		effects: { effect: 'Effet', amplifier: 'Amplificateur', duration: 'Durée (ticks)', ambient: 'Ambiant', visible: 'Visible', add: 'Ajouter un effet', remove: 'Retirer l\'effet' },
+		equipment: { head: 'Tête', chest: 'Torse', legs: 'Jambes', feet: 'Pieds', mainhand: 'Main principale', offhand: 'Main secondaire', body: 'Corps', saddle: 'Selle' },
+		damage: { dealt: 'Infligés', taken: 'Subis', blocked: 'Bloqués', source_entity: 'Entité source', type: 'Type de dégâts' },
+		damageType: { tag: 'Étiquette', expected: 'Attendue', source_entity: 'Entité source', direct_entity: 'Entité directe', is_direct: 'Direct', add: 'Ajouter une étiquette', remove: 'Retirer l\'étiquette' },
+		slots: { empty: 'Vides', occupied: 'Occupés', full: 'Pleins' },
+		blockUse: { location: 'Bloc cliqué', tool: 'Objet utilisé' },
+		range: { range: 'Intervalle', min: 'Min', max: 'Max' },
+		ids: {
+			pick: 'Choisir dans la liste', type: 'id ou #tag, Entrée pour ajouter',
+			tagInList: 'Un #tag doit être seul : on ne peut pas le mélanger à d\'autres ids.',
+			recipes: 'Recettes', loot_tables: 'Tables de butin'
+		},
+		item: { items: 'Objets', count: 'Quantité', components: 'Composants (JSON)', predicates: 'Prédicats (JSON)' },
+		block: { blocks: 'Blocs', state: 'État', nbt: 'NBT' },
+		state: { key: 'Propriété', value: 'Valeur', add: 'Ajouter une propriété', remove: 'Retirer la propriété' },
+		fluid: { fluids: 'Fluides', state: 'État' },
+		potion: { potion: 'Potion' },
+		dimension: { dimension: 'Dimension' },
+		distance: { x: 'X', y: 'Y', z: 'Z', horizontal: 'Horizontale', absolute: 'Absolue' },
+		location: {
+			block: 'Bloc', biomes: 'Biomes', structures: 'Structures', dimension: 'Dimension', position: 'Position',
+			fluid: 'Fluide', light: 'Niveau de lumière', smokey: 'Enfumé (feu de camp)', can_see_sky: 'Voit le ciel'
+		}
+	}
 };

@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McCombobox, McItemPicker, McTags } from '@/app/ui';
-import './fields.css';
 import { useFields } from './i18n';
-import { idsOf, idsValue, tagInList } from './ids';
-import type { Ids } from './types';
+import { idsOf, idsValue, tagInList, type Ids } from './ids';
 
-// An id, a #tag or a list of ids. `kind`: registry picker (items, blocks); `options`: a fixed id list; `single`: one id only.
 const props = defineProps<{ modelValue?: Ids, label?: string, kind?: 'item' | 'block', options?: string[], single?: boolean }>();
 const emit = defineEmits<{ 'update:modelValue': [value: Ids | undefined] }>();
 const t = useFields();

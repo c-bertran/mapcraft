@@ -10,8 +10,6 @@
 	</div>
 </template>
 <script setup lang="ts">
-// Rendering stays out of Vue reactivity: inputs mark the frame dirty, one requestAnimationFrame draws GL and overlay.
-// Slots: tools (extra buttons before refresh), notes (more hints after the generic one).
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { Pose } from '@/app/core/gen/cutscene';
 import { chunksNear } from '@/app/core/world/scene';
@@ -25,22 +23,15 @@ type Handler = { move(x: number, y: number): void; end?(): void };
 type Hit = Awaited<ReturnType<WorldClient['ray']>> | undefined;
 const props = defineProps<{
 	world: WorldClient; mapDir: string;
-	/** [x, y, z] points framed when this array changes. */
 	home: number[][];
-	/** When set, the view looks from this eye pose instead of orbiting. */
 	pose?: Pose;
-	/** Overlay drawn each frame. */
 	paint?: (ctx: CanvasRenderingContext2D, project: Projector, pose: Pose) => void;
-	/** Left pointerdown before orbiting: a returned handler takes the drag. */
 	grab?: (x: number, y: number, e: PointerEvent) => Handler | undefined;
-	/** Pointer up without drag. */
 	click?: (x: number, y: number) => void;
 }>();
-// navigate: the user moved the view (orbit, pan, zoom, fly), so the caller can drop its pose.
 const emit = defineEmits<{ dblclick: [event: { x: number; y: number; hit: Hit }]; navigate: [] }>();
 const root = ref<HTMLElement>(), canvas = ref<HTMLCanvasElement>(), overlay = ref<HTMLCanvasElement>();
 const loading = ref(false), error = ref('');
-// Terrain within WINDOW blocks of the point looked at; it follows once that point moves STEP blocks away.
 const WINDOW = 160, STEP = 32;
 
 let renderer: ReturnType<typeof worldRenderer> | undefined, frame = 0, width = 1, height = 1, ratio = 1;
@@ -63,7 +54,6 @@ function viewPose(): Pose {
 	return [target[0] + Math.sin(y) * Math.cos(p) * distance, target[1] + Math.sin(p) * distance, target[2] - Math.cos(y) * Math.cos(p) * distance, yaw, pitch];
 }
 const project = () => projector(cameraViewMatrix(viewPose()), width, height);
-/** Ray through a view pixel, from `pose` (default: the current view). */
 const ray = (x: number, y: number, pose = viewPose()) => screenRay(pose, x, y, width, height);
 const color = (token: string) => colors[token] ??= (root.value ? getComputedStyle(root.value).getPropertyValue(token.replace(/^var\((.+)\)$/, '$1')).trim() : '') || '#888';
 defineExpose({ invalidate, viewPose, screenRay: ray, project, color });
@@ -91,7 +81,6 @@ async function load(reset: boolean) {
 	try {
 		if (!textured) { renderer.texture(await props.world.textures()); textured = true; }
 		center = focus();
-		// Every message is applied, even from a superseded call: the renderer mirrors what the worker counts as sent.
 		await props.world.world(props.mapDir, chunksNear([center], WINDOW), [center], reset, {
 			section: (mesh) => { renderer?.add(mesh); invalidate(); },
 			clear: () => renderer?.clear(),
@@ -152,7 +141,6 @@ function readTheme() {
 	invalidate();
 }
 
-// Other points to frame (the window follows on the next frame).
 watch(() => props.home, () => { home(); invalidate(); });
 watch(() => [props.pose, props.paint], invalidate);
 

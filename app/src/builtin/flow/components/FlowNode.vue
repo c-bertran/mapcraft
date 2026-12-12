@@ -21,8 +21,7 @@
 import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Handle, Position } from '@vue-flow/core';
-import { NODES } from '@/app/core/flow/registry';
-import { activatorOf } from '@/app/core/flow/registry';
+import { NODES, activatorOf } from '@/app/core/flow/registry';
 import { IN, OUT, portsOf } from '../graph';
 import { PREFIX as P, summary } from '../summary';
 import { COLOR } from './colors';
@@ -35,7 +34,6 @@ const node = computed(() => ctx.flow.value?.nodes.find((n) => n.id === props.dat
 const def = computed(() => NODES[node.value?.type ?? '']);
 const kind = computed(() => def.value.kind);
 const ports = computed(() => portsOf(def.value.type));
-// "+" after a port with no link yet, as n8n
 const linked = computed(() => new Set<string>((ctx.flow.value?.links ?? []).filter((l) => l.from === props.data.id).map((l) => l.port ?? OUT)));
 const act = computed(() => ctx.map.value && node.value ? activatorOf(node.value, ctx.map.value) : 'none');
 const line = computed(() => ctx.map.value && node.value ? summary(node.value, ctx.map.value, t) : '');

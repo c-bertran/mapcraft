@@ -4,7 +4,6 @@ import { useToast } from '@/app/ui';
 import { loadMapData, saveMapData } from '@/app/mapData';
 import { mapStore } from '@/store/map';
 
-// Same pipeline the editors run on each change: reload the map file, regenerate every pack.
 export function useGenerate() {
 	const { t } = useI18n();
 	const map = mapStore();

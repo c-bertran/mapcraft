@@ -2,7 +2,6 @@
 import { CheckboxIndicator, CheckboxRoot } from 'reka-ui';
 import './form.css';
 
-// Quasar q-checkbox: left-label -> leftLabel; toggle-indeterminate has no equivalent ('indeterminate' is set by the parent).
 defineProps<{ modelValue?: boolean | 'indeterminate', label?: string, leftLabel?: boolean, disabled?: boolean, ariaLabel?: string }>();
 const emit = defineEmits<{ 'update:modelValue': [value: boolean | 'indeterminate'] }>();
 </script>

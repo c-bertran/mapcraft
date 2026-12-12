@@ -15,7 +15,12 @@
 				<McCheckbox v-model="grouped" :label="$t('builtin.sound.import.group')" />
 			</div>
 			<ul class="snd-groups">
-				<li v-for="g in groups" :key="g.name"><McIcon :name="g.files.length > 1 ? 'library_music' : 'music_note'" /><span class="mono">{{ target ?? `${folder ? folder + '/' : ''}${g.name}` }}</span><span v-if="g.files.length > 1" class="snd-muted">{{ $t('builtin.sound.import.variants', { n: g.files.length }) }}</span><span v-if="state[g.name]" class="snd-muted">· {{ state[g.name] }}</span></li>
+				<li v-for="g in groups" :key="g.name">
+					<McIcon :name="g.files.length > 1 ? 'library_music' : 'music_note'" />
+					<span class="mono">{{ target ?? `${folder ? folder + '/' : ''}${g.name}` }}</span>
+					<span v-if="g.files.length > 1" class="ed-muted">{{ $t('builtin.sound.import.variants', { n: g.files.length }) }}</span>
+					<span v-if="state[g.name]" class="ed-muted">· {{ state[g.name] }}</span>
+				</li>
 			</ul>
 			<div class="insp mt-2">
 				<label>{{ $t('builtin.sound.import.options') }}</label>
@@ -27,10 +32,10 @@
 				<label>{{ $t('builtin.sound.import.quality') }}</label>
 				<McSlider v-model="opts.quality" :min="0" :max="10" :step="1" />
 			</div>
-			<div class="snd-hint">{{ $t('builtin.sound.import.hint') }}</div>
+			<div class="ed-hint">{{ $t('builtin.sound.import.hint') }}</div>
 		</template>
 		<template #footer>
-			<span v-if="busy" class="snd-muted">{{ $t('builtin.sound.import.progress', { n: done, total: picked.length }) }}</span>
+			<span v-if="busy" class="ed-muted">{{ $t('builtin.sound.import.progress', { n: done, total: picked.length }) }}</span>
 			<McButton variant="primary" icon="download" :label="$t('builtin.sound.import.go')" :loading="busy" :disabled="!picked.length || !folderOk || busy" @click="run" />
 		</template>
 	</McDialog>
@@ -41,52 +46,85 @@ import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McButton, McCheckbox, McDialog, McIcon, McInput, McSegmented, McSlider, useToast } from '@/app/ui';
 import { importSound } from '../lib/audio';
-import { KINDS, PRESETS, folderOf, groupFiles, kindOfPath, nextId, normalizeName, type Kind, type SoundEvent } from '../lib/model';
+import { KINDS, PATH_RE, PRESETS, folderOf, groupFiles, kindOfPath, nextId, normalizeName, type Kind, type SoundEvent } from '../lib/model';
 import { data, files, mapDir, noteFile, selected } from '../lib/state';
 
-// Batch import: numbered files become one sound with variants; `target` adds the files as variants of that sound.
 const props = defineProps<{ target?: string, folder?: string }>();
 const open = defineModel<boolean>('open', { default: false });
 const { t } = useI18n();
 const toast = useToast();
 const picked = ref<{ name: string, file: File }[]>([]);
-const folder = ref(''), kind = ref<Kind>('sfx'), grouped = ref(true), over = ref(false), busy = ref(false), done = ref(0);
+const folder = ref('');
+const kind = ref<Kind>('sfx');
+const grouped = ref(true);
+const over = ref(false);
+const busy = ref(false);
+const done = ref(0);
 const state = reactive<Record<string, string>>({});
 const opts = reactive({ mono: true, trim: false, normalize: false, quality: 5 });
 const kinds = computed(() => KINDS.map((value) => ({ value, label: t(`builtin.sound.kind.${value}`) })));
-const folderOk = computed(() => !folder.value || /^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/.test(folder.value));
-watch(open, (o) => { if (o) { picked.value = []; folder.value = props.folder ?? ''; kind.value = kindOfPath(folder.value); Object.keys(state).forEach((k) => delete state[k]); } });
-watch(kind, (k) => { opts.mono = PRESETS[k].mono; });
-watch(folder, (f) => { if (f) kind.value = kindOfPath(f); });
+const folderOk = computed(() => !folder.value || PATH_RE.test(folder.value));
+const groups = computed(() => {
+	const names = picked.value.map((p) => p.name);
+	if (props.target) return [{ name: names[0] ?? '', files: names }];
+	return grouped.value ? groupFiles(names) : names.map((name) => ({ name, files: [name] }));
+});
 
-const add = (list: FileList | File[]) => {
+watch(open, (o) => {
+	if (!o) return;
+	picked.value = [];
+	folder.value = props.folder ?? '';
+	kind.value = kindOfPath(folder.value);
+	for (const k of Object.keys(state)) delete state[k];
+});
+watch(kind, (k) => {
+	opts.mono = PRESETS[k].mono;
+});
+watch(folder, (f) => {
+	if (f) kind.value = kindOfPath(f);
+});
+
+function add(list: FileList | File[]) {
 	for (const file of list) picked.value.push({ name: normalizeName(file.name), file });
-};
-const pick = (ev: Event) => { const input = ev.target as HTMLInputElement; if (input.files) add(input.files); input.value = ''; };
-const drop = (ev: DragEvent) => { over.value = false; if (ev.dataTransfer?.files) add(ev.dataTransfer.files); };
-const groups = computed(() => props.target ? [{ name: picked.value[0]?.name ?? '', files: picked.value.map((p) => p.name) }]
-	: grouped.value ? groupFiles(picked.value.map((p) => p.name)) : picked.value.map((p) => ({ name: p.name, files: [p.name] })));
+}
 
-// A free file name in the folder: name, name_2, name_3…
-const freeFile = (base: string, taken: Set<string>) => { let f = base, n = 2; while (files.value.has(f) || taken.has(f)) f = `${base}_${n++}`; taken.add(f); return f; };
-const freePath = (base: string) => { let p = base, n = 2; while (data.value?.sounds.events.some((e) => e.path === p)) p = `${base}_${n++}`; return p; };
+function pick(ev: Event) {
+	const input = ev.target as HTMLInputElement;
+	if (input.files) add(input.files);
+	input.value = '';
+}
+
+function drop(ev: DragEvent) {
+	over.value = false;
+	if (ev.dataTransfer?.files) add(ev.dataTransfer.files);
+}
+
+function free(base: string, taken: (name: string) => boolean) {
+	let name = base;
+	let n = 2;
+	while (taken(name)) name = `${base}_${n++}`;
+	return name;
+}
 
 async function run() {
 	const s = data.value?.sounds;
 	if (!s) return;
-	busy.value = true; done.value = 0;
+	busy.value = true;
+	done.value = 0;
 	// Files of a vanilla override go to vanilla/, else next to the sound.
 	const dir = props.target ? (props.target.startsWith('minecraft:') ? 'vanilla' : folderOf(props.target)) : folder.value;
+	const prefix = (name: string) => dir ? `${dir}/${name}` : name;
 	const taken = new Set<string>();
+	const target = props.target ? s.events.find((e) => e.path === props.target) : undefined;
 	let first: string | undefined;
 	for (const g of groups.value) {
-		const target = props.target ? s.events.find((e) => e.path === props.target) : undefined;
 		const k = target?.kind ?? kind.value;
 		const variants: SoundEvent['variants'] = [];
 		let length = 0;
 		for (const name of g.files) {
 			const p = picked.value.find((x) => x.name === name)!;
-			const dest = freeFile(dir ? `${dir}/${name}` : name, taken);
+			const dest = free(prefix(name), (f) => files.value.has(f) || taken.has(f));
+			taken.add(dest);
 			state[g.name] = name;
 			try {
 				const info = await importSound(mapDir.value, p.file, dest, opts);
@@ -106,8 +144,9 @@ async function run() {
 			first ??= target.path;
 			continue;
 		}
-		const path = freePath(dir ? `${dir}/${g.name}` : g.name);
-		s.events.push({ id: nextId(s), path, kind: k, ...(PRESETS[k].loop !== undefined ? { loop: PRESETS[k].loop } : {}), ...(length ? { length: Number(length.toFixed(3)) } : {}), variants });
+		const path = free(prefix(g.name), (p) => s.events.some((e) => e.path === p));
+		const loop = PRESETS[k].loop;
+		s.events.push({ id: nextId(s), path, kind: k, ...(loop === undefined ? {} : { loop }), ...(length ? { length: Number(length.toFixed(3)) } : {}), variants });
 		first ??= path;
 	}
 	busy.value = false;

@@ -2,7 +2,6 @@ import companion from './companion';
 import error from './error';
 import main from './main';
 import options from './options';
-import user from './user';
 import mapSelect from './mapSelect';
 
 export default {
@@ -10,6 +9,5 @@ export default {
 	error,
 	main,
 	options,
-	user,
 	mapSelect
 };

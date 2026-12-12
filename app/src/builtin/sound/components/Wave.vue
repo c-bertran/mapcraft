@@ -11,19 +11,23 @@ import { decodeSound, peaks } from '../lib/audio';
 import { progress } from '../lib/player';
 import { mapDir } from '../lib/state';
 
-// Waveform of one file, with the playhead while that sound plays. A file the webview cannot decode shows a flat bar.
 const props = withDefaults(defineProps<{ file?: string, path: string, variant?: number, n?: number }>(), { n: 60 });
+const emit = defineEmits<{ seek: [at: number] }>();
 const bars = ref<number[]>([]);
+const at = computed(() => progress(props.path, props.variant));
+
 watch(() => [props.file, props.n], async () => {
 	bars.value = Array(props.n).fill(0);
-	if (props.file === undefined) return;
 	const file = props.file;
+	if (file === undefined) return;
 	const b = await decodeSound(mapDir.value, file).then((buf) => peaks(buf, props.n)).catch(() => undefined);
 	if (b && props.file === file) bars.value = b;
 }, { immediate: true });
-const at = computed(() => progress(props.path, props.variant));
-const emit = defineEmits<{ seek: [at: number] }>();
-const seek = (ev: PointerEvent) => { const r = (ev.currentTarget as Element).getBoundingClientRect(); emit('seek', (ev.clientX - r.left) / r.width); };
+
+function seek(ev: PointerEvent) {
+	const r = (ev.currentTarget as Element).getBoundingClientRect();
+	emit('seek', (ev.clientX - r.left) / r.width);
+}
 </script>
 
 <style scoped>

@@ -11,8 +11,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: V] }>();
 const query = ref('');
 const items = computed(() => props.options.map((o) => typeof o === 'object' ? o : { label: String(o), value: o, disable: false }));
 const display = (v: V) => items.value.find((item) => item.value === v)?.label ?? String(v ?? '');
-// Reka v2 keeps the typed text on ComboboxInput's v-model (the root has no searchTerm). The label of the
-// picked value is not a search: the whole list opens again.
 const shown = computed(() => {
   const q = query.value === display(props.modelValue as V) ? '' : query.value.toLowerCase();
   return items.value.filter((item) => item.label.toLowerCase().includes(q));

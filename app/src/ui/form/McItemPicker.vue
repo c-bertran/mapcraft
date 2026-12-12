@@ -8,7 +8,6 @@ import McIcon from './McIcon.vue';
 import ItemTexture from './ItemTexture.vue';
 import { filterItems } from './picker';
 
-// The model is the full registry id ("minecraft:iron_ingot"); only registry entries can be picked (no free text).
 const props = withDefaults(defineProps<{
   modelValue?: string | null,
   kind?: Kind,
@@ -21,8 +20,6 @@ const emit = defineEmits<{ 'update:modelValue': [value: string] }>();
 const entries = shallowRef<GameEntry[]>([]); // ~1700 entries scanned on each keystroke: no deep proxies
 const query = ref('');
 watch(() => props.kind, async (k) => { entries.value = await gameList(k); }, { immediate: true });
-// Reka v2 keeps the typed text on ComboboxInput's v-model (the root has no searchTerm). Once an entry is
-// picked the input shows its id: that text is not a search, so the whole list opens again.
 const shown = computed(() => filterItems(entries.value, query.value === props.modelValue ? '' : query.value));
 const short = (id: string) => id.slice(id.indexOf(':') + 1);
 </script>

@@ -7,7 +7,6 @@ export default {
 	settings: 'Open settings',
 	navigate: 'navigate',
 	open: 'run',
-	close: 'close',
 	cheat: {
 		title: 'Keyboard shortcuts',
 		palette: 'Command palette',

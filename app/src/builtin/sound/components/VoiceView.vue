@@ -8,18 +8,21 @@
 		</div>
 		<div class="snd-script">
 			<template v-for="g in groups" :key="g.title">
-				<div class="snd-who"><span class="snd-av">{{ g.title.slice(0, 1).toUpperCase() }}</span>{{ g.title }}<span class="snd-muted">{{ $t('builtin.sound.voice.lines', { n: g.lines.length }) }}</span></div>
+				<div class="snd-who">
+					<span class="snd-av">{{ g.title.slice(0, 1).toUpperCase() }}</span>{{ g.title }}
+					<span class="ed-muted">{{ $t('builtin.sound.voice.lines', { n: g.lines.length }) }}</span>
+				</div>
 				<div v-for="e in g.lines" :key="`${g.title}-${e.id}`" class="snd-line" :class="{ sel: e.path === selected, todo: !e.variants.length }" @click="selected = e.path">
 					<PlayButton :sound="e" />
-					<div class="snd-line-text">
+					<div>
 						<input class="snd-txt" :value="e.text ?? ''" :placeholder="$t('builtin.sound.voice.textHint')" @input="e.text = ($event.target as HTMLInputElement).value || undefined" @click.stop="selected = e.path" />
-						<div class="mono snd-muted snd-id">{{ e.path }}</div>
+						<div class="mono ed-muted snd-id">{{ e.path }}</div>
 					</div>
 					<div class="snd-line-wave" :style="{ '--c': 'var(--snd-voice)' }">
 						<Wave v-if="e.variants[0]?.file" :file="e.variants[0].file" :path="e.path" :n="40" />
-						<span v-else class="snd-muted">{{ $t('builtin.sound.voice.notRecorded') }}</span>
+						<span v-else class="ed-muted">{{ $t('builtin.sound.voice.notRecorded') }}</span>
 					</div>
-					<span class="mono snd-muted">{{ e.length === undefined ? '' : `${e.length.toFixed(1)} s` }}</span>
+					<span class="mono ed-muted">{{ e.length === undefined ? '' : `${e.length.toFixed(1)} s` }}</span>
 				</div>
 			</template>
 			<McEmpty v-if="!groups.length" icon="record_voice_over" :title="$t('builtin.sound.voice.empty')" />
@@ -36,38 +39,40 @@ import { data, selected } from '../lib/state';
 import PlayButton from './PlayButton.vue';
 import Wave from './Wave.vue';
 
-// The voice lines as a script: the text is the dialogue the game shows (S-D4), editable in place.
 defineEmits<{ import: [folder: string] }>();
 const { t } = useI18n();
 const by = ref<'speaker' | 'cutscene'>('speaker');
 const voices = computed(() => (data.value?.sounds.events ?? []).filter((e) => e.kind === 'voice'));
-const groups = computed(() => {
-	if (by.value === 'speaker') {
-		const g = new Map<string, SoundEvent[]>();
-		for (const e of voices.value) { const k = e.speaker || t('builtin.sound.voice.nobody'); g.set(k, [...(g.get(k) ?? []), e]); }
-		return [...g].map(([title, lines]) => ({ title, lines }));
-	}
-	// A cutscene plays a voice as a dialogue line or on its sound track: usedBy sees both.
-	const map = data.value;
-	const g = new Map<number, { title: string, lines: SoundEvent[] }>();
-	const rest: SoundEvent[] = [];
+
+function group<K>(key: (e: SoundEvent) => { key: K, title: string }[]) {
+	const out = new Map<K, { title: string, lines: SoundEvent[] }>();
 	for (const e of voices.value) {
-		const cs = map ? usedBy(map, e).filter((u): u is Extract<typeof u, { type: 'cutscene' }> => u.type === 'cutscene') : [];
-		if (!cs.length) rest.push(e);
-		for (const u of cs) {
-			const x = g.get(u.id) ?? { title: u.name, lines: [] };
-			if (!x.lines.includes(e)) x.lines.push(e);
-			g.set(u.id, x);
+		for (const k of key(e)) {
+			const g = out.get(k.key) ?? { title: k.title, lines: [] };
+			if (!g.lines.includes(e)) g.lines.push(e);
+			out.set(k.key, g);
 		}
 	}
-	const out = [...g.values()];
+	return [...out.values()];
+}
+
+const groups = computed(() => {
+	const map = data.value;
+	if (by.value === 'speaker') {
+		const nobody = t('builtin.sound.voice.nobody');
+		return group((e) => [{ key: e.speaker || nobody, title: e.speaker || nobody }]);
+	}
+	const cutscenes = (e: SoundEvent) => (map ? usedBy(map, e) : []).flatMap((u) => u.type === 'cutscene' ? [{ key: u.id, title: u.name }] : []);
+	const rest = voices.value.filter((e) => !cutscenes(e).length);
+	const out = group(cutscenes);
 	return rest.length ? [...out, { title: t('builtin.sound.voice.noCutscene'), lines: rest }] : out;
 });
-// A line written before it is recorded: a voice sound without a file yet.
+
 function newLine() {
 	const s = data.value?.sounds;
 	if (!s) return;
-	let n = s.events.length + 1, path = `voice/line_${n}`;
+	let n = s.events.length + 1;
+	let path = `voice/line_${n}`;
 	while (s.events.some((e) => e.path === path)) path = `voice/line_${++n}`;
 	s.events.push({ id: nextId(s), path, kind: 'voice', text: '', variants: [] });
 	selected.value = path;

@@ -2,7 +2,6 @@
 import './ui.css';
 import McIcon from './form/McIcon.vue';
 
-// Slots: default (description), action (button).
 defineProps<{ icon?: string, title: string }>();
 </script>
 

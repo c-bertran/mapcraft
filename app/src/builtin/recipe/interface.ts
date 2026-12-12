@@ -3,18 +3,8 @@ import {
 	writeFurnace, writeSmithing, writeStonecutter, writeTable
 } from '@/app/core/gen/recipe';
 
-/**
- * furnace: smelting
- * blast_furnace: blasting
- * campfire: campfire_cooking
- * smoker: smoking
- */
-export type typeFurnace = 'minecraft:smelting' | 'minecraft:blasting' | 'minecraft:campfire_cooking' | 'minecraft:smoking';
-export type typeStoneCutter = 'minecraft:stonecutting';
-export type typeSmithing = 'minecraft:smithing'; // UI name; the file holds smithing_transform
-export type Station = typeFurnace | typeStoneCutter | typeSmithing | 'crafting' | 'player';
-
-/** How a station lays out its slots on the canvas. */
+export type Station = 'minecraft:smelting' | 'minecraft:blasting' | 'minecraft:campfire_cooking' | 'minecraft:smoking'
+	| 'minecraft:stonecutting' | 'minecraft:smithing' | 'crafting' | 'player';
 export type Layout = 'grid2' | 'grid3' | 'furnace' | 'stonecutter' | 'smithing';
 
 export interface StationInfo { type: Station, label: string, image: string, layout: Layout }
@@ -28,13 +18,11 @@ export const STATIONS: readonly StationInfo[] = [
 	{ type: 'minecraft:stonecutting', label: 'stonecutter', image: 'block/stonecutter.webp', layout: 'stonecutter' },
 	{ type: 'minecraft:smithing', label: 'smithing', image: 'block/smithing_table.webp', layout: 'smithing' }
 ];
-/** An unknown type opens like a furnace (as it always did). */
 export const stationOf = (type: string): StationInfo => STATIONS.find((s) => s.type === type) ?? { ...STATIONS[2], type: type as Station };
 
-/** Slots per layout, inputs first and the result last. */
+// Inputs first, the result last.
 export const SLOTS: Record<Layout, number> = { grid2: 5, grid3: 10, furnace: 2, stonecutter: 2, smithing: 4 };
 
-/** The recipe being edited, whatever its station. `slots` hold item ids ('' = empty). */
 export interface Draft {
 	station: Station,
 	name: string,
@@ -46,7 +34,7 @@ export interface Draft {
 	time: number
 }
 
-export const randomName = (length = 16): string => Array.from({ length }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+export const randomName = (length = 16) => Array.from({ length }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
 
 export const emptyDraft = (station: Station, name = randomName()): Draft => ({
 	station, name, group: '',
@@ -54,11 +42,10 @@ export const emptyDraft = (station: Station, name = randomName()): Draft => ({
 	count: 1, exact: false, experience: 0, time: 10
 });
 
-// UI model <-> recipe JSON (the logic lives in core/gen/recipe.ts)
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
-/** Throws when the file does not read as its station: the caller falls back to an empty draft. */
-export function fromData (name: string, d: Json): Draft {
+// Throws when the file does not read as its station: the caller falls back to an empty draft.
+export function fromData(name: string, d: Json): Draft {
 	const station = readType(d) as Station;
 	const draft = emptyDraft(station, name);
 	switch (stationOf(station).layout) {
@@ -82,8 +69,7 @@ export function fromData (name: string, d: Json): Draft {
 	}
 }
 
-/** Throws the error codes of core/gen/recipe (empty_result, incorrect_count...). */
-export function toData (r: Draft): Json {
+export function toData(r: Draft): Json {
 	const group = r.group || undefined;
 	const [a, b, c, d] = r.slots;
 	switch (stationOf(r.station).layout) {

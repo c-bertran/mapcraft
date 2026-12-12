@@ -1,45 +1,51 @@
 <template>
 	<div class="cs-pad">
-		<McSelect :model-value="line.voice ?? 'none'" :options="voices" :label="$t('builtin.cutscene.seq.voice')" @update:model-value="setVoice" />
+		<McSelect :model-value="line.voice ?? 'none'" :options="voices" :label="s('voice')" @update:model-value="setVoice" />
 		<template v-if="line.voice">
 			<div class="cs-voice">{{ shown.speaker ? `${shown.speaker}: ` : '' }}{{ shown.text }}</div>
-			<div class="cs-hint">{{ $t('builtin.cutscene.seq.voiceHint', { s: Number(shown.duration.toFixed(2)) }) }} <RouterLink :to="{ path: '/sound', query: voiceId === undefined ? {} : { id: String(voiceId) } }">{{ $t('builtin.cutscene.seq.voiceEdit') }}</RouterLink></div>
+			<div class="ed-hint">
+				{{ s('voiceHint', { s: Number(shown.duration.toFixed(2)) }) }}
+				<RouterLink :to="{ path: '/sound', query: voiceId === undefined ? {} : { id: String(voiceId) } }">{{ s('voiceEdit') }}</RouterLink>
+			</div>
 		</template>
-		<McInput v-else v-model="line.speaker" :label="$t('builtin.cutscene.seq.speaker')" :placeholder="$t('builtin.cutscene.seq.speakerHint')" />
-		<McSelect :model-value="String(line.actor ?? 'none')" :options="actors" :label="$t('builtin.cutscene.seq.speakingActor')" @update:model-value="setActor" />
-		<div class="cs-hint">{{ $t('builtin.cutscene.seq.speakingActorHint') }}</div>
-		<McInput v-if="!line.voice" v-model="line.text" :label="$t('builtin.cutscene.seq.text')" :rows="3" :help="$t('builtin.cutscene.seq.textHint')" />
+		<McInput v-else v-model="line.speaker" :label="s('speaker')" :placeholder="s('speakerHint')" />
+		<McSelect :model-value="String(line.actor ?? 'none')" :options="actors" :label="s('speakingActor')" @update:model-value="setActor" />
+		<div class="ed-hint">{{ s('speakingActorHint') }}</div>
+		<McInput v-if="!line.voice" v-model="line.text" :label="s('text')" :rows="3" :help="s('textHint')" />
 		<div class="cs-cols" style="--n:2">
-			<McInput v-model.number="line.t" :label="$t('builtin.cutscene.seq.when')" type="number" :min="0" :step="0.05" suffix="s" />
-			<McInput v-if="!line.voice" v-model.number="line.duration" :label="$t('builtin.cutscene.seq.duration')" type="number" :min="0" :step="0.05" suffix="s" />
+			<TimeInput :item="line" :label="s('when')" />
+			<McInput v-if="!line.voice" v-model.number="line.duration" :label="s('duration')" type="number" :min="0" :step="0.05" suffix="s" />
 		</div>
 		<div>
-			<div class="cs-label">{{ $t('builtin.cutscene.seq.display') }}</div>
-			<McSegmented v-model="line.display" :options="displays" :aria-label="$t('builtin.cutscene.seq.display')" />
-			<div class="cs-hint">{{ $t(`builtin.cutscene.seq.display_${line.display}`) }}</div>
+			<div class="mc-label mb-1">{{ s('display') }}</div>
+			<McSegmented v-model="line.display" :options="s.options(['subtitle', 'title', 'chat'], 'show_')" :aria-label="s('display')" />
+			<div class="ed-hint">{{ s(`display_${line.display}`) }}</div>
 		</div>
-		<div class="cs-hint">{{ $t('builtin.cutscene.seq.executor') }}</div>
+		<div class="ed-hint">{{ s('executor') }}</div>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { computed, inject } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { McInput, McSegmented, McSelect } from '@/app/ui';
 import { resolveDialogue } from '@/app/core/gen/sound';
-import { SOUNDS, type Cutscene, type Dialogue } from '../interface';
+import { SOUNDS, useSeq, type Cutscene, type Dialogue } from '../interface';
+import TimeInput from './TimeInput.vue';
 
 const props = defineProps<{ cutscene: Cutscene, line: Dialogue }>();
-const { t } = useI18n();
+const s = useSeq();
 const sounds = inject(SOUNDS);
-const actors = computed(() => [{ value: 'none', label: t('builtin.cutscene.seq.noActor') }, ...props.cutscene.actors.map((a) => ({ value: String(a.id), label: a.name }))]);
-function setActor(value: string | string[]) { if (value === 'none') delete props.line.actor; else props.line.actor = Number(value); }
-const displays = computed(() => (['subtitle', 'title', 'chat'] as const).map((value) => ({ value, label: t(`builtin.cutscene.seq.show_${value}`) })));
+const actors = computed(() => [{ value: 'none', label: s('noActor') }, ...props.cutscene.actors.map((a) => ({ value: String(a.id), label: a.name }))]);
 const voiceSounds = computed(() => (sounds?.value?.events ?? []).filter((e) => e.kind === 'voice'));
-const voices = computed(() => [{ value: 'none', label: t('builtin.cutscene.seq.noVoice') }, ...voiceSounds.value.map((e) => ({ value: e.path, label: e.text ? `${e.path} · ${e.text}` : e.path }))]);
+const voices = computed(() => [{ value: 'none', label: s('noVoice') }, ...voiceSounds.value.map((e) => ({ value: e.path, label: e.text ? `${e.path} · ${e.text}` : e.path }))]);
 const voiceId = computed(() => voiceSounds.value.find((e) => e.path === props.line.voice)?.id);
 const shown = computed(() => sounds?.value ? resolveDialogue(sounds.value, props.line) : { ...props.line, text: props.line.text ?? '', duration: props.line.duration ?? 0 });
-// A line has a voice (its text comes from the sound) or its own text: switching keeps what was shown.
+
+function setActor(value: string | string[]) {
+	if (value === 'none') delete props.line.actor;
+	else props.line.actor = Number(value);
+}
+
 function setVoice(value: string | string[]) {
 	const line = props.line;
 	if (value === 'none') {
@@ -49,7 +55,9 @@ function setVoice(value: string | string[]) {
 		return;
 	}
 	line.voice = String(value);
-	delete line.speaker; delete line.text; delete line.duration;
+	delete line.speaker;
+	delete line.text;
+	delete line.duration;
 }
 </script>
 

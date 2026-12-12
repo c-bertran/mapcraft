@@ -1,4 +1,3 @@
-/* Form controls of the Mapcraft kit. Rules copied from docs/design/mapcraft-ui.html; imported by each component. */
 .mc-btn{height:var(--control);padding:0 12px;border-radius:var(--r-control);font:500 var(--fs-base)/1 var(--font-ui);display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:var(--bg-panel);color:var(--text);cursor:pointer;transition:background var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
 .mc-btn:hover{background:var(--bg-hover)}
 .mc-btn .ms{font-size:18px;margin-left:-2px}
@@ -22,7 +21,7 @@
 .mc-label{font:500 var(--fs-sm)/1.2 var(--font-ui);color:var(--text-muted)}
 .mc-input{height:var(--control);display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--border-strong);border-radius:var(--r-control);background:var(--bg-input);font:400 var(--fs-input)/1 var(--font-ui);color:var(--text);min-width:0}
 .mc-input input,.mc-input textarea{all:unset;box-sizing:border-box;flex:1;min-width:0;font:inherit;color:inherit}
-.mc-input input::placeholder,.mc-input textarea::placeholder,.mc-input .ph{color:var(--text-faint)}
+.mc-input input::placeholder,.mc-input textarea::placeholder{color:var(--text-faint)}
 .mc-input textarea{padding:8px 0;line-height:1.4;white-space:pre-wrap}
 .mc-input.area{height:auto}
 .mc-input.mono{font:400 13px/1 var(--font-mono)}

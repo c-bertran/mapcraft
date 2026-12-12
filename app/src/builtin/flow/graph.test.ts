@@ -23,7 +23,7 @@ describe('graph <-> yaml', () => {
 });
 
 describe('linkProblem', () => {
-	const f = flow(1); // event 1 -> condition 2 (yes 3, no 4)
+	const f = flow(1);
 	it('refuses what the schema would refuse', () => {
 		expect(linkProblem(f, { from: 3, to: 1 })).toBe('into_event');
 		expect(linkProblem(f, { from: 3, to: 2 })).toBe('cycle');
@@ -44,10 +44,10 @@ describe('new nodes', () => {
 		const f = flow(1);
 		expect(newNode(f, map, 'zone.contains', 5, 6)).toMatchObject({ id: 5, x: 5, y: 6, with: { zone: 3 } });
 		expect(newNode(f, map, 'flag.set', 0, 0)?.with).toEqual({ flag: 'f_a', op: 'set', value: 1 });
-		expect(newNode(f, map, 'sound.say', 0, 0)).toBeUndefined(); // no voice in the map
+		expect(newNode(f, map, 'sound.say', 0, 0)).toBeUndefined();
 	});
 	it('targets everyone after an event without a player', () => {
-		const load = flow(6); // map.load
+		const load = flow(6);
 		expect(newNode(load, map, 'player.give', 0, 0)?.with.who).toEqual({ kind: 'all' });
 		expect(newNode(flow(1), map, 'player.give', 0, 0)?.with.who).toEqual({ kind: 'activator' });
 	});

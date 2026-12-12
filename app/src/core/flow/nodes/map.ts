@@ -1,10 +1,11 @@
-import type { NodeDef } from '../types.ts';
 import { num } from '../types.ts';
+import { defineNodes } from './common.ts';
 
-export const mapNodes: NodeDef[] = [
-	{ type: 'map.load', module: 'map', kind: 'event', activator: 'none', fields: [], tag: () => 'load' },
-	{ type: 'map.timer', module: 'map', kind: 'event', activator: 'none', fields: [{ key: 'seconds', kind: 'int', default: 10 }], tag: (w) => `timer/${Math.max(1, num(w, 'seconds'))}` },
-	{ type: 'map.join', module: 'map', kind: 'event', activator: 'player', fields: [], tag: () => 'join' },
-	// The tick a player who died is alive again, at the respawn point
-	{ type: 'map.respawn', module: 'map', kind: 'event', activator: 'player', fields: [], tag: () => 'respawn' },
+const node = defineNodes('map');
+
+export const mapNodes = [
+	node('event', 'map.load', [], { activator: 'none', tag: () => 'load' }),
+	node('event', 'map.timer', [{ key: 'seconds', kind: 'int', default: 10 }], { activator: 'none', tag: (w) => `timer/${Math.max(1, num(w, 'seconds'))}` }),
+	node('event', 'map.join', [], { activator: 'player', tag: () => 'join' }),
+	node('event', 'map.respawn', [], { activator: 'player', tag: () => 'respawn' }),
 ];

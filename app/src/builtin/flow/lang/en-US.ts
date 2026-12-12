@@ -17,9 +17,7 @@ export default {
 		deleted: '{name} deleted',
 		nodeDeleted: 'Node deleted',
 		linkDeleted: 'Link deleted',
-		undo: 'Undo',
 		saveFail: 'Could not save the flows',
-		gone: 'Flow {id} does not exist',
 		tab: { flows: 'Flows', nodes: 'Nodes', flags: 'Flags' },
 		enabled: 'Active',
 		disabled: 'Disabled',
@@ -49,7 +47,6 @@ export default {
 		},
 		insp: {
 			flow: 'Flow',
-			node: 'Node',
 			event: 'Event',
 			none: 'none',
 			player: 'Player',
@@ -71,18 +68,15 @@ export default {
 			selectorHint: `For example {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Nothing is generated: the flow has no event.',
 			rawFile: 'The file is created once, then yours: edit it in function/flow/(flow)/user/.',
-			flagHint: { map: 'One value for the whole map', player: 'One value per player' },
-			everyHint: 'seconds between two runs',
-			limitHint: 'How often the flow may run',
-			listen: 'This event is raised by {what}'
+			flagHint: { map: 'One value for the whole map', player: 'One value per player' }
 		},
 		field: {
 			zone: 'Zone', cutscene: 'Cutscene', sound: 'Sound', music: 'Music or list', flag: 'Flag', flow: 'Flow',
 			limit: 'Runs', cooldown: 'Cooldown (s)', every: 'Every (s)', op: 'Operation', value: 'Value', chance: 'Chance (%)',
 			tag: 'Tag', objective: 'Objective', item: 'Item', slot: 'Hand', gamemode: 'Game mode', pos: 'Position', where: 'Where',
 			text: 'Text', count: 'Count', effect: 'Effect', seconds: 'Seconds', amplifier: 'Level (0 = I)', add: 'Add the tag',
-			who: 'Who', now: 'Right now', ticks: 'Ticks (20 = 1 s)', enabled: 'Enabled', condition: 'Condition', commands: 'Commands', entity: 'Entity type',
-			selector: 'Selector', event: 'Cutscene event',
+			who: 'Who', now: 'Right now', ticks: 'Ticks (20 = 1 s)', enabled: 'Enabled', condition: 'Condition', commands: 'Commands',
+			event: 'Cutscene event',
 			advancement: 'Advancement', criterion: 'Criterion', grant: 'Grant (off: revoke)', scope: 'Scope'
 		},
 		opt: {

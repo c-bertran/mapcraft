@@ -6,7 +6,6 @@
 					<router-view v-slot="{ Component }">
 						<transition name="fade">
 							<div class="page-view">
-								<!-- DIV is present for transition -->
 								<component :is="Component" />
 							</div>
 						</transition>
@@ -49,7 +48,6 @@ const { t } = useI18n();
 const restore = (back: boolean) => (back ? undo() : redo())
 	.then((done) => { if (done) toast.info(t(back ? 'layouts.main.undone' : 'layouts.main.redone')); })
 	.catch((e) => toast.error(String(e)));
-// Palette action ids.
 const onAction = (id: string) => { if (id === 'undo') void restore(true); else console.info(`[PALETTE] action ${id}`); };
 
 let goPending = false;

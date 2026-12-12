@@ -67,7 +67,8 @@ describe('block baker', () => {
 });
 
 describe('section mesher', () => {
-	const stone = resolve('minecraft:stone', {}), water = resolve('minecraft:water', {});
+	const stone = resolve('minecraft:stone', {});
+	const water = resolve('minecraft:water', {});
 	const table = [undefined, stone, water, resolve('minecraft:water', { level: '8' })];
 	const at = (x: number, y: number, z: number) => (y + 1) * 324 + (z + 1) * 18 + x + 1;
 	const mesh = (cells: [number, number, number, number][]) => {
@@ -84,13 +85,12 @@ describe('section mesher', () => {
 	});
 	it('draws water faces open to air after the opaque ones, full height under more water', () => {
 		const m = mesh([[0, 0, 0, 2], [0, 1, 0, 2], [3, 0, 0, 1]]);
-		// lower block: down + 4 sides, upper block: up + 4 sides
 		expect([m.opaqueQuads, m.quads]).toEqual([6, 16]);
 		const ys = new Set(Array.from({ length: (m.quads - 6) * 4 }, (_, i) => m.vertices[(24 + i) * 8 + 1]));
-		expect([...ys].sort((a, b) => a - b)).toEqual([0, 256, 256 + 228]); // a source is 8/9 high
+		expect([...ys].sort((a, b) => a - b)).toEqual([0, 256, 256 + 228]);
 	});
 	it('draws a waterfall as sides, hidden by a stone wall', () => {
 		const m = mesh([[0, 0, 0, 3], [0, 1, 0, 3], [1, 0, 0, 1], [1, 1, 0, 1]]);
-		expect(m.quads - m.opaqueQuads).toBe(3 + 3 + 1 + 1); // sides not facing the wall, plus the bottom and the top
+		expect(m.quads - m.opaqueQuads).toBe(3 + 3 + 1 + 1);
 	});
 });

@@ -2,7 +2,6 @@ export interface PickerEntry { id: string, name: string }
 
 const path = (id: string) => id.slice(id.indexOf(':') + 1).toLowerCase();
 
-/** Lower is better, -1 = no match. The query is matched against the display name and the id (namespace ignored). */
 export function rank(e: PickerEntry, q: string): number {
   const p = path(e.id);
   const n = e.name.toLowerCase();
@@ -15,7 +14,6 @@ export function rank(e: PickerEntry, q: string): number {
   return -1;
 }
 
-/** Entries matching `query`, best first (stable: registry order within a rank). Empty query keeps the list as is. */
 export function filterItems<T extends PickerEntry>(list: readonly T[], query: string): T[] {
   const q = query.trim().toLowerCase();
   if (!q) return list as T[];

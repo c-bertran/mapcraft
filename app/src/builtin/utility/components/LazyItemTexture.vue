@@ -7,7 +7,9 @@ defineProps<{ id: string }>();
 const element = ref<HTMLElement | null>(null);
 const visible = ref(false);
 let stop = () => {};
-onMounted(() => { if (element.value) stop = observeVisible(element.value, () => { visible.value = true; }); });
+onMounted(() => {
+	if (element.value) stop = observeVisible(element.value, () => { visible.value = true; });
+});
 onBeforeUnmount(() => stop());
 </script>
 

@@ -20,36 +20,29 @@ describe.each(SUPPORTED_VERSIONS)('advancement triggers %s', (v) => {
 		expect(Object.keys(triggersOf(v)).sort()).toEqual(reg);
 	});
 
-	describe.skipIf(!existsSync(reportDir(v)))('covers vanilla advancements', () => {
-		it('every criterion trigger and condition key is in the table', () => {
-			const table = triggersOf(v);
-			const missing: string[] = [];
-			for (const file of jsonFiles(reportDir(v))) {
-				const adv = JSON.parse(readFileSync(file, 'utf8'));
-				for (const [name, c] of Object.entries<{ trigger: string; conditions?: Record<string, unknown> }>(adv.criteria ?? {})) {
-					const trigger = c.trigger.replace('minecraft:', '');
-					const fields = table[trigger];
-					if (!fields) { missing.push(`${file} ${name}: trigger ${trigger}`); continue; }
-					for (const key of Object.keys(c.conditions ?? {})) {
-						if (!fields.some((f) => f.key === key)) missing.push(`${file} ${name}: ${trigger}.${key}`);
-					}
+	it.skipIf(!existsSync(reportDir(v)))('covers every vanilla criterion trigger and condition key', () => {
+		const table = triggersOf(v);
+		const missing: string[] = [];
+		for (const file of jsonFiles(reportDir(v))) {
+			const adv = JSON.parse(readFileSync(file, 'utf8'));
+			for (const [name, c] of Object.entries<{ trigger: string, conditions?: Record<string, unknown> }>(adv.criteria ?? {})) {
+				const trigger = c.trigger.replace('minecraft:', '');
+				const fields = table[trigger];
+				if (!fields) missing.push(`${file} ${name}: trigger ${trigger}`);
+				for (const key of Object.keys(c.conditions ?? {})) {
+					if (fields && !fields.some((f) => f.key === key)) missing.push(`${file} ${name}: ${trigger}.${key}`);
 				}
 			}
-			expect(missing).toEqual([]);
-		}, 30000); // cold disk: walking the vanilla files can pass 5 s
-	});
+		}
+		expect(missing).toEqual([]);
+	}, 30000);
 });
 
-describe('entityKeys', () => {
-	it('lists cause for fall_after_explosion', () => {
+describe('triggers table', () => {
+	it('lists the entity keys, lists included', () => {
 		expect(entityKeys('fall_after_explosion', '26.4')).toContain('cause');
-	});
-	it('includes list entity fields', () => {
 		expect(entityKeys('channeled_lightning', '26.4')).toEqual(['player', 'victims']);
 	});
-});
-
-describe('triggersOf', () => {
 	it('falls back to the latest version', () => {
 		expect(triggersOf('0.0')).toBe(triggersOf(SUPPORTED_VERSIONS[0]));
 	});

@@ -10,7 +10,6 @@ const listeners = new Set<() => void>();
 
 const push = (stack: MapData[], d: MapData) => { stack.push(d); if (stack.length > HISTORY_LIMIT) stack.shift(); };
 
-// Unchanged saves (autosaves) are not recorded.
 setBeforeSave((mapDir, prev, next) => {
 	if (mapDir !== dir) { dir = mapDir; undos = []; redos = []; }
 	if (stringifyMap(prev) === stringifyMap(next)) return;
@@ -18,7 +17,6 @@ setBeforeSave((mapDir, prev, next) => {
 	redos = [];
 });
 
-/** Editors call this on mount to reload their copy when undo/redo restores a state. Returns the unsubscribe. */
 export const onRestore = (cb: () => void): (() => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
 
 function restore(back: boolean): Promise<boolean> {
@@ -43,7 +41,6 @@ function restore(back: boolean): Promise<boolean> {
 	});
 }
 
-/** false when there is nothing to undo. */
 export const undo = (): Promise<boolean> => restore(true);
 export const redo = (): Promise<boolean> => restore(false);
 export const clearHistory = (): void => { undos = []; redos = []; dir = ''; };

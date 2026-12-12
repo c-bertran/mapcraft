@@ -1,14 +1,17 @@
 <template>
 	<div class="snd-view">
 		<div class="snd-bar">
-			<span class="snd-muted">{{ $t('builtin.sound.pads.hint') }}</span>
+			<span class="ed-muted">{{ $t('builtin.sound.pads.hint') }}</span>
 			<span class="grow" />
 			<slot name="bar" />
-			<McButton :size="24" icon="upload_file" :label="$t('builtin.sound.import.button')" @click="$emit('import', root)" />
+			<McButton :size="24" icon="upload_file" :label="$t('builtin.sound.import.button')" @click="$emit('import', ROOTS[kind])" />
 		</div>
 		<div class="snd-pads">
 			<template v-for="g in groups" :key="g.folder">
-				<h5 class="snd-h"><McIcon name="folder" :size="16" />{{ g.folder || '/' }}<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.sound.pads.importHere')" @click="$emit('import', g.folder)" /></h5>
+				<h5 class="snd-h">
+					<McIcon name="folder" :size="16" />{{ g.folder || '/' }}
+					<McButton variant="ghost" :size="24" icon="add" :aria-label="$t('builtin.sound.pads.importHere')" @click="$emit('import', g.folder)" />
+				</h5>
 				<div class="snd-grid">
 					<div v-for="e in g.events" :key="e.id" class="snd-pad" :class="{ sel: e.path === selected }" :style="{ '--c': `var(--snd-${kind})` }" role="button" tabindex="0" @click="hit(e)" @keydown.enter="hit(e)">
 						<div class="snd-pad-name mono">{{ nameOf(e.path) }}</div>
@@ -18,7 +21,7 @@
 							<span>{{ e.length === undefined ? '' : `${e.length.toFixed(1)} s` }}</span>
 							<span v-if="kind === 'ambience'">· {{ e.loop === false ? $t('builtin.sound.pads.once') : $t('builtin.sound.pads.loop') }}</span>
 							<span class="grow" />
-							<span>{{ e.source ?? DEFAULT_SOURCE[e.kind] }}</span>
+							<span>{{ sourceOf(e) }}</span>
 						</div>
 					</div>
 				</div>
@@ -32,28 +35,22 @@
 <script setup lang="ts">
 import { computed, reactive } from 'vue';
 import { McButton, McEmpty, McIcon } from '@/app/ui';
-import { DEFAULT_SOURCE } from '@/app/core/gen/sound';
-import { drawVariant, folderOf, nameOf, type Kind, type SoundEvent } from '../lib/model';
+import { sourceOf } from '@/app/core/gen/sound';
+import { drawVariant, groupByFolder, nameOf, type Kind, type SoundEvent } from '../lib/model';
 import { play } from '../lib/player';
 import { data, mapDir, selected } from '../lib/state';
 import Wave from './Wave.vue';
 
-// One pad per sound: a click plays a variant drawn by weight, as the game would, and selects it.
 const props = defineProps<{ kind: Kind }>();
 defineEmits<{ import: [folder: string] }>();
-const root = computed(() => ({ sfx: 'sfx', ambience: 'amb', ui: 'ui', music: 'music', voice: 'voice' })[props.kind]);
+const ROOTS: Record<Kind, string> = { sfx: 'sfx', ambience: 'amb', ui: 'ui', music: 'music', voice: 'voice' };
 const last = reactive<Record<number, number>>({});
-const groups = computed(() => {
-	const g = new Map<string, SoundEvent[]>();
-	for (const e of (data.value?.sounds.events ?? []).filter((x) => x.kind === props.kind).sort((a, b) => a.path.localeCompare(b.path)))
-		g.set(folderOf(e.path), [...(g.get(folderOf(e.path)) ?? []), e]);
-	return [...g].map(([folder, events]) => ({ folder, events }));
-});
+const groups = computed(() => groupByFolder((data.value?.sounds.events ?? []).filter((x) => x.kind === props.kind)));
+
 function hit(e: SoundEvent) {
 	selected.value = e.path;
-	const i = drawVariant(e.variants);
-	last[e.id] = i;
-	void play(mapDir.value, e, i).catch(() => {});
+	last[e.id] = drawVariant(e.variants);
+	void play(mapDir.value, e, last[e.id]).catch(() => {});
 }
 </script>
 

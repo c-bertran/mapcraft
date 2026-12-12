@@ -2,8 +2,6 @@
 import { TreeItem, TreeRoot } from 'reka-ui';
 import './ui.css';
 
-// Reka Tree is alpha. Single selection; v-model is the selected node, v-model:expanded the open ids.
-// Nodes with children render as group rows (chevron), leaves use `icon`/`kind` (page colour class).
 export interface TreeNode { id: string, label: string, icon?: string, kind?: string, dirty?: boolean, meta?: string | number, children?: TreeNode[] }
 defineProps<{ items: TreeNode[] }>();
 const selected = defineModel<TreeNode>();

@@ -8,7 +8,7 @@
 					v-for="i in g.items" :key="i.type" class="fl-menu-item" :class="{ dis: i.disabled }" role="menuitem" :aria-disabled="!!i.disabled"
 					:title="i.disabled ? reason(i) : undefined" @click="i.disabled || $emit('pick', i.type)"
 				>
-					<span class="fl-dot" :style="{ '--c': `var(${COLOR[i.def.module]})` }" />
+					<span class="ed-dot" :style="{ '--c': `var(${COLOR[i.def.module]})` }" />
 					<span class="fl-menu-name">{{ i.label }}</span>
 					<span class="fl-menu-mod">{{ $t(`${P}.module.${i.def.module}`) }}</span>
 				</div>
@@ -25,7 +25,6 @@ import type { MenuItem } from '../graph';
 import { PREFIX as P } from '../summary';
 import { COLOR } from './colors';
 
-// A node menu opened at a point of the screen: after a port, or where a link was dropped. Unavailable nodes stay listed, with the reason.
 const props = defineProps<{ x: number, y: number, items: MenuItem[] }>();
 const emit = defineEmits<{ pick: [type: string]; close: [] }>();
 const { t } = useI18n();
@@ -55,5 +54,4 @@ onBeforeUnmount(() => window.removeEventListener('pointerdown', away, true));
 .fl-menu-item.dis { opacity: .5; cursor: not-allowed; }
 .fl-menu-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fl-menu-mod { margin-left: auto; font-size: 10px; color: var(--text-muted); white-space: nowrap; }
-.fl-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
 </style>

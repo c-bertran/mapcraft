@@ -3,11 +3,11 @@ import { chunkBounds, chunksNear, voxelRay } from './scene.ts';
 
 describe('chunksNear', () => {
 	it('follows a long path instead of its bounding box', () => {
-		const path = Array.from({ length: 201 }, (_, i) => [i * 10, i * 10]); // 2000 blocks along the diagonal
+		const path = Array.from({ length: 201 }, (_, i) => [i * 10, i * 10]);
 		const chunks = chunksNear(path, 48);
 		expect(chunks).toContainEqual([0, 0]);
 		expect(chunks).toContainEqual([125, 125]);
-		expect(chunks).not.toContainEqual([125, 0]); // far corner of the box
+		expect(chunks).not.toContainEqual([125, 0]);
 		expect(chunks.length).toBeLessThan(126 * 126 / 10);
 		expect(new Set(chunks.map(String)).size).toBe(chunks.length);
 	});

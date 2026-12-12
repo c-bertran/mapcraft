@@ -10,26 +10,5 @@ export default {
 		saved: 'Dernière sauvegarde il y a {s} s.',
 		neverSaved: 'Rien n\'a encore été sauvegardé durant cette session.',
 		pending: '{n} modification n\'est pas encore dans le jeu. | {n} modifications ne sont pas encore dans le jeu.'
-	},
-	error: {
-		enotfound: 'veuillez vous connecter à à internet',
-		version: 'veuillez télécharger la version {version} de minecraft avec le lanceur officiel',
-		resourcepack: 'aucun pack de ressources n\'existe dans la version {version}'
-	},
-	install: {
-		datapack: {
-			download: 'Téléchargement des packs de données',
-			install: 'Installation des packs de données'
-		},
-		resourcepack: {
-			default: {
-				download: 'Téléchargement du pack de resource de mapcraft',
-				install: 'Installation du pack de resource de mapcraft'
-			},
-			map: {
-				extraction: 'Extraction du pack de resource de la carte',
-				hash: 'Installation du pack de resource de la carte'
-			}
-		}
 	}
 };

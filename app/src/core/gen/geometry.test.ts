@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { boxEdges, segment, yawPitchQuat } from './geometry';
+import { boxEdges, segment } from './geometry';
 import type { Quat, Vec3 } from './geometry';
 
 const close = (a: readonly number[], b: readonly number[]) => {
@@ -14,7 +14,7 @@ describe('boxEdges', () => {
 		expect(e).toHaveLength(12);
 		close(e[0].pos, [-0.05, -0.05, -0.05]);
 		close(e[0].scale, [1.1, 0.1, 0.1]);
-		close(e[11].pos, [0.95, 0.95, -0.05]); // last Z-axis bar at x=1,y=1
+		close(e[11].pos, [0.95, 0.95, -0.05]);
 		close(e[11].scale, [0.1, 0.1, 1.1]);
 	});
 	it('2x3x4 box, swapped corners', () => {
@@ -46,19 +46,7 @@ describe('segment', () => {
 	it('diagonal', () => {
 		const r = segment([0, 0, 0], [1, 1, 0], 0.1);
 		close(r.scale, [Math.SQRT2, 0.1, 0.1]);
-		const a = Math.PI / 8; // 45 deg about Z
+		const a = Math.PI / 8;
 		close(r.quat, [0, 0, Math.sin(a), Math.cos(a)]);
-	});
-});
-
-describe('yawPitchQuat', () => {
-	it('yaw 0/90/180', () => {
-		close(yawPitchQuat(0, 0), [0, 0, 0, 1]);
-		close(yawPitchQuat(90, 0), [0, -s, 0, s]);
-		close(yawPitchQuat(180, 0), [0, -1, 0, 0]);
-	});
-	it('pitch +-90', () => {
-		close(yawPitchQuat(0, 90), [s, 0, 0, s]);
-		close(yawPitchQuat(0, -90), [-s, 0, 0, s]);
 	});
 });

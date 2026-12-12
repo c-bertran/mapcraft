@@ -3,7 +3,6 @@ import { ContextMenuContent, ContextMenuItem, ContextMenuPortal, ContextMenuRoot
 import { DropdownMenuContent, DropdownMenuItem, DropdownMenuPortal, DropdownMenuRoot, DropdownMenuSeparator, DropdownMenuTrigger } from 'reka-ui';
 import './ui.css';
 
-// The default slot is the trigger: right-click (context) or click (dropdown). Sub-menus / checkbox items are not covered.
 export interface MenuItem { id?: string, label?: string, icon?: string, shortcut?: string, danger?: boolean, disabled?: boolean, separator?: boolean }
 defineProps<{ items: MenuItem[], type?: 'context' | 'dropdown' }>();
 const emit = defineEmits<{ select: [id: string] }>();

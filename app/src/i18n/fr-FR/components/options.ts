@@ -42,9 +42,5 @@ export default {
 		ask: 'Entrez votre pseudo Minecraft pour que Mapcraft ne détecte que vos commandes /mapcraft. Sans pseudo, les commandes de tous les joueurs sont détectées. Modifiable dans Options.',
 		filter: 'Filtrer',
 		noFilter: 'Tout détecter'
-	},
-	name: {
-		pack: 'Pack de données',
-		resource: 'Pack de ressources'
 	}
 };

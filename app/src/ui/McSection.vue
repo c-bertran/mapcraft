@@ -2,7 +2,6 @@
 import { CollapsibleContent, CollapsibleRoot, CollapsibleTrigger } from 'reka-ui';
 import './ui.css';
 
-// Collapsed: the trigger shows `summary`. Open state is v-model:open (uncontrolled when unbound).
 defineProps<{ title: string, summary?: string }>();
 const open = defineModel<boolean>('open', { default: false });
 </script>

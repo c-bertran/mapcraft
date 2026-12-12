@@ -14,14 +14,12 @@ export interface Entry {
 
 export interface Editor { name: string, path: string, icon: string }
 
-// `G` then the key goes to the editor with that path (`,` is the settings page).
 export const GO_KEYS: Record<string, string> = { z: 'zone', f: 'flow', c: 'cutscene', s: 'sound', r: 'recipe', p: 'advancement', u: 'utility', ',': 'options' };
 const keyOf = (path: string) => Object.entries(GO_KEYS).find(([, p]) => p === path)?.[0];
 
 export interface BuildOptions {
 	editors: Editor[]
 	map?: MapData
-	// translate a key; callers pass `t` from vue-i18n (with capitalisation where wanted)
 	t: (key: string) => string
 	undo?: boolean // hidden until the app-level undo exists (T7.5)
 }
@@ -59,7 +57,6 @@ export function buildEntries({ editors, map, t, undo = false }: BuildOptions): E
 	return out;
 }
 
-// Prefix matches first, then substring matches; the input order is kept inside each tier.
 export function rank(entries: Entry[], query: string): Entry[] {
 	const q = query.trim().toLowerCase();
 	if (!q) return entries;

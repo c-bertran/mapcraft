@@ -18,7 +18,6 @@ fn grant_directory(app: &tauri::AppHandle, path: &Path) -> Result<(), String> {
 
 #[tauri::command]
 async fn choose_game_directory(app: tauri::AppHandle) -> Result<Option<String>, String> {
-    // Only a native picker may create a new persistent grant.
     let Some(selected) = app.dialog().file().blocking_pick_folder() else { return Ok(None) };
     let path = selected.into_path().map_err(|e| e.to_string())?;
     if !path.join("saves").is_dir() {

@@ -1,12 +1,7 @@
-﻿import { describe, expect, it } from 'vitest';
-import { clamp, rulerStep, snapToTick, stackLabels, timeToX, xToTime } from './timeline';
+import { describe, expect, it } from 'vitest';
+import { clamp, rulerStep, snapToTick, stackLabels } from './timeline';
 
 describe('cutscene timeline', () => {
-	it('converts between time and pixels', () => {
-		expect(timeToX(1.5, 80)).toBe(120);
-		expect(xToTime(120, 80)).toBe(1.5);
-	});
-
 	it('snaps to ticks and clamps to the timeline', () => {
 		expect(snapToTick(1.077)).toBe(1.1);
 		expect(clamp(-1, 0, 5)).toBe(0);

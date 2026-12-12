@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { idsOf, idsValue, tagInList } from './ids';
 
 describe('advancement ids', () => {
-	it('reads a string or a list', () => {
+	it('reads a string or a list, writes undefined, a lone string or a list', () => {
 		expect(idsOf(undefined)).toEqual([]);
 		expect(idsOf('#minecraft:logs')).toEqual(['#minecraft:logs']);
 		expect(idsOf(['a', 'b'])).toEqual(['a', 'b']);
-	});
-	it('writes undefined, a lone string or a list', () => {
 		expect(idsValue([])).toBeUndefined();
 		expect(idsValue(['a'])).toBe('a');
 		expect(idsValue(['a', 'b'])).toEqual(['a', 'b']);

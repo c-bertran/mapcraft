@@ -3,7 +3,6 @@ import { activeVersion } from '@/app/core/versions';
 import { env } from '@/app/env';
 import { worldClient, type WorldClient } from './client';
 
-/** The world worker of the open panel, reading files through Tauri. */
 export function tauriWorld(): WorldClient {
 	const v = activeVersion();
 	return worldClient({

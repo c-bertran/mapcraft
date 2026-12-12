@@ -8,9 +8,12 @@ function fill(seed: number, size: number, repetitive: boolean): Uint8Array {
 	const b = new Uint8Array(size);
 	let x = seed | 1;
 	for (let i = 0; i < size; i++) {
-		if (repetitive) b[i] = (i >> 4) & 7;
-		else {
-			x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+		if (repetitive) {
+			b[i] = (i >> 4) & 7;
+		} else {
+			x ^= x << 13;
+			x ^= x >>> 17;
+			x ^= x << 5;
 			b[i] = x & 255;
 		}
 	}
@@ -23,7 +26,6 @@ function sum(chunks: Iterable<Uint8Array>): number {
 	return h;
 }
 
-// Big files are generated chunk by chunk (seed continues per chunk), never whole.
 function* bigChunks(seed: number, repetitive: boolean): Generator<Uint8Array> {
 	for (let i = 0; i < 10; i++) yield fill(seed + i, MB, repetitive);
 }
@@ -66,12 +68,14 @@ describe('exportMap', () => {
 		const out: Uint8Array[] = [];
 		const reader = {
 			async *openChunks(path: string): AsyncGenerator<Uint8Array, void, unknown> {
-				if (small[path] !== undefined) { yield new TextEncoder().encode(small[path]); return; }
+				if (small[path] !== undefined) {
+					yield new TextEncoder().encode(small[path]);
+					return;
+				}
 				const [seed, rep] = big[path];
 				const base = produced - written;
 				for (const c of bigChunks(seed, rep)) {
 					produced += c.length;
-					// stored files: output ~ input, so unwritten input = chunks held in memory
 					if (!rep) maxLagChunks = Math.max(maxLagChunks, (produced - written - base) / CHUNK_SIZE);
 					yield c;
 				}
@@ -98,7 +102,10 @@ describe('exportMap', () => {
 		const total = out.reduce((n, c) => n + c.length, 0);
 		const zipped = new Uint8Array(total);
 		let off = 0;
-		for (const c of out) { zipped.set(c, off); off += c.length; }
+		for (const c of out) {
+			zipped.set(c, off);
+			off += c.length;
+		}
 		out.length = 0;
 		const entries = unzipSync(zipped);
 
@@ -107,6 +114,6 @@ describe('exportMap', () => {
 		expect(entries['region/r.0.0.mca'].length).toBe(10 * MB);
 		expect(sum([entries['region/r.1.1.mca']])).toBe(sum(bigChunks(4, false)));
 		expect(sum([entries['data/big.dat']])).toBe(sum(bigChunks(5, true)));
-		expect(total).toBeLessThan(45 * MB); // repetitive file was deflated
+		expect(total).toBeLessThan(45 * MB);
 	}, 20000);
 });
