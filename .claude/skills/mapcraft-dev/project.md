@@ -34,7 +34,7 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 | `tests/boot/` | `ok/`, `broken/` (boot-test self-tests), `mapcraft-tests/` (functional datapack tests). |
 | `tests/sample-map/mapcraft.yaml` | Fixture that every generator runs on, then boots. |
 | `old/` | v1 code, gitignored, **read-only** reference for porting. |
-| `PLAN-v2.md`, `TESTING.md`, `BUILD-REPORT.md` | The rewrite plan, the manual test checklist (with a *Bugs* table), and the v2 build report. |
+| `TODO.md`, `TESTING.md` | What is left to do, and the manual test checklist (with a *Bugs* table). |
 
 ## Contracts
 
