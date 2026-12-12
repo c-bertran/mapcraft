@@ -65,6 +65,8 @@ export default {
 			pickZone: 'Zone',
 			selector: 'Sélecteur',
 			wholeAdvancement: 'Tout le progrès',
+			openAdvancement: 'Ouvrir dans l\'éditeur de progrès',
+			newDetector: 'Nouveau détecteur…',
 			advancementHint: { progress: 'Un progrès visible', detector: 'Un détecteur : caché, retiré dès qu\'il est obtenu' },
 			selectorHint: `Par exemple {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Rien n\'est généré : le flux n\'a pas d\'événement.',

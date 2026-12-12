@@ -53,9 +53,21 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 | **Cutscene** | In game, create a cutscene and add 3 points | The points appear in the app. Start the cutscene in game: the camera moves, then you are put back where you started, in the same game mode. |
 | **Sound** | Import a wav, an mp3 and an `.ogg` (with *Mono* and *Trim*); set a subtitle; make a list and an area on a trigger; give a cutscene line a voice | Each plays in the app and the pads draw variants. In game, `function mapcraft:sound/play {sound:"<path>"}` plays it with its subtitle; entering the area starts its music; the cutscene plays the voice at the actor. With *Mute vanilla music*, no vanilla music plays. |
 | **Recipe** | Make 1 shaped, 1 shapeless, 1 furnace, 1 stonecutter and 1 smithing recipe | Each one works in the right block in game. |
-| **Advancement** | Make a small tree of 3 advancements with different criteria | They show under `L` in game, and each unlocks when you do its action. |
+| **Advancement** | Follow the *Advancements in game* list just under this table | Each line below holds. |
 | **Utility** | Browse blocks and items, then search one | Textures show. If not, check that the map's version was started once (step 2). |
 | **Function editor** | Open a `.mcfunction` file, edit it, save, then cancel an edit | The file changes on disk, and the cancelled edit is not saved. |
+
+
+**Advancements in game**
+
+- [ ] Create a tab of 3 (root with a background, a goal, a child) with a styled title (colour, bold) and a goal frame. Nothing shows in `L` before the first grant; after it, the tab appears, the toast frame and the colours are right.
+- [ ] Create a detector *a player eats* on `golden_apple`, and a flow on *An advancement is done* that sends a chat message. Eat two golden apples: the message shows twice (the detector is re-armed).
+- [ ] Flow with *The player has an advancement*: on a tab advancement, the `no` branch before the grant and `yes` after; with a criterion chosen, only that criterion counts. On a detector it is always `no` (and Problems warns).
+- [ ] Flow with *Grant or revoke an advancement* (grant): the advancement is granted. Note whether its reward function runs and whether *An advancement is done* fires: ______
+- [ ] *Hide vanilla tabs* on, reload the world: no Minecraft, Nether, End, Adventure or Husbandry tab in `L`. Off and reload: they come back.
+- [ ] On the canvas, drag a node onto another: it moves, its id (`mapcraft-data:<id>`) is unchanged. Drag a node onto its own child: refused with a message.
+- [ ] In a criterion, open *Raw JSON*, add a condition the form lacks, leave the field, save and reopen: it is kept (as a chip), and the game loads the pack with no `Couldn't load advancement` in the log.
+- [ ] In a flow, *New detector…* then *Open in the advancement editor* land on the right screen, and *New flow* from an advancement prefills its `advancement` field.
 
 - [ ] Close and reopen the map. Everything is still there (`mapcraft.yaml` in the world folder).
 
@@ -82,8 +94,7 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 ## 5c. UI migration checks (v3)
 
 - [ ] In `pnpm dev:app`, open `/dev/ui` and compare the controls in both themes with `docs/design/mapcraft-ui.html`; labels, states and keyboard focus are visible.
-- [ ] In both OS themes, use the converted Settings, Sound, Cutscene, Trigger, Advancement and Utility editors. Check buttons, menus, tabs, splitters and dialogs with mouse and keyboard; invalid input shows a readable error, and selections remain visible.
-- [ ] In an advancement criterion, expand nested sections, search a registry selector, enter unique tags and edit numeric ranges. Save, reopen and check values are retained. In Utility, search items and copy an identifier; textures load and the clipboard receives the chosen identifier.
+- [ ] In both OS themes, use the converted Settings, Sound, Cutscene, Trigger and Utility, and the Advancement editor editors. Check buttons, menus, tabs, splitters and dialogs with mouse and keyboard; invalid input shows a readable error, and selections remain visible.
 
 ## 6. Export
 

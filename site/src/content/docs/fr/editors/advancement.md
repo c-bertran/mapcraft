@@ -1,104 +1,92 @@
 ---
 title: "Progrès"
-description: "Créez vos propres progrès"
+description: "Créez des onglets de progrès que le joueur voit, et des détecteurs qui transforment les événements du jeu en événements de flux"
 ---
 
-## Progrès
+> Un progrès est un objectif de l'écran `L` du jeu. Mapcraft en édite deux sortes : des **onglets** que le joueur voit, et
+> des **détecteurs** cachés qui transforment n'importe quel événement vanilla en quelque chose auquel un
+> [flux](/fr/editors/flows/) peut réagir.
 
-> Créez vos propres progrès
+## La liste
 
-![](/docs/imgs/builtin/advancement/main.png)
+La liste de gauche a deux groupes. Les **Onglets** montrent chaque onglet en arbre (icône du cadre, titre, `#id`). Les
+**Détecteurs** sont à plat : l'événement, le `#id` et le nombre de flux qui l'écoutent. Cherchez par nom ou par numéro.
+**Nouveau** crée un *Onglet* ou un *Détecteur*.
 
-## Sélection
+Supprimer un progrès qui en a d'autres dessous demande : supprimer la branche, ou remonter les enfants chez son parent.
+Chaque suppression affiche un message *Annuler*. Tout est enregistré au fil des modifications : il n'y a pas de bouton
+Enregistrer.
 
-![](/docs/imgs/builtin/advancement/select.png)
+## Onglets et canevas
 
-Pour sélectionner un progrès, cliquez sur celui que vous souhaitez dans la liste. Le progrès sélectionné apparaît en gris.
+Un onglet est un progrès racine (sans parent) et tout ce qui est dessous. Sélectionnez un progrès d'un onglet et le centre
+montre l'onglet comme le jeu le dessine : son fond, les cadres tâche / objectif / défi, les icônes et les traits.
 
-## Création
+- Cliquez un nœud pour le sélectionner. **Ajouter un enfant** ajoute un progrès sous celui qui est sélectionné.
+- **Glissez un nœud sur un autre** pour en faire un enfant de ce nœud. Déposez-le sur le nœud d'un autre onglet pour l'y
+  déplacer. Un dépôt qui ferait une boucle est refusé.
+- **Aperçu du toast** montre la notification avec la couleur du cadre.
 
-![](/docs/imgs/builtin/advancement/select.png)
+La position d'un nœud est calculée, jamais enregistrée : déplacer, c'est seulement changer le *Parent* (aussi dans
+l'inspecteur). Un onglet n'apparaît dans le jeu qu'une fois qu'un de ses progrès a été accordé au joueur.
 
-En haut de la liste, il suffit de cliquer sur le bouton ``
+## Progrès, affichage et récompenses
 
-## Modification et génération
+- **Progrès** : nom (pour vous ; c'est aussi le titre par défaut), type, parent, numéro.
+- **Affichage** : icône, titre et description (texte, couleur, gras, italique, souligné, barré, obscurci, avec un aperçu en
+  direct), cadre, toast, message dans le chat, caché jusqu'à l'obtention, et le fond de l'onglet (racine seulement).
+- **Récompenses** : expérience, recettes, tables de butin, et une **fonction** facultative appelée après l'événement. Pour
+  réagir à un progrès, les [flux](/fr/editors/flows/) sont recommandés ; la fonction sert à garder le modèle vanilla lisible.
 
-![](/docs/imgs/builtin/advancement/tree.png)
+## Détecteurs
 
-Lorsqu'un progrès est sélectionné, un graphique composé de nœuds et de formulaires apparaît.
+Un détecteur est un progrès sans affichage ni parent. Quand il est obtenu, il est **retiré aussitôt**, donc il se redéclenche
+au prochain événement qui correspond. Choisissez l'un des 58 déclencheurs vanilla à la création (*un joueur mange*, *tue
+une entité*, *change de dimension*, *utilise un objet sur un bloc*…), réglez ses conditions, puis écoutez-le depuis un
+flux avec l'événement **Un progrès est obtenu**.
 
-- `en haut à gauche` changer le nom de votre progrès
-- `en haut à droite` vous avez trois boutons à votre dispostion :
-  1. Sauvegarder le progrès actuel
-  2. Générer le progrès pour le jeu
-  3. Supprimer le progrès actuel
+Certains déclencheurs (*l'inventaire change*, *à un endroit*, *à chaque tick*, *entre dans un bloc*, *les effets
+changent*) sont des déclencheurs « d'état » : ils se déclenchent à chaque changement correspondant, donc souvent. Donnez
+une limite au flux (une fois par joueur, ou un délai).
 
-La partie principale est un arbre représentant les différents enfants de votre progrès. Pour modifier l'un d'entre eux, il suffit de cliquer sur celui que vous souhaitez.
+Depuis l'éditeur de flux, le champ `progrès` propose **Nouveau détecteur…** et **Ouvrir dans l'éditeur de progrès**.
+L'éditeur de progrès propose **Nouveau flux** de la même façon.
 
-Deux boutons sont présents à droite des enfants :
+## Critères
 
-1. Ajouter un enfant à l'enfant actuel
-2. Retirer l'enfant, attention retire aussi tous les enfants qui lui sont liés
+Un progrès a besoin d'au moins un critère. Chacun a un nom (`a-z`, `0-9`, `_`, unique dans le progrès) et un
+déclencheur. Le formulaire dessous se construit d'après le déclencheur :
 
-## Édition des enfants
+- les conditions usuelles sont ouvertes ;
+- **Plus de conditions** liste les autres, et **Conditions du joueur** le prédicat sur le joueur ;
+- **JSON brut** montre les conditions en JSON. Modifiez-le et quittez le champ pour l'appliquer. Ce que le formulaire ne
+  connaît pas est gardé tel quel et montré sous forme de pastille, jamais supprimé.
 
-#### Racine
+## Exigences
 
-![](/docs/imgs/builtin/advancement/root.png)
+À partir de deux critères : **Tous** (chaque critère), **Un seul** (un suffit) ou des groupes **Personnalisés**, lus comme
+*(a ou b) et c* : un groupe est rempli quand un de ses critères l'est, le progrès quand chaque groupe l'est. Un critère
+dans aucun groupe est signalé comme un problème.
 
-> Changez les informations d'affichage de votre progrès actuel. Ces données s'appliquent à tous les nœuds
+## Flux
 
-- `Background image` Texture d'arrière-plan appliquée dans la fenêtre correspondante
+Le module ajoute trois nœuds à l'[éditeur de flux](/fr/editors/flows/) :
 
-#### Affichage
+| Nœud | Type | Fait |
+|---|---|---|
+| **Un progrès est obtenu** | événement | Se déclenche quand le joueur obtient le progrès (un détecteur : à chaque fois qu'il correspond). |
+| **Le joueur a un progrès** | condition | Vrai si le joueur l'a, ou seulement un de ses critères. Un détecteur est retiré aussitôt : c'est toujours faux. |
+| **Accorder ou retirer un progrès** | action | `advancement grant` ou `revoke`, avec une portée : celui-ci seul, à partir de, jusqu'à, ou de bout en bout. |
 
-![](/docs/imgs/builtin/advancement/display.png)
+## Masquer les onglets vanilla
 
-> Modifier l'affichage du nœud sélectionné dans le jeu
+*Masquer les onglets vanilla* dans l'en-tête de la liste retire de la carte les onglets Minecraft, Nether, End, Aventure et
+Agriculture. Rechargez le monde pour le voir.
 
-- `Utilitaire` `Optionnel` Désactiver l'onglet d'affichage, utile pour les progrès qui sont destinés à exécuter des fonctions, etc...
-- `Title` Titre principal de l'enfant
-- `Description` Description de l'enfant
-- `Élément` Icône des enfants, peut être un bloc ou un élément
-- `NBT` `Optionnel` Données NBT
-- `Cadre` Dans l'ordre : `Normal` / `Goal` / `Challenge` ![](/docs/imgs/builtin/advancement/frame.png)
-- `Toast de présentation ?` Displays a notification on the player's screen if a player gets the progress
-- `Annoncer dans le chat ?` Annonce dans le chat si un joueur obtient le progrès
-- `Caché ?` Aucune notification ne sera visible
+## Fichiers générés
 
-#### Critère
-
-![](/docs/imgs/builtin/advancement/criteria.png)
-
-> Ajouter un critère à l'enfant actuel
-
-Pour ajouter un nouveau critère, cliquez sur le bouton en haut de la zone.
-
-Un nouveau bloc apparaît alors, avec un nom pré-rempli généré aléatoirement. Vous pouvez le modifier, mais il ne doit pas y avoir deux noms équivalents sur le même enfant.
-
-Dans la barre de recherche, vous pouvez sélectionner l'un des nombreux déclencheurs existants et le personnaliser entièrement. Une fois sélectionné, un formulaire apparaît en bas de page.
-
-Pour supprimer un critère, cliquez sur la croix en haut à droite du bloc.
-
-#### Exigences
-
-![](/docs/imgs/builtin/advancement/requirements.png)
-
-> Définir les modalités de validation du progrès
-
-L'idée derrière les exigences est simple, il s'agit de savoir avec quels critères les progrès seront validés.
-
-Il est tout à fait possible de créer plusieurs façons de procéder. Par exemple, imaginons que nous ayons les critères `A` `B` et `C`
-
-Je peux décider que le progrès sera atteint si le joueur réussit `A` et `B` & `B` et `C`
-
-#### Récompenses
-
-![](/docs/imgs/builtin/advancement/rewards.png)
-
-> Définir les récompenses et les actions à mener en cas de succès
-
-- `Expérience` `Optionnel` Les points d'expérience que le joueur recevra
-- `Recettes` `Optionnel` Ajouter des recettes que le joueur recevra en récompense (il recevra le résultat des recettes mais ne les débloquera pas).
-- `Tables de butin` `Optionnel` Ajouter des tables de butin que le joueur recevra en récompense
-- `Fonction` `Optionnel` La fonction minecraft qui sera exécutée
+Chaque progrès est `mapcraft-data:<id>` (`data/mapcraft-data/advancement/<id>.json`). L'identifiant est stable : renommer,
+changer de parent ou passer dans un autre onglet le conserve, donc les joueurs gardent leur avancée et vos sélecteurs
+continuent de marcher. Chacun reçoit aussi une fonction `mapcraft-data:advancement/<id>/done` qui appelle le tag
+`#mapcraft-data:on/advancement/<id>/done`, que les flux écoutent. L'inspecteur liste le JSON généré et les problèmes qui
+empêchent un fichier d'être généré (déclencheur inconnu, critère dans aucun groupe, parent inexistant).

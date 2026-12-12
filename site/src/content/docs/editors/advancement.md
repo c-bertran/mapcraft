@@ -1,104 +1,88 @@
 ---
-title: "Advancement"
-description: "Create your own advancements"
+title: "Advancements"
+description: "Build advancement tabs the player sees, and detectors that turn game events into flow events"
 ---
 
-## Advancement
+> An advancement is a goal in the game's `L` screen. Mapcraft edits two kinds: **tabs** the player sees, and hidden
+> **detectors** that turn any vanilla event into something a [flow](/editors/flows/) can react to.
 
-> Create your own advancements
+## The list
 
-![](/docs/imgs/builtin/advancement/main.png)
+The left list has two groups. **Tabs** show each tab as a tree (frame icon, title, `#id`). **Detectors** are flat: the
+event, the `#id` and the number of flows that listen. Search by name or number. **New** creates a *Tab* or a *Detector*.
 
-## Select
+Deleting an advancement that has others below it asks: delete the branch, or lift the children to its parent. Every
+delete shows an *Undo* toast. Everything is saved as you edit: there is no Save button.
 
-![](/docs/imgs/builtin/advancement/select.png)
+## Tabs and the canvas
 
-To select a advancement, click on the one you want in the list. The selected advancement is in gray.
+A tab is a root advancement (no parent) and everything below it. Select any advancement of a tab and the centre shows the
+tab as the game draws it: its background, the task / goal / challenge frames, the icons and the connecting lines.
 
-## Create
+- Click a node to select it. **Add child** adds an advancement under the selected one.
+- **Drag a node onto another** to make it a child of that node. Drop it onto another tab's node to move it there.
+  A drop that would create a loop is refused.
+- **Toast preview** shows the toast with the colour of the frame.
 
-![](/docs/imgs/builtin/advancement/select.png)
+The position of a node is computed, never stored: reparenting is only a change of *Parent* (also in the inspector).
+A tab appears in the game only once the player has been granted one of its advancements.
 
-At the top of the list, simply click on the `` button.
+## Advancement, display and rewards
 
-## Modify and Generate
+- **Advancement**: name (for you; it is also the default title), kind, parent, number.
+- **Display**: icon, title and description (text, colour, bold, italic, underlined, strikethrough, obfuscated, with a
+  live preview), frame, toast, chat message, hidden until done, and the background of the tab (root only).
+- **Rewards**: experience, recipes, loot tables, and an optional **function** called after the event. To react to an
+  advancement, [flows](/editors/flows/) are recommended; the function is there to keep the vanilla model readable.
 
-![](/docs/imgs/builtin/advancement/tree.png)
+## Detectors
 
-When a advancement is selected, a graph composed of nodes and form will appear.
+A detector is an advancement with no display and no parent. When it completes it is **revoked at once**, so it fires
+again at the next matching event. Pick one of the 58 vanilla triggers when you create it (*a player eats*, *kills an
+entity*, *changes dimension*, *uses an item on a block*…), fill in its conditions, then listen to it from a flow with the
+event **An advancement is done**.
 
-- `top left` change the name of your advancement
-- `top right` you have three buttons at your disposal :
-  1. Save current advancement
-  2. Generated advancement for the game
-  3. Delete current advancement
+Some triggers (*inventory changes*, *at a location*, *every tick*, *enters a block*, *effects change*) are "state"
+triggers: they fire on every matching change, often. Give the flow a limit (once per player, or a cooldown).
 
-The main part is a tree representing the different children of your advancement. To modify one of them, simply click on the one you want.
+From the flow editor, the `advancement` field offers **New detector…** and **Open in the advancement editor**. The
+advancement editor offers **New flow** the same way.
 
-Two buttons are present on the right of the children :
+## Criteria
 
-1. Add a children to current child
-2. Delete the child, beware also deletes all children related to it
+An advancement needs at least one criterion. Each has a name (`a-z`, `0-9`, `_`, unique in the advancement) and a
+trigger. The form below is built from the trigger:
 
-## Edit children
+- the usual conditions are open;
+- **More conditions** lists the others, and **Player conditions** the predicate on the player;
+- **Raw JSON** shows the conditions as JSON. Edit it and leave the field to apply it. What the form does not know is kept
+  as is and shown as a chip, never dropped.
 
-#### Root
+## Requirements
 
-![](/docs/imgs/builtin/advancement/root.png)
+With two criteria or more: **All** (every criterion), **Any** (one is enough) or **Custom** groups, read as
+*(a or b) and c*: a group is met when one of its criteria is, the advancement when every group is. A criterion in no
+group is reported as a problem.
 
-> Change the display information of your current advancement. This data is applied to all nodes
+## Flows
 
-- `Background image` Background texture applied in the corresponding window
+The module adds three nodes to the [flow editor](/editors/flows/):
 
-#### Display
+| Node | Kind | Does |
+|---|---|---|
+| **An advancement is done** | event | Fires when the player completes the advancement (a detector: each time it matches). |
+| **The player has an advancement** | condition | True if the player has it, or only one of its criteria. A detector is revoked at once, so this is always false for it. |
+| **Grant or revoke an advancement** | action | `advancement grant` or `revoke`, with a scope: only this one, from, until, or through. |
 
-![](/docs/imgs/builtin/advancement/display.png)
+## Hide the vanilla tabs
 
-> Change the display of the selected node in the game
+*Hide vanilla tabs* in the list header removes the Minecraft, Nether, End, Adventure and Husbandry tabs from the map.
+Reload the world to see it.
 
-- `Utility` `Optional` Disable the display tab, useful for advancements that are meant to run functions, etc...
-- `Title` Main title of children
-- `Description` Description of children
-- `Item` Children icon, can be a block or an element
-- `NBT` `Optional` NBT data
-- `Frame` In order: `Normal` / `Goal` / `Challenge` ![](/docs/imgs/builtin/advancement/frame.png)
-- `Show toast ?` Displays a notification on the player's screen if a player gets the progress
-- `Announce to chat ?` Announcement in the chat if a player gets the progress
-- `Hidden ?` No notification will be shown
+## Generated files
 
-#### Critera
-
-![](/docs/imgs/builtin/advancement/criteria.png)
-
-> Add a criteria to the current children
-
-To add a new criteria, click on the button at the top of the area.
-
-A new block will then appear, with a pre-filled randomly generated name. You can change it, but there must not be two equivalent names on the same node.
-
-In the search bar, you can select one of the many existing triggers, and customize them completely. Once selected, a form will appear at the bottom.
-
-To delete a criteria, click on the cross at the top right of the block.
-
-#### Requirements
-
-![](/docs/imgs/builtin/advancement/requirements.png)
-
-> Define the ways in which progress will be validated
-
-The idea behind the requirements is simple, it is to know with which criteria the progress will be validated.
-
-It is quite possible to create several ways. For example, let's imagine having the criteria `A` `B` and `C`
-
-I can decide that the progress will be achieved if the player passes `A` and `B` & `B` and `C`
-
-#### Rewards
-
-![](/docs/imgs/builtin/advancement/rewards.png)
-
-> Define the rewards and actions to be performed in case of success
-
-- `Experience` `Optional` The experience points that the player will receive
-- `Recipes` `Optional` Add recipes that the player will receive as a reward (he will receive the result of the recipes but will not unlock them)
-- `Loot tables` `Optional` Add loot tables that the player will receive as a reward
-- `Function` `Optional` The minecraft function that will be run
+Each advancement is `mapcraft-data:<id>` (`data/mapcraft-data/advancement/<id>.json`). The id is stable: renaming,
+reparenting or moving to another tab keeps it, so players keep their progress and your selectors keep working.
+Each one also gets a function `mapcraft-data:advancement/<id>/done` that calls the tag
+`#mapcraft-data:on/advancement/<id>/done`, which the flows listen to. The inspector lists the generated JSON and the
+problems that stop a file from being generated (unknown trigger, a criterion in no group, a parent that does not exist).

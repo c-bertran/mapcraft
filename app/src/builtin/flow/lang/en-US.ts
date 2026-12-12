@@ -65,6 +65,8 @@ export default {
 			pickZone: 'Zone',
 			selector: 'Selector',
 			wholeAdvancement: 'The whole advancement',
+			openAdvancement: 'Open in the advancement editor',
+			newDetector: 'New detector…',
 			advancementHint: { progress: 'A visible advancement', detector: 'A detector: hidden, revoked as soon as it is done' },
 			selectorHint: `For example {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Nothing is generated: the flow has no event.',

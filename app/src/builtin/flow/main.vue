@@ -253,6 +253,8 @@ async function openQuery() {
 	if (!data.value) return;
 	if (typeof q.new === 'string' && NODES[q.new]?.kind === 'event') {
 		const f = create(q.new, q.zone === undefined ? undefined : Number(q.zone));
+		const adv = Number(q.advancement);
+		if (q.advancement !== undefined && Number.isInteger(adv) && f.nodes[0]) { f.nodes[0].with.advancement = adv; changed(); }
 		void router.replace({ query: { f: String(f.id), n: String(f.nodes[0]?.id ?? '') } });
 	} else if (q.create) {
 		const f = create();

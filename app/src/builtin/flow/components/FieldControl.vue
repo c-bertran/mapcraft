@@ -1,6 +1,10 @@
 <template>
 	<McSelect v-if="field.kind === 'zone' || field.kind === 'cutscene' || field.kind === 'flow'" :label="label" :model-value="Number(value)" :options="ids" @update:model-value="set($event)" />
-	<McSelect v-else-if="field.kind === 'advancement'" :label="label" :model-value="Number(value)" :options="advancements" :help="advancementHint" @update:model-value="set($event)" />
+	<div v-else-if="field.kind === 'advancement'" class="fl-adv">
+		<McSelect :label="label" :model-value="Number(value)" :options="advancements" :help="advancementHint" @update:model-value="set($event)" />
+		<RouterLink v-if="advancements.some((a) => a.value === value)" :to="{ path: '/advancement', query: { id: String(value) } }">{{ $t(`${P}.insp.openAdvancement`) }}</RouterLink>
+		<RouterLink :to="{ path: '/advancement', query: { new: 'detector' } }">{{ $t(`${P}.insp.newDetector`) }}</RouterLink>
+	</div>
 	<McSelect v-else-if="field.kind === 'criterion'" :label="label" :model-value="String(value)" :options="criteria" @update:model-value="set($event)" />
 	<McSelect v-else-if="field.kind === 'cutscene_event'" :label="label" :model-value="Number(value)" :options="cutsceneEvents" @update:model-value="set($event)" />
 	<McSelect v-else-if="field.kind === 'music'" :label="label" :model-value="Number(value)" :options="musics" @update:model-value="set($event)" />
@@ -73,5 +77,6 @@ const selector = (s: string) => { if (s.trim()) set({ kind: 'selector', selector
 </script>
 
 <style scoped>
-.fl-who { display: flex; flex-direction: column; gap: 8px; }
+.fl-who, .fl-adv { display: flex; flex-direction: column; gap: 8px; }
+.fl-adv a { font-size: 12px; color: var(--accent, inherit); }
 </style>
