@@ -10,7 +10,7 @@ const map: MapData = {
 	cutscenes: [{ id: 2, name: 'intro', description: '', camera: { smooth: false, keys: [] }, end: { mode: 'origin' }, actors: [], events: [], start: {}, during: {}, end_hook: {} }],
 	sounds: { settings: { mute_vanilla_music: false }, events: [{ id: 5, path: 'music/theme', kind: 'music', variants: [] }], lists: [], areas: [] },
 	recipes: [{ name: 'tresor_key', data: {} }],
-	advancements: [{ name: 'find_tresor', data: {} }],
+	advancements: [{ id: 6, kind: 'detector', name: 'find_tresor', criteria: [{ name: 'when', trigger: 'tick' }], requirements: 'all' }],
 	flows: [{ id: 4, name: 'porte', enabled: true, nodes: [], links: [] }],
 };
 const e = (label: string, alias?: string): Entry => ({ id: label, label, alias, kind: '', icon: '', target: { action: 'x' } });
@@ -23,7 +23,7 @@ describe('buildEntries', () => {
 		expect(target('sound:5')).toEqual({ path: '/sound', query: { id: '5' } });
 		expect(target('flow:4')).toEqual({ path: '/flow', query: { f: '4' } });
 		expect(target('recipe:tresor_key')).toEqual({ path: '/recipe', query: { name: 'tresor_key' } });
-		expect(target('advancement:find_tresor')).toEqual({ path: '/advancement', query: { name: 'find_tresor' } });
+		expect(target('advancement:6')).toEqual({ path: '/advancement', query: { id: '6' } });
 	});
 	it('shows the go shortcut and hides undo until wired', () => {
 		expect(all.find((x) => x.id === 'editor:zone')?.shortcut).toBe('G Z');

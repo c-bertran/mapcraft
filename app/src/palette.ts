@@ -39,7 +39,7 @@ export function buildEntries({ editors, map, t, undo = false }: BuildOptions): E
 	if (map) {
 		const els: [string, { id?: number, name: string }[], 'id' | 'name'][] = [
 			['zone', map.zones, 'id'], ['cutscene', map.cutscenes, 'id'], ['sound', map.sounds.events.map((e) => ({ id: e.id, name: e.path })), 'id'],
-			['recipe', map.recipes, 'name'], ['advancement', map.advancements, 'name'], ['flow', map.flows ?? [], 'id'],
+			['recipe', map.recipes, 'name'], ['advancement', map.advancements, 'id'], ['flow', map.flows ?? [], 'id'],
 		];
 		for (const [path, list, by] of els) {
 			for (const el of list)
