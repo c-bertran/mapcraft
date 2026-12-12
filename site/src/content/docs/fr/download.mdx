@@ -1,15 +1,18 @@
 ---
 title: Télécharger Mapcraft
-description: Télécharge Mapcraft pour Windows, macOS et Linux et commence à créer ton univers
+description: Téléchargez gratuitement la dernière version de Mapcraft pour Windows, macOS ou Linux.
+tableOfContents: false
 ---
 
 import Download from '../../../components/Download.vue';
 
-<Download client:load fallback="Impossible de charger la dernière version. Télécharge-la depuis la page des versions :" none="Aucun fichier pour ce système dans la dernière version." />
+Mapcraft est gratuit sur Windows, macOS et Linux. Il fonctionne avec Minecraft Java 26.3 et 26.4 sans mod.
+
+<Download client:load fr fallback="Impossible de charger la dernière version. Consultez les fichiers disponibles sur GitHub." none="Aucun installateur pour cette version." />
 
 ## macOS
 
-Mapcraft n'est pas signé sur macOS. Si macOS refuse de l'ouvrir, fais un clic droit sur l'application, choisis **Ouvrir**, puis confirme. Ou retire le flag de quarantaine dans un terminal :
+Mapcraft n’est pas signé sur macOS. Si macOS refuse de l’ouvrir, faites un clic droit sur l’application, choisissez **Ouvrir**, puis confirmez. Vous pouvez aussi retirer l’attribut de quarantaine dans un terminal.
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Mapcraft.app
