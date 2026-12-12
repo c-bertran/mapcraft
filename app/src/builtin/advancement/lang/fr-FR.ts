@@ -50,8 +50,33 @@ export default {
 			hint: 'Le canevas façon jeu arrive. En attendant, l\'arbre de l\'onglet en plan.',
 			empty: 'Rien ici.'
 		},
-		criteria: {
-			hint: 'Le formulaire des critères arrive. En attendant, les critères et leur déclencheur.'
+		crit: {
+			name: 'Nom',
+			err: { format: '1 à 32 caractères : a-z, 0-9, _', taken: 'Déjà pris par un autre critère' },
+			trigger: 'Déclencheur',
+			raw: 'JSON brut',
+			rawChip: 'Inconnu du formulaire, conservé tel quel. À modifier en JSON brut.',
+			remove: 'Supprimer le critère',
+			conditions: 'Conditions',
+			noConditions: 'Ce déclencheur n\'a aucune condition.',
+			more: 'Plus de conditions',
+			player: 'Conditions du joueur',
+			add: 'Nouveau critère',
+			addButton: 'Ajouter',
+			stateHint: 'Ce déclencheur part à chaque changement correspondant. Limite le flux à une fois par joueur ou ajoute un délai.'
+		},
+		req: {
+			title: 'Exigences',
+			all: 'Tous',
+			any: 'Un seul',
+			custom: 'Sur mesure',
+			allHint: 'Tous les critères doivent être remplis.',
+			anyHint: 'Un seul critère suffit.',
+			customHint: 'Un groupe est rempli dès qu\'un de ses critères l\'est ; le progrès, quand tous les groupes le sont.',
+			or: 'ou',
+			and: 'et',
+			addGroup: 'Ajouter un groupe',
+			unused: 'Dans aucun groupe : {names}'
 		},
 		insp: {
 			advancement: 'Progrès',

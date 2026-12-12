@@ -50,8 +50,33 @@ export default {
 			hint: 'The game-like canvas is coming. For now, the tree of the tab as an outline.',
 			empty: 'Nothing here.'
 		},
-		criteria: {
-			hint: 'The criteria form comes next. For now, the criteria and their trigger.'
+		crit: {
+			name: 'Name',
+			err: { format: '1 to 32 characters: a-z, 0-9, _', taken: 'Already used by another criterion' },
+			trigger: 'Trigger',
+			raw: 'Raw JSON',
+			rawChip: 'Unknown to the form, kept as is. Edit it in raw JSON.',
+			remove: 'Delete the criterion',
+			conditions: 'Conditions',
+			noConditions: 'This trigger has no condition.',
+			more: 'More conditions',
+			player: 'Player conditions',
+			add: 'New criterion',
+			addButton: 'Add',
+			stateHint: 'This trigger fires on every matching change. Limit the flow to once per player or add a cooldown.'
+		},
+		req: {
+			title: 'Requirements',
+			all: 'All',
+			any: 'Any',
+			custom: 'Custom',
+			allHint: 'Every criterion must be met.',
+			anyHint: 'One criterion is enough.',
+			customHint: 'A group is met when one of its criteria is; the advancement, when every group is.',
+			or: 'or',
+			and: 'and',
+			addGroup: 'Add a group',
+			unused: 'In no group: {names}'
 		},
 		insp: {
 			advancement: 'Advancement',

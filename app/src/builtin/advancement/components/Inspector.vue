@@ -48,8 +48,9 @@
 		</McSection>
 
 		<McSection v-model:open="open.criteria" :title="$t('builtin.advancement.main.insp.criteria')" :summary="String(adv.criteria.length)">
-			<CriteriaSlot :criteria="adv.criteria" />
+			<CriteriaSection :adv="adv" @edit="edit" />
 		</McSection>
+		<RequirementsSection v-if="adv.criteria.length > 1" :adv="adv" @edit="edit" />
 
 		<McSection v-if="p" v-model:open="open.rewards" :title="$t('builtin.advancement.main.insp.rewards')" :summary="rewardsSummary">
 			<div class="insp">
@@ -104,7 +105,8 @@ import { McButton, McCallout, McInput, McItemPicker, McSection, McSegmented, McS
 import type { Advancement, MapData } from '@/app/core/mapFile';
 import { generate, problems } from '@/app/core/gen/advancement';
 import { BACKGROUNDS, flowsListening, flowsUsing, parentChoices, plainText, type Frame, type Progress } from '../ops';
-import CriteriaSlot from './CriteriaSlot.vue';
+import CriteriaSection from './criteria/CriteriaSection.vue';
+import RequirementsSection from './criteria/RequirementsSection.vue';
 import TextStyle from './TextStyle.vue';
 
 // Edits go up as functions applied to the advancement, so the owner saves; nothing here mutates the props.
