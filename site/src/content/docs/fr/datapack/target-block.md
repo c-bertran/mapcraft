@@ -1,19 +1,21 @@
 ---
 title: "Bloc visé"
-description: "Permet de récupéré instantanément et peu importe la distance le bloc visé par le joueur"
+description: "Lisez les coordonnées du bloc visé par chaque joueur avec le pack éditeur de Mapcraft."
 ---
 
 ## Bloc visé
 
-> Permet de récupéré instantanément et peu importe la distance le bloc visé par le joueur
+Cette fonction appartient au **pack éditeur**. Mapcraft l’exclut de la [carte exportée](/fr/build/).
 
 ## Modèle
 
 ```mcfunction
-function mapcraft:built_in/targeted_block/main
+function mapcraft_editor:built_in/targeted_block/main
 ```
 
 ### Paramètres
+
+La fonction enregistre trois scores pour chaque joueur qui vise un bloc.
 
 1. `MC_PlayerTargetX` Position X du bloc
 2. `MC_PlayerTargetY` Position Y du bloc
@@ -21,16 +23,17 @@ function mapcraft:built_in/targeted_block/main
 
 ### Dans quel cas est-ce utile ?
 
-- Vous souhaitez savoir dans quelle direction votre joueur regarde
-- Vous souhaitez connaitre le bloc que le joueur vise précisément
-- Vous créer un mini jeu nécessitant un organe de visée précis
+Ces coordonnées permettent de vérifier quel bloc un joueur vise pendant la création d’une carte.
 
 ## Utilisation
 
-Appeler la fonction sur un joueur pour mettre à jour les paramètres qui lui sont liés
-
-Tous les blocs sont pris en considération à l'exception de ceux de type air
+Appelez la fonction une seule fois. Elle suit le regard de chaque joueur depuis ses yeux, par pas d’un bloc. Elle ignore les blocs du tag `#mapcraft_editor:air` et enregistre le premier autre bloc rencontré.
 
 ## Exemple
 
-1. Après exécution, les paramètres seront équivalents à la position du premier bloc atteint par la visée `execute as @e[type=minecraft:player] at @s run function mapcraft:built_in/targeted_block/main`
+Mettez à jour les coordonnées et lisez la coordonnée X pour le joueur le plus proche.
+
+```mcfunction
+function mapcraft_editor:built_in/targeted_block/main
+scoreboard players get @p MC_PlayerTargetX
+```

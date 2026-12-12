@@ -5,19 +5,17 @@ description: "Main page of mapcraft documentation"
 
 ## What is Mapcraft ?
 
-Mapcraft is a package consisting of a software, a resourcepack and a datapack. Acting as a giant toolbox, Mapcraft increases without configuration the possibilities of mapmakers. Its great advantage is its simplicity, all modifications made by the software are directly applied to your world, and vice versa.
-
-Mapcraft being under development and still in *beta*, it is always possible to encounter bugs. Nevertheless, most of the time, it will work without any real problem
+Mapcraft is a free desktop editor for Minecraft Java adventure maps. It manages your world’s data and resource packs without a mod.
 
 ## Installation
 
-Mapcraft is available on all three major operating systems. Go to the download page to get the installation file corresponding to your system.
+Mapcraft is available on all three major operating systems. Go to the [download page](/download/) to get the installation file corresponding to your system.
 
 ## Getting help
 
 You have a problem during use ? Here are some links to places to look :
 
-- If you need help developing your plugin or on a feature, the [Discord server](https://discord.gg/PMEFsW3ac9) is a great place to get advice.
+- If you need help with a feature, the [Discord server](https://discord.gg/PMEFsW3ac9) is a great place to get advice.
 - If you suspect you are experiencing a bug with Mapcraft, please check [ticket tracking](https://github.com/mapcraft-app/mapcraft/issues) to see if any existing issues match yours. If not, feel free to fill out our bug report template and submit it to us.
 
 ## Why did you create it ?
@@ -57,9 +55,8 @@ Later, one of my friends, looking at the result, told me that many people could 
 
 Many people ask me how Mapcraft works. So here is a little explanation
 
-- Mapcraft will link to your world
-- Installation of the datapack and resource pack in your world, making the development tools accessible in the game
-- Creation of the resourcepack and datapack containing all the content that will be created
-- Live reading of the game log file, allowing Mapcraft to read the chat and detect shell commands sent in it
+- Mapcraft installs the data packs in the selected world and the resource packs in Minecraft’s `resourcepacks` folder.
+- It generates the map files from your edits.
+- It reads `latest.log` to detect `/mapcraft` commands in chat.
 
-![](/docs/imgs/diagram.png)
+![Mapcraft and Minecraft share the selected world, its resource pack and the game log.](/docs/imgs/diagram.png)
