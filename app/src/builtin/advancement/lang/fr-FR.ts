@@ -45,11 +45,6 @@ export default {
 			flows: '{n} flux',
 			help: 'Un détecteur est caché et révoqué aussitôt : il se redéclenche à chaque événement du jeu correspondant. Limitez le flux (une fois par joueur, délai) pour les déclencheurs d\'état.'
 		},
-		canvas: {
-			title: 'Canevas de l\'onglet',
-			hint: 'Le canevas façon jeu arrive. En attendant, l\'arbre de l\'onglet en plan.',
-			empty: 'Rien ici.'
-		},
 		crit: {
 			name: 'Nom',
 			err: { format: '1 à 32 caractères : a-z, 0-9, _', taken: 'Déjà pris par un autre critère' },
@@ -158,6 +153,15 @@ export default {
 			villager_trade: 'un joueur échange avec un villageois',
 			effects_changed: 'les effets d\'un joueur changent'
 		}
+	},
+	canvas: {
+		addChild: 'Ajouter un enfant',
+		toast: 'Aperçu du toast',
+		toast_task: 'Progrès réalisé !',
+		toast_goal: 'Objectif atteint !',
+		toast_challenge: 'Défi relevé !',
+		hint: 'Glisser un nœud sur un autre ou sur un onglet pour le déplacer',
+		refused: 'Déplacement impossible (cela ferait une boucle)'
 	},
 	...fields['fr-FR']
 };

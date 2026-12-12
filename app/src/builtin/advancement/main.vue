@@ -27,7 +27,7 @@
 					</p>
 					<p class="adv-muted">{{ $t('builtin.advancement.main.detector.help') }}</p>
 				</div>
-				<CanvasSlot v-else :list="advancements" :selected="selected.id" @select="selId = $event" />
+				<TabCanvas v-else :list="advancements" :selected="selected.id" @select="selId = $event" @add="addChild" @reparent="dropOn" />
 			</template>
 			<McEmpty v-else icon="dataset" :title="advancements.length ? $t('builtin.advancement.main.select') : $t('builtin.advancement.main.emptyTitle')" />
 		</McSplitterPanel>
@@ -65,9 +65,9 @@ import { loadMapData, saveMapData } from '@/app/mapData';
 import { onRestore, undo } from '@/app/history';
 import { mapStore } from '@/store/map';
 import type { Advancement, MapData } from '@/app/core/mapFile';
-import { buildTabs, childrenOf, liftChildren, listenerCounts, flowsListening, newDetector, newProgress, plainText, removeBranch, reparent, type TabNode } from './ops';
+import { buildTabs, childrenOf, liftChildren, listenerCounts, flowsListening, newDetector, newProgress, nextId, plainText, removeBranch, reparent, type TabNode } from './ops';
 import { useTriggerLabel } from './labels';
-import CanvasSlot from './components/CanvasSlot.vue';
+import TabCanvas from './components/canvas/TabCanvas.vue';
 import CreateDialog from './components/CreateDialog.vue';
 import Inspector from './components/Inspector.vue';
 
@@ -128,6 +128,18 @@ let ready = Promise.resolve();
 const save = () => saveMapData(mapDir, toRaw(data.value!)).then(() => { saveError.value = ''; }).catch((e) => { saveError.value = String(e); errorNotif(e); });
 const edit = (fn: (a: Advancement) => void) => { if (selected.value) { fn(selected.value); void save(); } };
 const reparentSelected = (parent: number | undefined) => { if (selected.value && reparent(advancements.value, selected.value.id, parent)) void save(); };
+// Canvas edits: a new child of the given tab node, and a drag-and-drop reparent (a cycle is refused, the canvas snaps back).
+const addChild = (parent: number) => {
+	const list = advancements.value;
+	const a = { ...newProgress(list, `advancement_${nextId(list)}`), parent };
+	list.push(a);
+	selId.value = a.id;
+	void save();
+};
+const dropOn = (id: number, parent: number) => {
+	if (reparent(advancements.value, id, parent)) void save();
+	else toast.error(t('builtin.advancement.canvas.refused'));
+};
 const setHideVanilla = (on: boolean) => { if (data.value) { data.value.advancement_settings = { hide_vanilla: on }; void save(); } };
 
 const createOpen = ref(false);
@@ -165,6 +177,8 @@ const openId = async (id: unknown) => {
 	if (id !== undefined && advancements.value.some((a) => a.id === Number(id))) selId.value = Number(id);
 };
 watch(() => route.query.id, openId, { immediate: true });
+// ?new=detector opens the create dialog on a detector (link from the flow inspector).
+watch(() => route.query.new, (k) => { if (k === 'detector') startCreate('detector'); }, { immediate: true });
 
 const load = () => loadMapData(mapDir).then((m) => { data.value = m; if (!selected.value) selId.value = undefined; }).catch(errorNotif);
 let offRestore = () => {};

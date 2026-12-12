@@ -45,11 +45,6 @@ export default {
 			flows: '{n} flows',
 			help: 'A detector is hidden and revoked at once, so it fires again on every matching game event. Limit the flow (once per player, cooldown) for state triggers.'
 		},
-		canvas: {
-			title: 'Tab canvas',
-			hint: 'The game-like canvas is coming. For now, the tree of the tab as an outline.',
-			empty: 'Nothing here.'
-		},
 		crit: {
 			name: 'Name',
 			err: { format: '1 to 32 characters: a-z, 0-9, _', taken: 'Already used by another criterion' },
@@ -158,6 +153,15 @@ export default {
 			villager_trade: 'a player trades with a villager',
 			effects_changed: 'a player\'s effects change'
 		}
+	},
+	canvas: {
+		addChild: 'Add child',
+		toast: 'Toast preview',
+		toast_task: 'Advancement made!',
+		toast_goal: 'Goal reached!',
+		toast_challenge: 'Challenge complete!',
+		hint: 'Drag a node onto another or onto a tab to move it',
+		refused: 'Can\'t move it there (it would loop)'
 	},
 	...fields['en-US']
 };
