@@ -79,7 +79,7 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 		const p = a.kind === 'progress' ? a : undefined;
 		const r = p?.rewards;
 		const bg = p?.display.background;
-		files[`${adv}/${a.id}.json`] = JSON.stringify(clean({
+		const out = clean({
 			parent: p?.parent === undefined ? undefined : `mapcraft-data:${p.parent}`,
 			display: p && {
 				icon: { id: p.display.icon },
@@ -90,12 +90,16 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 				announce_to_chat: p.display.announce_to_chat,
 				hidden: p.display.hidden,
 				// a full texture path is rewritten into the asset id
-				background: p.parent !== undefined || bg === undefined ? undefined : bg.replace(/:textures\//, ':').replace(/\.png$/, ''),
+				// the game refuses a root without background: default to the vanilla stone one
+				background: p.parent !== undefined ? undefined : (bg ?? 'minecraft:gui/advancements/backgrounds/stone').replace(/:textures\//, ':').replace(/\.png$/, ''),
 			},
 			criteria,
 			requirements: groups(a),
 			rewards: { experience: r?.experience || undefined, recipes: r?.recipes, loot: r?.loot, function: `mapcraft-data:advancement/${a.id}/done` },
-		}));
+		}) as Obj;
+		// clean() drops empty strings, but the game refuses a display without title or description
+		if (p) Object.assign(out.display as Obj, { title: text(p.display.title), description: text(p.display.description) });
+		files[`${adv}/${a.id}.json`] = JSON.stringify(out);
 		files[`${fns}/${a.id}/done.mcfunction`] = [
 			...(a.kind === 'detector' ? [`advancement revoke @s only mapcraft-data:${a.id}`] : []),
 			trace([txt(`advancement ${a.id} "${a.name}" `), self]),

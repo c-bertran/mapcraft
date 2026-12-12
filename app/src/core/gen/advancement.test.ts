@@ -29,6 +29,13 @@ describe('advancement generator', () => {
 		expect(json(m, 3).parent).toBe('mapcraft-data:1');
 		expect(json(m, 3).criteria.kill.conditions.entity).toEqual({ type: 'minecraft:entity_properties', entity: 'this', predicate: { 'minecraft:entity_type': 'minecraft:creeper' } });
 	});
+	it('always writes title and description, even empty (the game requires both)', () => {
+		const m = base([prog(1, undefined, { display: { ...display, title: '', description: '' } }), prog(2, 1, { display: { ...display, title: { text: '', bold: true }, description: '' } })]);
+		expect(json(m, 1).display).toMatchObject({ title: '', description: '' });
+		expect(json(m, 2).display).toMatchObject({ title: { text: '', bold: true }, description: '' });
+		expect(json(m, 1).display.background).toBe('minecraft:gui/advancements/backgrounds/stone'); // a root needs one
+		expect(json(m, 2).display.background).toBeUndefined();
+	});
 	it('wraps fall_after_explosion.cause', () => {
 		const m = base([prog(1, undefined, { criteria: [{ name: 'c', trigger: 'fall_after_explosion', conditions: { cause: { 'minecraft:entity_type': 'minecraft:creeper' } } }] })]);
 		expect(json(m, 1).criteria.c.conditions.cause.type).toBe('minecraft:entity_properties');
