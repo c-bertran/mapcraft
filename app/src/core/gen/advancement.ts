@@ -13,16 +13,32 @@ const STONE = 'minecraft:gui/advancements/backgrounds/stone';
 // Written by the pack generator when the map asks to hide the vanilla tabs.
 export const HIDE_VANILLA_FILTER = { block: [{ namespace: 'minecraft', path: 'advancement/(story|nether|end|adventure|husbandry)/.*' }] };
 
+// The vanilla files an override replaces; the tabs HIDE_VANILLA_FILTER hides.
+const VANILLA = 'data/minecraft/advancement';
+const HIDDEN = new RegExp(`^minecraft:${HIDE_VANILLA_FILTER.block[0].path.replace('advancement/', '')}$`);
+
+export const advPath = (a: Advancement): string => a.kind === 'progress' && a.override ? `${VANILLA}/${a.override.id.slice(10)}.json` : `${adv}/${a.id}.json`;
+const ref = (a: Advancement): string => a.kind === 'progress' && a.override ? a.override.id : `mapcraft-data:${a.id}`;
+
+// Ours wins; objects on both sides merge.
+function merge(base: Obj, top: Obj): Obj {
+	const out = { ...base };
+	for (const [k, x] of Object.entries(top)) out[k] = isObj(out[k]) && isObj(x) ? merge(out[k] as Obj, x) : x;
+	return out;
+}
+
 interface Problem { id: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
 
 // 26.2+ rejects what it does not know, and empties are never meaningful.
-function clean(v: unknown): unknown {
+// `keep` holds objects left as they are (vanilla conditions, where {} means "any").
+function clean(v: unknown, keep?: Set<unknown>): unknown {
+	if (keep?.has(v)) return v;
 	if (Array.isArray(v)) {
-		const a = v.map(clean).filter((x) => x !== undefined);
+		const a = v.map((x) => clean(x, keep)).filter((x) => x !== undefined);
 		return a.length ? a : undefined;
 	}
 	if (isObj(v)) {
-		const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]).filter(([, x]) => x !== undefined));
+		const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x, keep)]).filter(([, x]) => x !== undefined));
 		return Object.keys(o).length ? o : undefined;
 	}
 	return v === null || v === '' ? undefined : v;
@@ -32,8 +48,9 @@ const text = (t: string | Obj) => typeof t === 'string' ? t : Object.fromEntries
 const version = (map: MapData) => map.info?.minecraftVersion ?? LATEST_VERSION;
 
 // The editor stores a bare entity predicate, 26.x only loads it wrapped.
-function conditions(raw: Obj | undefined, trigger: string, ver: string): Obj | undefined {
-	const out = clean(raw) as Obj | undefined;
+function conditions(raw: Obj | undefined, trigger: string, ver: string, keep?: Set<unknown>): Obj | undefined {
+	const out = (keep ? raw && { ...raw } : clean(raw)) as Obj | undefined;
+	if (out) keep?.add(out);
 	if (!out) return undefined;
 	const wrap = (p: unknown) => isObj(p) && !('type' in p) ? { type: 'minecraft:entity_properties', entity: 'this', predicate: p } : p;
 	for (const k of entityKeys(trigger, ver)) {
@@ -69,6 +86,12 @@ export function problems(map: MapData): Problem[] {
 			}
 		}
 	}
+	// The filter spares this pack's own files, not the vanilla parent of an override (checked on a 26.4 server).
+	const overridden = new Set(map.advancements.map((a) => a.kind === 'progress' && a.override?.id));
+	for (const a of map.advancements) {
+		const parent = a.kind === 'progress' ? a.override?.parent : undefined;
+		if (map.advancement_settings?.hide_vanilla && parent && HIDDEN.test(parent) && !overridden.has(parent)) out.push({ id: a.id, level: 'warning', code: 'override_hidden', params: { parent } });
+	}
 	const skipped = (a: Advancement): boolean => {
 		if (bad.has(a.id)) return true;
 		const parent = a.kind === 'progress' && a.parent !== undefined ? map.advancements.find((p) => p.id === a.parent) : undefined;
@@ -86,12 +109,14 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 	const skip = new Set(problems(map).filter((p) => p.level === 'error').map((p) => p.id));
 	for (const a of map.advancements) {
 		if (skip.has(a.id)) continue;
-		const criteria: Obj = {};
-		for (const c of a.criteria) criteria[c.name] = clean({ trigger: `minecraft:${c.trigger}`, conditions: conditions(c.conditions, c.trigger, ver) });
 		const p = a.kind === 'progress' ? a : undefined;
+		const keep = p?.override ? new Set<unknown>() : undefined;
+		const criteria: Obj = {};
+		for (const c of a.criteria) criteria[c.name] = clean({ trigger: `minecraft:${c.trigger}`, conditions: conditions(c.conditions, c.trigger, ver, keep) }, keep);
 		const r = p?.rewards;
-		const out = clean({
-			parent: p?.parent === undefined ? undefined : `mapcraft-data:${p.parent}`,
+		const parent = p?.parent === undefined ? p?.override?.parent : map.advancements.find((x) => x.id === p.parent);
+		const out = clean(merge(p?.override?.extra ?? {}, {
+			parent: typeof parent === 'object' ? ref(parent) : parent,
 			display: p && {
 				icon: { id: p.display.icon },
 				title: text(p.display.title),
@@ -101,15 +126,15 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 				announce_to_chat: p.display.announce_to_chat,
 				hidden: p.display.hidden,
 				// A full texture path becomes the asset id; the game refuses a root without a background.
-				background: p.parent !== undefined ? undefined : (p.display.background ?? STONE).replace(/:textures\//, ':').replace(/\.png$/, '')
+				background: parent !== undefined ? undefined : (p.display.background ?? STONE).replace(/:textures\//, ':').replace(/\.png$/, '')
 			},
 			criteria,
 			requirements: groups(a),
 			rewards: { experience: r?.experience || undefined, recipes: r?.recipes, loot: r?.loot, function: `mapcraft-data:advancement/${a.id}/done` }
-		}) as Obj;
+		}), keep) as Obj;
 		// clean() drops empty strings, but the game refuses a display without title or description.
 		if (p) Object.assign(out.display as Obj, { title: text(p.display.title), description: text(p.display.description) });
-		files[`${adv}/${a.id}.json`] = JSON.stringify(out);
+		files[advPath(a)] = JSON.stringify(out);
 		files[`${fns}/${a.id}/done.mcfunction`] = [
 			...(a.kind === 'detector' ? [`advancement revoke @s only mapcraft-data:${a.id}`] : []),
 			trace([txt(`advancement ${a.id} "${a.name}" `), self]),

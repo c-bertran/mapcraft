@@ -93,3 +93,17 @@ export async function gameTags(): Promise<Record<string, string[]>> {
   }
   return out;
 }
+
+const ADV = /^data\/minecraft\/advancement\/((?!recipes\/).*)\.json$/;
+
+// Vanilla advancement ids (recipe unlocks left out), sorted.
+export async function vanillaAdvancements(): Promise<string[]> {
+  const j = await gameJar();
+  return (j?.names ?? []).flatMap((f) => ADV.exec(f)?.[1] ?? []).sort().map((p) => `minecraft:${p}`);
+}
+
+export async function vanillaAdvancement(id: string): Promise<{ raw: Record<string, unknown>, lang: Record<string, string> } | undefined> {
+  const j = await gameJar();
+  const raw = j?.readJson<Record<string, unknown>>(`data/minecraft/advancement/${id.replace(/^minecraft:/, '')}.json`);
+  return raw && { raw, lang: j!.readJson<Record<string, string>>('assets/minecraft/lang/en_us.json') ?? {} };
+}

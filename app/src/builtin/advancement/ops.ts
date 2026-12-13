@@ -39,10 +39,10 @@ export function parentChoices(list: Advancement[], id: number): Progress[] {
 	return progressOf(list).filter((a) => a.id !== id && !below.has(a.id));
 }
 
-// A new child loses its tab background.
+// A new child loses its tab background; an override keeps its vanilla parent.
 export function reparent(list: Advancement[], id: number, parent: number | undefined): boolean {
 	const a = list.find((x) => x.id === id);
-	if (a?.kind !== 'progress') return false;
+	if (a?.kind !== 'progress' || a.override) return false;
 	if (parent !== undefined && !parentChoices(list, id).some((p) => p.id === parent)) return false;
 	if (parent === undefined) {
 		delete a.parent;
@@ -120,3 +120,58 @@ export const flowsUsing = (map: MapData, id: number) => usesOf(map, id, ['advanc
 
 export const listenerCounts = (map: MapData): Map<number, number> =>
 	new Map(map.advancements.map((a) => [a.id, new Set(flowsListening(map, a.id).map((u) => u.flow.id)).size]));
+
+type Json = Record<string, unknown>;
+const isJson = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+const pruned = (o: Json): Json | undefined => {
+	const out = Object.fromEntries(Object.entries(o).filter(([, x]) => x !== undefined && !(isJson(x) && !Object.keys(x).length)));
+	return Object.keys(out).length ? out : undefined;
+};
+
+// Vanilla titles are translate keys: the en_us text replaces them.
+function vanillaText(t: unknown, lang: Record<string, string>): Text {
+	if (typeof t === 'string') return t;
+	if (!isJson(t)) return '';
+	return typeof t.translate === 'string' ? lang[t.translate] ?? t.translate : typeof t.text === 'string' ? t.text : '';
+}
+
+// A vanilla advancement as an editable override; what the editor does not model goes to override.extra.
+export function fromVanilla(list: Advancement[], id: string, raw: Json, lang: Record<string, string>): Progress {
+	const { parent, criteria = {}, requirements, display = {}, rewards = {}, ...rest } = raw as Json & { criteria?: Record<string, Json>, display?: Json, rewards?: Json };
+	const { icon, title, description, frame, show_toast, announce_to_chat, hidden, background, ...displayRest } = display;
+	const { id: iconId, ...iconRest } = isJson(icon) ? icon : {};
+	const { experience, recipes, loot, function: fn, ...rewardsRest } = rewards;
+	// Criterion names become [a-z0-9_]{1,32}, so commands and flows can name them.
+	const names = new Map<string, string>();
+	for (const k of Object.keys(criteria)) {
+		const base = k.replace(/^minecraft:/, '').replace(/[^a-z0-9_]/g, '_').slice(0, 28) || 'c';
+		let n = base;
+		for (let i = 2; [...names.values()].includes(n); i++) n = `${base}_${i}`;
+		names.set(k, n);
+	}
+	const extra = pruned({ ...rest, display: pruned({ ...displayRest, icon: pruned(iconRest) }), rewards: pruned(rewardsRest) });
+	const r = pruned({ experience, recipes, loot, function: fn }) as Progress['rewards'];
+	return {
+		id: nextId(list),
+		kind: 'progress',
+		name: id.slice(id.indexOf(':') + 1),
+		display: {
+			icon: typeof iconId === 'string' ? iconId : 'minecraft:book',
+			title: vanillaText(title, lang),
+			description: vanillaText(description, lang),
+			frame: (frame as Frame | undefined) ?? 'task',
+			show_toast: show_toast !== false,
+			announce_to_chat: announce_to_chat !== false,
+			hidden: hidden === true,
+			...(typeof background === 'string' && parent === undefined ? { background } : {})
+		},
+		criteria: Object.entries(criteria).map(([k, c]) => ({
+			name: names.get(k)!,
+			trigger: String(c.trigger).replace(/^minecraft:/, ''),
+			...(isJson(c.conditions) ? { conditions: c.conditions } : {})
+		})),
+		requirements: Array.isArray(requirements) ? (requirements as string[][]).map((g) => g.map((n) => names.get(n) ?? n)) : 'all',
+		...(r ? { rewards: r } : {}),
+		override: { id, ...(typeof parent === 'string' ? { parent } : {}), ...(extra ? { extra } : {}) }
+	};
+}

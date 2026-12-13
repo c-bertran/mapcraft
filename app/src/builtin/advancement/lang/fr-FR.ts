@@ -4,6 +4,14 @@ export default {
 		search: 'Nom ou numéro',
 		new: 'Nouveau',
 		newTab: 'Onglet',
+		newOverride: 'Remplacement vanilla',
+		overrides: 'Remplacements vanilla',
+		overrideTwice: '{id} est déjà remplacé',
+		override: {
+			replaces: 'Remplace',
+			root: 'aucun, c\'est une racine',
+			help: 'Ce progrès remplace celui de Minecraft dans cette map. Son parent reste le parent vanilla ({parent}).'
+		},
 		newDetector: 'Détecteur',
 		tabs: 'Onglets',
 		detectors: 'Détecteurs',
@@ -17,7 +25,7 @@ export default {
 		deleteAction: 'Supprimer le progrès',
 		deleted: '{name} supprimé',
 		kind: { progress: 'Progression', detector: 'Détecteur' },
-		create: { tab: 'Nouvel onglet', detector: 'Nouveau détecteur', name: 'Nom', trigger: 'Événement', submit: 'Créer', cancel: 'Annuler' },
+		create: { tab: 'Nouvel onglet', detector: 'Nouveau détecteur', name: 'Nom', trigger: 'Événement', submit: 'Créer', cancel: 'Annuler', override: 'Remplacer un progrès vanilla', vanilla: 'Progrès vanilla', noJar: 'Le jar Minecraft de cette version est illisible.' },
 		branch: {
 			title: 'Supprimer {name} ?',
 			text: 'Il a {n} progrès en dessous.',
@@ -65,6 +73,7 @@ export default {
 			kind: 'Type',
 			parent: 'Parent',
 			parentNone: 'Aucun (un onglet)',
+			vanilla: 'Remplace',
 			id: 'Numéro',
 			display: 'Affichage',
 			icon: 'Icône',
@@ -116,6 +125,7 @@ export default {
 			unknown_trigger: 'Critère {criterion} : le déclencheur {trigger} n\'existe pas dans cette version. Le fichier n\'est pas généré.',
 			orphan: 'Ce progrès n\'est pas généré : lui ou l\'un de ses ancêtres a une erreur.',
 			unused_criterion: 'Le critère {criterion} n\'est dans aucun groupe d\'exigences.',
+			override_hidden: '« Masquer les onglets vanilla » masque son parent vanilla {parent} : le jeu ne chargera pas ce progrès. Remplacez aussi {parent}, ou affichez les onglets vanilla.',
 			unknown_condition: 'Critère {criterion} : la condition {key} est inconnue pour ce déclencheur.'
 		},
 		trigger: {

@@ -5,6 +5,14 @@ export default {
 		new: 'New',
 		newTab: 'Tab',
 		newDetector: 'Detector',
+		newOverride: 'Vanilla override',
+		overrides: 'Vanilla overrides',
+		overrideTwice: '{id} is already overridden',
+		override: {
+			replaces: 'Replaces',
+			root: 'none, it is a root',
+			help: 'This advancement replaces the vanilla one in this map. Its parent stays the vanilla parent ({parent}).'
+		},
 		tabs: 'Tabs',
 		detectors: 'Detectors',
 		noMatch: 'No advancement matches',
@@ -17,7 +25,7 @@ export default {
 		deleteAction: 'Delete advancement',
 		deleted: '{name} deleted',
 		kind: { progress: 'Progress', detector: 'Detector' },
-		create: { tab: 'New tab', detector: 'New detector', name: 'Name', trigger: 'Event', submit: 'Create', cancel: 'Cancel' },
+		create: { tab: 'New tab', detector: 'New detector', name: 'Name', trigger: 'Event', submit: 'Create', cancel: 'Cancel', override: 'Override a vanilla advancement', vanilla: 'Vanilla advancement', noJar: 'The Minecraft jar of this version could not be read.' },
 		branch: {
 			title: 'Delete {name}?',
 			text: 'It has {n} advancements below it.',
@@ -65,6 +73,7 @@ export default {
 			kind: 'Kind',
 			parent: 'Parent',
 			parentNone: 'None (a tab)',
+			vanilla: 'Overrides',
 			id: 'Number',
 			display: 'Display',
 			icon: 'Icon',
@@ -116,6 +125,7 @@ export default {
 			unknown_trigger: 'Criterion {criterion}: trigger {trigger} does not exist in this version. The file is not generated.',
 			orphan: 'This advancement is not generated: it, or one of its ancestors, has an error.',
 			unused_criterion: 'Criterion {criterion} is in no requirement group.',
+			override_hidden: '"Hide vanilla tabs" hides its vanilla parent {parent}: the game will not load this advancement. Override {parent} too, or show the vanilla tabs.',
 			unknown_condition: 'Criterion {criterion}: the condition {key} is unknown for this trigger.'
 		},
 		trigger: {

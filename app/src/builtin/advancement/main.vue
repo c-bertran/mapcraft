@@ -5,7 +5,8 @@ import { McButton, McDialog, McEmpty, McIcon, McInput, McMenu, McSplitter, McSpl
 import type { TreeNode } from '@/app/ui/McTree.vue';
 import type { Advancement } from '@/app/core/mapFile';
 import { useMapEditor } from '@/app/useMapEditor';
-import { buildTabs, childrenOf, liftChildren, listenerCounts, flowsListening, newDetector, newProgress, nextId, plainText, removeBranch, reparent, type TabNode } from './ops';
+import { vanillaAdvancement } from '@/app/gameData';
+import { buildTabs, fromVanilla, childrenOf, liftChildren, listenerCounts, flowsListening, newDetector, newProgress, nextId, plainText, removeBranch, reparent, type TabNode } from './ops';
 import { useTriggerLabel } from './labels';
 import TabCanvas from './components/canvas/TabCanvas.vue';
 import CreateDialog from './components/CreateDialog.vue';
@@ -40,12 +41,15 @@ function tabItem(n: TabNode): TreeNode | undefined {
 
 const items = computed<TreeNode[]>(() => {
 	const counts = data.value ? listenerCounts(data.value) : new Map<number, number>();
-	const tabs = buildTabs(advancements.value).map(tabItem).filter((x): x is TreeNode => !!x);
+	const roots = buildTabs(advancements.value);
+	const tabs = roots.filter((n) => !n.adv.override).map(tabItem).filter((x): x is TreeNode => !!x);
+	const overrides = roots.filter((n) => n.adv.override).map(tabItem).filter((x): x is TreeNode => !!x);
 	const detectors = advancements.value.filter((a) => a.kind === 'detector' && hit(a)).map((a): TreeNode => ({
 		id: `a:${a.id}`, label: `${capLabel(a.criteria[0]?.trigger ?? '')} · ${a.name}`, icon: 'bolt', kind: 'k-adv', meta: `#${a.id} · ▸${counts.get(a.id) ?? 0}`
 	}));
 	return [
 		...(tabs.length ? [{ id: 'g:tabs', label: m('tabs'), children: tabs }] : []),
+		...(overrides.length ? [{ id: 'g:over', label: m('overrides'), children: overrides }] : []),
 		...(detectors.length ? [{ id: 'g:det', label: m('detectors'), children: detectors }] : [])
 	];
 });
@@ -70,7 +74,8 @@ watch(items, (list) => {
 
 const menu = computed(() => [
 	{ id: 'tab', label: m('newTab'), icon: 'dataset' },
-	{ id: 'detector', label: m('newDetector'), icon: 'bolt' }
+	{ id: 'detector', label: m('newDetector'), icon: 'bolt' },
+	{ id: 'override', label: m('newOverride'), icon: 'edit' }
 ]);
 
 function edit(fn: (a: Advancement) => void) {
@@ -103,15 +108,25 @@ function setHideVanilla(on: boolean) {
 }
 
 const createOpen = ref(false);
-const createKind = ref<'tab' | 'detector'>('tab');
+type CreateKind = 'tab' | 'detector' | 'override';
+const createKind = ref<CreateKind>('tab');
 
-function startCreate(kind: 'tab' | 'detector') {
+function startCreate(kind: CreateKind) {
 	createKind.value = kind;
 	createOpen.value = true;
 }
 
-function create(name: string, trigger: string) {
+async function create(name: string, trigger: string) {
 	const list = advancements.value;
+	if (createKind.value === 'override') {
+		if (list.some((x) => x.kind === 'progress' && x.override?.id === name)) return toast.error(m('overrideTwice', { id: name }));
+		const v = await vanillaAdvancement(name);
+		if (!v) return toast.error(m('create.noJar'));
+		const a = fromVanilla(list, name, structuredClone(v.raw), v.lang);
+		list.push(a);
+		selId.value = a.id;
+		return void save();
+	}
 	const a = createKind.value === 'tab' ? newProgress(list, name) : newDetector(list, name, trigger);
 	list.push(a);
 	selId.value = a.id;
@@ -150,7 +165,7 @@ watch(() => route.query.new, (k) => {
 		<McSplitterPanel :default-size="22" :min-size="14" class="ed-side">
 			<div class="ed-bar">
 				<McInput v-model="search" :placeholder="m('search')" :aria-label="m('search')" class="grow" />
-				<McMenu type="dropdown" :items="menu" @select="startCreate($event as 'tab' | 'detector')">
+				<McMenu type="dropdown" :items="menu" @select="startCreate($event as CreateKind)">
 					<McButton variant="primary" icon="add" :label="m('new')" />
 				</McMenu>
 			</div>
@@ -173,6 +188,10 @@ watch(() => route.query.new, (k) => {
 						<b class="part">{{ m('detector.flows', { n: listening.length }) }}</b>
 					</p>
 					<p class="ed-muted">{{ m('detector.help') }}</p>
+				</div>
+				<div v-else-if="selected.override" class="sentence">
+					<p>{{ m('override.replaces') }} <b class="part">{{ selected.override.id }}</b></p>
+					<p class="ed-muted">{{ m('override.help', { parent: selected.override.parent ?? m('override.root') }) }}</p>
 				</div>
 				<TabCanvas v-else :list="advancements" :selected="selected.id" @select="selId = $event" @add="addChild" @reparent="dropOn" />
 			</template>

@@ -179,6 +179,12 @@ const progress = v.strictObject({
 			function: v.optional(resourceId),
 		}),
 	),
+	// Replaces a vanilla advancement; `extra` keeps the vanilla fields the editor does not model.
+	override: v.optional(v.strictObject({
+		id: str(/^minecraft:[a-z0-9_./-]+$/, 'Expected a vanilla id like minecraft:story/mine_stone'),
+		parent: v.optional(resourceId),
+		extra: v.optional(v.record(v.string(), v.unknown())),
+	})),
 });
 const detector = v.strictObject({ ...advCommon, kind: v.literal('detector') });
 const advancement = v.variant('kind', [progress, detector]);
@@ -198,8 +204,14 @@ function advRefs(advancements: v.InferOutput<typeof advancement>[]): string | un
 		if (a.kind !== 'progress') {
 			continue;
 		}
-		if (a.parent !== undefined && a.display.background !== undefined) {
+		if ((a.parent ?? a.override?.parent) !== undefined && a.display.background !== undefined) {
 			return prefix + ' has a background but is not a root';
+		}
+		if (a.override && a.parent !== undefined) {
+			return prefix + ' overrides a vanilla advancement and keeps its vanilla parent';
+		}
+		if (a.override && advancements.some((x) => x !== a && x.kind === 'progress' && x.override?.id === a.override?.id)) {
+			return prefix + ' overrides ' + a.override.id + ' twice';
 		}
 		const seen = new Set<number>();
 		for (let p: number | undefined = a.id; p !== undefined;) {
