@@ -1,0 +1,10 @@
+# Only what the site image needs.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!app/package.json
+!site/
+site/node_modules
+site/dist
+site/.astro
