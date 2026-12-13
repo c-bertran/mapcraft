@@ -108,8 +108,8 @@ a[href$="/advancement/"] { --kind: var(--kind-adv); }
 .sl-markdown-content :not(pre) > code { border-radius: 4px; }
 .sl-markdown-content table { display: table; width: 100%; }
 .sl-markdown-content p { max-width: 64ch; }
-.sl-markdown-content :is(td, th) { padding-block: var(--space-xs); }
-.sl-markdown-content :is(td, th, td code) { white-space: normal; overflow-wrap: anywhere; }
+.sl-markdown-content :is(td, th) { padding-block: var(--space-xs); white-space: normal; overflow-wrap: break-word; }
+.sl-markdown-content td code { white-space: normal; overflow-wrap: anywhere; }
 .sl-markdown-content th { background: var(--bg-sunken); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
