@@ -9,7 +9,7 @@ export default {
 		detectors: 'Detectors',
 		noMatch: 'No advancement matches',
 		hideVanilla: 'Hide vanilla tabs',
-		hideVanillaHint: 'The Minecraft, Nether, End, Adventure and Husbandry tabs disappear from this map.',
+		hideVanillaHint: 'The Minecraft, Nether, End, Adventure and Husbandry tabs disappear from this map. Takes effect when the world reloads. Players lose their vanilla progress: once shown again, each tab comes back only when its first advancement is earned again.',
 		emptyTitle: 'No advancement yet',
 		emptyHint: 'A tab is a tree of advancements the player sees. A detector is hidden and turns a game event into a flow event.',
 		select: 'Select an advancement to edit it.',

@@ -83,6 +83,11 @@ Le module ajoute trois nœuds à l'[éditeur de flux](/fr/editors/flows/) :
 *Masquer les onglets vanilla* dans l'en-tête de la liste retire de la carte les onglets Minecraft, Nether, End, Aventure et
 Agriculture. Rechargez le monde pour le voir.
 
+Tant que les onglets sont masqués, le jeu ne connaît plus les progrès vanilla et efface la progression des joueurs sur
+ceux-ci. Désactiver l'option ne la rend pas : chaque onglet ne réapparaît qu'une fois son progrès racine de nouveau obtenu
+(un établi pour *Minecraft*, entrer dans le Nether pour *Nether*, etc.). Pour tester, utilisez
+`/advancement grant @s only minecraft:story/root`.
+
 ## Fichiers générés
 
 Chaque progrès est `mapcraft-data:<id>` (`data/mapcraft-data/advancement/<id>.json`). L'identifiant est stable : renommer,

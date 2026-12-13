@@ -79,6 +79,11 @@ The module adds three nodes to the [flow editor](/editors/flows/):
 *Hide vanilla tabs* in the list header removes the Minecraft, Nether, End, Adventure and Husbandry tabs from the map.
 Reload the world to see it.
 
+While the tabs are hidden, the game no longer knows the vanilla advancements and drops the players' progress on them.
+Turning the option off does not give it back: each tab only shows again once its root advancement is earned again
+(a crafting table for *Minecraft*, entering the Nether for *Nether*, and so on). To test, use
+`/advancement grant @s only minecraft:story/root`.
+
 ## Generated files
 
 Each advancement is `mapcraft-data:<id>` (`data/mapcraft-data/advancement/<id>.json`). The id is stable: renaming,

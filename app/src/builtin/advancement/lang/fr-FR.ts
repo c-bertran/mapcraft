@@ -9,7 +9,7 @@ export default {
 		detectors: 'Détecteurs',
 		noMatch: 'Aucun progrès ne correspond',
 		hideVanilla: 'Masquer les onglets vanilla',
-		hideVanillaHint: 'Les onglets Minecraft, Nether, End, Aventure et Agriculture disparaissent de cette carte.',
+		hideVanillaHint: 'Les onglets Minecraft, Nether, End, Aventure et Agriculture disparaissent de cette carte. Prend effet au rechargement du monde. Les joueurs perdent leur progression vanilla : une fois réaffiché, chaque onglet ne revient que quand son premier progrès est de nouveau obtenu.',
 		emptyTitle: 'Aucun progrès',
 		emptyHint: 'Un onglet est un arbre de progrès que le joueur voit. Un détecteur est caché et transforme un événement du jeu en événement de flux.',
 		select: 'Sélectionnez un progrès pour le modifier.',
