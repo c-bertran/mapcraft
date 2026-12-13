@@ -19,7 +19,7 @@ const generators: [Generator, string[], string][] = [
 	[zone, [`${DATA}function/zone`], 'zone'],
 	[recipe, [`${DATA}recipe`], 'recipe'],
 	[cutscene, [`${DATA}function/cutscene`], 'cutscene'],
-	[advancement, [`${DATA}advancement`, `${DATA}function/advancement`], 'advancement'],
+	[advancement, [`${DATA}advancement`, `${DATA}function/advancement`, 'data/minecraft/advancement'], 'advancement'],
 	[sound, [`${DATA}function/sound`], 'sound'],
 	[flow, [`${DATA}function/flow`, `${DATA}tags/function/on`], 'flow'],
 ];

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { McButton, McCallout, McInput, McItemPicker, McSection, McSegmented, McSelect, McSwitch, McTags } from '@/app/ui';
 import type { Advancement, MapData } from '@/app/core/mapFile';
-import { generate, problems } from '@/app/core/gen/advancement';
+import { advPath, generate, problems } from '@/app/core/gen/advancement';
 import { BACKGROUNDS, flowsListening, flowsUsing, parentChoices, plainText, type Progress } from '../ops';
 import CriteriaSection from './criteria/CriteriaSection.vue';
 import RequirementsSection from './criteria/RequirementsSection.vue';
@@ -105,7 +105,7 @@ const flowLink = (u: { flow: { id: number }, node: { id: number } }) => ({ path:
 
 const json = computed(() => {
 	if (!open.json) return '';
-	const raw = generate(props.map).datapack[`data/mapcraft-data/advancement/${props.adv.id}.json`];
+	const raw = generate(props.map).datapack[advPath(props.adv)];
 	return raw ? JSON.stringify(JSON.parse(raw), null, 2) : '';
 });
 const copied = ref(false);
@@ -126,7 +126,13 @@ async function copy() {
 				<McInput :model-value="adv.name" :debounce="300" :error="adv.name ? undefined : '!'" @update:model-value="rename" />
 				<label>{{ i('kind') }}</label>
 				<McInput :model-value="kind" readonly />
-				<template v-if="p">
+				<template v-if="p?.override">
+					<label>{{ i('vanilla') }}</label>
+					<McInput :model-value="p.override.id" mono readonly />
+					<label>{{ i('parent') }}</label>
+					<McInput :model-value="p.override.parent ?? i('parentNone')" mono readonly />
+				</template>
+				<template v-else-if="p">
 					<label>{{ i('parent') }}</label>
 					<McSelect :model-value="p.parent ?? 0" :options="parents" :aria-label="i('parent')" @update:model-value="$emit('reparent', Number($event) || undefined)" />
 				</template>
@@ -150,7 +156,7 @@ async function copy() {
 					<McSwitch :model-value="p.display[field]" :aria-label="i(name)" @update:model-value="editP((x) => { x.display[field] = $event; })" />
 				</template>
 			</div>
-			<template v-if="p.parent === undefined">
+			<template v-if="p.parent === undefined && !p.override?.parent">
 				<div class="insp mt-2">
 					<label>{{ i('background') }}</label>
 					<McSelect :model-value="backgroundChoice" :options="backgrounds" :aria-label="i('background')" @update:model-value="setBackground($event as string)" />

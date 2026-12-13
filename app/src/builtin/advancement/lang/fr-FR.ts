@@ -4,6 +4,16 @@ export default {
 		search: 'Nom ou numéro',
 		new: 'Nouveau',
 		newTab: 'Onglet',
+		overrides: 'Remplacements vanilla',
+		vanilla: {
+			override: 'Remplacer',
+			remove: 'Supprimer le remplacement',
+			pick: 'Un progrès vanilla. Cliquez sur Remplacer pour le modifier dans cette map.',
+			hidden: '« Masquer les onglets vanilla » est activé : ces onglets sont masqués en jeu, seuls les progrès remplacés dont les parents le sont aussi se chargent encore.',
+			loading: 'Lecture des progrès vanilla…',
+			noJar: 'Le jar Minecraft de cette version est illisible.'
+		},
+		view: { label: 'Vue', map: 'Onglets de la map', vanilla: 'Onglets vanilla' },
 		newDetector: 'Détecteur',
 		tabs: 'Onglets',
 		detectors: 'Détecteurs',
@@ -65,6 +75,7 @@ export default {
 			kind: 'Type',
 			parent: 'Parent',
 			parentNone: 'Aucun (un onglet)',
+			vanilla: 'Remplace',
 			id: 'Numéro',
 			display: 'Affichage',
 			icon: 'Icône',
@@ -116,6 +127,7 @@ export default {
 			unknown_trigger: 'Critère {criterion} : le déclencheur {trigger} n\'existe pas dans cette version. Le fichier n\'est pas généré.',
 			orphan: 'Ce progrès n\'est pas généré : lui ou l\'un de ses ancêtres a une erreur.',
 			unused_criterion: 'Le critère {criterion} n\'est dans aucun groupe d\'exigences.',
+			override_hidden: '« Masquer les onglets vanilla » masque son parent vanilla {parent} : le jeu ne chargera pas ce progrès. Remplacez aussi {parent}, ou affichez les onglets vanilla.',
 			unknown_condition: 'Critère {criterion} : la condition {key} est inconnue pour ce déclencheur.'
 		},
 		trigger: {

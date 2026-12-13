@@ -3,14 +3,14 @@ import { computed, defineComponent, h, ref } from 'vue';
 import { VueFlow, useVueFlow, type Edge, type Node, type NodeDragEvent, type NodeMouseEvent } from '@vue-flow/core';
 import '@vue-flow/core/dist/style.css';
 import { McButton } from '@/app/ui';
-import type { Advancement } from '@/app/core/mapFile';
-import { buildTabs, cssColor, plainText, readText, type Progress, type TabNode } from '../../ops';
+import { cssColor, plainText, readText, type TabNode } from '../../ops';
 import AdvEdge from './AdvEdge.vue';
 import AdvNode from './AdvNode.vue';
 import { dropTarget, layout, type Place } from './layout';
 import { TOAST_SPRITE, backgroundPath, useItem, useSprite } from './sprites';
 
-const props = defineProps<{ list: Advancement[], selected: number }>();
+// readonly: no drag, no add; marked nodes are highlighted.
+const props = defineProps<{ tabs: TabNode[], selected?: number, readonly?: boolean, marked?: Set<number> }>();
 const emit = defineEmits<{ select: [id: number], add: [parent: number], reparent: [id: number, parent: number] }>();
 
 const TabIcon = defineComponent({
@@ -22,11 +22,11 @@ const TabIcon = defineComponent({
 });
 
 const { viewport } = useVueFlow();
-const tabs = computed(() => buildTabs(props.list));
-const has = (n: TabNode, id: number): boolean => n.adv.id === id || n.children.some((c) => has(c, id));
-const tab = computed(() => tabs.value.find((t) => has(t, props.selected)));
+const has = (n: TabNode, id: number | undefined): boolean => n.adv.id === id || n.children.some((c) => has(c, id));
+const flat = (n: TabNode): TabNode[] => [n, ...n.children.flatMap(flat)];
+const tab = computed(() => props.tabs.find((t) => has(t, props.selected)) ?? (props.readonly ? props.tabs[0] : undefined));
 const places = computed(() => (tab.value ? layout(tab.value) : new Map<number, Place>()));
-const advs = computed(() => new Map(props.list.filter((a): a is Progress => a.kind === 'progress').map((a) => [a.id, a])));
+const advs = computed(() => new Map(props.tabs.flatMap(flat).map((n) => [n.adv.id, n.adv])));
 
 const dropNode = ref<number>();
 const dropTab = ref<number>();
@@ -34,15 +34,12 @@ const rev = ref(0);
 const nodes = computed<Node[]>(() => {
 	void rev.value;
 	return [...places.value].map(([id, p]) => ({
-		id: String(id), type: 'adv', position: { ...p }, data: { adv: advs.value.get(id), selected: id === props.selected, drop: id === dropNode.value }
+		id: String(id), type: 'adv', position: { ...p }, data: { adv: advs.value.get(id), selected: id === props.selected, drop: id === dropNode.value, mark: props.marked?.has(id) }
 	}));
 });
 // All black outlines go before all white lines, so a sibling's outline never cuts a line where they share the trunk.
 const edges = computed<Edge[]>(() => {
-	const links = [...places.value.keys()].flatMap((id) => {
-		const parent = advs.value.get(id)?.parent;
-		return parent !== undefined && places.value.has(parent) ? [{ source: String(parent), target: String(id) }] : [];
-	});
+	const links = (tab.value ? flat(tab.value) : []).flatMap((n) => n.children.map((c) => ({ source: String(n.adv.id), target: String(c.adv.id) })));
 	return ['out', 'line'].flatMap((layer) => links.map((l) => ({ ...l, id: `${layer}-${l.source}-${l.target}`, type: 'adv', data: { layer } })));
 });
 
@@ -76,7 +73,7 @@ const stageStyle = computed(() => {
 });
 
 const preview = ref(false);
-const shown = computed(() => advs.value.get(props.selected));
+const shown = computed(() => (props.selected === undefined ? undefined : advs.value.get(props.selected)));
 const icon = useItem(() => shown.value?.display.icon);
 const toastBg = useSprite(() => TOAST_SPRITE);
 const toastStyle = computed(() => (toastBg.value ? { backgroundImage: `url(${toastBg.value})` } : { background: '#2b2b2b', border: '2px solid #555' }));
@@ -87,7 +84,7 @@ const titleColor = computed(() => cssColor(readText(shown.value?.display.title ?
 	<div class="cv">
 		<div class="cv-tabs" role="tablist">
 			<button
-				v-for="t in tabs" :key="t.adv.id" type="button" role="tab" :data-tab="t.adv.id" class="cv-tab" :class="{ on: t.adv.id === tab?.adv.id, drop: dropTab === t.adv.id }"
+				v-for="t in props.tabs" :key="t.adv.id" type="button" role="tab" :data-tab="t.adv.id" class="cv-tab" :class="{ on: t.adv.id === tab?.adv.id, drop: dropTab === t.adv.id }"
 				:aria-selected="t.adv.id === tab?.adv.id" @click="$emit('select', t.adv.id)"
 			>
 				<TabIcon :id="t.adv.display.icon" />{{ plainText(t.adv.display.title) || t.adv.name }}
@@ -95,14 +92,15 @@ const titleColor = computed(() => cssColor(readText(shown.value?.display.title ?
 		</div>
 		<div class="cv-stage" :style="stageStyle">
 			<VueFlow
-				v-if="tab" :key="tab.adv.id" :nodes="nodes" :edges="edges" :min-zoom=".5" :max-zoom="4" :delete-key-code="null" :zoom-on-double-click="false" :nodes-connectable="false"
+				v-if="tab" :key="tab.adv.id" :nodes="nodes" :edges="edges" :min-zoom=".5" :max-zoom="4" :delete-key-code="null" :zoom-on-double-click="false" :nodes-connectable="false" :nodes-draggable="!readonly"
 				fit-view-on-init :fit-view-on-init-options="{ maxZoom: 3, padding: .4 }" @node-click="onClick" @node-drag="onDrag" @node-drag-stop="onStop"
 			>
 				<template #node-adv="p"><AdvNode :data="p.data" /></template>
 				<template #edge-adv="p"><AdvEdge v-bind="p" /></template>
 			</VueFlow>
 			<div class="cv-tools">
-				<McButton icon="add" :label="$t('builtin.advancement.canvas.addChild')" :disabled="!tab" @click="$emit('add', selected)" />
+				<slot name="tools" />
+				<McButton v-if="!readonly" icon="add" :label="$t('builtin.advancement.canvas.addChild')" :disabled="!tab || selected === undefined" @click="$emit('add', selected!)" />
 				<McButton icon="notifications" :label="$t('builtin.advancement.canvas.toast')" :disabled="!shown" @click="preview = !preview" />
 			</div>
 			<div v-if="preview && shown" class="cv-toast" role="status" @click="preview = false">
@@ -112,7 +110,7 @@ const titleColor = computed(() => cssColor(readText(shown.value?.display.title ?
 					<div class="ct-title" :style="{ color: titleColor }">{{ plainText(shown.display.title) }}</div>
 				</div>
 			</div>
-			<div class="cv-hint">{{ $t('builtin.advancement.canvas.hint') }}</div>
+			<div v-if="!readonly" class="cv-hint">{{ $t('builtin.advancement.canvas.hint') }}</div>
 		</div>
 	</div>
 </template>

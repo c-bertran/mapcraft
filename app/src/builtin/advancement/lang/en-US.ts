@@ -5,6 +5,16 @@ export default {
 		new: 'New',
 		newTab: 'Tab',
 		newDetector: 'Detector',
+		overrides: 'Vanilla overrides',
+		vanilla: {
+			override: 'Override',
+			remove: 'Remove the override',
+			pick: 'A vanilla advancement. Click Override to edit it in this map.',
+			hidden: '"Hide vanilla tabs" is on: these tabs are hidden in game, only the overridden advancements whose parents are overridden too still load.',
+			loading: 'Reading the vanilla advancements…',
+			noJar: 'The Minecraft jar of this version could not be read.'
+		},
+		view: { label: 'View', map: 'Map tabs', vanilla: 'Vanilla tabs' },
 		tabs: 'Tabs',
 		detectors: 'Detectors',
 		noMatch: 'No advancement matches',
@@ -65,6 +75,7 @@ export default {
 			kind: 'Kind',
 			parent: 'Parent',
 			parentNone: 'None (a tab)',
+			vanilla: 'Overrides',
 			id: 'Number',
 			display: 'Display',
 			icon: 'Icon',
@@ -116,6 +127,7 @@ export default {
 			unknown_trigger: 'Criterion {criterion}: trigger {trigger} does not exist in this version. The file is not generated.',
 			orphan: 'This advancement is not generated: it, or one of its ancestors, has an error.',
 			unused_criterion: 'Criterion {criterion} is in no requirement group.',
+			override_hidden: '"Hide vanilla tabs" hides its vanilla parent {parent}: the game will not load this advancement. Override {parent} too, or show the vanilla tabs.',
 			unknown_condition: 'Criterion {criterion}: the condition {key} is unknown for this trigger.'
 		},
 		trigger: {

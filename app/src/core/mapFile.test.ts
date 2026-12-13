@@ -257,6 +257,14 @@ describe('mapFile', () => {
 		const file = (advancements: object[]) => doc('advancements: ' + json(advancements));
 		const ok = parseMap(file([p(1), p(2, { parent: 1 }), { id: 3, kind: 'detector', name: 'd', criteria: crit }])).advancements;
 		expect(ok[0]).toMatchObject({ requirements: 'all', display: { frame: 'task', show_toast: true, hidden: false } });
+		const over = (id: number, extra: object = {}) => p(id, { override: { id: 'minecraft:story/mine_stone', parent: 'minecraft:story/root', extra: { sends_telemetry_event: true } }, ...extra });
+		expect(parseMap(file([over(1), p(2, { parent: 1 })])).advancements[0]).toMatchObject({ override: { id: 'minecraft:story/mine_stone', extra: { sends_telemetry_event: true } } });
+		rejects([
+			file([over(1), over(2)]),
+			file([p(1), over(2, { parent: 1 })]),
+			file([over(1, { display: { ...disp, background: 'minecraft:gui/advancements/backgrounds/stone' } })]),
+			file([p(1, { override: { id: 'mypack:story/x' } })]),
+		]);
 		rejects([
 			file([{ name: 'a', data: { criteria: {} } }]),
 			file([p(1, { parent: 2 }), p(2, { parent: 1 })]),

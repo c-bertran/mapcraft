@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { McButton, McDialog, McEmpty, McIcon, McInput, McMenu, McSplitter, McSplitterHandle, McSplitterPanel, McSwitch, McTree } from '@/app/ui';
+import { McButton, McDialog, McEmpty, McIcon, McInput, McMenu, McSegmented, McSplitter, McSplitterHandle, McSplitterPanel, McSwitch, McTree } from '@/app/ui';
 import type { TreeNode } from '@/app/ui/McTree.vue';
 import type { Advancement } from '@/app/core/mapFile';
 import { useMapEditor } from '@/app/useMapEditor';
-import { buildTabs, childrenOf, liftChildren, listenerCounts, flowsListening, newDetector, newProgress, nextId, plainText, removeBranch, reparent, type TabNode } from './ops';
+import { vanillaAdvancement } from '@/app/gameData';
+import { buildTabs, fromVanilla, childrenOf, liftChildren, listenerCounts, flowsListening, newDetector, newProgress, nextId, plainText, removeBranch, reparent, type TabNode } from './ops';
 import { useTriggerLabel } from './labels';
 import TabCanvas from './components/canvas/TabCanvas.vue';
+import VanillaCanvas from './components/canvas/VanillaCanvas.vue';
 import CreateDialog from './components/CreateDialog.vue';
 import Inspector from './components/Inspector.vue';
 
@@ -38,14 +40,28 @@ function tabItem(n: TabNode): TreeNode | undefined {
 	return { id: `a:${n.adv.id}`, label: text(n.adv), icon: FRAME_ICON[n.adv.display.frame], kind: 'k-adv', meta: `#${n.adv.id}`, children: kids.length ? kids : undefined };
 }
 
+// Overrides and what hangs under them live in the vanilla view, the rest in the map tabs.
+const roots = computed(() => buildTabs(advancements.value));
+const mapTabs = computed(() => roots.value.filter((n) => !n.adv.override));
+const ids = (n: TabNode): number[] => [n.adv.id, ...n.children.flatMap(ids)];
+const inVanilla = computed(() => new Set(roots.value.filter((n) => n.adv.override).flatMap(ids)));
+const view = ref<'map' | 'vanilla'>('map');
+watch(selId, (id) => {
+	if (id === undefined || !selected.value) return;
+	if (selected.value.kind === 'progress') view.value = inVanilla.value.has(id) ? 'vanilla' : 'map';
+});
+const views = computed(() => [{ value: 'map', label: m('view.map') }, { value: 'vanilla', label: m('view.vanilla') }]);
+
 const items = computed<TreeNode[]>(() => {
 	const counts = data.value ? listenerCounts(data.value) : new Map<number, number>();
-	const tabs = buildTabs(advancements.value).map(tabItem).filter((x): x is TreeNode => !!x);
+	const tabs = mapTabs.value.map(tabItem).filter((x): x is TreeNode => !!x);
+	const overrides = roots.value.filter((n) => n.adv.override).map(tabItem).filter((x): x is TreeNode => !!x);
 	const detectors = advancements.value.filter((a) => a.kind === 'detector' && hit(a)).map((a): TreeNode => ({
 		id: `a:${a.id}`, label: `${capLabel(a.criteria[0]?.trigger ?? '')} · ${a.name}`, icon: 'bolt', kind: 'k-adv', meta: `#${a.id} · ▸${counts.get(a.id) ?? 0}`
 	}));
 	return [
 		...(tabs.length ? [{ id: 'g:tabs', label: m('tabs'), children: tabs }] : []),
+		...(overrides.length ? [{ id: 'g:over', label: m('overrides'), children: overrides }] : []),
 		...(detectors.length ? [{ id: 'g:det', label: m('detectors'), children: detectors }] : [])
 	];
 });
@@ -110,6 +126,15 @@ function startCreate(kind: 'tab' | 'detector') {
 	createOpen.value = true;
 }
 
+async function override(id: string) {
+	const v = await vanillaAdvancement(id);
+	if (!v) return toast.error(t('builtin.advancement.main.vanilla.noJar'));
+	const a = fromVanilla(advancements.value, id, structuredClone(v.raw), v.lang);
+	advancements.value.push(a);
+	selId.value = a.id;
+	void save();
+}
+
 function create(name: string, trigger: string) {
 	const list = advancements.value;
 	const a = createKind.value === 'tab' ? newProgress(list, name) : newDetector(list, name, trigger);
@@ -164,7 +189,9 @@ watch(() => route.query.new, (k) => {
 		</McSplitterPanel>
 		<McSplitterHandle />
 		<McSplitterPanel :default-size="48" :min-size="30" class="centre">
-			<template v-if="selected">
+			<div class="cbar"><McSegmented v-model="view" :options="views" :aria-label="m('view.label')" /></div>
+			<VanillaCanvas v-if="view === 'vanilla' && data" class="cbody" :map="data" :selected="selId" @select="selId = $event" @override="override" @remove="askRemove" />
+			<template v-else-if="selected && !inVanilla.has(selected.id)">
 				<div v-if="selected.kind === 'detector'" class="sentence">
 					<p>
 						{{ m('detector.when') }}
@@ -174,7 +201,7 @@ watch(() => route.query.new, (k) => {
 					</p>
 					<p class="ed-muted">{{ m('detector.help') }}</p>
 				</div>
-				<TabCanvas v-else :list="advancements" :selected="selected.id" @select="selId = $event" @add="addChild" @reparent="dropOn" />
+				<TabCanvas v-else class="cbody" :tabs="mapTabs" :selected="selected.id" @select="selId = $event" @add="addChild" @reparent="dropOn" />
 			</template>
 			<McEmpty v-else icon="dataset" :title="advancements.length ? m('select') : m('emptyTitle')" />
 		</McSplitterPanel>
@@ -189,7 +216,7 @@ watch(() => route.query.new, (k) => {
 				</header>
 				<Inspector :adv="selected" :map="data" @edit="edit" @reparent="reparentSelected" />
 			</template>
-			<McEmpty v-else icon="dataset" :title="m('select')" />
+			<McEmpty v-else icon="dataset" :title="m(selId !== undefined && selId < 0 ? 'vanilla.pick' : 'select')" />
 		</McSplitterPanel>
 	</McSplitter>
 	<CreateDialog v-model:open="createOpen" :kind="createKind" @create="create" />
@@ -207,7 +234,9 @@ watch(() => route.query.new, (k) => {
 
 <style scoped>
 .foot { border-top: 1px solid var(--border); }
-.centre { position: relative; min-height: 0; overflow: auto; }
+.centre { position: relative; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.cbar { flex: none; padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.cbody { flex: 1; min-height: 0; }
 .sentence { padding: 32px; font-size: 18px; line-height: 1.6; }
 .part { color: var(--kind-adv); }
 </style>
