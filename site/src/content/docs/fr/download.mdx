@@ -10,6 +10,10 @@ Mapcraft est gratuit sur Windows, macOS et Linux. Il fonctionne avec Minecraft J
 
 <Download client:load fr fallback="Impossible de charger la dernière version. Consultez les fichiers disponibles sur GitHub." none="Aucun installateur pour cette version." />
 
+## Windows
+
+Mapcraft n’est pas signé. SmartScreen peut donc afficher « Windows a protégé votre ordinateur ». Si vous avez téléchargé l’installeur depuis les versions GitHub de Mapcraft et que vous lui faites confiance, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
+
 ## macOS
 
 Mapcraft n’est pas signé sur macOS. Si macOS refuse de l’ouvrir, faites un clic droit sur l’application, choisissez **Ouvrir**, puis confirmez. Vous pouvez aussi retirer l’attribut de quarantaine dans un terminal.
@@ -17,3 +21,9 @@ Mapcraft n’est pas signé sur macOS. Si macOS refuse de l’ouvrir, faites un 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Mapcraft.app
 ```
+
+## Linux
+
+Choisissez `.deb` pour Debian ou Ubuntu, `.rpm` pour Fedora ou openSUSE, ou `.AppImage` pour lancer Mapcraft sans installer de paquet.
+
+Avant de lancer l’AppImage, rendez-le exécutable avec `chmod +x Mapcraft.AppImage` en remplaçant `Mapcraft.AppImage` par le nom du fichier téléchargé.
