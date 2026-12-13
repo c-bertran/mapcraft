@@ -15,7 +15,9 @@ const base = fr ? '/fr' : '';
     <small>{fr ? 'Application gratuite pour Windows, macOS et Linux' : 'Free desktop app for Windows, macOS and Linux'}</small>
   </div>
   <figure>
-    <img src="/gate.webp" width="2400" height="2100" fetchpriority="high"
+    <img src="/gate.webp" srcset="/gate-600.webp 600w, /gate.webp 1200w"
+      sizes="(max-width: 62rem) min(90vw, 34rem), min(49vw, 41rem)"
+      width="1200" height="1050" fetchpriority="high"
       alt={fr ? 'Une zone en bleu délimite l’entrée du portail.' : 'A blue zone marks the entrance to the portal.'} />
     <figcaption>
       <a href={base + '/editors/zones/'}><Mark name="trg" />{fr ? 'Entrée dans la zone' : 'Player enters zone'}</a>
