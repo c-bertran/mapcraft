@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or help
+    url: https://discord.gg/PMEFsW3ac9
+    about: Ask on Discord.
+  - name: Documentation
+    url: https://github.com/mapcraft-app/mapcraft/tree/main/site/src/content/docs
+    about: How each editor and the datapack commands work.

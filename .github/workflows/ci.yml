@@ -1,12 +1,20 @@
 name: ci
 on:
   push:
-    paths: ['app/**', 'pnpm-lock.yaml', '.github/workflows/ci.yml']
+    branches: [main]
   pull_request:
-    paths: ['app/**', 'pnpm-lock.yaml', '.github/workflows/ci.yml']
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   app:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -16,4 +24,61 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      # Builds the embedded packs, type-checks and bundles the front end.
       - run: pnpm --filter @mapcraft/app build
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: cargo check --manifest-path app/src-tauri/Cargo.toml
+
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:site
+
+  boot:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['26.3', '26.4']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: actions/cache@v4
+        with:
+          path: .cache/server/${{ matrix.version }}
+          key: mc-server-${{ matrix.version }}
+      - run: pnpm install --frozen-lockfile
+      - name: Runtime pack alone
+        run: bash scripts/boot-test.sh datapack --version ${{ matrix.version }}
+      - name: Functional tests
+        run: BOOT_WAIT='TESTS:DONE' bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests --version ${{ matrix.version }}
+      - name: Runtime cleanup of editor entities
+        run: BOOT_WAIT='RUNTIME:DONE' bash scripts/boot-test.sh datapack tests/boot/runtime-tests --version ${{ matrix.version }}
+      - name: Sample map
+        run: |
+          node scripts/gen-sample.ts
+          bash scripts/boot-test.sh datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack --version ${{ matrix.version }}
+      - name: Overlays
+        run: BOOT_WAIT='OVERLAY:DONE' bash scripts/boot-test.sh datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack tests/boot/overlay-tests --version ${{ matrix.version }}

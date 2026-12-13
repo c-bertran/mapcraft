@@ -1,0 +1,87 @@
+name: Bug report
+description: Something in the app, the datapack or the site does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. One problem per issue, please.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Zones
+        - Flows
+        - Cutscenes
+        - Sounds
+        - Advancements
+        - Recipes
+        - Utility
+        - In-game tools or overlays
+        - Map list, export or settings
+        - Website or documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a map
+        2. Create a zone
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+      description: Screenshots help a lot.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mapcraft version
+      placeholder: 1.2.3
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft
+    attributes:
+      label: Minecraft version
+      options:
+        - '26.4'
+        - '26.3'
+        - Not related to the game
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Red lines from the game's `logs/latest.log` after `/reload`, or the error shown by the app.
+      render: text
+  - type: textarea
+    id: map
+    attributes:
+      label: Map data
+      description: If the problem depends on your map, the relevant part of `mapcraft.yaml` (in the world folder).
+      render: yaml
