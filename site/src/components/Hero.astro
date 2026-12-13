@@ -28,20 +28,35 @@ const base = fr ? '/fr' : '';
         <path class="play" d="M4 2l12 7-12 7z" />
       </svg>
     </button>
-    <span class="speech" hidden>{fr ? 'Ouf, je suis entier !' : 'Phew, still in one piece!'}</span>
+    <button hidden type="button" class="sound" aria-pressed="false"
+      aria-label={fr ? 'Son du portail' : 'Portal sound'}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9h4l5-4v14l-5-4H3z" />
+        <path class="off" d="m16 9 6 6m0-6-6 6" />
+        <path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+      </svg>
+    </button>
+    <div class="overhead" hidden>
+      <span class="speech" hidden>{fr ? 'Ouf, je suis entier !' : 'Phew, still in one piece!'}</span>
+      {[0, 1, 2].map(() => (
+        <svg class="note" aria-hidden="true" viewBox="0 0 16 20">
+          <path d="M7 2h3v2h4v3h1v3h-3V8H9v9H7v2H2v-2H1v-4h2v-1h4z" />
+        </svg>
+      ))}
+    </div>
     <figcaption aria-label={fr ? 'Exemple de flux' : 'Example flow'}>
       <a href={base + '/editors/zones/'}><Mark name="trg" />{fr ? 'Entrée dans la zone' : 'Player enters zone'}</a>
       <span class="wire" aria-hidden="true"></span>
       <a href={base + '/editors/flows/#actions'}><Mark name="text" />{fr ? 'Afficher un texte' : 'Show text'}</a>
       <span class="wire" aria-hidden="true"></span>
-      <a href={base + '/editors/cutscene/'}><Mark name="cut" />{fr ? 'Lancer la cinématique' : 'Play cutscene'}</a>
+      <a href={base + '/editors/sound/'}><Mark name="mus" />{fr ? 'Jouer un son' : 'Play a sound'}</a>
     </figcaption>
   </figure>
 </section>
 <script>
   import { animateGate } from './gate';
   const canvas = document.querySelector<HTMLCanvasElement>('.hero canvas');
-  const button = document.querySelector<HTMLButtonElement>('.hero button');
+  const button = document.querySelector<HTMLButtonElement>('.hero button[data-pause]');
   if (canvas && button) animateGate(canvas, button).catch(console.warn);
 </script>
 <style>
@@ -97,10 +112,25 @@ const base = fr ? '/fr' : '';
   button:hover { background: var(--bg-selected); }
   button svg { margin: auto; }
   button.paused .pause, button:not(.paused) .play { display: none; }
+  .sound { right: 56px; }
+  .sound[aria-pressed="false"] .on, .sound[aria-pressed="true"] .off { display: none; }
+  .sound[aria-pressed="true"] { background: var(--bg-selected); color: var(--link); }
+  .overhead { position: absolute; pointer-events: none; }
+  .note {
+    position: absolute;
+    width: clamp(16px, 1.5vw, 22px);
+    opacity: 0;
+    fill: var(--kind-mus);
+    stroke: var(--bg-panel);
+    stroke-width: 2;
+    paint-order: stroke;
+    filter: drop-shadow(0 2px 2px var(--shade));
+  }
+  .note:nth-of-type(2) { fill: var(--kind-trg); }
+  .note:nth-of-type(3) { fill: var(--kind-cut); }
   .speech {
     position: absolute;
     transform: translate(-50%, calc(-100% - 14px));
-    pointer-events: none;
     background: var(--text);
     color: var(--bg-panel);
     font-weight: 600;
@@ -145,7 +175,7 @@ const base = fr ? '/fr' : '';
   }
   figcaption :global(svg) { flex-shrink: 0; color: var(--accent); }
   figcaption a:first-child :global(svg) { color: var(--kind-trg); }
-  figcaption a:last-child :global(svg) { color: var(--kind-cut); }
+  figcaption a:last-child :global(svg) { color: var(--kind-mus); }
   figcaption a:hover { background: var(--bg-selected); }
   figcaption .lit {
     box-shadow: 0 0 0 2px var(--kind-rec), 0 4px 12px var(--shade);

@@ -2,7 +2,7 @@
 
 ## System
 
-Use the desktop editor’s visual language on both language routes. The home page pairs the download with a concrete example of a zone triggering a cutscene. Keep the editor directory in the same order as the Starlight sidebar.
+Use the desktop editor’s visual language on both language routes. The home page pairs the download with a concrete example of a zone triggering a message and a sound. Keep the editor directory in the same order as the Starlight sidebar.
 
 ## Tokens
 

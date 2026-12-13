@@ -78,6 +78,19 @@ void main() {
   color = vec4(rgb, 1.);
 }`;
 
+function chime(audio: AudioContext, frequency: number) {
+  const tone = audio.createOscillator();
+  const volume = audio.createGain();
+  const now = audio.currentTime;
+  tone.frequency.value = frequency;
+  volume.gain.setValueAtTime(0, now);
+  volume.gain.linearRampToValueAtTime(.055, now + .015);
+  volume.gain.exponentialRampToValueAtTime(.0001, now + .65);
+  tone.connect(volume).connect(audio.destination);
+  tone.start(now);
+  tone.stop(now + .66);
+}
+
 export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonElement) {
   const gl = canvas.getContext('webgl2', { antialias: true });
   if (!gl) return;
@@ -113,7 +126,21 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
   const orbit = gl.getUniformLocation(program, 'orbit');
   const walk = gl.getUniformLocation(program, 'walk');
   const figure = canvas.closest('figure')!;
-  const bubble = figure.querySelector<HTMLElement>('.speech')!;
+  const overhead = figure.querySelector<HTMLElement>('.overhead')!;
+  const bubble = overhead.querySelector<HTMLElement>('.speech')!;
+  const notes = overhead.querySelectorAll<SVGElement>('.note');
+  const sound = figure.querySelector<HTMLButtonElement>('.sound')!;
+  let audio: AudioContext | undefined;
+  sound.hidden = !window.AudioContext;
+  sound.onclick = () => {
+    if (audio) {
+      void audio.close();
+      audio = undefined;
+    } else {
+      audio = new AudioContext();
+    }
+    sound.setAttribute('aria-pressed', String(!!audio));
+  };
   const nodes = figure.querySelectorAll('figcaption a');
   const wires = figure.querySelectorAll<HTMLElement>('.wire');
   let x = 0, y = 0, targetX = 0, targetY = 0;
@@ -129,21 +156,20 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
   const draw = (now: number) => {
     frame = requestAnimationFrame(draw);
     if (now - last < 32) return;
-    elapsed += Math.min(now - last, 60) / 1000;
+    const dt = Math.min(now - last, 60) / 1000;
+    elapsed += dt;
     last = now;
     x += (targetX - x) * .12;
     y += (targetY - y) * .12;
-    // At two blocks per second the knight crosses the zone boundary (z = -1)
-    // one second into the loop. Use the same clock for the graph and the scene.
-    const t = elapsed % 11;
-    const distance = 2 * (Math.min(t, 2) + Math.max(0, t - 6));
+    const speed = 1.25;
+    const distance = speed * (elapsed % 8.5);
     const z = distance - 3;
     const stride = Math.sin(distance * Math.PI);
     const scale = Math.max(0, Math.min(1, (7 - z) / 1.4));
-    const event = t - 1;
-    const shot = event > 2.4 && event < 8 ? Math.sin((event - 2.4) * Math.PI / 5.6) : 0;
-    const yaw = Math.max(.12, .60 + .24 * Math.sin(elapsed * .39) + x - shot * .28);
-    const tilt = .52 + .036 * Math.sin(elapsed * .62) + y - shot * .1;
+    // Seconds since crossing the zone's front edge at z = -1.
+    const event = (z + 1) / speed;
+    const yaw = .60 + .24 * Math.sin(elapsed * .39) + x;
+    const tilt = .52 + .036 * Math.sin(elapsed * .62) + y;
     gl.uniform1f(time, elapsed);
     gl.uniform2f(orbit, yaw, tilt);
     gl.uniform3f(walk, z, stride, scale);
@@ -155,11 +181,20 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
       const progress = event < 6 ? Math.max(0, Math.min(1, (event - i * 1.2 - .45) / .75)) : 0;
       wire.style.setProperty('--progress', String(progress));
     });
-    bubble.hidden = event < 1.2 || event >= 4.8;
-    if (!bubble.hidden) {
+    const music = event - 2.4;
+    overhead.hidden = event < 1.2 || music >= 2.6;
+    if (!overhead.hidden) {
+      bubble.hidden = music >= 0;
       const up = 3.7 * Math.cos(tilt) - z * Math.cos(yaw) * Math.sin(tilt);
-      bubble.style.left = (50 - z * Math.sin(yaw) * 50 / 13.6) + '%';
-      bubble.style.top = (0.5 - (up - .75) / 23.8) * canvas.clientHeight + 'px';
+      overhead.style.left = (50 - z * Math.sin(yaw) * 50 / 13.6) + '%';
+      overhead.style.top = (0.5 - (up - .75) / 23.8) * canvas.clientHeight + 'px';
+      notes.forEach((note, i) => {
+        const age = music - i * .42;
+        if (audio && age >= 0 && age < dt) chime(audio, [523.25, 659.25, 783.99][i]);
+        const drift = (i - 1) * (12 + age * 16) + 5 * Math.sin(age * 5);
+        note.style.opacity = String(Math.max(0, Math.min(1, age * 8, (1.75 - age) * 2)));
+        note.style.transform = `translate(calc(-50% + ${drift}px), calc(-100% - ${10 + age * 38}px)) rotate(${drift * .45}deg)`;
+      });
     }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, blocks.byteLength / 16);
@@ -169,7 +204,12 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
     cancelAnimationFrame(frame);
     button.setAttribute('aria-label', paused ? button.dataset.play! : button.dataset.pause!);
     button.classList.toggle('paused', paused);
-    if (visible && !paused) frame = requestAnimationFrame(draw);
+    if (visible && !paused) {
+      if (audio?.state === 'suspended') void audio.resume();
+      frame = requestAnimationFrame(draw);
+    } else if (audio?.state === 'running') {
+      void audio.suspend();
+    }
   }
   const followMotion = () => { paused = motion.matches; update(); };
   motion.addEventListener('change', followMotion);
@@ -192,7 +232,9 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
     observer.disconnect();
     cancelAnimationFrame(frame);
     canvas.classList.remove('ready');
-    bubble.hidden = true;
+    overhead.hidden = true;
+    sound.hidden = true;
+    void audio?.close();
     nodes.forEach(node => node.classList.remove('lit', 'active'));
     wires.forEach(wire => wire.style.removeProperty('--progress'));
     button.hidden = true;
