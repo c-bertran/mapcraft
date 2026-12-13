@@ -111,6 +111,10 @@ describe('vanilla override', () => {
 		const a = fromVanilla([], 'minecraft:nether/all_potions', { parent: 'minecraft:nether/brew_potion', criteria: { all: { trigger: 'minecraft:effects_changed', conditions: effects } }, display: { icon: { id: 'minecraft:milk_bucket' }, title: 'T', description: 'D' } }, {});
 		expect(JSON.parse(read(base([a]), 'data/minecraft/advancement/nether/all_potions.json')).criteria.all.conditions).toEqual(effects);
 	});
+	it('keeps {} under a registry id in a map advancement, drops other empties', () => {
+		const a = prog(1, undefined, { criteria: [{ name: 'c', trigger: 'effects_changed', conditions: { effects: { 'minecraft:speed': {}, 'minecraft:haste': { amplifier: '' } }, source: {} } }] });
+		expect(JSON.parse(read(base([a]), 'data/mapcraft-data/advancement/1.json')).criteria.c.conditions).toEqual({ effects: { 'minecraft:speed': {}, 'minecraft:haste': {} } });
+	});
 	it('keeps the background of an overridden root', () => {
 		const root = fromVanilla([], 'minecraft:story/root', { criteria: { c: { trigger: 'minecraft:tick' } }, display: { icon: { id: 'minecraft:grass_block' }, title: 'R', description: 'D', background: 'minecraft:gui/advancements/backgrounds/stone' } }, {});
 		expect(JSON.parse(read(base([root]), 'data/minecraft/advancement/story/root.json')).display.background).toBe('minecraft:gui/advancements/backgrounds/stone');

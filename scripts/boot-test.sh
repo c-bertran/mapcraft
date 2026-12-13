@@ -70,7 +70,7 @@ touch stop.flag
 # graceful stop, up to 30s, then force
 for _ in $(seq 60); do kill -0 "$JPID" 2>/dev/null || break; sleep 0.5; done
 
-bad=$(grep -E 'Failed to load datapacks|Registry loading errors|Failed to parse |Failed to load function|Error reading pack metadata|FAIL:' server.log | grep -v 'No key layers in MapLike' || true)
+bad=$(grep -E 'Failed to load datapacks|Registry loading errors|Failed to parse |Failed to load function|Error reading pack metadata|Couldn.t (load|parse)|FAIL:' server.log | grep -v 'No key layers in MapLike' || true)
 if [ -n "$bad" ]; then echo "$bad"; rc=1; fi
 [ $rc -eq 0 ] && echo "boot OK ($VERSION)"
 exit $rc

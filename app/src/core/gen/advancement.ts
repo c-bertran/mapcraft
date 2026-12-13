@@ -29,8 +29,9 @@ function merge(base: Obj, top: Obj): Obj {
 
 interface Problem { id: number; level: 'error' | 'warning'; code: string; params?: Record<string, string | number> }
 
-// 26.2+ rejects what it does not know, and empties are never meaningful.
-// `keep` holds objects left as they are (vanilla conditions, where {} means "any").
+// 26.2+ rejects what it does not know, and empties are dropped, except an object under a registry id
+// (`effects: { "minecraft:speed": {} }`), where {} means "any".
+// `keep` holds objects left as they are (vanilla conditions).
 function clean(v: unknown, keep?: Set<unknown>): unknown {
 	if (keep?.has(v)) return v;
 	if (Array.isArray(v)) {
@@ -38,7 +39,8 @@ function clean(v: unknown, keep?: Set<unknown>): unknown {
 		return a.length ? a : undefined;
 	}
 	if (isObj(v)) {
-		const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x, keep)]).filter(([, x]) => x !== undefined));
+		const entry = (k: string, x: unknown) => clean(x, keep) ?? (k.includes(':') && isObj(x) ? {} : undefined);
+		const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, entry(k, x)]).filter(([, x]) => x !== undefined));
 		return Object.keys(o).length ? o : undefined;
 	}
 	return v === null || v === '' ? undefined : v;
