@@ -4,14 +4,16 @@ export default {
 		search: 'Nom ou numéro',
 		new: 'Nouveau',
 		newTab: 'Onglet',
-		newOverride: 'Remplacement vanilla',
 		overrides: 'Remplacements vanilla',
-		overrideTwice: '{id} est déjà remplacé',
-		override: {
-			replaces: 'Remplace',
-			root: 'aucun, c\'est une racine',
-			help: 'Ce progrès remplace celui de Minecraft dans cette map. Son parent reste le parent vanilla ({parent}).'
+		vanilla: {
+			override: 'Remplacer',
+			remove: 'Supprimer le remplacement',
+			pick: 'Un progrès vanilla. Cliquez sur Remplacer pour le modifier dans cette map.',
+			hidden: '« Masquer les onglets vanilla » est activé : ces onglets sont masqués en jeu, seuls les progrès remplacés dont les parents le sont aussi se chargent encore.',
+			loading: 'Lecture des progrès vanilla…',
+			noJar: 'Le jar Minecraft de cette version est illisible.'
 		},
+		view: { label: 'Vue', map: 'Onglets de la map', vanilla: 'Onglets vanilla' },
 		newDetector: 'Détecteur',
 		tabs: 'Onglets',
 		detectors: 'Détecteurs',
@@ -25,7 +27,7 @@ export default {
 		deleteAction: 'Supprimer le progrès',
 		deleted: '{name} supprimé',
 		kind: { progress: 'Progression', detector: 'Détecteur' },
-		create: { tab: 'Nouvel onglet', detector: 'Nouveau détecteur', name: 'Nom', trigger: 'Événement', submit: 'Créer', cancel: 'Annuler', override: 'Remplacer un progrès vanilla', vanilla: 'Progrès vanilla', noJar: 'Le jar Minecraft de cette version est illisible.' },
+		create: { tab: 'Nouvel onglet', detector: 'Nouveau détecteur', name: 'Nom', trigger: 'Événement', submit: 'Créer', cancel: 'Annuler' },
 		branch: {
 			title: 'Supprimer {name} ?',
 			text: 'Il a {n} progrès en dessous.',

@@ -5,14 +5,16 @@ export default {
 		new: 'New',
 		newTab: 'Tab',
 		newDetector: 'Detector',
-		newOverride: 'Vanilla override',
 		overrides: 'Vanilla overrides',
-		overrideTwice: '{id} is already overridden',
-		override: {
-			replaces: 'Replaces',
-			root: 'none, it is a root',
-			help: 'This advancement replaces the vanilla one in this map. Its parent stays the vanilla parent ({parent}).'
+		vanilla: {
+			override: 'Override',
+			remove: 'Remove the override',
+			pick: 'A vanilla advancement. Click Override to edit it in this map.',
+			hidden: '"Hide vanilla tabs" is on: these tabs are hidden in game, only the overridden advancements whose parents are overridden too still load.',
+			loading: 'Reading the vanilla advancements…',
+			noJar: 'The Minecraft jar of this version could not be read.'
 		},
+		view: { label: 'View', map: 'Map tabs', vanilla: 'Vanilla tabs' },
 		tabs: 'Tabs',
 		detectors: 'Detectors',
 		noMatch: 'No advancement matches',
@@ -25,7 +27,7 @@ export default {
 		deleteAction: 'Delete advancement',
 		deleted: '{name} deleted',
 		kind: { progress: 'Progress', detector: 'Detector' },
-		create: { tab: 'New tab', detector: 'New detector', name: 'Name', trigger: 'Event', submit: 'Create', cancel: 'Cancel', override: 'Override a vanilla advancement', vanilla: 'Vanilla advancement', noJar: 'The Minecraft jar of this version could not be read.' },
+		create: { tab: 'New tab', detector: 'New detector', name: 'Name', trigger: 'Event', submit: 'Create', cancel: 'Cancel' },
 		branch: {
 			title: 'Delete {name}?',
 			text: 'It has {n} advancements below it.',

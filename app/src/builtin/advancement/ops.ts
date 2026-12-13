@@ -175,3 +175,18 @@ export function fromVanilla(list: Advancement[], id: string, raw: Json, lang: Re
 		override: { id, ...(typeof parent === 'string' ? { parent } : {}), ...(extra ? { extra } : {}) }
 	};
 }
+
+const VANILLA_TABS = ['story', 'nether', 'end', 'adventure', 'husbandry'];
+
+// The vanilla tabs in game order. Vanilla nodes come from fromVanilla with negative ids; an overridden one
+// shows the map's advancement instead, with the map advancements placed under it.
+export function vanillaTabs(vanilla: Progress[], list: Advancement[]): TabNode[] {
+	const mine = new Map(buildTabs(list).flatMap((t) => (t.adv.override ? [[t.adv.override.id, t] as const] : [])));
+	const build = (v: Progress): TabNode => {
+		const own = mine.get(v.override!.id);
+		const kids = vanilla.filter((c) => c.override?.parent === v.override!.id).map(build);
+		return { adv: own?.adv ?? v, children: [...kids, ...(own?.children ?? [])] };
+	};
+	const order = (v: Progress) => VANILLA_TABS.indexOf(v.override!.id.slice(10).split('/')[0]);
+	return vanilla.filter((v) => !v.override?.parent && order(v) >= 0).sort((a, b) => order(a) - order(b)).map(build);
+}
