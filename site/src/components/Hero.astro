@@ -15,16 +15,31 @@ const base = fr ? '/fr' : '';
     <small>{fr ? 'Application gratuite pour Windows, macOS et Linux' : 'Free desktop app for Windows, macOS and Linux'}</small>
   </div>
   <figure>
+    <canvas width="1200" height="1050" aria-hidden="true"></canvas>
     <img src="/gate.webp" srcset="/gate-600.webp 600w, /gate.webp 1200w"
       sizes="(max-width: 62rem) min(90vw, 34rem), min(49vw, 41rem)"
       width="1200" height="1050" fetchpriority="high"
       alt={fr ? 'Une zone en bleu délimite l’entrée du portail.' : 'A blue zone marks the entrance to the portal.'} />
+    <button hidden type="button"
+      data-play={fr ? 'Animer le portail' : 'Play portal animation'}
+      data-pause={fr ? 'Mettre le portail en pause' : 'Pause portal animation'}>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor">
+        <path class="pause" d="M4 3h3v12H4zm7 0h3v12h-3z" />
+        <path class="play" d="M4 2l12 7-12 7z" />
+      </svg>
+    </button>
     <figcaption>
       <a href={base + '/editors/zones/'}><Mark name="trg" />{fr ? 'Entrée dans la zone' : 'Player enters zone'}</a>
       <a href={base + '/editors/cutscene/'}><Mark name="cut" />{fr ? 'Lancer la cinématique' : 'Play cutscene'}</a>
     </figcaption>
   </figure>
 </section>
+<script>
+  import { animateGate } from './gate';
+  const canvas = document.querySelector<HTMLCanvasElement>('.hero canvas');
+  const button = document.querySelector<HTMLButtonElement>('.hero button');
+  if (canvas && button) animateGate(canvas, button).catch(console.warn);
+</script>
 <style>
   .hero {
     display: grid;
@@ -60,7 +75,24 @@ const base = fr ? '/fr' : '';
     background-position: center;
     border-radius: 30%;
   }
-  img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 12px var(--shade)); }
+  img, canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 12px var(--shade)); }
+  canvas { position: absolute; inset: 0; opacity: 0; }
+  canvas.ready { opacity: 1; }
+  canvas.ready + img { opacity: 0; }
+  button {
+    position: absolute;
+    inset: var(--space-xs) var(--space-xs) auto auto;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-panel);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button:hover { background: var(--bg-selected); }
+  button svg { margin: auto; }
+  button.paused .pause, button:not(.paused) .play { display: none; }
   figcaption {
     position: absolute;
     inset: auto 0 0;
