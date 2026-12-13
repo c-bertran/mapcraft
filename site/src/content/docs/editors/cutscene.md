@@ -1,5 +1,5 @@
 ---
-title: "Cutscene"
+title: "Cutscenes"
 description: "Build camera paths, actors and events on a timeline"
 ---
 

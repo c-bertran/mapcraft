@@ -1,5 +1,5 @@
 ---
-title: "Son"
+title: "Sons"
 description: "Importer des sons, jouer la musique par zone, donner une voix aux dialogues"
 ---
 

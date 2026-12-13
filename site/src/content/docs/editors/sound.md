@@ -1,5 +1,5 @@
 ---
-title: "Sound"
+title: "Sounds"
 description: "Import sounds, play music by area, give voices to dialogue"
 ---
 

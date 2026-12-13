@@ -1,5 +1,5 @@
 ---
-title: "Recette"
+title: "Recettes"
 description: "Créez vos propres recettes ou modifiez celles qui existent déjà."
 ---
 
