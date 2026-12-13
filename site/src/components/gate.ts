@@ -1,4 +1,5 @@
 import model from './gate.bin?url';
+import { withKnight } from './knight';
 
 // The camera stays in the positive octant, so only three faces per block are visible.
 const vertex = `#version 300 es
@@ -7,6 +8,7 @@ layout(location=1) in vec3 size;
 layout(location=2) in vec4 paint;
 uniform float time;
 uniform vec2 orbit;
+uniform vec3 walk;
 out vec3 position;
 flat out vec3 tint;
 flat out int kind;
@@ -25,8 +27,21 @@ void main() {
     position.z += life * life;
     tint *= .8 + .5 * sin(life * 3.14);
   }
-  float yaw = .60 + .24 * sin(time * .39) + orbit.x;
-  float tilt = .52 + .036 * sin(time * .62) + orbit.y;
+  if (kind >= 11) {
+    tint *= light;
+    if (kind > 11) {
+      bool arm = kind >= 14;
+      float pivot = arm ? 1.93 : 1.06;
+      float angle = walk.y * (arm ? -.48 : .45) * (kind % 2 == 0 ? 1. : -1.);
+      float c = cos(angle), s = sin(angle);
+      position.yz = mat2(c,s,-s,c) * (position.yz - vec2(pivot,0.)) + vec2(pivot,0.);
+    }
+    position *= walk.z;
+    position.y += .02 + .06 * abs(walk.y);
+    position.z += walk.x;
+  }
+  float yaw = orbit.x;
+  float tilt = orbit.y;
   vec2 facing = vec2(sin(yaw), cos(yaw));
   float depth = dot(position.xz, facing);
   float right = dot(position.xz, vec2(facing.y, -facing.x));
@@ -68,8 +83,9 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
   if (!gl) return;
   const response = await fetch(model);
   if (!response.ok) return;
-  const blocks = await response.arrayBuffer();
-  if (!blocks.byteLength || blocks.byteLength % 16) return;
+  const terrain = await response.arrayBuffer();
+  if (!terrain.byteLength || terrain.byteLength % 16) return;
+  const blocks = withKnight(terrain);
 
   const program = gl.createProgram()!;
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
@@ -95,6 +111,11 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
   }
   const time = gl.getUniformLocation(program, 'time');
   const orbit = gl.getUniformLocation(program, 'orbit');
+  const walk = gl.getUniformLocation(program, 'walk');
+  const figure = canvas.closest('figure')!;
+  const bubble = figure.querySelector<HTMLElement>('.speech')!;
+  const nodes = figure.querySelectorAll('figcaption a');
+  const wires = figure.querySelectorAll<HTMLElement>('.wire');
   let x = 0, y = 0, targetX = 0, targetY = 0;
   canvas.onpointermove = (event) => {
     targetX = (event.offsetX / canvas.clientWidth - .5) * .44;
@@ -112,8 +133,34 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
     last = now;
     x += (targetX - x) * .12;
     y += (targetY - y) * .12;
+    // At two blocks per second the knight crosses the zone boundary (z = -1)
+    // one second into the loop. Use the same clock for the graph and the scene.
+    const t = elapsed % 11;
+    const distance = 2 * (Math.min(t, 2) + Math.max(0, t - 6));
+    const z = distance - 3;
+    const stride = Math.sin(distance * Math.PI);
+    const scale = Math.max(0, Math.min(1, (7 - z) / 1.4));
+    const event = t - 1;
+    const shot = event > 2.4 && event < 8 ? Math.sin((event - 2.4) * Math.PI / 5.6) : 0;
+    const yaw = Math.max(.12, .60 + .24 * Math.sin(elapsed * .39) + x - shot * .28);
+    const tilt = .52 + .036 * Math.sin(elapsed * .62) + y - shot * .1;
     gl.uniform1f(time, elapsed);
-    gl.uniform2f(orbit, x, y);
+    gl.uniform2f(orbit, yaw, tilt);
+    gl.uniform3f(walk, z, stride, scale);
+    nodes.forEach((node, i) => {
+      node.classList.toggle('lit', event >= i * 1.2 && event < 6);
+      node.classList.toggle('active', event >= i * 1.2 && event < i * 1.2 + 1.2);
+    });
+    wires.forEach((wire, i) => {
+      const progress = event < 6 ? Math.max(0, Math.min(1, (event - i * 1.2 - .45) / .75)) : 0;
+      wire.style.setProperty('--progress', String(progress));
+    });
+    bubble.hidden = event < 1.2 || event >= 4.8;
+    if (!bubble.hidden) {
+      const up = 3.7 * Math.cos(tilt) - z * Math.cos(yaw) * Math.sin(tilt);
+      bubble.style.left = (50 - z * Math.sin(yaw) * 50 / 13.6) + '%';
+      bubble.style.top = (0.5 - (up - .75) / 23.8) * canvas.clientHeight + 'px';
+    }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 18, blocks.byteLength / 16);
     if (!canvas.classList.contains('ready')) canvas.classList.add('ready');
@@ -145,6 +192,9 @@ export async function animateGate(canvas: HTMLCanvasElement, button: HTMLButtonE
     observer.disconnect();
     cancelAnimationFrame(frame);
     canvas.classList.remove('ready');
+    bubble.hidden = true;
+    nodes.forEach(node => node.classList.remove('lit', 'active'));
+    wires.forEach(wire => wire.style.removeProperty('--progress'));
     button.hidden = true;
   });
 }

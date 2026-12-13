@@ -28,8 +28,12 @@ const base = fr ? '/fr' : '';
         <path class="play" d="M4 2l12 7-12 7z" />
       </svg>
     </button>
-    <figcaption>
+    <span class="speech" hidden>{fr ? 'Ouf, je suis entier !' : 'Phew, still in one piece!'}</span>
+    <figcaption aria-label={fr ? 'Exemple de flux' : 'Example flow'}>
       <a href={base + '/editors/zones/'}><Mark name="trg" />{fr ? 'Entrée dans la zone' : 'Player enters zone'}</a>
+      <span class="wire" aria-hidden="true"></span>
+      <a href={base + '/editors/flows/#actions'}><Mark name="text" />{fr ? 'Afficher un texte' : 'Show text'}</a>
+      <span class="wire" aria-hidden="true"></span>
       <a href={base + '/editors/cutscene/'}><Mark name="cut" />{fr ? 'Lancer la cinématique' : 'Play cutscene'}</a>
     </figcaption>
   </figure>
@@ -93,40 +97,74 @@ const base = fr ? '/fr' : '';
   button:hover { background: var(--bg-selected); }
   button svg { margin: auto; }
   button.paused .pause, button:not(.paused) .play { display: none; }
-  figcaption {
+  .speech {
     position: absolute;
-    inset: auto 0 0;
-    display: flex;
+    transform: translate(-50%, calc(-100% - 14px));
+    pointer-events: none;
+    background: var(--text);
+    color: var(--bg-panel);
+    font-weight: 600;
+    font-size: clamp(.85rem, 1.15vw, 1rem);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius);
+    white-space: nowrap;
+    box-shadow: 0 4px 12px var(--shade);
+  }
+  .speech::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: calc(50% - 8px);
+    border: 8px solid transparent;
+    border-top-color: var(--text);
+  }
+  figcaption {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 8% minmax(0,1fr) 8% minmax(0,1fr);
     align-items: center;
     justify-content: center;
     font-weight: 600;
-    font-size: clamp(.875rem, 1.1vw, 1rem);
+    font-size: clamp(.8125rem, 1.05vw, .9375rem);
   }
   figcaption a {
     display: flex;
+    height: 100%;
+    justify-content: center;
+    line-height: 1.25;
+    text-align: center;
+    text-wrap: balance;
     align-items: center;
     gap: var(--space-xs);
     background: var(--bg-panel);
-    padding: var(--space-sm) var(--space-md);
+    padding: var(--space-sm) var(--space-xs);
     border-radius: var(--radius);
     box-shadow: 0 4px 16px var(--shade), 0 0 0 1px var(--border-strong);
     color: var(--text);
     text-decoration: none;
   }
+  figcaption :global(svg) { flex-shrink: 0; color: var(--accent); }
   figcaption a:first-child :global(svg) { color: var(--kind-trg); }
   figcaption a:last-child :global(svg) { color: var(--kind-cut); }
   figcaption a:hover { background: var(--bg-selected); }
-  figcaption::before {
-    content: '';
-    order: 1;
-    width: 12%;
-    height: 3px;
-    background: var(--accent);
-    box-shadow: 0 0 0 1px var(--bg-panel);
+  figcaption .lit {
+    box-shadow: 0 0 0 2px var(--kind-rec), 0 4px 12px var(--shade);
   }
-  figcaption a:last-child { order: 2; }
-  @media(min-width: 62.01rem) {
-    figcaption { position: relative; }
+  figcaption .active {
+    background: color-mix(in srgb, var(--kind-rec) 18%, var(--bg-panel));
+    transform: translateY(-3px);
+  }
+  .wire {
+    height: 3px;
+    background: var(--border-strong);
+  }
+  .wire::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--kind-rec);
+    transform-origin: left;
+    transform: scaleX(var(--progress, 0));
   }
   @media(max-width: 62rem) {
     .hero { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space-lg); }
@@ -137,10 +175,9 @@ const base = fr ? '/fr' : '';
   }
   @media(max-width: 35rem) {
     .actions { gap: var(--space-xs); }
-    .actions a, figcaption a { padding-inline: var(--space-sm); gap: var(--space-2xs); }
-    figcaption { inset-block-end: 0; font-size: .8125rem; }
-    figcaption::before { width: 6%; }
-    figcaption :global(svg) { display: none; }
+    .actions a { padding-inline: var(--space-sm); gap: var(--space-2xs); }
+    figcaption { grid-template-columns: minmax(0,1fr) 5% minmax(0,1fr) 5% minmax(0,1fr); }
+    figcaption a { flex-direction: column; padding: var(--space-xs) var(--space-2xs); overflow-wrap: anywhere; }
   }
   @media(max-width: 24rem) {
     .actions :global(svg) { display: none; }
