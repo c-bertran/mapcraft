@@ -106,14 +106,18 @@ export async function retargetWorld(worldDir: string, version: string): Promise<
 	await installWorld(worldDir);
 }
 
-export async function exportWorld(worldDir: string, outPath: string): Promise<void> {
+/** Export steps: 1 packs, 2 resource pack zip, 3 world zip (with files done/total). */
+export async function exportWorld(worldDir: string, outPath: string, onStep?: (step: 1 | 2 | 3, done?: number, total?: number) => void): Promise<void> {
 	if (!worldDir) throw new Error('Open a map before exporting.');
 	const normalized = (path: string) => path.replaceAll('\\', '/').replace(/\/+$/, '').toLowerCase();
 	const world = normalized(await resolve(worldDir));
 	const output = normalized(await resolve(outPath));
 	if (output.startsWith(`${world}/`) && output !== `${world}/map.zip`)
 		throw new Error('Inside the world folder, export must be named map.zip.');
+	onStep?.(1);
 	await installWorld(worldDir);
-	await exportWorldTauri(`${env.resource}/${mapPackDir(mapName(worldDir))}`, `${worldDir}/resources.zip`);
-	await exportWorldTauri(worldDir, outPath);
+	onStep?.(2);
+	await exportWorldTauri(`${env.resource}/${mapPackDir(mapName(worldDir))}`, `${worldDir}/resources.zip`, (done, total) => onStep?.(2, done, total));
+	onStep?.(3);
+	await exportWorldTauri(worldDir, outPath, (done, total) => onStep?.(3, done, total));
 }

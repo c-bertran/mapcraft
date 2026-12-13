@@ -47,6 +47,7 @@ document.title = meta.titleTemplate(meta.title);
 const build = ref(false);
 const buildStatus = ref(0);
 const buildPath = ref<string | null>(null);
+const buildFiles = ref<[number, number]>([0, 0]);
 
 async function buildStart() {
 	if (build.value || !storeMap.info.path) return;
@@ -54,13 +55,15 @@ async function buildStart() {
 	try {
 		const directory = await open({ directory: true, recursive: true, title: 'Export map' });
 		if (!directory) return;
-		buildStatus.value = 1;
 		buildPath.value = null;
 		const output = directory + '/map.zip';
-		await exportWorld(storeMap.info.path, output);
+		await exportWorld(storeMap.info.path, output, (step, done = 0, total = 0) => {
+			buildStatus.value = step;
+			buildFiles.value = [done, total];
+		});
 		buildPath.value = output;
-		buildStatus.value = 8;
-		toast.info(t('components.options.build.8'), {
+		buildStatus.value = 4;
+		toast.info(t('components.options.build.4'), {
 			action: {
 				label: t('components.options.build.download'),
 				run: () => {
@@ -76,7 +79,7 @@ async function buildStart() {
 	}
 }
 
-provide('build', { build, buildStatus, buildPath, buildStart });
+provide('build', { build, buildStatus, buildFiles, buildPath, buildStart });
 
 let stopWatch = () => {};
 let unsubscribe = () => {};

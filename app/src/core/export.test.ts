@@ -93,8 +93,11 @@ describe('exportMap', () => {
 		};
 
 		const t = Date.now();
-		await exportMap(files, reader, sink);
+		const progress: [number, number][] = [];
+		await exportMap(files, reader, sink, (done, n) => progress.push([done, n]));
 		console.log(`export ${Date.now() - t} ms, peak buffered chunks ${maxLagChunks}`);
+
+		expect(progress).toEqual(files.map((_, i) => [i + 1, files.length]));
 
 		expect(maxInFlight).toBe(1);
 		expect(maxLagChunks).toBeLessThanOrEqual(3);

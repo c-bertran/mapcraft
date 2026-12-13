@@ -14,11 +14,10 @@
 			@click="startGeneration"
 		/>
 		<div v-if="build || buildPath" class="row items-center gap-2 banner">
-			<progress :value="buildStatus" max="8" :aria-label="buildStatus + '/8'" />
-			<span>{{ buildStatus }}/8</span>
-			<span>{{ $capitalize($t(`components.options.build.${buildStatus > 0 ? buildStatus : 1}`)) }}</span>
+			<progress :value="progress" max="3" :aria-label="label" />
+			<span>{{ label }}</span>
 			<McButton
-				v-if="buildStatus === 8 && buildPath"
+				v-if="buildStatus === 4 && buildPath"
 				:label="$t('components.options.build.download')"
 				icon="download"
 				@click="reveal"
@@ -39,22 +38,35 @@
 
 <script setup lang="ts">
 import { revealItemInDir } from '@tauri-apps/plugin-opener';
-import { inject, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import type { Ref } from 'vue';
 import { McButton, useToast } from '@/app/ui';
 import { useI18n } from 'vue-i18n';
 import { mapStore } from '@/store/map';
 import { installWorld } from '@/app/world';
 
-const { build, buildPath, buildStart, buildStatus } = inject('build') as {
+const { build, buildPath, buildStart, buildStatus, buildFiles } = inject('build') as {
 	build: Ref<boolean>;
 	buildStatus: Ref<number>;
+	buildFiles: Ref<[number, number]>;
 	buildPath: Ref<string | null>;
 	buildStart: () => void;
 };
 const map = mapStore();
 const toast = useToast();
 const { t } = useI18n();
+
+// Steps 1-3 fill one third each; the zip steps advance with their files.
+const progress = computed(() => {
+	if (buildStatus.value >= 4) return 3;
+	const [done, total] = buildFiles.value;
+	return Math.max(0, buildStatus.value - 1) + (total ? done / total : 0);
+});
+const label = computed(() => {
+	const step = t(`components.options.build.${Math.min(Math.max(buildStatus.value, 1), 4)}`);
+	const [done, total] = buildFiles.value;
+	return buildStatus.value < 4 && total ? `${step} · ${done}/${total}` : step;
+});
 const confirming = ref(false);
 const reinstalling = ref(false);
 

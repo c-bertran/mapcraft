@@ -20,7 +20,9 @@ export function selectFiles(paths: string[]): string[] {
 	return paths.filter((p) => !EXCLUDED.has(p) && !EDITOR_PACKS.some((dir) => p.startsWith(dir)));
 }
 
-export async function exportMap(files: string[], reader: ExportReader, sink: ExportSink): Promise<void> {
+export type OnFile = (done: number, total: number) => void;
+
+export async function exportMap(files: string[], reader: ExportReader, sink: ExportSink, onFile?: OnFile): Promise<void> {
 	const queue: Uint8Array[] = [];
 	let failure: Error | null = null;
 	const zip = new Zip((err, chunk) => {
@@ -38,7 +40,7 @@ export async function exportMap(files: string[], reader: ExportReader, sink: Exp
 			throw failure;
 		}
 	};
-	for (const path of files) {
+	for (const [i, path] of files.entries()) {
 		const entry = STORED.test(path) ? new ZipPassThrough(path) : new ZipDeflate(path, { level: 6 });
 		zip.add(entry);
 		for await (const chunk of reader.openChunks(path)) {
@@ -47,13 +49,14 @@ export async function exportMap(files: string[], reader: ExportReader, sink: Exp
 		}
 		entry.push(new Uint8Array(0), true);
 		await drain();
+		onFile?.(i + 1, files.length);
 	}
 	zip.end();
 	await drain();
 	await sink.close();
 }
 
-export async function exportWorldTauri(worldDir: string, outPath: string): Promise<void> {
+export async function exportWorldTauri(worldDir: string, outPath: string, onFile?: OnFile): Promise<void> {
 	const { open, create, readDir, rename, remove, exists } = await import('@tauri-apps/plugin-fs');
 	const { resolve } = await import('@tauri-apps/api/path');
 	const absoluteOutput = await resolve(outPath);
@@ -107,7 +110,7 @@ export async function exportWorldTauri(worldDir: string, outPath: string): Promi
 				await out!.close();
 				out = undefined;
 			},
-		});
+		}, onFile);
 		await rename(temp, absoluteOutput);
 	} finally {
 		try {
