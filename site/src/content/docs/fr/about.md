@@ -5,19 +5,17 @@ description: "Page principale de la documentation de mapcraft"
 
 ## Qu'est-ce que Mapcraft ?
 
-Mapcraft est un ensemble composé d'un logiciel, d'un resourcepack et d'un datapack. Agissant comme une boîte à outils géante, Mapcraft augmente sans configuration les possibilités des mapmakers. Son grand avantage est sa simplicité, toutes les modifications apportées par le logiciel sont directement appliquées à votre monde, et vice versa.
-
-Mapcraft étant en cours de développement et toujours en *beta*, il est toujours possible de rencontrer des bugs. Néanmoins, la plupart du temps, il fonctionnera sans réel problème
+Mapcraft est une application de bureau gratuite pour créer des cartes d’aventure dans Minecraft Java. Elle gère les packs de données et de ressources de votre monde sans mod.
 
 ## Installation
 
-Mapcraft est disponible sur les trois principaux systèmes d'exploitation. Allez sur la page de téléchargement pour obtenir le fichier d'installation correspondant à votre système.
+Mapcraft est disponible sur les trois principaux systèmes d'exploitation. Allez sur la [page de téléchargement](/fr/download/) pour obtenir le fichier d'installation correspondant à votre système.
 
 ## Obtenir de l'aide
 
 Vous avez un problème lors de l'utilisation ? Voici quelques liens vers des sites à consulter :
 
-- Si vous avez besoin d'aide, le [serveur Discord](https://discord.gg/PMEFsW3ac9) est un excellent moyen d'obtenir des conseils.
+- Si vous avez besoin d’aide sur une fonctionnalité, le [serveur Discord](https://discord.gg/PMEFsW3ac9) est un excellent moyen d'obtenir des conseils.
 - Si vous pensez que vous rencontrez un problème avec Mapcraft, vérifier [le suivi des tickets](https://github.com/mapcraft-app/mapcraft/issues) pour voir si un problème existant correspond au vôtre. Si ce n'est pas le cas, n'hésitez pas à remplir un modèle de rapport de bogue et à le soumettre.
 
 ## Pourquoi l'avoir créé ?
@@ -57,9 +55,8 @@ Plus tard, un de mes amis, en regardant le résultat, m'a dit que beaucoup de ge
 
 Beaucoup de gens me demandent comment fonctionne Mapcraft. Voici donc une petite explication
 
-- Mapcraft se connecte à votre monde
-- Installation du datapack et du resource pack dans votre monde, rendant les outils de développement accessibles dans le jeu
-- Création du resourcepack et du datapack contenant tout le contenu qui sera créé
-- Lecture en direct du fichier journal du jeu, permettant à Mapcraft de lire le chat et de détecter les commandes shell qui y sont envoyées.
+- Mapcraft installe les packs de données dans le monde sélectionné et les packs de ressources dans le dossier `resourcepacks` de Minecraft.
+- L’application génère les fichiers de la carte à partir de vos modifications.
+- Elle lit `latest.log` pour détecter les commandes `/mapcraft` dans le chat.
 
-![](/docs/imgs/diagram.png)
+![Mapcraft et Minecraft partagent le monde sélectionné, son pack de ressources et le journal du jeu.](/docs/imgs/diagram.png)

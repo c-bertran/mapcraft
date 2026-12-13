@@ -1,0 +1,116 @@
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full
+ * paper: app panel · accent: app blue · display: IBM Plex Sans · body: IBM Plex Sans · hero: Stage (/) · nav: Starlight · footer: inline
+ * signature: portal zone linked to a cutscene · axes: cool/sans/blue · posture: Quiet · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: evidence, show the zone and link both steps to their editors */
+/* Hallmark · waive 44c · compact Starlight header · the first Mapcraft instruction or download should be visible immediately */
+/* Hallmark · waive 59 · article spacing follows the app · 120px gaps would separate the Mapcraft download from the macOS instructions */
+/* Hallmark · waive 77 · two content panels per article · Mapcraft guides and the download share a narrow column beside the sidebar */
+/* Hallmark · waive 78 · documentation uses 26px section headings · preserve a clear hierarchy under the 40px article title */
+/* Hallmark · dismissed 41 · primary labels contrast with the blue button fill in both app themes */
+/* Hallmark · reworded "Mapcraft" to "Build adventure maps for Minecraft Java" · explain the product in the headline */
+@import './tokens.css';
+
+html, body { overflow-x: clip; }
+h1, h2, h3, h4 { min-width: 0; overflow-wrap: break-word; text-wrap: balance; }
+:focus-visible { outline: 3px solid var(--link); outline-offset: 3px; }
+a { text-underline-offset: .18em; }
+a:active, button:active { color: var(--link); }
+
+.site-title { gap: var(--space-xs); color: var(--text); font-weight: 700; font-size: 1.375rem; letter-spacing: -.035em; }
+.site-title img { height: 2rem; }
+.header select, site-search button[data-open-modal] { border: 1px solid var(--field-edge); border-radius: var(--radius); }
+.header select:hover, site-search button[data-open-modal]:hover { border-color: var(--link); }
+.header select { padding-block: var(--space-xs); }
+.header .right-group { gap: var(--space-lg); }
+.social-icons a { color: var(--text-muted); }
+.social-icons a:hover { color: var(--link); }
+
+:root[data-has-hero] {
+  --sl-content-width: var(--container);
+  --sl-content-pad-x: clamp(1rem, 5vw, 4rem);
+  --sl-nav-pad-x: var(--sl-content-pad-x);
+  --sl-nav-gap: var(--space-lg);
+  --sl-color-bg: var(--bg-sunken);
+}
+[data-has-hero] header > .header { max-width: var(--container); margin-inline: auto; }
+[data-has-hero] .content-panel { padding-block: 0; }
+[data-has-hero] .sl-container { margin-inline: auto; }
+@media (max-width: 49.99rem) {
+  [data-has-hero] .header { gap: var(--space-xs); }
+  [data-has-hero] .title-wrapper { margin-right: auto; }
+  [data-has-hero] .right-group { display: flex; gap: var(--space-xs); }
+  [data-has-hero] .social-icons, [data-has-hero] .caret { display: none; }
+  [data-has-hero] .label-icon { inset-inline-start: 50%; transform: translateX(-50%); }
+  [data-has-hero] select {
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: 0;
+    padding: 0;
+    color: transparent;
+  }
+}
+.mc-primary, .manual {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  min-height: 48px;
+  border-radius: var(--radius);
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.mc-primary { background: var(--accent); color: var(--on-accent); }
+.mc-primary:hover, .mc-primary:active { background: var(--accent-hover); color: var(--on-accent); }
+.manual { border: 1px solid var(--border-strong); color: var(--text); background: var(--bg-panel); }
+.manual:hover { border-color: var(--link); }
+.mc-primary:active, .manual:active { transform: translateY(1px); }
+.mc-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  flex-wrap: wrap;
+  padding-block: var(--space-lg);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: .875rem;
+}
+.mc-footer span { margin-right: auto; }
+.mc-footer a { color: var(--link); }
+
+.sidebar-content a { border-radius: var(--radius); }
+.sidebar-content a[aria-current="page"] { color: var(--link); background: var(--bg-selected); font-weight: 600; }
+.sidebar-content a:not([aria-current="page"]):hover { background: var(--bg-hover); }
+.sidebar-content a[href*="/editors/"] { display: flex; align-items: center; gap: var(--space-xs); }
+.sidebar-content a[href*="/editors/"]::before {
+  content: '';
+  width: .625rem;
+  height: .625rem;
+  background: var(--kind, var(--accent));
+  border-radius: 2px;
+}
+a[href$="/zones/"] { --kind: var(--kind-trg); }
+a[href$="/sound/"] { --kind: var(--kind-mus); }
+a[href$="/cutscene/"] { --kind: var(--kind-cut); }
+a[href$="/recipe/"] { --kind: var(--kind-rec); }
+a[href$="/utility/"] { --kind: var(--kind-utl); }
+a[href$="/advancement/"] { --kind: var(--kind-adv); }
+.sl-markdown-content { overflow-wrap: anywhere; }
+.sl-markdown-content :is(h2,h3,h4) { letter-spacing: -.02em; }
+.sl-markdown-content blockquote {
+  border-inline-start: 2px solid var(--accent);
+  color: var(--text-muted);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-sunken);
+}
+.sl-markdown-content :not(pre) > code { border-radius: 4px; }
+.sl-markdown-content table { display: table; width: 100%; }
+.sl-markdown-content p { max-width: 64ch; }
+.sl-markdown-content :is(td, th) { padding-block: var(--space-xs); white-space: normal; overflow-wrap: break-word; }
+.sl-markdown-content td code { white-space: normal; overflow-wrap: anywhere; }
+.sl-markdown-content th { background: var(--bg-sunken); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

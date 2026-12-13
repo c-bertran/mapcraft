@@ -1,28 +1,26 @@
 ---
 title: "Utility"
-description: "A set of useful little plugins"
+description: "Look up blocks, items, entities and tags for your Minecraft version."
 ---
 
 ## Utility
 
-> A set of useful little plugins
+Search by name or ID. Click a block, item or entity to copy its ID.
 
-![](/docs/imgs/builtin/utility/blocks.png)
+> **TODO capture** Blocks grid with the search field and all four tabs visible.
 
 ## Blocks
 
-![](/docs/imgs/builtin/utility/blocks.png)
-
-A complete list of blocks for the selected version of minecraft
+Browse the blocks available in the selected Minecraft version.
 
 ## Items
 
-![](/docs/imgs/builtin/utility/items.png)
+Browse the items available in that version.
 
-A complete list of items for the selected version of minecraft
+## Entities
+
+Find an entity type to track in a [zone](/editors/zones/).
 
 ## Tags
 
-![](/docs/imgs/builtin/utility/tags.png)
-
-A complete list of tags for the selected version of minecraft
+Search for a tag to see its contents. Click a nested tag to jump to its list.

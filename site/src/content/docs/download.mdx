@@ -1,16 +1,29 @@
 ---
 title: Download Mapcraft
-description: Get Mapcraft for Windows, macOS and Linux and start creating your universe
+description: Download the latest free version of Mapcraft for Windows, macOS or Linux.
+tableOfContents: false
 ---
 
 import Download from '../../components/Download.vue';
 
-<Download client:load fallback="Could not load the latest release. Get it from the releases page:" none="No file for this system in the latest release." />
+Mapcraft is free for Windows, macOS and Linux. It works with Minecraft Java 26.3 and 26.4 without mods.
+
+<Download client:load fallback="Could not load the latest release. Check GitHub for available installers." none="No installer in this release." />
+
+## Windows
+
+Mapcraft is unsigned, so SmartScreen may show “Windows protected your PC”. If you downloaded the installer from Mapcraft’s GitHub releases and trust it, click **More info**, then **Run anyway**.
 
 ## macOS
 
-Mapcraft is not signed on macOS. If macOS refuses to open it, right-click the app and choose **Open**, then confirm. Or remove the quarantine flag in a terminal:
+Mapcraft is not signed on macOS. If macOS refuses to open it, right-click the app and choose **Open**, then confirm. You can also remove the quarantine flag in a terminal.
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Mapcraft.app
 ```
+
+## Linux
+
+Choose `.deb` for Debian or Ubuntu, `.rpm` for Fedora or openSUSE, or `.AppImage` to run Mapcraft without installing a package.
+
+Before launching the AppImage, make it executable with `chmod +x Mapcraft.AppImage`, replacing `Mapcraft.AppImage` with the downloaded file’s name.

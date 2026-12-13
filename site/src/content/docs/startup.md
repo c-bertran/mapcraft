@@ -3,34 +3,26 @@ title: "Startup"
 description: "Start Mapcraft correctly"
 ---
 
-## Video explanation
-
 ## Manual
 
 ### Map Selection
 
-![map selection](/docs/imgs/map_selection.png)
+In **Choose a world**, search by name and select your world. If it’s missing, use **Change folder** to select the Minecraft folder that contains `saves`, then click **Refresh**.
 
-The start window will allow you to choose the world you want to work on. In case of error a text will be displayed instead of the worlds. See the options below for more information on what to do.
+> **TODO capture** World picker with the Minecraft folder, search field and world list.
+
+Mapcraft installs the packs when you open the world. If prompted, enter your Minecraft username to detect only your own `/mapcraft` commands, or choose **Detect all**.
 
 ### Map Option
 
-![map selection](/docs/imgs/map_selection_option.png)
-
-This window will allow you to manage your configuration as well as possible, you will find below the list in the order of the options from top to bottom :
-
-- `Lang`Change lang of software
-- `Dark mode`Activate the dark mode
-- `Folder path`By default Mapcraft automatically detects your Minecraft installation. However, you can change the paths directly if you have a problem :
-  - `Game`Current path of your game folder
-  - `Resource`Current path to your game resources folder
-  - `Save`Current path to your game saves folder
-  - `Tempory`It is not necessary to change it unless you know what you are doing
+In **Settings → General**, check the target Minecraft Java version (26.3 or 26.4). You can also change the language, colour mode and folder paths here.
 
 ### In-game configuration
 
-Connect to the world you selected earlier, then perform the following actions (only on the first startup):
+Open the same world in Minecraft using the target version. If you already had the world open, run `/reload`.
 
-1. Set your world to at least `Easy`
-2. If you were already connected to it before launching Mapcraft, run the `/reload` command
-3. Run the following command in the chat: `/function mapcraft:built_in/tools/cursor`
+To get the editor cursor, enter this command in chat with commands enabled.
+
+```mcfunction
+/function mapcraft_editor:tools/cursor
+```

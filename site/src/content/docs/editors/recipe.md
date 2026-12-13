@@ -1,74 +1,52 @@
 ---
-title: "Recipe"
-description: "Create your own recipes or modify the existing one"
+title: "Recipes"
+description: "Create your own recipes or edit existing ones."
 ---
 
 ## Recipe
 
-> Create your own recipes or modify the existing one
-
-![](/docs/imgs/builtin/recipe/main.png)
+> **TODO capture** A 3×3 recipe with ingredients, result and settings visible.
 
 ## Select
 
-On the left, you will find a list containing all the recipes you have created.
-
-These are sorted by category. By default if no category has been indicated, your recipe will be in `default` .
-
-To select a recipe, simply click on the one you want to edit, then follow [the instructions below](#create)
+Select a recipe from the list on the left. Recipes without a group appear under `default`.
 
 ## Create
 
-Start by selecting the type of recipe you want to create :
+Click **+**, enter an output name, choose a station and click **Create**.
 
-![](/docs/imgs/builtin/recipe/icon/player.png)
+| Icon | Station |
+| --- | --- |
+| <img src="/docs/imgs/builtin/recipe/icon/player.png" alt="" width="24" height="24" /> | Crafting 2×2 |
+| <img src="/docs/imgs/builtin/recipe/icon/crafting_table.webp" alt="" width="24" height="24" /> | Crafting 3×3 |
+| <img src="/docs/imgs/builtin/recipe/icon/furnace.webp" alt="" width="24" height="24" /> | Furnace |
+| <img src="/docs/imgs/builtin/recipe/icon/blast_furnace.webp" alt="" width="24" height="24" /> | Blast furnace |
+| <img src="/docs/imgs/builtin/recipe/icon/campfire.webp" alt="" width="24" height="24" /> | Campfire |
+| <img src="/docs/imgs/builtin/recipe/icon/smoker.webp" alt="" width="24" height="24" /> | Smoker |
+| <img src="/docs/imgs/builtin/recipe/icon/stonecutter.webp" alt="" width="24" height="24" /> | Stonecutter |
+| <img src="/docs/imgs/builtin/recipe/icon/smithing_table.webp" alt="" width="24" height="24" /> | Smithing table |
 
-![](/docs/imgs/builtin/recipe/icon/crafting_table.webp)
+### Case
 
-![](/docs/imgs/builtin/recipe/icon/furnace.webp)
+Click an ingredient or result slot to choose a block or item. Click the cross in the top right corner to clear the slot.
 
-![](/docs/imgs/builtin/recipe/icon/blast_furnace.webp)
+### Options
 
-![](/docs/imgs/builtin/recipe/icon/campfire.webp)
+The panel on the right shows the settings for the selected station.
 
-![](/docs/imgs/builtin/recipe/icon/smoker.webp)
+- **Crafting** — Select **Shapeless** to allow any arrangement or **Exact position** to require the pattern in the grid.
+- **Cooking** — Set the experience gained and waiting time in seconds.
+- **Crafting and stonecutting** — Set the output count.
+- **Smithing** — Fill the template, base and addition slots in the grid.
 
-![](/docs/imgs/builtin/recipe/icon/stonecutter.webp)
+### Buttons
 
-![](/docs/imgs/builtin/recipe/icon/smithing_table.webp)
-
-#### Case
-
-![](/docs/imgs/builtin/recipe/modal.png)
-
-To change the content of a case, click on it. A window will open containing a list of existing blocks and items. To add it click on the one you want. To delete the content of the case, click on the cross at the top right of case.
-
-#### Options
-
-Depending on the type of model, two types of forms exist :
-
-- `Table`
-  - `Shapeless` The recipe will not need a specific pattern to be created
-  - `Exact position` The opposite of the previous option
-  - `Group` Define the group in which the recipe will be created (allows to better sort the recipes)
-  - `Output name` Output name of the recipe
-- `Furnace`
-  - `Experience` Experience gain received by the player
-  - `Waiting time` Waiting time for the creation of the recipe (in seconds)
-  - `Group` Define the group in which the recipe will be created (allows to better sort the recipes)
-  - `Output name` Output name of the recipe
-
-#### Buttons
-
-At the bottom of the editing area you will find two buttons :
-
-- delete recipe Delete the selected recipe
-- create recipe Create or modify the selected recipe
+Click **Create recipe** at the bottom of the panel to save the new recipe.
 
 ## Edit
 
-Select a recipe, and it will be editable in the editing area. For more details [go here](#create)
+Select a recipe, change its [options](#options) or ingredients and click **Save recipe**.
 
 ## Delete
 
-Select a recipe, and simply click on the button delete recipe
+Select a recipe and click the trash icon at the top of the right panel.

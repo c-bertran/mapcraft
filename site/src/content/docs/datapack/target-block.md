@@ -1,19 +1,19 @@
 ---
 title: "Targeted block"
-description: "Allows to retrieve instantly and regardless of the distance the block targeted by the player"
+description: "Read the coordinates of the block each player is looking at with the Mapcraft editor pack."
 ---
 
-## Targeted block
-
-> Allows to retrieve instantly and regardless of the distance the block targeted by the player
+<span id="targeted-block"></span>This function belongs to the **editor pack**. Mapcraft excludes it from the [exported map](/build/).
 
 ## Template
 
 ```mcfunction
-function mapcraft:built_in/targeted_block/main
+function mapcraft_editor:built_in/targeted_block/main
 ```
 
 ### Parameters
+
+The function writes three scoreboard values for each player who targets a block.
 
 1. `MC_PlayerTargetX` Block X position
 2. `MC_PlayerTargetY` Block Y position
@@ -21,16 +21,17 @@ function mapcraft:built_in/targeted_block/main
 
 ### In what cases is it useful ?
 
-- You want to know in which direction your player is looking
-- You want to know which block the player is looking at
-- You want to create a mini game that requires a precise aiming device
+Use these coordinates to check which block a player is pointing at while editing a map.
 
 ## Usage
 
-Call the function on a player to update the parameters related to it
-
-All blocks are taken into consideration except those of type air
+Call the function once. It checks each player’s line of sight from eye level in one-block steps. It skips blocks in `#mapcraft_editor:air` and records the first other block it finds.
 
 ## Example
 
-1. After execution, the parameters will be equivalent to the value of the first block reached by the aiming `execute as @e[type=minecraft:player] at @s run function mapcraft:built_in/targeted_block/main`
+Update the coordinates and read the X coordinate for the nearest player.
+
+```mcfunction
+function mapcraft_editor:built_in/targeted_block/main
+scoreboard players get @p MC_PlayerTargetX
+```

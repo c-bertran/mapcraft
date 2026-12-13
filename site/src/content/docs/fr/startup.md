@@ -3,34 +3,26 @@ title: "Démarrage"
 description: "Démarrer correctement Mapcraft"
 ---
 
-## Explication en vidéo
-
 ## Manuel
 
 ### Sélection de la carte
 
-![map selection](/docs/imgs/map_selection.png)
+Dans **Choisir un monde**, recherchez votre monde par nom et sélectionnez-le. S’il manque, cliquez sur **Changer de dossier**, choisissez le dossier Minecraft qui contient `saves`, puis cliquez sur **Actualiser**.
 
-La fenêtre de démarrage vous permettra de choisir le monde sur lequel vous souhaitez travailler. En cas d'erreur, un texte sera affiché à la place des mondes. Voir les options ci-dessous pour plus d'informations sur ce qu'il faut faire.
+> **TODO capture** Sélection du monde avec le dossier Minecraft, le champ de recherche et la liste des mondes.
+
+Mapcraft installe les packs à l’ouverture du monde. Si une fenêtre vous le propose, saisissez votre pseudo Minecraft pour ne détecter que vos propres commandes `/mapcraft`, ou choisissez **Tout détecter**.
 
 ### Option de la carte
 
-![map selection](/docs/imgs/map_selection_option.png)
-
-Cette fenêtre vous permettra de gérer au mieux votre configuration, vous trouverez ci-dessous la liste dans l'ordre des options de haut en bas :
-
-- `Langue`Changer la langue du logiciel
-- `Mode sombre`Activer le mode sombre
-- `Chemin des dossiers`Par défaut Mapcraft détecte automatiquement votre installation Minecraft. Cependant, vous pouvez changer les chemins directement si vous avez un problème :
-  - `Jeu`Chemin actuel du dossier du jeu
-  - `Ressources`Chemin d'accès au dossier des ressources du jeu
-  - `Sauvegarde`Chemin d'accès au dossier des sauvegardes du jeu
-  - `Temporaire`Il n'est pas nécessaire de le modifier, sauf si vous savez ce que vous faites.
+Dans **Réglages → Général**, vérifiez la version de Minecraft Java visée (26.3 ou 26.4). Vous pouvez aussi y modifier la langue, le mode de couleur et les chemins des dossiers.
 
 ### Configuration dans le jeu
 
-Connectez-vous au monde que vous avez sélectionné précédemment, puis effectuez les actions suivantes (uniquement lors du premier démarrage) :
+Ouvrez le même monde dans Minecraft avec la version visée. Si le monde était déjà ouvert, lancez `/reload`.
 
-1. Réglez votre monde sur au moins `Facile`
-2. Si vous étiez déjà connecté avant de lancer Mapcraft, exécutez la commande `/reload`
-3. Exécutez la commande suivante dans le chat `/function mapcraft:built_in/tools/cursor`
+Pour obtenir le curseur de l’éditeur, activez les commandes et saisissez cette commande dans le chat.
+
+```mcfunction
+/function mapcraft_editor:tools/cursor
+```

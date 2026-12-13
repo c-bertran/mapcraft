@@ -1,26 +1,12 @@
 ---
 title: Mapcraft
-description: Mapcraft is a software for Minecraft that increases the possibilities of mapmakers without complex installation
+description: A free desktop editor for Minecraft Java 26.3 and 26.4 adventure maps. Create zones, flows and cutscenes without mods.
 template: splash
 hero:
-  tagline: Mapcraft is a software for Minecraft that increases the possibilities of mapmakers without complex installation
-  actions:
-    - text: Download
-      link: /download/
-      icon: down-caret
-    - text: Documentation
-      link: /about/
-      variant: minimal
+  title: Build adventure maps for Minecraft Java
+  tagline: Connect zones, sounds and cutscenes without writing commands or installing mods.
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import Editors from '../../components/Editors.astro';
 
-Mapcraft allows you to create advancements, cutscenes, musics, recipes, zones and flows, edit your world, draw with a paintbrush, copy or cut areas, replace blocks and remove entities from an area.
-
-<CardGrid>
-  <Card title="Create your own world">Mapcraft is a huge toolbox for Minecraft that will allow you to create your own world much faster. Edit your world, add your own music, recipes and even cinematics in no time.</Card>
-  <Card title="Where you imagine instead of configuring">Mapcraft does not require any configuration to run, or even a mod to install. Download, install, run your game and Mapcraft, and start creating.</Card>
-  <Card title="Focusing on the essential">When the software is installed, it automatically detects any changes you make, and takes care of managing the resource and data pack for you. Edit, add, delete and create without ever having to worry about trivial things.</Card>
-  <Card title="Then share it without difficulty">When your work is finished, Mapcraft will build your map in an optimized version, inserting all the necessary elements to make it playable without any dependency.</Card>
-  <Card title="Simple and efficient by nature">Based on the fact that doing the same tasks by hand wastes a lot of time, Mapcraft is designed to be efficient while remaining accessible. It is also available on Windows, macOS and Linux.</Card>
-</CardGrid>
+<Editors />

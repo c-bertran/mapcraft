@@ -1,0 +1,121 @@
+---
+import Mark from './Mark.astro';
+const fr = Astro.locals.starlightRoute.lang === 'fr';
+const base = fr ? '/fr' : '';
+const editors = [
+  ['zones', 'trg', 'Zones', 'Zones', 'Draw boxes in 2D or 3D to detect players and entities entering or leaving.', 'Tracez des boîtes en 2D ou 3D pour détecter les entrées et sorties des joueurs et des entités.'],
+  ['flows', 'flow', 'Flows', 'Flux', 'Link an event to conditions and actions in a graph.', 'Reliez un événement à des conditions et des actions dans un graphe.'],
+  ['cutscene', 'cut', 'Cutscenes', 'Cinématiques', 'Time camera moves, character animation and dialogue on a timeline.', 'Sur la timeline, synchronisez caméra, animations des acteurs et dialogues.'],
+  ['sound', 'mus', 'Sounds', 'Sons', 'Import audio as OGG, set music by zone and give characters a voice.', 'Importez vos sons en OGG, associez une musique à une zone et une voix à un dialogue.'],
+  ['advancement', 'adv', 'Advancements', 'Progrès', 'Design tabs as they appear in game or use hidden detectors to trigger flows.', 'Dessinez vos onglets comme en jeu ou déclenchez des flux avec des détecteurs cachés.'],
+  ['recipe', 'rec', 'Recipes', 'Recettes', 'Arrange ingredients on the crafting grid and choose the result.', 'Placez les ingrédients dans la grille de fabrication et choisissez le résultat.'],
+  ['utility', 'utl', 'Utility', 'Utilitaire', 'Find and copy block, item and entity IDs for your game version.', 'Retrouvez et copiez les identifiants des blocs, objets et entités de votre version.'],
+] as const;
+---
+<div class="not-content">
+  <section class="workshop">
+    <div>
+      <h2>{fr ? 'Les éditeurs' : 'The editors'}</h2>
+      <p>{fr
+        ? 'Avec les flux, reliez vos éditeurs pour que les actions des joueurs déclenchent des sons ou des cinématiques.'
+        : 'Use flows to connect your editors so players’ actions can trigger sounds or cutscenes.'}</p>
+      <a href={base + '/startup/'}>{fr ? 'Ouvrir votre premier monde' : 'Open your first world'}</a>
+    </div>
+    <ul>
+      {editors.map(([slug, icon, en, name, summary, description]) => (
+        <li>
+          <a href={base + '/editors/' + slug + '/'}>
+            <Mark name={icon} />
+            <strong>{fr ? name : en}</strong>
+            <span>{fr ? description : summary}</span>
+            <Mark name="next" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="game">
+    <div>
+      <h2>{fr ? 'Dans le jeu' : 'In the game'}</h2>
+      <p>{fr
+        ? 'Le pack éditeur affiche les zones et les trajets de caméra. Faites un clic droit pour ouvrir les menus. Remplissez une sélection, remplacez des blocs, supprimez des entités ou collez une copie après rotation. Vous pouvez aussi peindre au pinceau et annuler vos modifications.'
+        : 'The editor pack shows zones and camera paths. Right-click to open the menus. Fill a selection, replace blocks, remove entities or rotate a copy before pasting. You can also paint with a brush and undo edits.'}</p>
+      <a href={fr ? '/fr/startup/#configuration-dans-le-jeu' : '/startup/#in-game-configuration'}>
+        {fr ? 'Prendre en main les outils en jeu' : 'Get started with the in-game tools'}
+      </a>
+    </div>
+    <figure data-pagefind-ignore>
+      <strong>TODO capture</strong>
+      <figcaption>{fr ? 'Zone affichée en jeu avec le menu de clic droit ouvert.' : 'In-game zone overlay with the right-click menu open.'}</figcaption>
+    </figure>
+  </section>
+  <section class="export">
+    <div>
+      <h2>{fr ? 'Votre carte à partager' : 'Share your map'}</h2>
+      <p>{fr
+        ? 'Mapcraft gère automatiquement les packs de données et de ressources. Exportez votre monde sans les outils d’édition pour Minecraft Java 26.3 ou 26.4.'
+        : 'Mapcraft manages the data and resource packs automatically. Export your world without the editing tools for Minecraft Java 26.3 or 26.4.'}</p>
+      <div class="links">
+        <a class="mc-primary" href={base + '/download/'}><Mark name="download" />{fr ? 'Télécharger Mapcraft' : 'Download Mapcraft'}</a>
+        <a href={base + '/build/'}>{fr ? 'Guide d’export' : 'Export guide'}</a>
+      </div>
+    </div>
+    <figure data-pagefind-ignore>
+      <strong>TODO capture</strong>
+      <figcaption>{fr ? 'Onglet Construction après l’export de la carte.' : 'Build tab after exporting the map.'}</figcaption>
+    </figure>
+  </section>
+</div>
+<style>
+  section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--space-2xl);
+    padding-block: var(--space-2xl);
+    border-top: 1px solid var(--border-strong);
+  }
+  h2 { min-width: 0; overflow-wrap: break-word; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.08; letter-spacing: -.04em; }
+  div > a:not(.mc-primary) { color: var(--link); }
+  div > a:not(.mc-primary):hover { text-decoration-thickness: 2px; }
+  p { color: var(--text-muted); font-size: 1.125rem; line-height: 1.5; margin-bottom: var(--space-lg); max-width: 62ch; }
+  h2 + p { margin-top: var(--space-lg); }
+  ul { padding: 0; list-style: none; }
+  li + li { border-top: 1px solid var(--border); }
+  li a {
+    display: grid;
+    grid-template-columns: 2rem 9rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg) var(--space-sm);
+    color: var(--text);
+    text-decoration: none;
+  }
+  li a:hover { background: var(--bg-hover); }
+  li a:active { background: var(--bg-selected); }
+  li :global(svg:first-child) { font-size: 1.375rem; color: var(--kind, var(--accent)); }
+  li span, li :global(svg:last-child) { color: var(--text-muted); }
+  li strong { font-size: 1.125rem; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); }
+  @media(min-width: 62.01rem) {
+    .game, .export { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  }
+  figure {
+    display: grid;
+    place-content: center;
+    gap: var(--space-xs);
+    aspect-ratio: 16 / 9;
+    padding: var(--space-lg);
+    text-align: center;
+    border: 1px dashed var(--field-edge);
+    border-radius: var(--radius);
+    background: var(--bg-panel);
+  }
+  figcaption { color: var(--text-muted); }
+  @media(max-width: 62rem) {
+    section { grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); padding-block: var(--space-xl); }
+  }
+  @media(max-width: 40rem) {
+    li a { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-sm); padding: var(--space-md) 0; }
+    li span { grid-row: 2; grid-column: 2 / -1; }
+  }
+</style>

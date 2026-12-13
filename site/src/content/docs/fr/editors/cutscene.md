@@ -1,5 +1,5 @@
 ---
-title: "Cinématique"
+title: "Cinématiques"
 description: "Créer des trajectoires de caméra, des acteurs et des événements sur une timeline"
 ---
 
