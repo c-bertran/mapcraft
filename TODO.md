@@ -1,7 +1,7 @@
 # Reste à faire
 
 ## Publication
-- [ ] Générer la clé de mise à jour (`tauri signer generate`), la sauvegarder hors ligne, remplacer `REPLACE_WITH_PUBLIC_KEY` dans `app/src-tauri/tauri.conf.json`, ajouter les secrets GitHub
+- [x] Clé de mise à jour générée, clé publique dans `tauri.conf.json`, secrets GitHub en place
 - [ ] Construire l'installeur Windows, publier `v2.0.0-beta.1`, vérifier la mise à jour auto vers beta.2 (Windows, macOS, Linux)
 - [ ] Dernière mise à jour v1 (ou JSON statique) qui renvoie vers la v2, puis arrêter `mapcraft-back`, Postgres et le mail
 - [ ] Déployer le site
