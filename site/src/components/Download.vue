@@ -3,14 +3,14 @@ import { onMounted, ref } from 'vue';
 import { detectSystem, installers } from './installers';
 
 const props = defineProps<{ fr?: boolean; fallback: string; none: string }>();
-const RELEASES = 'https://github.com/mapcraft-app/mapcraft/releases';
+const RELEASES = 'https://github.com/c-bertran/mapcraft/releases';
 const release = ref<ReturnType<typeof installers> & { tag: string; os?: string }>();
 const status = ref('');
 
 onMounted(async () => {
   status.value = props.fr ? 'Recherche de la dernière version…' : 'Checking for the latest release…';
   try {
-    const r = await fetch('https://api.github.com/repos/mapcraft-app/mapcraft/releases/latest', {
+    const r = await fetch('https://api.github.com/repos/c-bertran/mapcraft/releases/latest', {
       signal: AbortSignal.timeout(10000),
     });
     if (!r.ok) throw new Error(String(r.status));

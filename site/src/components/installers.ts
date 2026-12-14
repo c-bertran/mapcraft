@@ -31,7 +31,7 @@ export function installers(assets: Asset[], { os, cpu }: ReturnType<typeof detec
     const files = formats[system].flatMap((ext) => assets.filter((file) =>
       typeof file?.name === 'string' && file.name.toLowerCase().endsWith('.' + ext) &&
       typeof file.browser_download_url === 'string' &&
-      file.browser_download_url.startsWith('https://github.com/mapcraft-app/mapcraft/releases/download/')
+      file.browser_download_url.startsWith('https://github.com/c-bertran/mapcraft/releases/download/')
     ));
     return { system, files };
   });

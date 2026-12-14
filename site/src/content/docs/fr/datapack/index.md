@@ -24,4 +24,4 @@ En bref, vous avez toujours un contrôle absolu sur leur utilisation, et vous po
 - Vous aimeriez avoir une fonction dans la bibliothèque mais elle n'est pas disponible ?
 - Vous rencontrez un bug ?
 
-Pour toutes ces raisons, n'hésitez pas à [ouvrir un ticket](https://github.com/mapcraft-app/datapack/issues/new/choose) avec votre demande
+Pour toutes ces raisons, n'hésitez pas à [ouvrir un ticket](https://github.com/c-bertran/datapack/issues/new/choose) avec votre demande

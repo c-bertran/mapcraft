@@ -6,7 +6,7 @@ const assets = [
   'Mapcraft_amd64.deb', 'Mapcraft_amd64.AppImage', 'Mapcraft_x64_en-US.msi',
   'Mapcraft_x64-setup.exe', 'Mapcraft_x64.dmg', 'Mapcraft_aarch64.dmg',
   'Mapcraft_aarch64.dmg.sig', 'latest.json',
-].map((name) => ({ name, browser_download_url: 'https://github.com/mapcraft-app/mapcraft/releases/download/v2/' + name }));
+].map((name) => ({ name, browser_download_url: 'https://github.com/c-bertran/mapcraft/releases/download/v2/' + name }));
 
 test('prefers the desktop installer for the detected OS and architecture', () => {
   const windows = installers(assets, detectSystem('Windows NT 10.0; Win64; x64', 0));

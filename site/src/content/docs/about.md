@@ -16,7 +16,7 @@ Mapcraft is available on all three major operating systems. Go to the [download 
 You have a problem during use ? Here are some links to places to look :
 
 - If you need help with a feature, the [Discord server](https://discord.gg/PMEFsW3ac9) is a great place to get advice.
-- If you suspect you are experiencing a bug with Mapcraft, please check [ticket tracking](https://github.com/mapcraft-app/mapcraft/issues) to see if any existing issues match yours. If not, feel free to fill out our bug report template and submit it to us.
+- If you suspect you are experiencing a bug with Mapcraft, please check [ticket tracking](https://github.com/c-bertran/mapcraft/issues) to see if any existing issues match yours. If not, feel free to fill out our bug report template and submit it to us.
 
 ## Why did you create it ?
 

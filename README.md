@@ -6,8 +6,8 @@
 <p align="center">A free desktop editor for Minecraft Java adventure maps. No mod needed.</p>
 
 <p align="center">
-  <a href="https://github.com/mapcraft-app/mapcraft/releases/latest">Download</a> ·
-  <a href="site/src/content/docs">Documentation</a> ·
+  <a href="https://mapcraft.app/download/">Download</a> ·
+  <a href="https://mapcraft.app">Documentation</a> ·
   <a href="https://discord.gg/PMEFsW3ac9">Discord</a>
 </p>
 
@@ -43,7 +43,7 @@ You also get building tools in the game: selection, fill, copy and paste with ro
 
 ## Install
 
-Get the installer for your system from the [latest release](https://github.com/mapcraft-app/mapcraft/releases/latest).
+Get the installer for your system from the [latest release](https://github.com/c-bertran/mapcraft/releases/latest).
 The app updates itself after that.
 
 Mapcraft is not signed:
@@ -51,7 +51,7 @@ Mapcraft is not signed:
 - **Windows:** SmartScreen may block it. Click **More info**, then **Run anyway**.
 - **macOS:** right-click the app, choose **Open**, then confirm.
 
-The [getting started guide](site/src/content/docs/startup.md) walks you through your first map.
+The [getting started guide](https://mapcraft.app/startup/) walks you through your first map.
 
 ## Contributing
 

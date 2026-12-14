@@ -9,6 +9,7 @@ const mcfunction = JSON.parse(readFileSync(new URL('./mcfunction.tmLanguage.json
 const t = (en, fr) => ({ label: en, translations: { fr } });
 
 export default defineConfig({
+  site: 'https://mapcraft.app',
   integrations: [
     vue(),
     starlight({
@@ -21,7 +22,7 @@ export default defineConfig({
       },
       favicon: '/favicon.ico',
       social: [
-        { icon: 'github', label: 'GitHub', href: 'https://github.com/mapcraft-app/mapcraft' },
+        { icon: 'github', label: 'GitHub', href: 'https://github.com/c-bertran/mapcraft' },
         { icon: 'discord', label: 'Discord', href: 'https://discord.gg/PMEFsW3ac9' },
       ],
       defaultLocale: 'root',

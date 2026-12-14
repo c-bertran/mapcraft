@@ -30,21 +30,21 @@ Add `--version 26.3` to the boot commands to test 26.3 too.
 pnpm dev:app
 ```
 
-- [ ] The window opens, and the title bar buttons (minimize, maximize, close) work.
-- [ ] **Options**: the game, saves, resource and temp folders point to your `.minecraft`; the folder buttons line up with their fields. The *Target Minecraft version* select shows 26.4 for a new map. Switch it to 26.3: a toast confirms, the status bar shows 26.3, `datapacks/mapcraft/pack.mcmeta` has `min_format` `[121, 0]`; switch back to 26.4: `[129, 0]`. Edit something in an editor afterwards: `mapcraft.yaml` keeps the chosen version.
-- [ ] **Options**: set your Minecraft username, then restart the app. The username is still there.
-- [ ] The language switch (en/fr) works.
-- [ ] Theme: on *System*, switch the operating system between light and dark: the app follows it. *Light* and *Dark* force the theme whatever the system says.
+- [x] The window opens, and the title bar buttons (minimize, maximize, close) work.
+- [x] **Options**: the game, saves, resource and temp folders point to your `.minecraft`; the folder buttons line up with their fields. The *Target Minecraft version* select shows 26.4 for a new map. Switch it to 26.3: a toast confirms, the status bar shows 26.3, `datapacks/mapcraft/pack.mcmeta` has `min_format` `[121, 0]`; switch back to 26.4: `[129, 0]`. Edit something in an editor afterwards: `mapcraft.yaml` keeps the chosen version.
+- [x] **Options**: set your Minecraft username, then restart the app. The username is still there.
+- [x] The language switch (en/fr) works.
+- [x] Theme: on *System*, switch the operating system between light and dark: the app follows it. *Light* and *Dark* force the theme whatever the system says.
 
 ## 4. Open the map
 
-- [ ] `mapcraft-test` appears in the map list (Refresh if needed).
-- [ ] Click it. The editor opens with no red banner.
-- [ ] The world folder now has `datapacks/mapcraft/` and `datapacks/mapcraft-editor/`, and `.minecraft/resourcepacks/mapcraft-test/` exists.
-- [ ] Open the world in Minecraft. In **Options > Resource Packs**, enable `mapcraft-test`.
-- [ ] Run `/reload`. The chat shows no red error.
-- [ ] `/function mapcraft_editor:tools/cursor` gives you the Cursor sword, and its in-game menu opens.
-- [ ] While the game runs, the app does **not** show the orange "log" warning. It shows that warning when it can't read the game log.
+- [x] `mapcraft-test` appears in the map list (Refresh if needed).
+- [x] Click it. The editor opens with no red banner.
+- [x] The world folder now has `datapacks/mapcraft/` and `datapacks/mapcraft-editor/`, and `.minecraft/resourcepacks/mapcraft-test/` exists.
+- [x] Open the world in Minecraft. In **Options > Resource Packs**, enable `mapcraft-test`.
+- [x] Run `/reload`. The chat shows no red error.
+- [x] `/function mapcraft_editor:tools/cursor` gives you the Cursor sword, and its in-game menu opens.
+- [x] While the game runs, the app does **not** show the orange "log" warning. It shows that warning when it can't read the game log.
 
 ## 5. Each editor
 
@@ -63,57 +63,57 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 
 **Cutscenes**
 
-- [ ] The 2D relief matches the world near the path; the 3D view flies with W/A/S/D/Q/E, pans with right-drag, and a double-click on the terrain adds a key. *Camera view* shows the shot at the playhead.
-- [ ] Add an actor with keys, a state, a dialogue line and a sound. Delete each kind of element from the timeline with **Delete**: it goes, and nothing else does. **Ctrl+Z** and **Ctrl+Y** undo and redo.
-- [ ] *Play in game*, then `/reload`: the cutscene plays once. *Play from the playhead* starts it at that time, with the actors in place.
-- [ ] Right-click a camera point label in game: *Delete this point*, *Move it to my position*, *Teleport me to it* and *Preview from it* each do what they say, and the app follows.
-- [ ] Make a rig (block parts, then an item part) in *Rigs*, give it to an actor, add bone keys and face keys with lips and auto blink: the parts move together, the bones turn at their time, the face changes and blinks.
+- [x] The 2D relief matches the world near the path; the 3D view flies with W/A/S/D/Q/E, pans with right-drag, and a double-click on the terrain adds a key. *Camera view* shows the shot at the playhead.
+- [x] Add an actor with keys, a state, a dialogue line and a sound. Delete each kind of element from the timeline with **Delete**: it goes, and nothing else does. **Ctrl+Z** and **Ctrl+Y** undo and redo.
+- [x] *Play in game*, then `/reload`: the cutscene plays once. *Play from the playhead* starts it at that time, with the actors in place.
+- [x] Right-click a camera point label in game: *Delete this point*, *Move it to my position*, *Teleport me to it* and *Preview from it* each do what they say, and the app follows.
+- [x] Make a rig (block parts, then an item part) in *Rigs*, give it to an actor, add bone keys and face keys with lips and auto blink: the parts move together, the bones turn at their time, the face changes and blinks.
 
 **Advancements**
 
-- [ ] Create a tab of 3 (root with a background, a goal, a child) with a styled title (colour, bold) and a goal frame. Nothing shows in `L` before the first grant; after it, the tab appears, the toast frame and the colours are right. On the canvas, the white connecting lines are not cut where they meet.
-- [ ] Create a detector *a player eats* on `golden_apple`, and a flow on *An advancement is done* that sends a chat message. Eat two golden apples: the message shows twice (the detector is re-armed).
-- [ ] Flow with *The player has an advancement*: on a tab advancement, the `no` branch before the grant and `yes` after; with a criterion chosen, only that criterion counts. On a detector it is always `no` (and Problems warns).
-- [ ] Flow with *Grant or revoke an advancement* (grant): the advancement is granted. Note whether its reward function runs and whether *An advancement is done* fires: ______
-- [ ] *Hide vanilla tabs* on, reload the world: no Minecraft, Nether, End, Adventure or Husbandry tab in `L`. Off and reload: they come back.
-- [ ] On the canvas, drag a node onto another: it moves, its id (`mapcraft-data:<id>`) is unchanged. Drag a node onto its own child: refused with a message.
-- [ ] In a criterion, open *Raw JSON*, add a condition the form lacks, leave the field, save and reopen: it is kept (as a chip), and the game loads the pack with no `Couldn't load advancement` in the log.
-- [ ] In a flow, *New detector…* then *Open in the advancement editor* land on the right screen.
+- [x] Create a tab of 3 (root with a background, a goal, a child) with a styled title (colour, bold) and a goal frame. Nothing shows in `L` before the first grant; after it, the tab appears, the toast frame and the colours are right. On the canvas, the white connecting lines are not cut where they meet.
+- [x] Create a detector *a player eats* on `golden_apple`, and a flow on *An advancement is done* that sends a chat message. Eat two golden apples: the message shows twice (the detector is re-armed).
+- [x] Flow with *The player has an advancement*: on a tab advancement, the `no` branch before the grant and `yes` after; with a criterion chosen, only that criterion counts. On a detector it is always `no` (and Problems warns).
+- [x] Flow with *Grant or revoke an advancement* (grant): the advancement is granted. Note whether its reward function runs and whether *An advancement is done* fires: ______
+- [x] *Hide vanilla tabs* on, reload the world: no Minecraft, Nether, End, Adventure or Husbandry tab in `L`. Off and reload, then `/advancement grant @s only minecraft:story/root`: the Minecraft tab comes back (the vanilla progress was dropped, so each tab needs its root again).
+- [x] On the canvas, drag a node onto another: it moves, its id (`mapcraft-data:<id>`) is unchanged. Drag a node onto its own child: refused with a message.
+- [x] In a criterion, open *Raw JSON*, add a condition the form lacks, leave the field, save and reopen: it is kept (as a chip), and the game loads the pack with no `Couldn't load advancement` in the log.
+- [x] In a flow, *New detector…* then *Open in the advancement editor* land on the right screen.
 
-- [ ] Close and reopen the map. Everything is still there (`mapcraft.yaml` in the world folder).
+- [x] Close and reopen the map. Everything is still there (`mapcraft.yaml` in the world folder).
 
 ## 5a. App shell and navigation
 
-- [ ] Navigate between editors and Settings: the rail stays visible, and the breadcrumb names the map and the editor.
-- [ ] On the map home page, check the map name, bridge status and editor cards. Compare the counts with the elements in each editor and use the cards to open them.
-- [ ] With the game running, the status bar shows the bridge, player and Minecraft version. Save a change: the saved time and pending-change count update. Run `/reload`: the reload status catches up. Stop the game: the bridge reports it is disconnected.
-- [ ] Open the command palette with **Ctrl+K**. Search for an existing element, select it with the arrow keys and Enter: the editor opens on it. Close it with Escape. Press **?** for the shortcut sheet, then test **G** followed by **Z**, **F**, **C**, **S**, **R**, **P**, **U** and **,**.
-- [ ] Change an element and press **Ctrl+Z**: the previous value returns. **Ctrl+Shift+Z** brings the change back. Delete a zone, a flow and an advancement: each goes without a confirmation, and the toast's **Undo** restores it. Delete a sound: **Undo** restores it; deleting an orphan file asks first.
-- [ ] In Recipes, choose **New recipe** and try each station card. Each new recipe appears in the list with its station icon, and selecting it shows only that station's controls.
-- [ ] Make a normal save and generate the datapack: no start or success toast. Cause a safe failure, such as an export to an inaccessible folder: the error is visible.
-- [ ] Open a cutscene, then the status-bar **Companion** button. The narrow window stays on top beside Minecraft, shows the bridge and the reload gap, and offers **Generate**. Add a cutscene point in game: it appears in the live list and in the cutscene. Back in the main window, its size, position and editor are restored.
-- [ ] In the companion with the Zones editor active, capture a box in game: it appears in the live list and the editor.
-- [ ] In every editor: list search fields and their **+** buttons have the same height, lists start at the top, and no inspector field overflows its panel.
+- [x] Navigate between editors and Settings: the rail stays visible, and the breadcrumb names the map and the editor.
+- [x] On the map home page, check the map name, bridge status and editor cards. Compare the counts with the elements in each editor and use the cards to open them.
+- [x] With the game running, the status bar shows the bridge, player and Minecraft version. Save a change: the saved time and pending-change count update. Run `/reload`: the reload status catches up. Stop the game: the bridge reports it is disconnected.
+- [x] Open the command palette with **Ctrl+K**. Search for an existing element, select it with the arrow keys and Enter: the editor opens on it. Close it with Escape. Press **?** for the shortcut sheet, then test **G** followed by **Z**, **F**, **C**, **S**, **R**, **P**, **U** and **,**.
+- [x] Change an element and press **Ctrl+Z**: the previous value returns. **Ctrl+Shift+Z** brings the change back. Delete a zone, a flow and an advancement: each goes without a confirmation, and the toast's **Undo** restores it. Delete a sound: **Undo** restores it; deleting an orphan file asks first.
+- [x] In Recipes, choose **New recipe** and try each station card. Each new recipe appears in the list with its station icon, and selecting it shows only that station's controls.
+- [x] Make a normal save and generate the datapack: no start or success toast. Cause a safe failure, such as an export to an inaccessible folder: the error is visible.
+- [x] Open a cutscene, then the status-bar **Companion** button. The narrow window stays on top beside Minecraft, shows the bridge and the reload gap, and offers **Generate**. Add a cutscene point in game: it appears in the live list and in the cutscene. Back in the main window, its size, position and editor are restored.
+- [x] In the companion with the Zones editor active, capture a box in game: it appears in the live list and the editor.
+- [x] In every editor: list search fields and their **+** buttons have the same height, lists start at the top, and no inspector field overflows its panel.
 
 ## 5b. In-game tools and overlays
 
-- [ ] With the Cursor equipped, try left and right clicks in each selection, fill, copy and paintbrush mode. The action responds and the selection follows the player. Put the Cursor away: the click detector around you is removed.
-- [ ] Select a region, then copy and paste at 0°, 90°, 180° and 270°: directional blocks face the right way. Repeat with cut: the source is cleared. Try a fill and the in-game Undo: the area returns to its previous blocks.
-- [ ] Create a zone and a cutscene with several points, save and `/reload`. Near them, the zone has a box and a label; the cutscene has a path, point labels and look-direction markers. The home menu's overlay Off and On hide and show them. Walk away and back: they return without duplicates.
-- [ ] Put the Cursor away before clicking a label (its interaction can catch the click). Left-click a zone label, then a cutscene label: the app opens the matching editor on that element.
-- [ ] Right-click a zone label: the dialog offers *Open in Mapcraft*, *Enable*/*Disable*, *Edit box 1*, *Add a box*, *Teleport inside* and *Delete zone* (with a confirmation). Try each: the app and the label follow after `/reload`.
+- [x] With the Cursor equipped, try left and right clicks in each selection, fill, copy and paintbrush mode. The action responds and the selection follows the player. Put the Cursor away: the click detector around you is removed.
+- [x] Select a region, then copy and paste at 0°, 90°, 180° and 270°: directional blocks face the right way. Repeat with cut: the source is cleared. Try a fill and the in-game Undo: the area returns to its previous blocks.
+- [x] Create a zone and a cutscene with several points, save and `/reload`. Near them, the zone has a box and a label; the cutscene has a path, point labels and look-direction markers. The home menu's overlay Off and On hide and show them. Walk away and back: they return without duplicates.
+- [x] Put the Cursor away before clicking a label (its interaction can catch the click). Left-click a zone label, then a cutscene label: the app opens the matching editor on that element.
+- [x] Right-click a zone label: the dialog offers *Open in Mapcraft*, *Enable*/*Disable*, *Edit box 1*, *Add a box*, *Teleport inside* and *Delete zone* (with a confirmation). Try each: the app and the label follow after `/reload`.
 
 ## 6. Export
 
-- [ ] Use the export button and choose a folder. You get a zip.
-- [ ] Unzip it into `saves/` under another name. The world opens, its resource pack loads (`resources.zip`), and no editor box or label shows.
-- [ ] Export again into the same folder. The old zip is replaced with no error.
-- [ ] Optional: export a big map (about 500 MB). The app stays responsive, and the zip loads in the game.
+- [x] Use the export button and choose a folder. You get a zip.
+- [x] Unzip it into `saves/` under another name. The world opens, its resource pack loads (`resources.zip`), and no editor box or label shows.
+- [x] Export again into the same folder. The old zip is replaced with no error.
+- [x] Optional: export a big map (about 500 MB). The app stays responsive, and the zip loads in the game.
 
 ## 7. Error cases
 
-- [ ] Open a **v1** map (one with `mapcraft.db`). The app refuses with a message and changes nothing in the folder.
-- [ ] Break `mapcraft.yaml` by hand (remove a `:`), then open the map. You get an error with a line number, and the file is not overwritten.
+- [x] Open a **v1** map (one with `mapcraft.db`). The app refuses with a message and changes nothing in the folder.
+- [x] Break `mapcraft.yaml` by hand (remove a `:`), then open the map. You get an error with a line number, and the file is not overwritten.
 
 ## 8. Site
 
@@ -121,7 +121,7 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 pnpm dev:site
 ```
 
-- [ ] Pages open in en and fr. Search works, and the mcfunction code blocks are colored.
+- [x] Pages open in en and fr. Search works, and the mcfunction code blocks are colored.
 
 ## 9. Other systems (later)
 
@@ -131,4 +131,4 @@ Repeat steps 3 to 6 on **Linux** and **macOS**. On macOS, also check that `.ogg`
 
 | # | Step | What happened | Expected |
 |---|---|---|---|
-| 1 | | | |
+| 1 | Export | text & level of loader don't change | - |

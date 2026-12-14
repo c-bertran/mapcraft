@@ -28,7 +28,7 @@
     "fs": { "requireLiteralLeadingDot": false },
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIwMTEzNDYyOTQzNTQ5NDkKUldSSlNUV1VZalFSSUxKd0ljOVdqVThhdkgvSHhCY25jSEpyRk1zRGliRUpoODdFclJVWU1xL0kK",
-      "endpoints": ["https://github.com/mapcraft-app/mapcraft/releases/latest/download/latest.json"]
+      "endpoints": ["https://github.com/c-bertran/mapcraft/releases/latest/download/latest.json"]
     }
   }
 }

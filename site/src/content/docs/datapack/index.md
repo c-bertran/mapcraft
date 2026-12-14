@@ -24,4 +24,4 @@ In short, you have all along an absolute control when using them, and you can ev
 - You would like to have a function in the library but it is not available ?
 - You encounter a bug ?
 
-For all reasons, don't hesitate to [open a ticket](https://github.com/mapcraft-app/datapack/issues/new/choose) with your request
+For all reasons, don't hesitate to [open a ticket](https://github.com/c-bertran/datapack/issues/new/choose) with your request
