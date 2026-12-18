@@ -1,5 +1,11 @@
 export const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 export const snapToTick = (time: number) => Math.round(time * 20) / 20;
+// A new key never lands on another one: push it 1 s later until the slot is free
+export const freeTime = (keys: readonly { t: number }[], time: number) => {
+	let t = snapToTick(time);
+	while (keys.some((k) => snapToTick(k.t) === t)) t = snapToTick(t + 1);
+	return t;
+};
 export const rulerStep = (pixelsPerSecond: number) => pixelsPerSecond >= 140 ? 0.25 : pixelsPerSecond >= 60 ? 0.5 : 1;
 export const isModelId = (id: string) => /^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id);
 

@@ -98,7 +98,7 @@ import { EYE_HEIGHT, type MapData } from '@/app/core/mapFile';
 import type { ipcCommand } from '@/types';
 import shell, { applyPointEdit, receivePoint } from './shell';
 import { SOUNDS, useSeq, type Actor, type Cutscene, type Key, type Position, type Selection } from './interface';
-import { snapToTick } from './timeline';
+import { freeTime, snapToTick } from './timeline';
 import CutsceneList from './components/CutsceneList.vue';
 import Inspector from './components/Inspector.vue';
 import RigDialog from './components/RigDialog.vue';
@@ -234,7 +234,7 @@ function addKey(position?: Position) {
 	const keys = actor ? actor.keys : scene.camera.keys;
 	const previous = keys.at(-1);
 	const key: Key = {
-		t: here(),
+		t: freeTime(keys, time.value),
 		x: position?.point[0] ?? previous?.x ?? 0,
 		y: position ? Number((position.point[1] - (actor ? EYE_HEIGHT : 0)).toFixed(4)) : previous?.y ?? 0,
 		z: position?.point[2] ?? previous?.z ?? 0,
@@ -246,6 +246,7 @@ function addKey(position?: Position) {
 	else scene.camera.keys.push({ ...key, cut: false });
 	keys.sort((a, b) => a.t - b.t);
 	selection.value = { kind: 'key', key: keys.find((k) => k.t === key.t && k.x === key.x)!, actor };
+	time.value = key.t;
 }
 
 function drop(list: unknown[] | undefined, item: unknown) {
@@ -366,7 +367,9 @@ function shellCommand(command: ipcCommand) {
 		selection.value = { kind: 'options' };
 		void persist();
 	} else if (ret.type === 'add-point' && current.value) {
-		selection.value = receivePoint(current.value, selection.value, time.value, ret.coordinates, armed.value);
+		const sel = receivePoint(current.value, selection.value, time.value, ret.coordinates, armed.value);
+		selection.value = sel;
+		if (sel.kind === 'key') time.value = sel.key.t;
 		armed.value = false;
 		void persist();
 	}

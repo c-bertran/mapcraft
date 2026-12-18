@@ -1,7 +1,7 @@
 import { commandFormat, shellModel } from '@/types';
 import { EYE_HEIGHT } from '@/app/core/mapFile';
 import type { Cutscene, Position, Selection } from './interface';
-import { snapToTick } from './timeline';
+import { freeTime } from './timeline';
 
 export function receivePoint(cutscene: Cutscene, selection: Selection, time: number, position: Position, armed: boolean): Selection {
 	const actor = selection.kind === 'actor' || selection.kind === 'key' ? selection.actor : undefined;
@@ -12,7 +12,7 @@ export function receivePoint(cutscene: Cutscene, selection: Selection, time: num
 		Object.assign(selection.key, pose);
 		return selection;
 	}
-	const key = { t: snapToTick(time), ...pose, transition: 'linear' as const };
+	const key = { t: freeTime(actor?.keys ?? cutscene.camera.keys, time), ...pose, transition: 'linear' as const };
 	if (actor) {
 		actor.keys.push(key);
 		actor.keys.sort((a, b) => a.t - b.t);

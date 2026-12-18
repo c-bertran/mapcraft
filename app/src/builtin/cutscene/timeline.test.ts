@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clamp, rulerStep, snapToTick, stackLabels } from './timeline';
+import { clamp, freeTime, rulerStep, snapToTick, stackLabels } from './timeline';
 
 describe('cutscene timeline', () => {
 	it('snaps to ticks and clamps to the timeline', () => {
@@ -7,6 +7,11 @@ describe('cutscene timeline', () => {
 		expect(clamp(-1, 0, 5)).toBe(0);
 		expect(clamp(7, 0, 5)).toBe(5);
 		expect(clamp(3, 0, 5)).toBe(3);
+	});
+
+	it('pushes a new key past the ones already there', () => {
+		expect(freeTime([{ t: 2 }, { t: 3 }], 2.01)).toBe(4);
+		expect(freeTime([{ t: 2 }], 1)).toBe(1);
 	});
 
 	it('chooses the ruler step for the zoom', () => {
