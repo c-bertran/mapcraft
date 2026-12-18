@@ -3,6 +3,7 @@ execute store result storage mapcraft:tmp cs.id int 1 run scoreboard players get
 execute store result storage mapcraft:tmp cs.pid int 1 run scoreboard players get @s MC_PlayerID
 tag @s remove mapcraft.cutscene.viewer
 tag @s remove mapcraft.cutscene.seen
+tag @s remove mapcraft.cutscene.off
 spectate
 execute if entity @s[tag=mapcraft.cutscene.gm.survival] run gamemode survival @s
 execute if entity @s[tag=mapcraft.cutscene.gm.creative] run gamemode creative @s
