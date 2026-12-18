@@ -92,5 +92,11 @@
 	"MC.gui.overlay.on" : "Activé",
 	"MC.gui.overlay.off" : "Désactivé",
 	"MC.gui.reload" : "[Recharger]",
-	"MC.command.cutscene" : "/mapcraft cutscene %s"
+	"MC.command.cutscene" : "/mapcraft cutscene %s",
+	"MC.command.npc" : "/mapcraft npc %s",
+	"MC.gui.npc" : "\u2b23 PNJ",
+	"MC.gui.npc.place" : "Placer le PNJ s\u00e9lectionn\u00e9 ici",
+	"MC.gui.npc.place.button" : "[Placer]",
+	"MC.gui.npc.hint" : "Le PNJ plac\u00e9 est celui s\u00e9lectionn\u00e9 dans l'application.",
+	"MC.npc.talk" : "Clic droit pour parler"
 }

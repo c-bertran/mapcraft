@@ -31,6 +31,7 @@ function t:case/zone_edit
 function t:case/label_ray
 function t:case/sync_request
 function t:case/zone_delete
+function t:case/npc_place
 function t:case/zone_add_box
 function t:case/sound
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}

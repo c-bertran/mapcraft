@@ -92,5 +92,11 @@
 	"MC.gui.overlay.on" : "On",
 	"MC.gui.overlay.off" : "Off",
 	"MC.gui.reload" : "[Neu laden]",
-	"MC.command.cutscene" : "/mapcraft cutscene %s"
+	"MC.command.cutscene" : "/mapcraft cutscene %s",
+	"MC.command.npc" : "/mapcraft npc %s",
+	"MC.gui.npc" : "\u2b23 NPC",
+	"MC.gui.npc.place" : "Place the selected NPC here",
+	"MC.gui.npc.place.button" : "[Place]",
+	"MC.gui.npc.hint" : "The NPC placed is the one selected in the app.",
+	"MC.npc.talk" : "Right click to talk"
 }

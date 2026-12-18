@@ -44,5 +44,7 @@ execute if score @s MC_Gui matches 37 run function mapcraft_editor:built_in/zone
 execute if score @s MC_Gui matches 38 run function mapcraft_editor:undo
 execute if score @s MC_Gui matches 39 run function mapcraft_editor:overlay/on
 execute if score @s MC_Gui matches 40 run function mapcraft_editor:overlay/off
+execute if score @s MC_Gui matches 44 run function mapcraft_editor:built_in/gui/menu/action/npc
+execute if score @s MC_Gui matches 45 run function mapcraft_editor:built_in/npc/place
 execute if score @s MC_Gui matches 100000.. run function mapcraft_editor:built_in/gui/ovdialog
 scoreboard players set @s MC_Gui 0
