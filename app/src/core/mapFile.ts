@@ -311,12 +311,14 @@ const actor = v.pipe(
 		states: v.optional(v.array(v.strictObject({ t: nonNegative, data: stateData }))),
 		face: v.optional(face),
 		rig: v.optional(id),
+		npc: v.optional(id),
 		bones: v.optional(v.array(v.strictObject({ t: nonNegative, part: partId, rx: num, ry: num, rz: num, transition: v.optional(transition, 'linear') }))),
 	}),
 	v.check((value) => typeof value.to !== 'number' || value.from === undefined || value.to >= value.from),
 	v.check((value) => value.rig !== undefined || !value.face || (value.entity === 'minecraft:item_display' && faceParts(value.face).every((p) => p === undefined)), 'A face needs an item_display actor, without parts'),
 	v.check((value) => value.rig === undefined || !value.face || faceParts(value.face).every((p) => p !== undefined), 'A face on a rig actor names a part'),
 	v.check((value) => value.rig !== undefined || !value.bones?.length, 'Bones need a rig'),
+	v.check((value) => value.rig === undefined || value.npc === undefined, 'An NPC actor cannot also have a rig'),
 );
 
 type RigMap = { rigs?: Rig[]; cutscenes: { actors: v.InferOutput<typeof actor>[] }[] };
@@ -455,10 +457,16 @@ const npc = v.strictObject({
 	),
 });
 
-function npcRefs(map: { npcs?: v.InferOutput<typeof npc>[]; zones: { id: number }[]; flags?: { name: string }[]; flows?: { id: number }[]; cutscenes: { id: number }[] }): string | undefined {
+function npcRefs(map: { npcs?: v.InferOutput<typeof npc>[]; zones: { id: number }[]; flags?: { name: string }[]; flows?: { id: number }[]; cutscenes: { id: number; actors: { id: number; npc?: number }[] }[] }): string | undefined {
 	const npcs = map.npcs ?? [];
 	if (!unique(npcs)) {
 		return 'NPC ids must be unique';
+	}
+	for (const c of map.cutscenes) {
+		const bad = c.actors.find((a) => a.npc !== undefined && !npcs.some((n) => n.id === a.npc));
+		if (bad) {
+			return 'Cutscene ' + c.id + ' actor ' + bad.id + ' names a missing NPC';
+		}
 	}
 	for (const n of npcs) {
 		const prefix = 'NPC ' + n.id;

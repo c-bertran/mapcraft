@@ -204,3 +204,33 @@ describe('cutscene generator', () => {
 		expect(smooth.trim().split('\n')).toHaveLength(16 + 3 + 3);
 	});
 });
+
+describe('npc actors', () => {
+	const kk = { rx: 0, ry: 0, transition: 'linear' as const, t: 0, x: 0, y: 64, z: 0 };
+	const npc = { id: 3, name: 'Mira', skin: { type: 'texture', texture: 'my:npc/mira' }, x: 0, y: 64, z: 0, rx: 0, entries: [], lines: [] };
+	const actor = { id: 1, name: 'Mira', entity: 'minecraft:pig', data: '{Foo:1b}', keys: [kk, { ...kk, t: 1 }] };
+	const mk = (a: object = {}, npcs: object[] = [npc]) => JSON.stringify({
+		version: 2, npcs,
+		cutscenes: [{ id: 1, name: 'c', end: { mode: 'origin' }, camera: { smooth: false, keys: [kk, { ...kk, t: 1 }] }, actors: [{ ...actor, npc: 3, ...a }] }],
+	});
+
+	it('spawns a mannequin with the NPC look and hides the real NPC while it plays', () => {
+		const { datapack } = generate(parseMap(mk()));
+		expect(datapack[`${d}/1/tick/0.mcfunction`]).toContain('summon minecraft:mannequin run function');
+		const spawn = datapack[`${d}/1/actor/1/spawn.mcfunction`];
+		expect(spawn).toContain('data merge entity @s {profile:{texture:"my:npc/mira"},CustomName:{text:"Mira"},CustomNameVisible:1b,hide_description:1b}');
+		expect(spawn).toContain('data merge entity @s {Foo:1b}');
+		expect(datapack[`${d}/1/on_start.mcfunction`]).toContain('scoreboard players set #busy3 MC_Npc 1\n');
+		expect(datapack[`${d}/1/on_end.mcfunction`]).toContain('scoreboard players set #busy3 MC_Npc 0\n');
+	});
+
+	it('uses the player name as profile', () => {
+		const spawn = generate(parseMap(mk({}, [{ ...npc, skin: { type: 'player', name: 'Notch' } }]))).datapack[`${d}/1/actor/1/spawn.mcfunction`];
+		expect(spawn).toContain('profile:"Notch"');
+	});
+
+	it('rejects a missing NPC, and an actor with a rig and an NPC', () => {
+		expect(() => parseMap(mk({ npc: 9 }))).toThrow(/missing NPC/);
+		expect(() => parseMap(mk({ rig: 1 }))).toThrow(/cannot also have a rig/);
+	});
+});

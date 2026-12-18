@@ -1,8 +1,9 @@
 <template>
 	<div class="cs-pad">
 		<McInput v-model="actor.name" :label="s('name')" />
-		<McSelect :model-value="actor.rig ?? 0" :options="rigOptions" :label="s('rigLabel')" @update:model-value="setRig($event as number)" />
-		<McCombobox v-model="actor.entity" :options="entities" :label="s('entity')" :disabled="actor.rig !== undefined" :help="actor.rig !== undefined ? s('rigEntityHint') : undefined" />
+		<McSelect :model-value="actor.npc ?? 0" :options="npcOptions" :label="s('npcLabel')" :disabled="actor.rig !== undefined" :help="actor.npc !== undefined ? s('npcHint') : undefined" @update:model-value="setNpc($event as number)" />
+		<McSelect v-if="actor.npc === undefined" :model-value="actor.rig ?? 0" :options="rigOptions" :label="s('rigLabel')" @update:model-value="setRig($event as number)" />
+		<McCombobox v-if="actor.npc === undefined" v-model="actor.entity" :options="entities" :label="s('entity')" :disabled="actor.rig !== undefined" :help="actor.rig !== undefined ? s('rigEntityHint') : undefined" />
 		<McInput v-model="actor.data" :label="s('data')" :help="s('dataHint')" :rows="3" mono />
 		<div>
 			<div class="mc-label mb-1">{{ s('presence') }}</div>
@@ -32,14 +33,15 @@
 import { computed, onMounted, ref } from 'vue';
 import { McButton, McCombobox, McInput, McSegmented, McSelect, McSwitch } from '@/app/ui';
 import { gameList } from '@/app/gameData';
-import { useSeq, type Actor, type Rig } from '../interface';
+import { useSeq, type Actor, type Npc, type Rig } from '../interface';
 import EndInput from './EndInput.vue';
 
-const props = defineProps<{ actor: Actor, rigs: Rig[] }>();
+const props = defineProps<{ actor: Actor, rigs: Rig[], npcs: Npc[] }>();
 defineEmits<{ addKey: [] }>();
 const s = useSeq();
 const entities = ref<{ label: string, value: string }[]>([]);
 const rigOptions = computed(() => [{ value: 0, label: s('rigNone') }, ...props.rigs.map((r) => ({ value: r.id, label: r.name }))]);
+const npcOptions = computed(() => [{ value: 0, label: s('rigNone') }, ...props.npcs.map((n) => ({ value: n.id, label: n.name }))]);
 const custom = computed(() => props.actor.from !== undefined || props.actor.to !== undefined);
 
 onMounted(async () => {
@@ -61,6 +63,14 @@ function setRig(id: number) {
 		if (part) f.part = part;
 		else delete f.part;
 	}
+}
+
+function setNpc(id: number) {
+	const a = props.actor;
+	if (id) {
+		a.npc = id;
+		a.entity = 'minecraft:mannequin';
+	} else delete a.npc;
 }
 
 function setCustom(on: boolean) {

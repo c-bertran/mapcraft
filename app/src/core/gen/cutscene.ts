@@ -1,6 +1,7 @@
 import { EYE_HEIGHT, type MapData } from '../mapFile.ts';
 import { faceChanges } from './face.ts';
 import { resolveDialogue, soundId, sourceOf } from './sound.ts';
+import { snbt } from '../flow/types.ts';
 import { segment } from './geometry.ts';
 import type { Vec3 } from './geometry.ts';
 import { boneQuat, partPoses, partTransform } from './rig.ts';
@@ -10,10 +11,12 @@ type Actor = Cutscene['actors'][number];
 type Key = Actor['keys'][number];
 type CameraKey = Cutscene['camera']['keys'][number];
 type Rig = NonNullable<MapData['rigs']>[number];
+type Npc = NonNullable<MapData['npcs']>[number];
 type SceneSound = NonNullable<Cutscene['sounds']>[number];
 export type Pose = [x: number, y: number, z: number, yaw: number, pitch: number];
 
 const TPS = 20;
+const NPC_ENTITY = 'minecraft:mannequin';
 const STEP = 4;
 const base = 'data/mapcraft-data/function/cutscene';
 const overlay = 'data/mapcraft_editor_data/function/overlay/cutscene';
@@ -156,9 +159,9 @@ function leave(c: Cutscene): string {
 	return `tp @s ${fmt([e.x, e.y, e.z, e.rx, e.ry])}`;
 }
 
-function actorFiles(c: Cutscene, a: Actor, rig: Rig | undefined, af: Pose[], from: number, files: Record<string, string>) {
+function actorFiles(c: Cutscene, a: Actor, rig: Rig | undefined, npc: Npc | undefined, af: Pose[], from: number, files: Record<string, string>) {
 	const dir = `${base}/${c.id}/actor/${a.id}`;
-	const entity = rig ? 'minecraft:item_display' : a.entity;
+	const entity = npc ? NPC_ENTITY : rig ? 'minecraft:item_display' : a.entity;
 	const flags = [
 		!a.ai && 'NoAI:1b',
 		a.silent && 'Silent:1b',
@@ -169,7 +172,10 @@ function actorFiles(c: Cutscene, a: Actor, rig: Rig | undefined, af: Pose[], fro
 	].filter(Boolean).join(',');
 	const parts = rig?.parts ?? [];
 	const kind = (q: Rig['parts'][number]) => q.block !== undefined ? 'block' : 'item';
+	const profile = npc?.skin.type === 'player' ? `"${npc.skin.name}"` : npc ? `{texture:"${npc.skin.texture}"}` : '';
+	const look = npc ? [`data merge entity @s {profile:${profile},CustomName:{text:${snbt(npc.name)}},CustomNameVisible:1b,hide_description:1b}`] : [];
 	files[`${dir}/spawn.mcfunction`] = text([
+		...look,
 		...(a.data ? [`data merge entity @s ${a.data}`] : []),
 		`data merge entity @s {${flags}}`,
 		'tag @s add mapcraft.cutscene.actor',
@@ -228,9 +234,10 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			const af = Array.from({ length: to - from + 1 }, (_, i) => sample(ks, (from + i) / TPS, false));
 			actorFrames.push(`data modify storage mapcraft:cutscene actors.c${c.id}.a${a.id} set value [${af.map((p) => `{p:"${fmt(p)}"}`).join(',')}]`);
 			const rig = a.rig === undefined ? undefined : map.rigs?.find((r) => r.id === a.rig);
+			const npc = a.npc === undefined ? undefined : map.npcs?.find((n) => n.id === a.npc);
 			const p = af[0];
 			const where = `execute positioned ${pos3(p)} rotated ${rot2(p)}`;
-			atTick(from, `${where} summon ${rig ? 'minecraft:item_display' : a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
+			atTick(from, `${where} summon ${npc ? NPC_ENTITY : rig ? 'minecraft:item_display' : a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
 
 			const who = `execute as ${ACTOR} if score @s MC_CutsceneActor matches ${a.id}`;
 			for (const st of a.states ?? []) {
@@ -254,7 +261,7 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 					}
 				}
 			}
-			actorFiles(c, a, rig, af, from, files);
+			actorFiles(c, a, rig, npc, af, from, files);
 		}
 
 		for (const e of c.events) {
@@ -314,8 +321,14 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 		]);
 		files[`${dir}/goto.mcfunction`] = text([`tp @s ${fmt(fr[0])}`]);
 		files[`${dir}/leave.mcfunction`] = text([leave(c)]);
-		files[`${dir}/on_start.mcfunction`] = text([command(c.start, 'start'), `function #mapcraft-data:on/cutscene/${c.id}/start`]);
-		files[`${dir}/on_end.mcfunction`] = text([command(c.end_hook, 'end'), `function #mapcraft-data:on/cutscene/${c.id}/end`]);
+		// on_start runs per joining viewer, on_end per leaving viewer (normal end, stop, disconnect): the NPCs return with the last one
+		const npcs = [...new Set(c.actors.flatMap((a) => (a.npc === undefined ? [] : [a.npc])))];
+		files[`${dir}/on_start.mcfunction`] = text([...npcs.map((n) => `scoreboard players set #busy${n} MC_Npc 1`), command(c.start, 'start'), `function #mapcraft-data:on/cutscene/${c.id}/start`]);
+		files[`${dir}/on_end.mcfunction`] = text([
+			...npcs.map((n) => `execute unless entity @a[tag=mapcraft.cutscene.viewer,scores={MC_CutsceneNum=${c.id}}] run scoreboard players set #busy${n} MC_Npc 0`),
+			command(c.end_hook, 'end'),
+			`function #mapcraft-data:on/cutscene/${c.id}/end`,
+		]);
 		files[`${dir}/each.mcfunction`] = text(each);
 		for (const k of ['start', 'during', 'end']) files[`${dir}/${k}.mcfunction`] = `# Cutscene ${c.id} ${k}: runs as each viewer\n`;
 	}

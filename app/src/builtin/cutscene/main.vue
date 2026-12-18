@@ -71,6 +71,7 @@
 					:selection="selection"
 					:armed="armed"
 					:rigs="data?.rigs ?? []"
+					:npcs="data?.npcs ?? []"
 					@add-key="addKey()"
 					@delete="deleteSelection"
 					@open="openFile"

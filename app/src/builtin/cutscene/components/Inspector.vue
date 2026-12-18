@@ -8,7 +8,7 @@
 			<CutsceneForm v-if="selection.kind === 'options'" :cutscene="cutscene" @copy="$emit('copy', $event)" />
 			<CameraForm v-else-if="selection.kind === 'camera'" :cutscene="cutscene" @add-key="$emit('addKey')" />
 			<KeyForm v-else-if="selection.kind === 'key'" :key-value="selection.key" :camera="!selection.actor" :armed="armed" @arm="$emit('arm')" />
-			<ActorForm v-else-if="selection.kind === 'actor'" :actor="selection.actor" :rigs="rigs" @add-key="$emit('addKey')" />
+			<ActorForm v-else-if="selection.kind === 'actor'" :actor="selection.actor" :rigs="rigs" :npcs="npcs" @add-key="$emit('addKey')" />
 			<FaceForm v-else-if="selection.kind === 'face'" :actor="selection.actor" :rig="rigOf(selection.actor)" />
 			<BoneForm v-else-if="selection.kind === 'bone'" :bone="selection.bone" :rig="rigOf(selection.actor)" />
 			<FaceKeyForm v-else-if="selection.kind === 'faceKey'" :face-key="selection.key" :rig="rigOf(selection.actor)" />
@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { McIcon } from '@/app/ui';
-import { useSeq, type Actor, type Cutscene, type Rig, type Selection } from '../interface';
+import { useSeq, type Actor, type Cutscene, type Npc, type Rig, type Selection } from '../interface';
 import ActorForm from './ActorForm.vue';
 import BoneForm from './BoneForm.vue';
 import CameraForm from './CameraForm.vue';
@@ -39,7 +39,7 @@ import SoundForm from './SoundForm.vue';
 import StateForm from './StateForm.vue';
 import './cutscene.css';
 
-const props = defineProps<{ cutscene: Cutscene, selection: Selection, armed: boolean, rigs: Rig[] }>();
+const props = defineProps<{ cutscene: Cutscene, selection: Selection, armed: boolean, rigs: Rig[], npcs: Npc[] }>();
 defineEmits<{ addKey: [], delete: [], open: [path: string], arm: [], copy: [command: string] }>();
 const s = useSeq();
 

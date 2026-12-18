@@ -182,6 +182,8 @@ export default {
 		rigNoRigs: 'No rig yet',
 		rigName: 'Rig name',
 		rigInUse: 'Used by {n} actor(s): pick another rig for them first.',
+		npcLabel: 'NPC',
+		npcHint: 'A mannequin with the NPC skin and name; the NPC itself is hidden during the cutscene.',
 		rigEntityHint: 'An invisible item_display carries the parts.',
 		rigDelete: 'Delete the rig',
 		rigClose: 'Close',

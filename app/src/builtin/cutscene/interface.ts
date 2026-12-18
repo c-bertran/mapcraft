@@ -12,6 +12,7 @@ export type State = NonNullable<Actor['states']>[number];
 export type Face = NonNullable<Actor['face']>;
 export type FaceKey = Face['keys'][number];
 export type Rig = NonNullable<MapData['rigs']>[number];
+export type Npc = NonNullable<MapData['npcs']>[number];
 export type RigPart = Rig['parts'][number];
 export type Bone = NonNullable<Actor['bones']>[number];
 export type Key = Actor['keys'][number];

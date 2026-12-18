@@ -182,6 +182,8 @@ export default {
 		rigNoRigs: 'Aucun rig pour le moment',
 		rigName: 'Nom du rig',
 		rigInUse: "Utilisé par {n} acteur(s) : choisissez d'abord un autre rig pour eux.",
+		npcLabel: 'PNJ',
+		npcHint: 'Un mannequin avec la skin et le nom du PNJ ; le PNJ lui-même est masqué pendant la cinématique.',
 		rigEntityHint: 'Un item_display invisible porte les parties.',
 		rigDelete: 'Supprimer le rig',
 		rigClose: 'Fermer',
