@@ -394,5 +394,52 @@ advancements:
         trigger: consume_item
         conditions:
           item: { items: minecraft:golden_apple }
+npcs:
+  - id: 1
+    name: Mira the guard
+    skin: { type: player, name: Notch }
+    x: 102.5
+    y: 64
+    z: 98.5
+    rx: 180
+    timbre: minecraft:entity.villager.ambient
+    entries:
+      - { when: { flag: keys, op: ge, value: 1 }, line: 3 }
+      - { line: 1 }
+    lines:
+      - id: 1
+        text: 'Halt, "traveller". Who goes there?'
+        voice: voice/guard/welcome
+        choices:
+          - { text: A friend, next: 2, effects: [{ type: flag, flag: visited, op: set, value: 1 }] }
+          - { text: I have a key, when: { flag: keys, op: gt, value: 0 }, next: 3, effects: [] }
+          - { text: Never mind, effects: [{ type: flow, flow: 1 }] }
+        effects: []
+      - id: 2
+        text: Then pass, friend.
+        next: 3
+        choices: []
+        effects: [{ type: flag, flag: keys, op: add, value: -1 }]
+      - id: 3
+        speaker: player
+        text: Thanks.
+        choices: []
+        effects: [{ type: cutscene, cutscene: 1 }]
+  - id: 2
+    name: Old Tom
+    skin: { type: texture, texture: 'mapcraft-data:entity/npc/tom' }
+    x: 121
+    y: 64
+    z: 108
+    rx: 0
+    look: false
+    glow: false
+    zone: 2
+    entries: [{ line: 1 }]
+    lines:
+      - id: 1
+        text: Mind the well.
+        choices: []
+        effects: []
 advancement_settings:
   hide_vanilla: true

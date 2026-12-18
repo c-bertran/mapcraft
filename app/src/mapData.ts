@@ -6,6 +6,7 @@ import { generate as cutscene } from './core/gen/cutscene';
 import { generate as advancement, HIDE_VANILLA_FILTER } from './core/gen/advancement';
 import { generate as sound } from './core/gen/sound';
 import { generate as flow } from './core/gen/flow';
+import { generate as npc } from './core/gen/npc';
 import { registriesOf } from './core/versions';
 import { env } from './env';
 import { mapPackDir, EDITOR_DATA_DIR } from './core/packs';
@@ -22,6 +23,7 @@ const generators: [Generator, string[], string][] = [
 	[advancement, [`${DATA}advancement`, `${DATA}function/advancement`, 'data/minecraft/advancement'], 'advancement'],
 	[sound, [`${DATA}function/sound`], 'sound'],
 	[flow, [`${DATA}function/flow`, `${DATA}tags/function/on`], 'flow'],
+	[npc, [`${DATA}function/npc`], 'npc'],
 ];
 
 const OPTIONAL_RESOURCES = ['assets/minecraft/sounds.json', 'assets/mapcraft_map/lang/en_us.json'];

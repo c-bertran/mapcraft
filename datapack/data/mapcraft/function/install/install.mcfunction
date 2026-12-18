@@ -52,7 +52,12 @@
 	scoreboard objectives add MC_CutsceneTick dummy
 	scoreboard objectives add MC_CutsceneLen dummy
 	scoreboard objectives add MC_CutsceneActor dummy
+# NPCs: MC_Npc is the dialog button trigger (and #t, #hide<id>, #busy<id> of the map NPCs), MC_NpcId the id of an NPC entity
+	scoreboard objectives add MC_Npc trigger
+	scoreboard objectives add MC_NpcId dummy
 # Zones: apply the map's initial enabled state (only where not set yet)
 	function mapcraft:built_in/zone/call {fn:"init"}
 # Flows: objectives, initial values, then the map.load event
 	function mapcraft:built_in/flow/call {fn:"load"}
+# NPCs: kill the old entities, store the positions (presence respawns them)
+	function mapcraft:built_in/npc/call {fn:"load"}

@@ -449,6 +449,10 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/load.json": "{"values":["mapcraft-data:flow/6/entry","mapcraft-data:flow/9/entry"]}
 ",
+  "data/mapcraft-data/tags/function/on/npc/1/talk.json": "{"values":[]}
+",
+  "data/mapcraft-data/tags/function/on/npc/2/talk.json": "{"values":[]}
+",
   "data/mapcraft-data/tags/function/on/respawn.json": "{"values":["mapcraft-data:flow/17/entry"]}
 ",
   "data/mapcraft-data/tags/function/on/timer/60.json": "{"values":["mapcraft-data:flow/12/entry"]}

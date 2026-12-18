@@ -1,6 +1,7 @@
 import { LineCounter, parseDocument, stringify, isNode } from 'yaml';
 import * as v from 'valibot';
 import { flagSchema, flowSchema } from './flow/schema.ts';
+import { FLAG_NAME } from './flow/registry.ts';
 
 const FILE = 'mapcraft.yaml';
 
@@ -91,7 +92,7 @@ const sounds = v.strictObject({
 });
 type Sounds = v.InferOutput<typeof sounds>;
 
-type SoundMap = { zones: { id: number }[]; sounds: Sounds; cutscenes: { dialogue?: { voice?: string }[] }[] };
+type SoundMap = { zones: { id: number }[]; sounds: Sounds; cutscenes: { dialogue?: { voice?: string }[] }[]; npcs?: { lines: { voice?: string }[] }[] };
 
 function soundRefs(map: SoundMap): string | undefined {
 	const { events, lists, areas, settings } = map.sounds;
@@ -129,6 +130,9 @@ function soundRefs(map: SoundMap): string | undefined {
 	const dialogue = map.cutscenes.flatMap((c) => c.dialogue ?? []);
 	if (dialogue.some((d) => d.voice !== undefined && !hasEvent(d.voice, 'voice'))) {
 		return 'A dialogue line names a missing voice';
+	}
+	if ((map.npcs ?? []).some((n) => n.lines.some((l) => l.voice !== undefined && !hasEvent(l.voice, 'voice')))) {
+		return 'An NPC line names a missing voice';
 	}
 }
 
@@ -416,6 +420,82 @@ const cutscene = v.pipe(
 	v.check((value) => (value.dialogue ?? []).every((d) => d.actor === undefined || value.actors.some((a) => a.id === d.actor)), 'A dialogue line names a missing actor'),
 );
 
+const npcCond = v.strictObject({ flag: str(FLAG_NAME), op: v.picklist(['eq', 'ne', 'lt', 'le', 'gt', 'ge']), value: int });
+const npcEffect = v.variant('type', [
+	v.strictObject({ type: v.literal('flag'), flag: str(FLAG_NAME), op: v.picklist(['set', 'add', 'remove']), value: int }),
+	v.strictObject({ type: v.literal('flow'), flow: id }),
+	v.strictObject({ type: v.literal('cutscene'), cutscene: id }),
+]);
+const npc = v.strictObject({
+	id,
+	name,
+	skin: v.variant('type', [
+		v.strictObject({ type: v.literal('player'), name: str(/^[A-Za-z0-9_]{1,16}$/, 'A player name is 1 to 16 of [A-Za-z0-9_]') }),
+		v.strictObject({ type: v.literal('texture'), texture: str(nsId) }),
+	]),
+	x: num,
+	y: num,
+	z: num,
+	rx: num,
+	look: v.optional(v.boolean(), true),
+	glow: v.optional(v.boolean(), true),
+	zone: v.optional(id),
+	timbre: v.optional(str(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/)),
+	entries: list(v.strictObject({ when: v.optional(npcCond), line: id })),
+	lines: list(
+		v.strictObject({
+			id,
+			speaker: v.optional(v.picklist(['npc', 'player']), 'npc'),
+			text: name,
+			voice: v.optional(soundPath),
+			next: v.optional(id),
+			choices: list(v.strictObject({ text: name, when: v.optional(npcCond), next: v.optional(id), effects: list(npcEffect) })),
+			effects: list(npcEffect),
+		}),
+	),
+});
+
+function npcRefs(map: { npcs?: v.InferOutput<typeof npc>[]; zones: { id: number }[]; flags?: { name: string }[]; flows?: { id: number }[]; cutscenes: { id: number }[] }): string | undefined {
+	const npcs = map.npcs ?? [];
+	if (!unique(npcs)) {
+		return 'NPC ids must be unique';
+	}
+	for (const n of npcs) {
+		const prefix = 'NPC ' + n.id;
+		if (!unique(n.lines)) {
+			return prefix + ' has two lines with the same id';
+		}
+		const hasLine = (line?: number) => line === undefined || n.lines.some((l) => l.id === line);
+		if (n.zone !== undefined && !map.zones.some((z) => z.id === n.zone)) {
+			return prefix + ' names a missing zone';
+		}
+		if (n.entries.some((e) => !hasLine(e.line))) {
+			return prefix + ' has an entry naming a missing line';
+		}
+		for (const l of n.lines) {
+			if (!hasLine(l.next) || l.choices.some((c) => !hasLine(c.next))) {
+				return prefix + ' line ' + l.id + ' names a missing line';
+			}
+			const effects = [...l.effects, ...l.choices.flatMap((c) => c.effects)];
+			const conds = l.choices.map((c) => c.when);
+			for (const name of [...effects.flatMap((e) => (e.type === 'flag' ? [e.flag] : [])), ...conds.flatMap((c) => (c ? [c.flag] : []))]) {
+				if (!(map.flags ?? []).some((f) => f.name === name)) {
+					return prefix + ' line ' + l.id + ' names a missing flag ' + name;
+				}
+			}
+			if (effects.some((e) => e.type === 'flow' && !(map.flows ?? []).some((f) => f.id === e.flow))) {
+				return prefix + ' line ' + l.id + ' runs a missing flow';
+			}
+			if (effects.some((e) => e.type === 'cutscene' && !map.cutscenes.some((c) => c.id === e.cutscene))) {
+				return prefix + ' line ' + l.id + ' runs a missing cutscene';
+			}
+		}
+		if (n.entries.some((e) => e.when && !(map.flags ?? []).some((f) => f.name === e.when?.flag))) {
+			return prefix + ' has an entry naming a missing flag';
+		}
+	}
+}
+
 const MapSchema = v.pipe(
 	v.strictObject({
 		version: v.literal(2, 'Unsupported map file version: expected "version: 2" (a version 1 map is not migrated: its music section became sounds)'),
@@ -428,11 +508,12 @@ const MapSchema = v.pipe(
 		flows: v.optional(flowSchema),
 		recipes: list(named),
 		advancements: list(advancement),
+		npcs: v.optional(v.array(npc)),
 		advancement_settings: v.optional(v.strictObject({ hide_vanilla: bool })),
 	}),
 	v.check((value) => rigRefs(value), 'An actor names a missing rig, or a part its rig does not have (face parts must be item parts)'),
 	v.rawCheck(({ dataset, addIssue }) => {
-		const problem = dataset.typed ? (soundRefs(dataset.value) ?? advRefs(dataset.value.advancements)) : undefined;
+		const problem = dataset.typed ? (soundRefs(dataset.value) ?? advRefs(dataset.value.advancements) ?? npcRefs(dataset.value)) : undefined;
 		if (problem) {
 			addIssue({ message: problem });
 		}

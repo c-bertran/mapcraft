@@ -1,0 +1,96 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`npc generator > matches snapshot 1`] = `
+{
+  "data/mapcraft-data/function/npc/1/line/1.mcfunction": "scoreboard players remove #keys MC_Flag 2
+function #mapcraft-data:on/flag/keys
+execute at @e[type=minecraft:mannequin,limit=1,tag=mapcraft.npc.1] run playsound minecraft:entity.villager.ambient voice @s ~ ~ ~
+function mapcraft:sound/say {sound:"voice/hi"}
+data modify storage mapcraft:npc d set value {title:{text:"Mira \\"the\\" guard"},body:{text:"line 1"},actions:[]}
+data modify storage mapcraft:npc d.actions append value {label:{text:"Yes"},action:{type:"minecraft:run_command",command:"trigger MC_Npc set 1"}}
+execute unless score #keys MC_Flag matches 0 run data modify storage mapcraft:npc d.actions append value {label:{text:"Key?"},action:{type:"minecraft:run_command",command:"trigger MC_Npc set 2"}}
+execute store result score #n MC_Npc run data get storage mapcraft:npc d.actions
+execute if score #n MC_Npc matches 0 run data modify storage mapcraft:npc d.actions append value {label:{translate:"MC.npc.close",fallback:"Close"}}
+function mapcraft:npc/dialog with storage mapcraft:npc d
+",
+  "data/mapcraft-data/function/npc/1/line/2.mcfunction": "data modify storage mapcraft:npc d set value {title:{translate:"MC.npc.you",fallback:"You"},body:{text:"line 2"},actions:[]}
+execute store result score #n MC_Npc run data get storage mapcraft:npc d.actions
+execute if score #n MC_Npc matches 0 run data modify storage mapcraft:npc d.actions append value {label:{translate:"MC.npc.continue",fallback:"Continue"},action:{type:"minecraft:run_command",command:"trigger MC_Npc set 3"}}
+function mapcraft:npc/dialog with storage mapcraft:npc d
+",
+  "data/mapcraft-data/function/npc/1/presence.mcfunction": "scoreboard players set #want MC_Npc 1
+execute if score #hide1 MC_Npc matches 1 run scoreboard players set #want MC_Npc 0
+execute if score #busy1 MC_Npc matches 1 run scoreboard players set #want MC_Npc 0
+execute unless entity @a[tag=mc.z.1] run scoreboard players set #want MC_Npc 0
+execute if score #want MC_Npc matches 1 unless entity @e[type=minecraft:mannequin,tag=mapcraft.npc.1] run function mapcraft-data:npc/1/spawn with storage mapcraft:npc p1
+execute if score #want MC_Npc matches 0 run kill @e[tag=mapcraft.npc.1]
+",
+  "data/mapcraft-data/function/npc/1/spawn.mcfunction": "$summon minecraft:mannequin $(x) $(y) $(z) {Rotation:[$(rx)f,0.0f],Tags:["mapcraft.npc","mapcraft.npc.1"],profile:"Notch",CustomName:{text:"Mira \\"the\\" guard"},CustomNameVisible:1b,immovable:1b,hide_description:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+$summon minecraft:interaction $(x) $(y) $(z) {width:0.8f,height:2.0f,response:1b,Tags:["mapcraft.npc.click","mapcraft.npc.1"]}
+$data modify entity @e[tag=mapcraft.npc.1,limit=1,type=minecraft:mannequin] Pos set value [$(x)d,$(y)d,$(z)d]
+scoreboard players set @e[tag=mapcraft.npc.1] MC_NpcId 1
+",
+  "data/mapcraft-data/function/npc/1/talk.mcfunction": "function #mapcraft-data:on/npc/1/talk
+execute if score #keys MC_Flag matches 1.. run return run function mapcraft-data:npc/1/line/2
+return run function mapcraft-data:npc/1/line/1
+",
+  "data/mapcraft-data/function/npc/1/tick.mcfunction": "tp @e[type=minecraft:interaction,tag=mapcraft.npc.click,tag=mapcraft.npc.1] ~ ~ ~
+execute anchored eyes if entity @p[distance=..4] run rotate @s facing entity @p eyes
+execute if entity @p[distance=..4] unless data entity @s {Glowing:1b} run data merge entity @s {Glowing:1b}
+execute unless entity @p[distance=..4] if data entity @s {Glowing:1b} run data merge entity @s {Glowing:0b}
+execute as @a[distance=..3] run title @s actionbar {translate:"MC.npc.talk",fallback:"Right click to talk"}
+",
+  "data/mapcraft-data/function/npc/2/line/1.mcfunction": "data modify storage mapcraft:npc d set value {title:{text:"Mira \\"the\\" guard"},body:{text:"line 1"},actions:[]}
+execute store result score #n MC_Npc run data get storage mapcraft:npc d.actions
+execute if score #n MC_Npc matches 0 run data modify storage mapcraft:npc d.actions append value {label:{translate:"MC.npc.close",fallback:"Close"}}
+function mapcraft:npc/dialog with storage mapcraft:npc d
+",
+  "data/mapcraft-data/function/npc/2/presence.mcfunction": "scoreboard players set #want MC_Npc 1
+execute if score #hide2 MC_Npc matches 1 run scoreboard players set #want MC_Npc 0
+execute if score #busy2 MC_Npc matches 1 run scoreboard players set #want MC_Npc 0
+execute if score #want MC_Npc matches 1 unless entity @e[type=minecraft:mannequin,tag=mapcraft.npc.2] run function mapcraft-data:npc/2/spawn with storage mapcraft:npc p2
+execute if score #want MC_Npc matches 0 run kill @e[tag=mapcraft.npc.2]
+",
+  "data/mapcraft-data/function/npc/2/spawn.mcfunction": "$summon minecraft:mannequin $(x) $(y) $(z) {Rotation:[$(rx)f,0.0f],Tags:["mapcraft.npc","mapcraft.npc.2"],profile:{texture:"mymap:entity/npc/tom"},CustomName:{text:"Mira \\"the\\" guard"},CustomNameVisible:1b,immovable:1b,hide_description:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b}
+$summon minecraft:interaction $(x) $(y) $(z) {width:0.8f,height:2.0f,response:1b,Tags:["mapcraft.npc.click","mapcraft.npc.2"]}
+$data modify entity @e[tag=mapcraft.npc.2,limit=1,type=minecraft:mannequin] Pos set value [$(x)d,$(y)d,$(z)d]
+scoreboard players set @e[tag=mapcraft.npc.2] MC_NpcId 2
+",
+  "data/mapcraft-data/function/npc/2/talk.mcfunction": "function #mapcraft-data:on/npc/2/talk
+return run function mapcraft-data:npc/2/line/1
+",
+  "data/mapcraft-data/function/npc/2/tick.mcfunction": "tp @e[type=minecraft:interaction,tag=mapcraft.npc.click,tag=mapcraft.npc.2] ~ ~ ~
+",
+  "data/mapcraft-data/function/npc/c/1.mcfunction": "scoreboard players set @s mcf.seen 1
+function #mapcraft-data:on/flag/seen
+function mapcraft-data:flow/1/entry
+function mapcraft-data:npc/1/line/2
+",
+  "data/mapcraft-data/function/npc/c/2.mcfunction": "function mapcraft:cutscene/play {id:1}
+",
+  "data/mapcraft-data/function/npc/c/3.mcfunction": "function mapcraft-data:npc/1/line/1
+",
+  "data/mapcraft-data/function/npc/dispatch.mcfunction": "execute if score @s MC_Npc matches 1 run function mapcraft-data:npc/c/1
+execute if score @s MC_Npc matches 2 run function mapcraft-data:npc/c/2
+execute if score @s MC_Npc matches 3 run function mapcraft-data:npc/c/3
+scoreboard players set @s MC_Npc 0
+",
+  "data/mapcraft-data/function/npc/load.mcfunction": "kill @e[type=minecraft:mannequin,tag=mapcraft.npc]
+kill @e[type=minecraft:interaction,tag=mapcraft.npc.click]
+scoreboard players set #t MC_Npc 9
+data modify storage mapcraft:npc p1 set value {x:10.0d,y:64.0d,z:-3.25d,rx:90.0f}
+data modify storage mapcraft:npc p2 set value {x:10.0d,y:64.0d,z:-3.25d,rx:90.0f}
+",
+  "data/mapcraft-data/function/npc/presence.mcfunction": "scoreboard players set #t MC_Npc 0
+function mapcraft-data:npc/1/presence
+function mapcraft-data:npc/2/presence
+",
+  "data/mapcraft-data/function/npc/tick.mcfunction": "execute as @a[scores={MC_Npc=1..}] at @s run function mapcraft-data:npc/dispatch
+scoreboard players enable @a MC_Npc
+execute as @e[type=minecraft:mannequin,tag=mapcraft.npc.1] at @s run function mapcraft-data:npc/1/tick
+execute as @e[type=minecraft:mannequin,tag=mapcraft.npc.2] at @s run function mapcraft-data:npc/2/tick
+scoreboard players add #t MC_Npc 1
+execute if score #t MC_Npc matches 10.. run function mapcraft-data:npc/presence
+",
+}
+`;
