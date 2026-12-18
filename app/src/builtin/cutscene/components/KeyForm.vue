@@ -18,6 +18,12 @@
 			</div>
 		</div>
 		<TransitionSelect :item="keyValue" />
+		<McSelect
+			:model-value="keyValue.turn ?? 'short'"
+			:options="s.options(['short', 'right', 'left'], 'turn_')"
+			:label="s('turn')"
+			@update:model-value="keyValue.turn = $event === 'short' ? undefined : $event as Key['turn']"
+		/>
 		<div v-if="camera && 'cut' in keyValue">
 			<McSwitch v-model="keyValue.cut" :label="s('cut')" />
 			<div class="ed-hint">{{ s('cutHint') }}</div>
@@ -31,7 +37,7 @@
 </template>
 
 <script setup lang="ts">
-import { McButton, McInput, McSwitch } from '@/app/ui';
+import { McButton, McInput, McSelect, McSwitch } from '@/app/ui';
 import { useSeq, type CameraKey, type Key } from '../interface';
 import TimeInput from './TimeInput.vue';
 import TransitionSelect from './TransitionSelect.vue';

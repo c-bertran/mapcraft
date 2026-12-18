@@ -229,7 +229,7 @@ function advRefs(advancements: v.InferOutput<typeof advancement>[]): string | un
 }
 
 const transition = v.picklist(['linear', 'ease', 'ease_in', 'ease_out', 'ease_in_out']);
-const keyFields = { t: num, x: num, y: num, z: num, rx: num, ry: num, transition };
+const keyFields = { t: num, x: num, y: num, z: num, rx: num, ry: num, transition, turn: v.optional(v.picklist(['right', 'left'])) };
 const command = v.pipe(v.string(), v.minLength(1), v.regex(/^[^/\r\n][^\r\n]*$/));
 const hook = v.strictObject({ command: v.optional(command) });
 const endTime = v.union([num, v.literal('end')]);

@@ -51,6 +51,13 @@ describe('cutscene generator', () => {
 		expect(sample(ks, 0.5, false)[3]).toBe(180);
 	});
 
+	it('turns the chosen way', () => {
+		const at = (rx: number, turn?: 'right' | 'left') => ({ ...k, t: 0, x: 0, y: 0, z: 0, rx, turn });
+		expect(prepare([at(170, 'left'), at(-170)])[1].rx).toBe(-170);
+		expect(prepare([at(-170, 'right'), at(170)])[1].rx).toBe(170);
+		expect(prepare([at(0, 'right'), at(90)])[1].rx).toBe(90);
+	});
+
 	const scene = (over: object, extra: object = {}) => generate({
 		...fixture,
 		...extra,

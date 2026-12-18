@@ -68,7 +68,12 @@ export const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
 
 export function prepare<T extends Key>(keys: T[]): T[] {
 	const ks = [...keys].sort((a, b) => a.t - b.t).map((k) => ({ ...k }));
-	for (let i = 1; i < ks.length; i++) ks[i].rx = ks[i - 1].rx + wrap180(ks[i].rx - ks[i - 1].rx);
+	for (let i = 1; i < ks.length; i++) {
+		const d = wrap180(ks[i].rx - ks[i - 1].rx);
+		// A key's turn picks the way to the next key: right raises the yaw (clockwise from above)
+		const turn = ks[i - 1].turn;
+		ks[i].rx = ks[i - 1].rx + (turn === 'right' && d < 0 ? d + 360 : turn === 'left' && d > 0 ? d - 360 : d);
+	}
 	return ks;
 }
 
