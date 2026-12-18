@@ -53,15 +53,18 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - **Editor UI pattern:** `loadMapData(mapDir)` → mutate `data.<section>` → `saveMapData(mapDir, data)`.
   - `mapDir` = `storeMap.getMapPath().datapack.base` minus the `datapacks/mapcraft-data` tail.
   - Imports: `@/app/mapData`, `@/app/core/...` (there is no `@/core` alias).
-- **`mapcraft.yaml`** (`core/mapFile.ts`, valibot `strictObject` everywhere, `version: 1`):
+- **`mapcraft.yaml`** (`core/mapFile.ts`, valibot `strictObject` everywhere, `version: 2`):
   - `info?{name, minecraftVersion}`
   - `triggers[{id, name, onlyOnce, x1..z2}]`
   - `cutscenes[{id, name, tag, description, duration, position, points[{x, y, z, rx, ry, duration, transition}]}]`
   - `music[{id, name, category, replace?, subtitle?, duration?, sounds[{name, type?, volume?, pitch?, weight?, stream?, preload?, attenuation_distance?}]}]`
   - `recipes[{name, data}]` and `advancements[{name, data}]`
+  - `npcs[{id, name, skin, x, y, z, rx, look, glow, zone?, timbre?, entries[{when?, line}], lines[{id, speaker, text, voice?, next?, choices[{text, next?, when?, effects}], effects}]}]`; `cutscenes[].actors[].npc?` reuses an NPC's look (not with `rig`).
   - Ids are integers ≥ 1, because generated function and score names use them.
   - The file is hand-editable, so it is a trust boundary. Errors carry the line number (`MapFileError.line`), and a broken file is never overwritten.
   - Any schema change is part of the plan. A breaking change needs `version: 2` plus a migration, and the user's decision.
+- **Flow nodes** (`core/flow/nodes/*.ts`): `compile(node, ctx)` gets `ctx.map` (the whole `MapData`). An event fires as `function #mapcraft-data:on/<path>`; add its tag path to the `tags` Set in `core/gen/flow.ts`.
+- **NPC runtime** (`core/gen/npc.ts` + `datapack/.../npc/`): per NPC `npc/<id>/{spawn,tick,presence,talk,line/<l>}`; `MC_Npc` trigger (dialog buttons) and `MC_NpcId` objectives; scores `#hide<id>` / `#busy<id> MC_Npc` hide the NPC (flow, cutscene actor); default pack calls map data via `built_in/npc/call {fn:"tick"|"load"}`.
 - **Log bridge:**
   - In game, `/mapcraft` commands print `tellraw` lines. The 26.3 client logs them as `[CHAT] …`, with a translate fallback so that they show up even without the resource pack.
   - `core/shell.ts` parses them, and each editor's `shell.ts` handles its own commands.
@@ -89,6 +92,8 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - `data/minecraft/tags/function/load.json` must keep `"replace": false`.
 - GUI buttons run `trigger MC_Gui set N` (no permission needed), and the tick dispatches through `built_in/gui/click`.
   A `click_event` `run_command` that needs op shows a "Confirm Command Execution" screen since 1.21.6, so never use one for GUI buttons.
+- Macro `$(x)` prints a double `64.0d` as `64`: set `Pos` with `data modify` after the summon instead of passing coordinates through a macro.
+- A `summon` in an unloaded chunk fails silently: spawn from a player's presence (zone), not at load.
 - Brushes and `get_block` are generated (`scripts/gen-brush.ts`) or macro-driven. Don't hand-write per-block code; change the generator.
 - `spyglass.json` `gameVersion` is the **oldest** supported version, so datapack code only uses what all of them accept.
 
@@ -141,6 +146,7 @@ Dropping one: the reverse, plus `datapack/spyglass.json` and `tests/sample-map/m
   - The script greps `.cache/run[/<BOOT_RUN>]/server.log` (the server's stdout), prints the bad lines, and ends with `boot OK (<version>)`. Never trust the server's exit code.
   - `--version <v>` downloads and caches that jar (SHA-1 checked) into `.cache/server/<v>/`.
   - Only the first parse error of each function is logged.
+- The real checks are the CI commands (`.github/workflows/ci.yml`): func = `BOOT_WAIT='TESTS:DONE' bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests`; runtime = `BOOT_WAIT='RUNTIME:DONE' … datapack tests/boot/runtime-tests`; sample = `node scripts/gen-sample.ts` then `… datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack`; overlay = `BOOT_WAIT='OVERLAY:DONE'`. Without `datapack-editor` the func run is all FAIL noise.
 - The boot test proves that data **loads** on a real server. It doesn't prove in-game behavior: functional cases go in `tests/boot/mapcraft-tests` (`PASS:<name>` / `FAIL:<name>`).
 - The functional harness:
   - Tests sit in chunks (0,0) and (1,0); chunk (-1,0) fails at load.
