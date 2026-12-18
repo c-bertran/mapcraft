@@ -9,6 +9,7 @@
 		@pointercancel="cancel"
 		@wheel.prevent="wheel"
 		@contextmenu.prevent
+		@dragstart.prevent
 		@keydown="fly"
 		@dblclick="dbl"
 	>
@@ -207,6 +208,8 @@ function down(e: PointerEvent) {
 	if (onTools(e)) {
 		return;
 	}
+	// no native drag or text selection: they cancel the pointer mid-orbit
+	e.preventDefault();
 	root.value?.focus();
 	root.value?.setPointerCapture(e.pointerId);
 	drag = { x: e.clientX, y: e.clientY, moved: 0, pan: e.button === 2 || e.shiftKey };
@@ -355,6 +358,8 @@ onBeforeUnmount(() => {
 .mc-world3d {
 	width: 100%;
 	outline: none;
+	user-select: none;
+	touch-action: none;
 }
 .mc-world3d:focus-visible {
 	outline: 2px solid var(--focus);
