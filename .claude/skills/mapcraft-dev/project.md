@@ -103,6 +103,13 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - Attributes have no `generic.` prefix (`minecraft:movement_speed`). Entity layout: `attributes:[{id, base, modifiers}]`.
 - Armor stand equipment: `equipment:{head, chest, legs, feet, mainhand, offhand, body, saddle}`. `DisabledSlots` is kept (still documented, and the boot test passes).
 - `/rotate <target> <rotation>` and `facing <pos>` / `facing entity <e> [eyes|feet]`. `/spectate [<target>] [<player>]`; a bare `spectate` stops.
+  - `rotate @s facing entity @p eyes` aims from the executor's anchor: add `anchored eyes`, or a mob looks above the player's head.
+- Inline predicates (`execute if predicate {...}`) and advancement conditions use `type` (not `condition`): `{type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{input:{sneak:true}}}}`.
+- NPC building blocks (probe pack `tests/boot/npc-probe`, checked in game on 26.3/26.4, 2026-12-18):
+  - `minecraft:mannequin`: player model, `profile:"Name"` / `{name}` / `{texture:"ns:path"}`, `immovable`, `pose`, `main_hand`, `hide_description`. Small `tp` steps animate its legs. `teleport_duration` is dropped on it.
+  - Click: a separate `minecraft:interaction` (`width:0.8f,height:2.0f,response:1b`) teleported onto the NPC each tick. As a passenger it sits above the head and the body takes the clicks.
+  - Right click → `player_interacted_with_entity`, left → `player_hurt_entity`. Revoke the advancement first in its reward: a reward that fails once leaves it granted and the click dead.
+  - `/dialog`: a `data/<ns>/dialog/*.json` file loads only when the world opens, never on `/reload` (functions naming it then fail to load). Generate dialogs inline: `dialog show @s {type:"minecraft:multi_action",...}`. Buttons: `{type:"minecraft:run_command",command:"trigger <obj> set N"}` (no slash, no op prompt).
 - 26.3 renames:
   - `minecraft:chain` → `minecraft:iron_chain`.
   - Game rules are snake_case: `command_block_output`, `max_command_sequence_length`, `send_command_feedback`. Registry `minecraft:game_rule`.
@@ -145,5 +152,5 @@ Dropping one: the reverse, plus `datapack/spyglass.json` and `tests/sample-map/m
 
 ## Out of scope (on purpose)
 
-Plugins/SDK/CLI · accounts, stats, mail · Minecraft versions other than the latest · `/dialog` menus (maybe after v2) ·
+Plugins/SDK/CLI · accounts, stats, mail · Minecraft versions other than the latest ·
 migration of v1 maps · macOS notarization · mobile · Spyglass in CI. Propose these only if the user asks.
