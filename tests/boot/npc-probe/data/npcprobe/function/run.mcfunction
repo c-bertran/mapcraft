@@ -1,0 +1,9 @@
+kill @e[tag=npcprobe.t]
+function npcprobe:case/mannequin
+function npcprobe:case/rotate_facing
+function npcprobe:case/tp_smooth
+function npcprobe:case/interaction
+function npcprobe:case/glowing
+function npcprobe:case/dialog
+function npcprobe:case/voice
+say DONE:npcprobe
