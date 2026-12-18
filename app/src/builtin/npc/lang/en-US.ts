@@ -7,6 +7,7 @@ export default {
 		search: 'Name or number',
 		create: 'New NPC',
 		createName: 'NPC name',
+		defaultName: 'NPC {n}',
 		createAction: 'Create',
 		cancel: 'Cancel',
 		deleteAction: 'Delete NPC',

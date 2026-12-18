@@ -7,6 +7,7 @@ export default {
 		search: 'Nom ou numéro',
 		create: 'Nouveau PNJ',
 		createName: 'Nom du PNJ',
+		defaultName: 'PNJ {n}',
 		createAction: 'Créer',
 		cancel: 'Annuler',
 		deleteAction: 'Supprimer le PNJ',

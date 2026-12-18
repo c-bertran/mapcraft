@@ -22,3 +22,7 @@ it.each([
 it('ignores an unknown command', () => {
 	expect(run('nope').data).toEqual({ error: 'command not exist' });
 });
+
+it('parses an add command', () => {
+	expect(run('add', '1', '64', '-2', '0').data).toEqual({ type: 'add', x: 1, y: 64, z: -2, rx: 0 });
+});

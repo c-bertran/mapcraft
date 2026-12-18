@@ -13,8 +13,8 @@
 					<small class="mono ed-muted">#{{ n.id }}</small>
 				</McRow>
 				<div v-if="npcs.length && !shown.length" class="ed-muted ed-pad">{{ $t(`${P}.noMatch`) }}</div>
+				<McEmpty v-if="!npcs.length" icon="person" :title="$t(`${P}.emptyTitle`)">{{ $t(`${P}.emptyHint`) }}</McEmpty>
 			</McList>
-			<McEmpty v-if="!npcs.length" icon="person" :title="$t(`${P}.emptyTitle`)">{{ $t(`${P}.emptyHint`) }}</McEmpty>
 		</McSplitterPanel>
 		<McSplitterHandle />
 		<McSplitterPanel :default-size="55" :min-size="30">
@@ -98,14 +98,20 @@ const edit = (fn: (n: Npc) => void) => {
 	void save();
 };
 
-function create() {
-	const name = newName.value.trim();
-	if (!name || !data.value) return;
+function add(name: string | undefined, at?: [number, number, number]) {
+	if (!data.value) return;
 	const last = npcs.value.at(-1);
 	data.value.npcs ??= [];
 	const id = nextId(data.value.npcs);
-	data.value.npcs.push(newNpc(id, name, last ? [last.x + 2, last.y, last.z] : [0, 64, 0]));
+	const npc = newNpc(id, name ?? t(`${P}.defaultName`, { n: id }), at ?? (last ? [last.x + 2, last.y, last.z] : [0, 64, 0]));
+	data.value.npcs.push(npc);
 	selId.value = id;
+	return npc;
+}
+
+function create() {
+	const name = newName.value.trim();
+	if (!name || !add(name)) return;
 	newName.value = '';
 	asking.value = false;
 	refit();
@@ -191,11 +197,12 @@ const newCommand = async (d: ipcCommand) => {
 	if (d.ret.command !== shell.name) return;
 	await ready();
 	const r = d.ret.data;
-	const n = selected.value;
-	if (r?.type !== 'place' || !n) return;
-	n.x = round(r.x);
-	n.y = round(r.y);
-	n.z = round(r.z);
+	if (r?.type !== 'place' && r?.type !== 'add') return;
+	const at: [number, number, number] = [round(r.x), round(r.y), round(r.z)];
+	// `place` with no NPC selected creates one, so the in-game button never silently does nothing.
+	const n = r.type === 'place' && selected.value ? selected.value : add(undefined, at);
+	if (!n) return;
+	[n.x, n.y, n.z] = at;
 	n.rx = round(r.rx);
 	refit();
 	void save();
