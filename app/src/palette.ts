@@ -22,6 +22,7 @@ export const GO_KEYS: Record<string, string> = {
 	z: 'zone',
 	f: 'flow',
 	c: 'cutscene',
+	n: 'npc',
 	s: 'sound',
 	r: 'recipe',
 	p: 'advancement',
@@ -66,6 +67,7 @@ export function buildEntries({ editors, map, t, undo = false }: BuildOptions): E
 		const els: [string, { id?: number; name: string }[], 'id' | 'name'][] = [
 			['zone', map.zones, 'id'],
 			['cutscene', map.cutscenes, 'id'],
+			['npc', map.npcs ?? [], 'id'],
 			['sound', map.sounds.events.map((e) => ({ id: e.id, name: e.path })), 'id'],
 			['recipe', map.recipes, 'name'],
 			['advancement', map.advancements, 'id'],

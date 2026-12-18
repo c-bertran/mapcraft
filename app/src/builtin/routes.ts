@@ -20,6 +20,10 @@ export default [
 		component: () => import('@/builtin/cutscene/main.vue')
 	},
 	{
+		path: getNormName('npc'),
+		component: () => import('@/builtin/npc/main.vue')
+	},
+	{
 		path: getNormName('sound'),
 		component: () => import('@/builtin/sound/main.vue')
 	},

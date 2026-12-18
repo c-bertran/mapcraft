@@ -8,6 +8,10 @@ import cutscenePack from './cutscene/package.json';
 import cutsceneLang from './cutscene/lang';
 import cutsceneShell from './cutscene/shell';
 
+import npcPack from './npc/package.json';
+import npcLang from './npc/lang';
+import npcShell from './npc/shell';
+
 import soundPack from './sound/package.json';
 import soundLang from './sound/lang';
 
@@ -51,6 +55,7 @@ export const getBuiltin = (name: string): list | undefined => builtinList.find((
 
 addBuiltin(advancementPack, advancementLang);
 addBuiltin(cutscenePack, cutsceneLang, cutsceneShell);
+addBuiltin(npcPack, npcLang, npcShell);
 addBuiltin(soundPack, soundLang);
 addBuiltin(recipePack, recipeLang);
 addBuiltin(zonePack, zoneLang, zoneShell);

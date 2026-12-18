@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildEntries, rank, type Entry } from './palette';
 import type { MapData } from './core/mapFile';
 
-const editors = ['zone', 'flow', 'cutscene', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
+const editors = ['zone', 'flow', 'cutscene', 'npc', 'sound', 'recipe', 'advancement', 'utility'].map((p) => ({ name: p, path: p, icon: 'x' }));
 const t = (k: string) => k;
 const map: MapData = {
 	version: 2,

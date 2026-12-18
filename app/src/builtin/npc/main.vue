@@ -58,6 +58,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { McButton, McDialog, McEmpty, McIcon, McInput, McList, McRow, McSplitter, McSplitterHandle, McSplitterPanel, McWorld3D } from '@/app/ui';
 import { tauriWorld } from '@/app/ui/world/tauri';
 import type { Projector } from '@/app/ui/world/camera';
@@ -177,6 +178,13 @@ function pick(x: number, y: number) {
 }
 
 watch([data, selId], () => view.value?.invalidate(), { deep: true });
+
+// The command palette opens an NPC with `?id=` and the create dialog with `?create=1`.
+const route = useRoute();
+watch(() => [route.query.id, route.query.create], () => {
+	if (route.query.id) selId.value = Number(route.query.id);
+	if (route.query.create === '1') asking.value = true;
+}, { immediate: true });
 
 const round = (v: number) => Math.round(v * 10) / 10;
 const newCommand = async (d: ipcCommand) => {

@@ -20,6 +20,7 @@ export default {
 		zone: 'Zone',
 		flow: 'Flux',
 		cutscene: 'Cinématique',
+		npc: 'PNJ',
 		sound: 'Son',
 		recipe: 'Recette',
 		advancement: 'Progrès',

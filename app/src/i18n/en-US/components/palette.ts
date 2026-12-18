@@ -20,6 +20,7 @@ export default {
 		zone: 'Zone',
 		flow: 'Flow',
 		cutscene: 'Cutscene',
+		npc: 'NPC',
 		sound: 'Sound',
 		recipe: 'Recipe',
 		advancement: 'Advancement',
