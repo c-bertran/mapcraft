@@ -1,0 +1,205 @@
+<template>
+	<McSplitter direction="horizontal" auto-save-id="npc.h" class="ed-root" style="--state: var(--kind-trg)">
+		<McSplitterPanel :default-size="17" :min-size="12" class="ed-side">
+			<div class="ed-bar">
+				<McInput v-model="search" :placeholder="$t(`${P}.search`)" :aria-label="$t(`${P}.search`)" class="grow" />
+				<McButton variant="primary" icon="add" :aria-label="$t(`${P}.create`)" :title="$t(`${P}.create`)" @click="asking = true" />
+			</div>
+			<div class="ed-count ed-muted">{{ $t(`${P}.count`, { n: npcs.length }) }}</div>
+			<McList class="ed-list">
+				<McRow v-for="n in shown" :key="n.id" icon="person" :selected="n.id === selId" @click="selId = n.id">
+					<span class="ed-name">{{ n.name }}</span>
+					<span class="grow" />
+					<small class="mono ed-muted">#{{ n.id }}</small>
+				</McRow>
+				<div v-if="npcs.length && !shown.length" class="ed-muted ed-pad">{{ $t(`${P}.noMatch`) }}</div>
+			</McList>
+			<McEmpty v-if="!npcs.length" icon="person" :title="$t(`${P}.emptyTitle`)">{{ $t(`${P}.emptyHint`) }}</McEmpty>
+		</McSplitterPanel>
+		<McSplitterHandle />
+		<McSplitterPanel :default-size="55" :min-size="30">
+			<McSplitter v-if="data" direction="vertical" auto-save-id="npc.v" class="np-centre">
+				<McSplitterPanel :default-size="50" :min-size="15">
+					<McWorld3D ref="view" :world="world" :map-dir="mapDir" :home="home" :paint="paint" :click="pick">
+						<template #notes>{{ $t(`${P}.pickHint`) }}</template>
+					</McWorld3D>
+				</McSplitterPanel>
+				<McSplitterHandle />
+				<McSplitterPanel :default-size="50" :min-size="15" class="ed-side">
+					<Dialogue v-if="selected" :npc="selected" :map="data" @edit="edit" />
+					<McEmpty v-else icon="forum" :title="$t(`${P}.select`)" />
+				</McSplitterPanel>
+			</McSplitter>
+		</McSplitterPanel>
+		<McSplitterHandle />
+		<McSplitterPanel :default-size="28" :min-size="20" class="ed-side ed-right">
+			<template v-if="selected && data">
+				<header class="ed-head">
+					<b class="ed-name">{{ selected.name }}</b>
+					<span class="grow" />
+					<span v-if="saveError" class="ed-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t(`${P}.saveFail`) }}</span>
+					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t(`${P}.deleteAction`)" @click="remove(selected.id)" />
+				</header>
+				<Inspector :npc="selected" :map="data" @edit="edit" />
+			</template>
+			<McEmpty v-else icon="person" :title="$t(`${P}.select`)" />
+		</McSplitterPanel>
+	</McSplitter>
+	<McDialog v-model:open="asking" :title="$t(`${P}.create`)">
+		<form @submit.prevent="create">
+			<McInput v-model="newName" :label="$t(`${P}.createName`)" />
+		</form>
+		<template #footer>
+			<McButton :label="$t(`${P}.cancel`)" @click="asking = false" />
+			<McButton variant="primary" :label="$t(`${P}.createAction`)" :disabled="!newName.trim()" @click="create" />
+		</template>
+	</McDialog>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { McButton, McDialog, McEmpty, McIcon, McInput, McList, McRow, McSplitter, McSplitterHandle, McSplitterPanel, McWorld3D } from '@/app/ui';
+import { tauriWorld } from '@/app/ui/world/tauri';
+import type { Projector } from '@/app/ui/world/camera';
+import { onShellCommand } from '@/app/shellWatch';
+import { useMapEditor } from '@/app/useMapEditor';
+import type { ipcCommand } from '@/types';
+import { newNpc, nextId, removeNpc, type Npc } from './logic';
+import Dialogue from './components/Dialogue.vue';
+import Inspector from './components/Inspector.vue';
+import shell from './shell';
+
+const P = 'builtin.npc.main';
+const { t, mapDir, data, saveError, save, saveUndoable, ready } = useMapEditor('npc', () => refit());
+const world = tauriWorld();
+const view = ref<InstanceType<typeof McWorld3D>>();
+
+const npcs = computed(() => data.value?.npcs ?? []);
+const selId = ref<number>();
+const selected = computed(() => npcs.value.find((n) => n.id === selId.value));
+const search = ref('');
+const shown = computed(() => {
+	const q = search.value.trim().toLowerCase();
+	return npcs.value.filter((n) => !q || n.name.toLowerCase().includes(q) || String(n.id) === q);
+});
+const asking = ref(false);
+const newName = ref('');
+
+// Framing only moves when NPCs are loaded, created or deleted, not while one is edited.
+const home = shallowRef<number[][]>([]);
+const refit = () => {
+	home.value = npcs.value.map((n) => [n.x, n.y, n.z]);
+};
+
+const edit = (fn: (n: Npc) => void) => {
+	if (!selected.value) return;
+	fn(selected.value);
+	void save();
+};
+
+function create() {
+	const name = newName.value.trim();
+	if (!name || !data.value) return;
+	const last = npcs.value.at(-1);
+	data.value.npcs ??= [];
+	const id = nextId(data.value.npcs);
+	data.value.npcs.push(newNpc(id, name, last ? [last.x + 2, last.y, last.z] : [0, 64, 0]));
+	selId.value = id;
+	newName.value = '';
+	asking.value = false;
+	refit();
+	void save();
+}
+
+function remove(id: number) {
+	const name = npcs.value.find((n) => n.id === id)?.name ?? String(id);
+	removeNpc(data.value!, id);
+	if (selId.value === id) selId.value = undefined;
+	refit();
+	void saveUndoable(t(`${P}.deleted`, { name }));
+}
+
+// An NPC is drawn as a 0.6 x 1.8 block box with a yaw arrow; yaw 0 faces south (+z) like an entity.
+const box = (n: Npc) => [[-.3, 0, -.3], [.3, 0, -.3], [.3, 0, .3], [-.3, 0, .3]].flatMap(([dx, , dz]) => [[n.x + dx, n.y, n.z + dz], [n.x + dx, n.y + 1.8, n.z + dz]]);
+
+function paint(ctx: CanvasRenderingContext2D, project: Projector) {
+	const v = view.value!;
+	const panel = v.color('--bg-panel');
+	for (const n of npcs.value) {
+		const current = n.id === selId.value;
+		const c = v.color(current ? '--focus' : '--kind-trg');
+		const p = box(n).map((q) => project(q[0], q[1], q[2]));
+		ctx.strokeStyle = c;
+		ctx.lineWidth = current ? 3 : 1.5;
+		ctx.beginPath();
+		for (let i = 0; i < 8; i += 2) {
+			const [a, b, a2, b2] = [p[i], p[i + 1], p[(i + 2) % 8], p[(i + 3) % 8]];
+			if (a && b) { ctx.moveTo(...a); ctx.lineTo(...b); }
+			if (a && a2) { ctx.moveTo(...a); ctx.lineTo(...a2); }
+			if (b && b2) { ctx.moveTo(...b); ctx.lineTo(...b2); }
+		}
+		ctx.stroke();
+		const yaw = n.rx * Math.PI / 180;
+		const from = project(n.x, n.y + 1.5, n.z);
+		const to = project(n.x - Math.sin(yaw), n.y + 1.5, n.z + Math.cos(yaw));
+		if (from && to) {
+			ctx.beginPath();
+			ctx.moveTo(...from);
+			ctx.lineTo(...to);
+			ctx.stroke();
+		}
+		const head = project(n.x, n.y + 2, n.z);
+		if (!head) continue;
+		ctx.font = '600 12px sans-serif';
+		ctx.textAlign = 'center';
+		ctx.lineWidth = 3;
+		ctx.strokeStyle = panel;
+		ctx.strokeText(n.name, head[0], head[1]);
+		ctx.fillStyle = c;
+		ctx.fillText(n.name, head[0], head[1]);
+	}
+}
+
+// The nearest NPC whose projected box (plus a 6 px margin) holds the click.
+function pick(x: number, y: number) {
+	const project = view.value!.project();
+	let best: { id: number, d: number } | undefined;
+	for (const n of npcs.value) {
+		const p = box(n).map((q) => project(q[0], q[1], q[2])).filter((q) => !!q);
+		if (!p.length) continue;
+		const xs = p.map((q) => q[0]);
+		const ys = p.map((q) => q[1]);
+		if (x < Math.min(...xs) - 6 || x > Math.max(...xs) + 6 || y < Math.min(...ys) - 6 || y > Math.max(...ys) + 6) continue;
+		const d = Math.hypot((Math.min(...xs) + Math.max(...xs)) / 2 - x, (Math.min(...ys) + Math.max(...ys)) / 2 - y);
+		if (!best || d < best.d) best = { id: n.id, d };
+	}
+	selId.value = best?.id;
+}
+
+watch([data, selId], () => view.value?.invalidate(), { deep: true });
+
+const round = (v: number) => Math.round(v * 10) / 10;
+const newCommand = async (d: ipcCommand) => {
+	if (d.ret.command !== shell.name) return;
+	await ready();
+	const r = d.ret.data;
+	const n = selected.value;
+	if (r?.type !== 'place' || !n) return;
+	n.x = round(r.x);
+	n.y = round(r.y);
+	n.z = round(r.z);
+	n.rx = round(r.rx);
+	refit();
+	void save();
+};
+
+const offShell = onShellCommand(newCommand);
+onBeforeUnmount(() => {
+	offShell();
+	world.dispose();
+});
+</script>
+
+<style scoped>
+.np-centre { height: 100%; min-height: 0; }
+</style>
