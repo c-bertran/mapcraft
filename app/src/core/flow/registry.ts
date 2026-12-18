@@ -3,6 +3,7 @@ import type { MapData } from '../mapFile.ts';
 import type { Activator, FieldDef, NodeDef, Pos, Val, Who, With } from './types.ts';
 import { zoneNodes } from './nodes/zone.ts';
 import { cutsceneNodes } from './nodes/cutscene.ts';
+import { npcNodes } from './nodes/npc.ts';
 import { advancementNodes } from './nodes/advancement.ts';
 import { soundNodes } from './nodes/sound.ts';
 import { playerNodes } from './nodes/player.ts';
@@ -15,7 +16,7 @@ const LIMIT: FieldDef[] = [
 	{ key: 'cooldown', kind: 'number', default: 0 },
 ];
 
-const defs = [...zoneNodes, ...cutsceneNodes, ...advancementNodes, ...soundNodes, ...playerNodes, ...flowNodes, ...mapNodes, ...rawNodes]
+const defs = [...zoneNodes, ...cutsceneNodes, ...npcNodes, ...advancementNodes, ...soundNodes, ...playerNodes, ...flowNodes, ...mapNodes, ...rawNodes]
 	.map((d): NodeDef => d.kind === 'event' ? { ...d, fields: [...d.fields, ...LIMIT] } : d);
 
 export const NODES: Record<string, NodeDef> = Object.fromEntries(defs.map((d) => [d.type, d]));
@@ -44,7 +45,7 @@ const who = v.pipe(
 
 function fieldSchema(f: FieldDef): v.GenericSchema<unknown, Val> {
 	switch (f.kind) {
-		case 'zone': case 'cutscene': case 'cutscene_event': case 'advancement': case 'flow': case 'music': return id;
+		case 'zone': case 'npc': case 'cutscene': case 'cutscene_event': case 'advancement': case 'flow': case 'music': return id;
 		case 'criterion': return v.union([v.literal(''), v.pipe(v.string(), v.regex(FLAG_NAME, 'A criterion name is [a-z0-9_], 1 to 32 characters'))]);
 		case 'sound': return v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, 'A sound path is [a-z0-9_.-] segments joined by /'));
 		case 'flag': return v.pipe(v.string(), v.regex(FLAG_NAME, 'A flag name is [a-z0-9_], 1 to 32 characters'));

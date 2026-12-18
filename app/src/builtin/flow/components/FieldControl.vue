@@ -58,6 +58,7 @@ const choices = computed(() => (kind.value === 'gamemode' ? ['survival', 'creati
 const options = computed(() => ({
 	zone: listed(props.map.zones),
 	cutscene: listed(props.map.cutscenes),
+	npc: listed(props.map.npcs ?? []),
 	flow: listed((props.map.flows ?? []).filter((f) => f.id !== props.flowId)),
 	advancement: listed(props.map.advancements),
 	cutscene_event: (props.map.cutscenes.find((c) => c.id === props.values?.cutscene)?.events ?? []).map((e) => ({ label: `#${e.id} ${e.name} · ${e.t} s`, value: e.id })),

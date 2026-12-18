@@ -31,6 +31,9 @@ describe('flow problems', () => {
 			.toEqual(['error:missing_cutscene@2', 'error:missing_sound@3', 'error:missing_music@4', 'error:missing_flag@5', 'error:missing_flow@6', 'error:missing_zone@7', 'error:missing_zone@8']);
 		expect(codes(one([{ type: 'zone.enter', with: { zone: 4 } }]))).toEqual(['error:missing_zone@1']);
 	});
+	it('reports a deleted npc like a deleted zone', () => {
+		expect(codes(one([{ type: 'npc.talk', with: { npc: 9 } }, { type: 'npc.hide', with: { npc: 8 } }]))).toEqual(['error:missing_npc@1', 'error:missing_npc@2']);
+	});
 	it('refuses a voice line that is not a voice', () => {
 		const sounds = { settings: { mute_vanilla_music: false }, events: [{ id: 1, path: 'm/a', kind: 'music', variants: [{ file: 'm/a' }] }], lists: [], areas: [] };
 		expect(codes(one([enter, { type: 'sound.say', with: { sound: 'm/a' } }], { sounds }))).toEqual(['error:missing_sound@2']);

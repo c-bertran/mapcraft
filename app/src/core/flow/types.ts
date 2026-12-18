@@ -5,13 +5,13 @@ export type Who = { kind: 'activator' | 'all' | 'nearest' | 'zone' | 'selector';
 export type Val = string | number | boolean | Pos | Who;
 export type With = Record<string, Val>;
 
-type FieldKind = 'zone' | 'cutscene' | 'cutscene_event' | 'advancement' | 'criterion' | 'sound' | 'music' | 'flag' | 'flow' | 'int' | 'number'
+type FieldKind = 'zone' | 'npc' | 'cutscene' | 'cutscene_event' | 'advancement' | 'criterion' | 'sound' | 'music' | 'flag' | 'flow' | 'int' | 'number'
 	| 'text' | 'command' | 'item' | 'entity' | 'effect' | 'gamemode' | 'select' | 'pos' | 'who' | 'bool';
 
 // options: the values of a select, or the sound kinds allowed for a sound
 export interface FieldDef { key: string; kind: FieldKind; default?: Val; options?: string[] }
 
-export type Module = 'zone' | 'cutscene' | 'advancement' | 'sound' | 'player' | 'flow' | 'map' | 'raw';
+export type Module = 'zone' | 'npc' | 'cutscene' | 'advancement' | 'sound' | 'player' | 'flow' | 'map' | 'raw';
 export type Activator = 'player' | 'entity' | 'none';
 
 export interface Ctx {

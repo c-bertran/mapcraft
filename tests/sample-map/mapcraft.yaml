@@ -313,6 +313,19 @@ flows:
       - { id: 2, type: raw.cmd, x: 260, y: 120, with: { commands: 'say enabled by flow 6 for the next load' } }
     links:
       - { from: 1, to: 2 }
+  - id: 19
+    name: Talk to Mira
+    nodes:
+      - { id: 1, type: npc.talk, x: 40, y: 120, with: { npc: 1 } }
+      - { id: 2, type: npc.say, x: 260, y: 120, with: { npc: 1, text: 'Welcome, "stranger".' } }
+      - { id: 3, type: npc.hide, x: 480, y: 60, with: { npc: 2 } }
+      - { id: 4, type: npc.tp, x: 700, y: 60, with: { npc: 2, pos: { x: 121, y: 64, z: 110 }, yaw: 90 } }
+      - { id: 5, type: npc.show, x: 920, y: 60, with: { npc: 2 } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, to: 3 }
+      - { from: 3, to: 4 }
+      - { from: 4, to: 5 }
 recipes:
   - name: stick_to_diamond
     data:

@@ -13,6 +13,7 @@ export function summary(node: FlowNode, map: MapData, t: (key: string) => string
 	const lists: Record<string, { id: number; name: string }[]> = {
 		zone: map.zones,
 		cutscene: map.cutscenes,
+		npc: map.npcs ?? [],
 		cutscene_event: map.cutscenes.find((c) => c.id === node.with.cutscene)?.events ?? [],
 		advancement: map.advancements,
 		flow: map.flows ?? [],

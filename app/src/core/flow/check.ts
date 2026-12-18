@@ -9,6 +9,7 @@ const exists = (f: FieldDef, value: unknown, node: FlowNode, map: MapData): bool
 	const w = node.with;
 	switch (f.kind) {
 		case 'zone': return map.zones.some((z) => z.id === value);
+		case 'npc': return (map.npcs ?? []).some((n) => n.id === value);
 		case 'cutscene': return map.cutscenes.some((c) => c.id === value);
 		case 'cutscene_event': return map.cutscenes.some((c) => c.id === w.cutscene && c.events.some((e) => e.id === value));
 		case 'advancement': return map.advancements.some((a) => a.id === value);

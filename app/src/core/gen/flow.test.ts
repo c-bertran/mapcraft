@@ -99,6 +99,16 @@ describe('flow generator', () => {
 		expect(datapack[`${t}/${tag}.json`]).toBe(`${JSON.stringify({ values })}\n`);
 	});
 
+	it('compiles the npc nodes', () => {
+		const all = Object.entries(datapack).filter(([k]) => k.startsWith(`${f}/19/`)).map(([, v]) => v).join('\n');
+		expect(all).toContain('data modify storage mapcraft:npc d set value {title:{text:"Mira the guard"},body:{text:"Welcome, \\"stranger\\"."}');
+		expect(all).toContain('function mapcraft:npc/dialog with storage mapcraft:npc d');
+		expect(all).toContain('scoreboard players set #hide2 MC_Npc 1');
+		expect(all).toContain('data modify storage mapcraft:npc p2 set value {x:121.0d,y:64.0d,z:110.0d,rx:90.0f}');
+		expect(all).toContain('tp @e[tag=mapcraft.npc.2] 121.0 64.0 110.0 90.0 0');
+		expect(datapack[`${t}/npc/1/talk.json`]).toBe(`${JSON.stringify({ values: ['mapcraft-data:flow/19/entry'] })}\n`);
+	});
+
 	it('writes no tag for an entity event of a zone that tracks no entity', () => {
 		expect(datapack[`${t}/zone/3/entity_enter.json`]).toBeUndefined();
 	});

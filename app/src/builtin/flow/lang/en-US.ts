@@ -36,7 +36,7 @@ export default {
 		no: 'no',
 		addNext: 'Add the next node',
 		menu: { search: 'Search a node…', events: 'When…', conditions: 'If…', actions: 'Do…', empty: 'No node matches' },
-		module: { zone: 'Zones', advancement: 'Advancements', cutscene: 'Cutscenes', sound: 'Sounds', player: 'Player', flow: 'Flows and flags', map: 'Map', raw: 'Commands' },
+		module: { zone: 'Zones', npc: 'NPCs', advancement: 'Advancements', cutscene: 'Cutscenes', sound: 'Sounds', player: 'Player', flow: 'Flows and flags', map: 'Map', raw: 'Commands' },
 		who: { activator: 'The triggering player', all: 'All players', nearest: 'The nearest player', zone: 'Players in a zone', selector: 'Selector' },
 		link: {
 			into_event: 'Nothing can lead into an event.',
@@ -71,7 +71,7 @@ export default {
 			flagHint: { map: 'One value for the whole map', player: 'One value per player' }
 		},
 		field: {
-			zone: 'Zone', cutscene: 'Cutscene', sound: 'Sound', music: 'Music or list', flag: 'Flag', flow: 'Flow',
+			zone: 'Zone', npc: 'NPC', yaw: 'Facing (degrees)', cutscene: 'Cutscene', sound: 'Sound', music: 'Music or list', flag: 'Flag', flow: 'Flow',
 			limit: 'Runs', cooldown: 'Cooldown (s)', every: 'Every (s)', op: 'Operation', value: 'Value', chance: 'Chance (%)',
 			tag: 'Tag', objective: 'Objective', item: 'Item', slot: 'Hand', gamemode: 'Game mode', pos: 'Position', where: 'Where',
 			text: 'Text', count: 'Count', effect: 'Effect', seconds: 'Seconds', amplifier: 'Level (0 = I)', add: 'Add the tag',
@@ -112,6 +112,7 @@ export default {
 		problem: {
 			no_event: 'This flow has no event, so it does nothing.',
 			missing_zone: '{field}: zone {value} does not exist.',
+			missing_npc: '{field}: NPC {value} does not exist.',
 			missing_cutscene: '{field}: cutscene {value} does not exist.',
 			missing_cutscene_event: '{field}: the cutscene has no event {value}.',
 			missing_sound: '{field}: sound {value} does not exist.',
@@ -129,6 +130,7 @@ export default {
 			disabled_called: 'Calls flow {flow}, which is disabled.',
 			one_event: 'This flow already has an event.',
 			lack_zone: 'The map has no zone yet.',
+			lack_npc: 'The map has no NPC yet.',
 			lack_cutscene: 'The map has no cutscene yet.',
 			lack_cutscene_event: 'No cutscene of the map has an event yet (add one in the cutscene editor).',
 			lack_sound: 'The map has no sound of this kind yet.',
@@ -142,6 +144,7 @@ export default {
 				enter: 'A player enters a zone', exit: 'A player leaves a zone', occupied: 'A zone gets its first player', empty: 'The last player leaves a zone', inside: 'A player is in a zone', entity_enter: 'An entity enters a zone', entity_exit: 'An entity leaves a zone',
 				contains: 'The player is in a zone', count: 'Count the entities in a zone', set: 'Enable or disable a zone'
 			},
+			npc: { talk: 'A player talks to an NPC', say: 'An NPC says a line', show: 'Show an NPC', hide: 'Hide an NPC', tp: 'Move an NPC' },
 			cutscene: { start: 'A cutscene starts', event: 'A cutscene reaches an event', end: 'A cutscene ends', play: 'Play a cutscene', stop: 'Stop the cutscene' },
 			advancement: { done: 'An advancement is done', has: 'The player has an advancement', set: 'Grant or revoke an advancement' },
 			sound: { play: 'Play a sound', emit: 'Emit a sound at a point', say: 'Play a voice line', stop: 'Stop the sounds', music: 'Queue a music' },

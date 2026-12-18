@@ -162,6 +162,28 @@ execute if score #c18_2 MC_Flow matches 1 run function mapcraft-data:flow/18/n3
   "data/mapcraft-data/function/flow/18/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" › n3 advancement.set","color":"gray"}]
 advancement revoke @s from mapcraft-data:3
 ",
+  "data/mapcraft-data/function/flow/19/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off19 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" runs on npc.talk","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/19/n2
+",
+  "data/mapcraft-data/function/flow/19/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" › n2 npc.say","color":"gray"}]
+data modify storage mapcraft:npc d set value {title:{text:"Mira the guard"},body:{text:"Welcome, \\"stranger\\"."},actions:[{label:{translate:"MC.npc.close",fallback:"Close"}}]}
+function mapcraft:npc/dialog with storage mapcraft:npc d
+function mapcraft-data:flow/19/n3
+",
+  "data/mapcraft-data/function/flow/19/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" › n3 npc.hide","color":"gray"}]
+scoreboard players set #hide2 MC_Npc 1
+function mapcraft-data:flow/19/n4
+",
+  "data/mapcraft-data/function/flow/19/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" › n4 npc.tp","color":"gray"}]
+data modify storage mapcraft:npc p2 set value {x:121.0d,y:64.0d,z:110.0d,rx:90.0f}
+tp @e[tag=mapcraft.npc.2] 121.0 64.0 110.0 90.0 0
+function mapcraft-data:flow/19/n5
+",
+  "data/mapcraft-data/function/flow/19/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" › n5 npc.show","color":"gray"}]
+scoreboard players set #hide2 MC_Npc 0
+",
   "data/mapcraft-data/function/flow/2/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off2 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
 execute if score #off2 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
@@ -361,6 +383,8 @@ execute if score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ",
 execute unless score #off17 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 17 \\"Back from the dead\\"","color":"light_purple"},{"text":" on respawn: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 execute if score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" on advancement/4/done: ","color":"gray"},{"text":"off","color":"red"}]
 execute unless score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" on advancement/4/done: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" on npc/1/talk: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" on npc/1/talk: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 ",
   "data/mapcraft-data/function/flow/init.mcfunction": "execute unless score @s mcf.visited = @s mcf.visited run scoreboard players set @s mcf.visited 0
 ",
@@ -413,6 +437,8 @@ execute unless score #init17 MC_Flow matches 0 run scoreboard players set #off17
 scoreboard players set #init17 MC_Flow 0
 execute unless score #init18 MC_Flow matches 0 run scoreboard players set #off18 MC_Flow 0
 scoreboard players set #init18 MC_Flow 0
+execute unless score #init19 MC_Flow matches 0 run scoreboard players set #off19 MC_Flow 0
+scoreboard players set #init19 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load
 ",
@@ -449,7 +475,7 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/load.json": "{"values":["mapcraft-data:flow/6/entry","mapcraft-data:flow/9/entry"]}
 ",
-  "data/mapcraft-data/tags/function/on/npc/1/talk.json": "{"values":[]}
+  "data/mapcraft-data/tags/function/on/npc/1/talk.json": "{"values":["mapcraft-data:flow/19/entry"]}
 ",
   "data/mapcraft-data/tags/function/on/npc/2/talk.json": "{"values":[]}
 ",

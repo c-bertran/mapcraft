@@ -74,6 +74,7 @@ function firstOf(f: FieldDef, def: NodeDef, w: With, map: MapData, flow: Flow, a
 	const flags = map.flags ?? [];
 	switch (f.kind) {
 		case 'zone': return map.zones[0]?.id;
+		case 'npc': return map.npcs?.[0]?.id;
 		case 'cutscene': return (def.fields.some((x) => x.kind === 'cutscene_event') ? map.cutscenes.find((c) => c.events.length) : map.cutscenes[0])?.id;
 		case 'cutscene_event': return map.cutscenes.find((c) => c.id === w.cutscene)?.events[0]?.id;
 		case 'advancement': return map.advancements[0]?.id;

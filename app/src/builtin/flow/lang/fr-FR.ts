@@ -36,7 +36,7 @@ export default {
 		no: 'non',
 		addNext: 'Ajouter la suite',
 		menu: { search: 'Chercher un nœud…', events: 'Quand…', conditions: 'Si…', actions: 'Faire…', empty: 'Aucun nœud ne correspond' },
-		module: { zone: 'Zones', advancement: 'Progrès', cutscene: 'Cinématiques', sound: 'Sons', player: 'Joueur', flow: 'Flux et drapeaux', map: 'Carte', raw: 'Commandes' },
+		module: { zone: 'Zones', npc: 'PNJ', advancement: 'Progrès', cutscene: 'Cinématiques', sound: 'Sons', player: 'Joueur', flow: 'Flux et drapeaux', map: 'Carte', raw: 'Commandes' },
 		who: { activator: 'Le joueur déclencheur', all: 'Tous les joueurs', nearest: 'Le joueur le plus proche', zone: 'Les joueurs dans une zone', selector: 'Sélecteur' },
 		link: {
 			into_event: 'Rien ne peut mener à un événement.',
@@ -71,7 +71,7 @@ export default {
 			flagHint: { map: 'Une valeur pour toute la carte', player: 'Une valeur par joueur' }
 		},
 		field: {
-			zone: 'Zone', cutscene: 'Cinématique', sound: 'Son', music: 'Musique ou liste', flag: 'Drapeau', flow: 'Flux',
+			zone: 'Zone', npc: 'PNJ', yaw: 'Orientation (degrés)', cutscene: 'Cinématique', sound: 'Son', music: 'Musique ou liste', flag: 'Drapeau', flow: 'Flux',
 			limit: 'S\'exécute', cooldown: 'Délai (s)', every: 'Toutes les (s)', op: 'Opération', value: 'Valeur', chance: 'Chance (%)',
 			tag: 'Étiquette', objective: 'Objectif', item: 'Objet', slot: 'Main', gamemode: 'Mode de jeu', pos: 'Position', where: 'Où',
 			text: 'Texte', count: 'Quantité', effect: 'Effet', seconds: 'Secondes', amplifier: 'Niveau (0 = I)', add: 'Ajouter l\'étiquette',
@@ -112,6 +112,7 @@ export default {
 		problem: {
 			no_event: 'Ce flux n\'a pas d\'événement : il ne fait rien.',
 			missing_zone: '{field} : la zone {value} n\'existe pas.',
+			missing_npc: '{field} : le PNJ {value} n\'existe pas.',
 			missing_cutscene: '{field} : la cinématique {value} n\'existe pas.',
 			missing_cutscene_event: '{field} : la cinématique n\'a pas d\'événement {value}.',
 			missing_sound: '{field} : le son {value} n\'existe pas.',
@@ -129,6 +130,7 @@ export default {
 			disabled_called: 'Appelle le flux {flow}, qui est désactivé.',
 			one_event: 'Ce flux a déjà un événement.',
 			lack_zone: 'La carte n\'a encore aucune zone.',
+			lack_npc: 'La carte n\'a encore aucun PNJ.',
 			lack_cutscene: 'La carte n\'a encore aucune cinématique.',
 			lack_cutscene_event: 'Aucune cinématique de la carte n\'a encore d\'événement (ajoutez-en un dans l\'éditeur de cinématiques).',
 			lack_sound: 'La carte n\'a encore aucun son de ce type.',
@@ -142,6 +144,7 @@ export default {
 				enter: 'Un joueur entre dans une zone', exit: 'Un joueur sort d\'une zone', occupied: 'Une zone reçoit son premier joueur', empty: 'Le dernier joueur sort d\'une zone', inside: 'Un joueur est dans une zone', entity_enter: 'Une entité entre dans une zone', entity_exit: 'Une entité sort d\'une zone',
 				contains: 'Le joueur est dans une zone', count: 'Compter les entités d\'une zone', set: 'Activer ou désactiver une zone'
 			},
+			npc: { talk: 'Un joueur parle à un PNJ', say: 'Un PNJ dit une phrase', show: 'Afficher un PNJ', hide: 'Masquer un PNJ', tp: 'Déplacer un PNJ' },
 			cutscene: { start: 'Une cinématique commence', event: 'Une cinématique atteint un événement', end: 'Une cinématique se termine', play: 'Lancer une cinématique', stop: 'Arrêter la cinématique' },
 			advancement: { done: 'Un progrès est obtenu', has: 'Le joueur a un progrès', set: 'Donner ou retirer un progrès' },
 			sound: { play: 'Jouer un son', emit: 'Émettre un son en un point', say: 'Jouer une voix', stop: 'Arrêter les sons', music: 'Mettre une musique en file' },
