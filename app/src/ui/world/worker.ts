@@ -115,7 +115,7 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 		}
 		const [low, high] = scene!.heights(data.chunks) ?? [0, -1];
 		const { sent } = loaded;
-		const list = scene!.sections(data.chunks, low - 8, high, data.points);
+		const list = scene!.sections(data.chunks, low, high, data.points);
 		const keep = new Set(list.map(([sx, sy, sz]) => `${sx * 16},${sy * 16},${sz * 16}`));
 		const drop = [...sent].filter((key) => !keep.has(key));
 		for (const key of drop) {

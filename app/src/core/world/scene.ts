@@ -201,14 +201,14 @@ export class Scene {
 		let low = Infinity;
 		let high = -Infinity;
 		for (const [cx, cz] of chunks) {
-			for (const y of this.chunk(cx, cz)?.top ?? []) {
-				if (y !== NONE) {
-					low = Math.min(low, y);
-					high = Math.max(high, y);
-				}
+			const chunk = this.chunk(cx, cz);
+			// Down to the lowest stored section: the whole underground is shown
+			for (const sy of chunk?.sections.keys() ?? []) low = Math.min(low, sy * 16);
+			for (const y of chunk?.top ?? []) {
+				if (y !== NONE) high = Math.max(high, y);
 			}
 		}
-		return Number.isFinite(low) ? [low, high] : undefined;
+		return Number.isFinite(high) ? [low, high] : undefined;
 	}
 
 	// Section coordinates of the chunks between y0 and y1, nearest to `points` (x, z pairs) first.
