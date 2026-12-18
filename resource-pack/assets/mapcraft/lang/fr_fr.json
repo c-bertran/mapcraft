@@ -97,6 +97,8 @@
 	"MC.gui.npc" : "\u2b23 PNJ",
 	"MC.gui.npc.place" : "Placer le PNJ s\u00e9lectionn\u00e9 ici",
 	"MC.gui.npc.place.button" : "[Placer]",
-	"MC.gui.npc.hint" : "Le PNJ plac\u00e9 est celui s\u00e9lectionn\u00e9 dans l'application.",
+	"MC.gui.npc.add" : "Nouveau PNJ ici",
+	"MC.gui.npc.add.button" : "[Nouveau]",
+	"MC.gui.npc.hint" : "Placer d\u00e9place le PNJ s\u00e9lectionn\u00e9 dans l'application (ou en cr\u00e9e un s'il n'y en a pas).",
 	"MC.npc.talk" : "Clic droit pour parler"
 }
