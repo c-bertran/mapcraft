@@ -81,6 +81,11 @@ describe('npc generator', () => {
 	it('starts the first matching entry, after the talk event', () => {
 		expect(at('1/talk')).toBe('function #mapcraft-data:on/npc/1/talk\nexecute if score #keys MC_Flag matches 1.. run return run function mapcraft-data:npc/1/line/2\nreturn run function mapcraft-data:npc/1/line/1\n');
 	});
+	it('starts at the first line when no entry matches or none is written', () => {
+		const talk = (rest: object) => generate(doc([npc(rest)])).datapack['data/mapcraft-data/function/npc/1/talk.mcfunction'];
+		expect(talk({ lines: [line(3), line(4)], entries: [] })).toBe('function #mapcraft-data:on/npc/1/talk\nfunction mapcraft-data:npc/1/line/3\n');
+		expect(talk({ lines: [line(3)], entries: [{ line: 3 }] })).toBe('function #mapcraft-data:on/npc/1/talk\nreturn run function mapcraft-data:npc/1/line/3\n');
+	});
 	it('builds the buttons of a line and falls back to Continue or Close', () => {
 		const l = at('1/line/1');
 		expect(l).toContain('scoreboard players remove #keys MC_Flag 2');

@@ -61,7 +61,7 @@ export default {
 		},
 		dlg: {
 			entries: 'Points d\'entrée',
-			entriesHint: 'La première entrée dont la condition est vraie lance la conversation. Une entrée sans condition est toujours vraie.',
+			entriesHint: 'La première entrée dont la condition est vraie lance la conversation. Une entrée sans condition est toujours vraie. Sinon, elle commence à la première ligne.',
 			startLine: 'Réplique de départ',
 			up: 'Monter',
 			down: 'Descendre',

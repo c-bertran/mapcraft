@@ -79,6 +79,8 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 		write(`${n.id}/talk`, [
 			`function #mapcraft-data:on/npc/${n.id}/talk`,
 			...n.entries.map((e) => `${e.when ? `execute ${test(e.when)} run ` : ''}return run function ${fn(`${n.id}/line/${e.line}`)}`),
+			// no unconditional entry: when nothing matched (or no entry is written) the dialogue starts at the first line
+			...(n.lines.length && !n.entries.some((e) => !e.when) ? [`function ${fn(`${n.id}/line/${n.lines[0].id}`)}`] : []),
 		]);
 
 		const next = (line?: number) => (line === undefined ? [] : [`function ${fn(`${n.id}/line/${line}`)}`]);

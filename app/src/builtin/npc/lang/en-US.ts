@@ -61,7 +61,7 @@ export default {
 		},
 		dlg: {
 			entries: 'Entry points',
-			entriesHint: 'The first entry whose condition holds starts the conversation. An entry without a condition always holds.',
+			entriesHint: 'The first entry whose condition holds starts the conversation. An entry without a condition always holds. With none, it starts at the first line.',
 			startLine: 'Start line',
 			up: 'Move up',
 			down: 'Move down',
