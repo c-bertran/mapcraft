@@ -299,12 +299,13 @@ function multiply(rgb: number, tint: number) {
 export function makeResolver(resources: Baked, defaults: Record<string, string> = {}) {
 	const cache = new Map<string, BakedState>();
 	const parsed = new Map<string, Record<string, string>>();
-	const defaultsOf = (name: string) => {
-		let d = parsed.get(name);
-		if (!d) {
-			d = Object.fromEntries((defaults[name] ?? '').split(',').filter(Boolean).map((pair) => pair.split('=')));
-			parsed.set(name, d);
+	const defaultsOf = (name: string): Record<string, string> => {
+		const known = parsed.get(name);
+		if (known) {
+			return known;
 		}
+		const d: Record<string, string> = Object.fromEntries((defaults[name] ?? '').split(',').filter(Boolean).map((pair) => pair.split('=')));
+		parsed.set(name, d);
 		return d;
 	};
 	return (name: string, given: Record<string, string>): BakedState => {

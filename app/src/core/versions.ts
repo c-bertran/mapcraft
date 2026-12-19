@@ -1,7 +1,8 @@
 import r263 from './data/registries/26.3.json' with { type: 'json' };
 import r264 from './data/registries/26.4.json' with { type: 'json' };
 
-type Registries = typeof r264;
+// block_defaults: one key per block, so its literal type differs between versions
+type Registries = Omit<typeof r264, 'block_defaults'> & { block_defaults: Record<string, string> };
 
 const ALL: Record<string, Registries> = { '26.4': r264, '26.3': r263 };
 
