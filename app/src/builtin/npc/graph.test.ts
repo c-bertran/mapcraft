@@ -37,7 +37,7 @@ describe('npc dialogue graph', () => {
 		expect(toGraph(n).edges.map((e) => [e.id, e.source, e.sourceHandle, e.target, e.class])).toEqual([
 			['e:0', 'start', 'e0', 'l2', 'entry'],
 			['e:1', 'start', 'e1', 'l1', 'entry'],
-			['c:1:0', 'l1', 'c0', 'l2', 'choice'],
+			['c:1:0', 'l1', 'c0', 'l2', 'reply'],
 			['n:1', 'l1', 'next', 'l3', 'next alt'],
 			['n:2', 'l2', 'next', 'l3', 'next'],
 		]);

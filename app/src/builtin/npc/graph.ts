@@ -67,7 +67,7 @@ export function toGraph(npc: Npc): { nodes: Node<Data>[]; edges: Edge[] } {
 	const edges = [
 		...npc.entries.flatMap((e, i) => edge(`e:${i}`, START, `e${i}`, e.line, 'entry')),
 		...npc.lines.flatMap((l) => [
-			...l.choices.flatMap((c, j) => (c.next === undefined ? [] : edge(`c:${l.id}:${j}`, lineNode(l.id), `c${j}`, c.next, 'choice'))),
+			...l.choices.flatMap((c, j) => (c.next === undefined ? [] : edge(`c:${l.id}:${j}`, lineNode(l.id), `c${j}`, c.next, 'reply'))),
 			...(l.next === undefined ? [] : edge(`n:${l.id}`, lineNode(l.id), NEXT, l.next, l.choices.length ? 'next alt' : 'next')),
 		]),
 	];

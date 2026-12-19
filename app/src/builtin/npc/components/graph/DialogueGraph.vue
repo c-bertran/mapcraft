@@ -138,7 +138,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', key));
 .dg-stage :deep(.vue-flow) { background: transparent; }
 .dg-stage :deep(.vue-flow__edge-path) { stroke: var(--border-strong); stroke-width: 2; }
 .dg-stage :deep(.vue-flow__edge.entry .vue-flow__edge-path) { stroke: color-mix(in srgb, var(--accent) 70%, var(--border-strong)); }
-.dg-stage :deep(.vue-flow__edge.choice .vue-flow__edge-path) { stroke: color-mix(in srgb, var(--warning) 60%, var(--border-strong)); }
+.dg-stage :deep(.vue-flow__edge.reply .vue-flow__edge-path) { stroke: color-mix(in srgb, var(--warning) 60%, var(--border-strong)); }
 .dg-stage :deep(.vue-flow__edge.alt .vue-flow__edge-path) { stroke-dasharray: 5 4; }
 .dg-stage :deep(.vue-flow__edge.selected .vue-flow__edge-path), .dg-stage :deep(.vue-flow__edge:hover .vue-flow__edge-path) { stroke: var(--focus); stroke-width: 3; }
 .dg-stage :deep(.vue-flow__connection-path) { stroke: var(--focus); stroke-width: 2; stroke-dasharray: 5 4; }

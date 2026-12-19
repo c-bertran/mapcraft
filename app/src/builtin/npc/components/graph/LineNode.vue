@@ -13,7 +13,7 @@
 			<span class="tx">{{ c.text }}</span>
 			<McIcon v-if="c.effects.length" name="bolt" />
 			<span v-if="c.next === undefined" class="end">{{ $t(`${P}.endShort`) }}</span>
-			<Handle :id="`c${j}`" type="source" :position="Position.Right" class="out choice" />
+			<Handle :id="`c${j}`" type="source" :position="Position.Right" class="out pick" />
 		</div>
 		<div class="row muted">
 			<span class="tx">{{ line.choices.length ? $t(`${P}.otherwise`) : $t(`${P}.then`) }}</span>
@@ -106,6 +106,6 @@ watch(() => line.value?.choices.length, () => void nextTick(() => updateNodeInte
 }
 :deep(.vue-flow__handle:hover) { border-color: var(--focus); background: var(--focus-soft); }
 :deep(.vue-flow__handle.in) { top: 12px; }
-:deep(.vue-flow__handle.choice) { border-color: var(--c); }
+:deep(.vue-flow__handle.pick) { border-color: var(--c); }
 :deep(.vue-flow__handle.add) { border-style: dashed; }
 </style>
