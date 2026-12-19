@@ -52,9 +52,23 @@
 	scoreboard objectives add MC_CutsceneTick dummy
 	scoreboard objectives add MC_CutsceneLen dummy
 	scoreboard objectives add MC_CutsceneActor dummy
-# NPCs: MC_Npc is the dialog button trigger (and #t, #hide<id>, #busy<id> of the map NPCs), MC_NpcId the id of an NPC entity
+# NPCs: MC_Npc holds #t, #hide<id>, #busy<id> of the map NPCs and the conversation's work values, MC_NpcId the id of an NPC entity.
+# A talking player: MC_NpcTalk (NPC id, 0 when not talking), MC_NpcLine, MC_NpcSel/MC_NpcN (selected/visible choices),
+# MC_NpcSaid (its last choice), MC_NpcSlot (hotbar, for the wheel), MC_NpcIdle, MC_NpcCam (shot), MC_NpcShot (timer), MC_NpcPend (choice to run)
 	scoreboard objectives add MC_Npc trigger
 	scoreboard objectives add MC_NpcId dummy
+	scoreboard objectives add MC_NpcTalk dummy
+	scoreboard objectives add MC_NpcLine dummy
+	scoreboard objectives add MC_NpcSel dummy
+	scoreboard objectives add MC_NpcN dummy
+	scoreboard objectives add MC_NpcSaid dummy
+	scoreboard objectives add MC_NpcSlot dummy
+	scoreboard objectives add MC_NpcIdle dummy
+	scoreboard objectives add MC_NpcCam dummy
+	scoreboard objectives add MC_NpcShot dummy
+	scoreboard objectives add MC_NpcPend dummy
+	scoreboard players set #m1 MC_Npc -1
+	scoreboard players set #c15 MC_Npc 15
 # Zones: apply the map's initial enabled state (only where not set yet)
 	function mapcraft:built_in/zone/call {fn:"init"}
 # Flows: objectives, initial values, then the map.load event

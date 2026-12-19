@@ -14,8 +14,9 @@
 # Zones (map data): enter / exit / inside per player, then the tracked entities once
 	execute as @e[type=player] at @s run function mapcraft:built_in/zone/call {fn:"tick"}
 	function mapcraft:built_in/zone/call {fn:"entities"}
-# NPCs (map data): choice buttons, look/glow/click entity per NPC, presence every 10 ticks
+# NPCs (map data): look/glow/click entity per NPC, presence every 10 ticks; then the conversations
 	function mapcraft:built_in/npc/call {fn:"tick"}
+	function mapcraft:npc/conv/main
 # Player sound system: music and ambience channels, areas every 10 ticks (#t cycles 0..9)
 	scoreboard players add #t MC_Sound 1
 	execute if score #t MC_Sound matches 10.. run scoreboard players set #t MC_Sound 0

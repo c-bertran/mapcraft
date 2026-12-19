@@ -100,5 +100,8 @@
 	"MC.gui.npc.add" : "New NPC here",
 	"MC.gui.npc.add.button" : "[New]",
 	"MC.gui.npc.hint" : "Place moves the NPC selected in the app (or creates one if none is).",
-	"MC.npc.talk" : "Right click to talk"
+	"MC.npc.talk" : "Right click to talk",
+	"MC.npc.controls" : "Scroll or W/S: choose · F, click, jump or sneak: confirm",
+	"MC.npc.controls.cine" : "W/S: choose · Jump or sneak: confirm",
+	"MC.npc.f" : "F: confirm"
 }

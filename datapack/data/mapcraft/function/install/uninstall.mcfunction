@@ -34,6 +34,19 @@
 	scoreboard objectives remove MC_SoundAmbEnd
 	scoreboard objectives remove MC_SoundArea
 	scoreboard objectives remove MC_SoundAreasOff
+# NPC
+	scoreboard objectives remove MC_Npc
+	scoreboard objectives remove MC_NpcId
+	scoreboard objectives remove MC_NpcTalk
+	scoreboard objectives remove MC_NpcLine
+	scoreboard objectives remove MC_NpcSel
+	scoreboard objectives remove MC_NpcN
+	scoreboard objectives remove MC_NpcSaid
+	scoreboard objectives remove MC_NpcSlot
+	scoreboard objectives remove MC_NpcIdle
+	scoreboard objectives remove MC_NpcCam
+	scoreboard objectives remove MC_NpcShot
+	scoreboard objectives remove MC_NpcPend
 # Cutscene
 	scoreboard objectives remove MC_CutsceneId
 	scoreboard objectives remove MC_CutsceneNum

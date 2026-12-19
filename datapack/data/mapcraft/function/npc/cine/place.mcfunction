@@ -1,0 +1,1 @@
+$execute at @e[type=minecraft:marker,tag=mapcraft.npc.probe,tag=mapcraft.npc.mine,limit=1] facing entity @e[tag=mapcraft.npc.S,limit=1] eyes rotated ~$(r) ~ run tp @e[type=minecraft:item_display,tag=mapcraft.npc.cam,tag=mapcraft.npc.mine,limit=1] ~ ~ ~ ~ ~
