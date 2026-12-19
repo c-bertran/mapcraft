@@ -59,7 +59,7 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
   - `cutscenes[{id, name, tag, description, duration, position, points[{x, y, z, rx, ry, duration, transition}]}]`
   - `music[{id, name, category, replace?, subtitle?, duration?, sounds[{name, type?, volume?, pitch?, weight?, stream?, preload?, attenuation_distance?}]}]`
   - `recipes[{name, data}]` and `advancements[{name, data}]`
-  - `npcs[{id, name, skin, x, y, z, rx, look, glow, cinematic, zone?, timbre?, entries[{when?, line}], lines[{id, speaker, text, voice?, next?, choices[{text, next?, when?, effects}], effects}]}]`; `cutscenes[].actors[].npc?` reuses an NPC's look (not with `rig`).
+  - `npcs[{id, name, skin, x, y, z, rx, look, glow, cinematic, zone?, timbre?, entries[{when?, line}], start?{x,y}, lines[{id, x?, y?, speaker, text, voice?, next?, choices[{text, next?, when?, effects}], effects}]}]`; `cutscenes[].actors[].npc?` reuses an NPC's look (not with `rig`).
   - Ids are integers ≥ 1, because generated function and score names use them.
   - The file is hand-editable, so it is a trust boundary. Errors carry the line number (`MapFileError.line`), and a broken file is never overwritten.
   - Any schema change is part of the plan. A breaking change needs `version: 2` plus a migration, and the user's decision.
