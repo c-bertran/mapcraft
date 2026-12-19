@@ -37,6 +37,8 @@ export default {
 			timbreError: 'Un id de son comme minecraft:entity.villager.ambient',
 			look: 'Regarde le joueur',
 			glow: 'Brille',
+			cinematic: 'Conversation cinématique',
+			cinematicHint: 'Champ-contrechamp : un double du joueur fait face au PNJ, filmé par une caméra. Désactivé : le joueur reste figé sur place, la conversation dans le chat.',
 			position: 'Position',
 			yaw: 'Lacet',
 			placeHint: 'En jeu, l\'onglet PNJ place le PNJ sélectionné aux pieds du joueur.',

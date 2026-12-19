@@ -11,10 +11,7 @@ export const npcNodes = [
 	node('action', 'npc.say', [npc, { key: 'text', kind: 'text' }, WHO], {
 		compile: (w, ctx) => {
 			const name = ctx.map.npcs?.find((n) => n.id === num(w, 'npc'))?.name ?? `NPC ${num(w, 'npc')}`;
-			return [
-				`data modify storage mapcraft:npc d set value {title:{text:${snbt(name)}},body:{text:${snbt(str(w, 'text'))}},actions:[{label:{translate:"MC.npc.close",fallback:"Close"}}]}`,
-				asWho(w, 'function mapcraft:npc/dialog with storage mapcraft:npc d'),
-			];
+			return [asWho(w, `tellraw @s [{text:${snbt(name)},color:"gold",bold:true},{text:" : ",color:"gray"},{text:${snbt(str(w, 'text'))}}]`)];
 		},
 	}),
 	node('action', 'npc.show', [npc], { compile: hide(0) }),

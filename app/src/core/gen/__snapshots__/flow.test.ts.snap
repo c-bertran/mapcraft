@@ -168,8 +168,7 @@ execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","c
 function mapcraft-data:flow/19/n2
 ",
   "data/mapcraft-data/function/flow/19/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" › n2 npc.say","color":"gray"}]
-data modify storage mapcraft:npc d set value {title:{text:"Mira the guard"},body:{text:"Welcome, \\"stranger\\"."},actions:[{label:{translate:"MC.npc.close",fallback:"Close"}}]}
-function mapcraft:npc/dialog with storage mapcraft:npc d
+tellraw @s [{text:"Mira the guard",color:"gold",bold:true},{text:" : ",color:"gray"},{text:"Welcome, \\"stranger\\"."}]
 function mapcraft-data:flow/19/n3
 ",
   "data/mapcraft-data/function/flow/19/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" › n3 npc.hide","color":"gray"}]

@@ -30,7 +30,7 @@ const doc = (npcs: object[], extra: object = {}) => parseMap(JSON.stringify({
 describe('npc schema', () => {
 	it('defaults the optional fields and keeps old maps unchanged', () => {
 		const n = doc([npc({ timbre: 'minecraft:entity.villager.ambient' })]).npcs?.[0];
-		expect(n).toMatchObject({ look: true, glow: true, lines: [{ speaker: 'npc' }, { speaker: 'player' }] });
+		expect(n).toMatchObject({ look: true, glow: true, cinematic: true, lines: [{ speaker: 'npc' }, { speaker: 'player' }] });
 		expect(parseMap('version: 2\n').npcs).toBeUndefined();
 	});
 	it('rejects the bad references', () => {
@@ -86,27 +86,51 @@ describe('npc generator', () => {
 		expect(talk({ lines: [line(3), line(4)], entries: [] })).toBe('function #mapcraft-data:on/npc/1/talk\nfunction mapcraft-data:npc/1/line/3\n');
 		expect(talk({ lines: [line(3)], entries: [{ line: 3 }] })).toBe('function #mapcraft-data:on/npc/1/talk\nreturn run function mapcraft-data:npc/1/line/3\n');
 	});
-	it('builds the buttons of a line and falls back to Continue or Close', () => {
+	it('enters a line: its effects and sounds, then the talk state and the shot on the speaker', () => {
 		const l = at('1/line/1');
 		expect(l).toContain('scoreboard players remove #keys MC_Flag 2');
 		expect(l).toContain('function mapcraft:sound/say {sound:"voice/hi"}');
 		expect(l).toContain('playsound minecraft:entity.villager.ambient voice @s');
-		expect(l).toContain('execute unless score #keys MC_Flag matches 0 run data modify storage mapcraft:npc d.actions append');
-		expect(l).toContain('trigger MC_Npc set 2');
-		expect(l).toContain('execute if score #n MC_Npc matches 0 run data modify storage mapcraft:npc d.actions append value {label:{translate:"MC.npc.close"');
-		expect(l.endsWith('function mapcraft:npc/dialog with storage mapcraft:npc d\n')).toBe(true);
-		expect(at('1/line/2')).toContain('title:{translate:"MC.npc.you",fallback:"You"}');
-		expect(at('1/line/2')).toContain('trigger MC_Npc set 3');
+		expect(l.endsWith('scoreboard players set @s MC_NpcTalk 1\nscoreboard players set @s MC_NpcLine 1\nscoreboard players set @s MC_NpcSel 0\nscoreboard players set @s MC_NpcCam 1\nscoreboard players set #cine MC_Npc 1\nfunction mapcraft:npc/conv/enter\n')).toBe(true);
+		expect(at('1/line/2')).toContain('scoreboard players set @s MC_NpcCam 3');
 		expect(at('1/line/2')).not.toContain('playsound');
+		expect(at('2/line/1')).toContain('scoreboard players set #cine MC_Npc 1');
+		expect(generate(doc([npc({ cinematic: false })])).datapack[`${f}/1/line/1.mcfunction`]).toContain('scoreboard players set #cine MC_Npc 0');
 	});
-	it('numbers the buttons per map and dispatches each to its choice', () => {
-		expect(at('dispatch')).toBe('execute if score @s MC_Npc matches 1 run function mapcraft-data:npc/c/1\nexecute if score @s MC_Npc matches 2 run function mapcraft-data:npc/c/2\nexecute if score @s MC_Npc matches 3 run function mapcraft-data:npc/c/3\nscoreboard players set @s MC_Npc 0\n');
+	it('shows a line in the chat: the reply that led here, the speaker, the visible choices with the selected one marked', () => {
+		const v = at('1/view/1');
+		expect(v).toContain('execute if score @s MC_NpcSaid matches 1.. run function mapcraft:npc/conv/said');
+		expect(v).toContain('tellraw @s [{text:"Mira \\"the\\" guard",color:"gold",bold:true},{text:" : ",color:"gray"},{text:"line 1"}]');
+		expect(v).toContain('execute if score #i MC_Npc = @s MC_NpcSel run tellraw @s {text:"  \u25b6 ",color:"white",extra:[{text:"Yes",underlined:true}]}');
+		// hidden by its condition, and in italics since it ends the talk
+		expect(v).toContain('execute unless score #keys MC_Flag matches 0 unless score #i MC_Npc = @s MC_NpcSel run tellraw @s {text:"     ",color:"dark_gray",italic:true,extra:[{text:"Key?"}]}');
+		expect(v).toContain('execute if score #i MC_Npc matches 0 run tellraw @s {text:"  \u25b6 ",color:"gray",italic:true,extra:[{translate:"MC.npc.close",fallback:"Close",underlined:true}]}');
+		expect(v.endsWith('scoreboard players operation @s MC_NpcN = #i MC_Npc\n')).toBe(true);
+		expect(at('1/view/2')).toContain('[{translate:"MC.npc.you",fallback:"You",color:"aqua",bold:true},{text:" : ",color:"gray"},{text:"line 2"}]');
+		expect(at('1/view/2')).toContain('{translate:"MC.npc.continue",fallback:"Continue",underlined:true}');
+	});
+	it('picks the selected visible choice, Continue or Close when none is visible', () => {
+		expect(at('1/pick/1')).toBe([
+			'scoreboard players set #i MC_Npc 0',
+			'execute if score #i MC_Npc = @s MC_NpcSel run scoreboard players set #real MC_Npc 1',
+			'execute if score #i MC_Npc = @s MC_NpcSel run scoreboard players set @s MC_NpcPend 1',
+			'scoreboard players add #i MC_Npc 1',
+			'execute unless score #keys MC_Flag matches 0 if score #i MC_Npc = @s MC_NpcSel run scoreboard players set #real MC_Npc 1',
+			'execute unless score #keys MC_Flag matches 0 if score #i MC_Npc = @s MC_NpcSel run scoreboard players set @s MC_NpcPend 2',
+			'execute unless score #keys MC_Flag matches 0 run scoreboard players add #i MC_Npc 1',
+			'execute if score #i MC_Npc matches 0 run scoreboard players set @s MC_NpcPend 0',
+		].join('\n') + '\n');
+		expect(at('1/pick/2')).toBe('scoreboard players set #i MC_Npc 0\nexecute if score #i MC_Npc matches 0 run scoreboard players set @s MC_NpcPend 3\n');
+	});
+	it('numbers the choices per map: each runs its effects then its next line, or ends the talk', () => {
 		expect(at('c/1')).toBe('scoreboard players set @s mcf.seen 1\nfunction #mapcraft-data:on/flag/seen\nfunction mapcraft-data:flow/1/entry\nfunction mapcraft-data:npc/1/line/2\n');
-		expect(at('c/2')).toBe('function mapcraft:cutscene/play {id:1}\n');
+		expect(at('c/2')).toBe('function mapcraft:cutscene/play {id:1}\nfunction mapcraft:npc/conv/end\n');
 		expect(at('c/3')).toBe('function mapcraft-data:npc/1/line/1\n');
+		expect(at('s/1')).toBe('tellraw @s [{translate:"MC.npc.you",fallback:"You",color:"aqua",bold:true},{text:" : ",color:"gray"},{text:"Yes",color:"gray"}]\n');
+		expect(at('s/3')).toBeUndefined();
 	});
-	it('runs the choices every tick and the presence every 10', () => {
-		expect(at('tick')).toContain('scoreboard players enable @a MC_Npc');
+	it('runs the NPCs every tick and the presence every 10', () => {
+		expect(at('tick')).not.toContain('MC_Npc=1..');
 		expect(at('tick')).toContain('execute if score #t MC_Npc matches 10.. run function mapcraft-data:npc/presence');
 		expect(at('presence')).toContain('function mapcraft-data:npc/2/presence');
 	});

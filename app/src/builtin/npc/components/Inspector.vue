@@ -19,6 +19,8 @@
 				<McSwitch :model-value="npc.look" :aria-label="$t(`${P}.look`)" @update:model-value="edit((n) => { n.look = $event; })" />
 				<label>{{ $t(`${P}.glow`) }}</label>
 				<McSwitch :model-value="npc.glow" :aria-label="$t(`${P}.glow`)" @update:model-value="edit((n) => { n.glow = $event; })" />
+				<label :title="$t(`${P}.cinematicHint`)">{{ $t(`${P}.cinematic`) }}</label>
+				<McSwitch :model-value="npc.cinematic" :aria-label="$t(`${P}.cinematic`)" :title="$t(`${P}.cinematicHint`)" @update:model-value="edit((n) => { n.cinematic = $event; })" />
 			</div>
 			<div class="ed-hint">{{ $t(`${P}.zoneHint`) }}</div>
 		</McSection>

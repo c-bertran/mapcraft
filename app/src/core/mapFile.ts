@@ -441,6 +441,8 @@ const npc = v.strictObject({
 	rx: num,
 	look: v.optional(v.boolean(), true),
 	glow: v.optional(v.boolean(), true),
+	// the talk in shot / reverse shot (the player watches a double through a camera), otherwise frozen with the chat
+	cinematic: v.optional(v.boolean(), true),
 	zone: v.optional(id),
 	timbre: v.optional(str(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/)),
 	entries: list(v.strictObject({ when: v.optional(npcCond), line: id })),

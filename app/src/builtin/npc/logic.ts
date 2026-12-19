@@ -10,7 +10,7 @@ export type Refs = { flags: string[]; flows: { id: number; name: string }[]; cut
 export const nextId = (list: { id: number }[]) => Math.max(0, ...list.map((x) => x.id)) + 1;
 
 export const newNpc = (id: number, name: string, at: [number, number, number]): Npc => ({
-	id, name, skin: { type: 'player', name: 'Steve' }, x: at[0], y: at[1], z: at[2], rx: 0, look: true, glow: true, entries: [], lines: [],
+	id, name, skin: { type: 'player', name: 'Steve' }, x: at[0], y: at[1], z: at[2], rx: 0, look: true, glow: true, cinematic: true, entries: [], lines: [],
 });
 
 export const refsOf = (map: MapData): Refs => ({

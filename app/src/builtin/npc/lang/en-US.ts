@@ -37,6 +37,8 @@ export default {
 			timbreError: 'A sound id like minecraft:entity.villager.ambient',
 			look: 'Looks at the player',
 			glow: 'Glows',
+			cinematic: 'Cinematic talk',
+			cinematicHint: 'Shot and reverse shot: a double of the player faces the NPC, seen through a camera. Off: the player stays frozen in place, the talk in the chat.',
 			position: 'Position',
 			yaw: 'Yaw',
 			placeHint: 'In game, the NPC tab places the selected NPC at the player\'s feet.',

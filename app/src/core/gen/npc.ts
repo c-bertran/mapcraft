@@ -12,7 +12,14 @@ const fn = (path: string) => `mapcraft-data:npc/${path}`;
 const text = (lines: string[]) => lines.join('\n') + '\n';
 const component = (s: string) => `{text:${snbt(s)}}`;
 const label = (key: string, fallback: string) => `{translate:"MC.npc.${key}",fallback:"${fallback}"}`;
-const button = (name: string, code: number) => `{label:${name},action:{type:"minecraft:run_command",command:"trigger MC_Npc set ${code}"}}`;
+const YOU = `{translate:"MC.npc.you",fallback:"You",color:"aqua",bold:true}`;
+const BLANK = `tellraw @s {text:"${'\\n'.repeat(20)}"}`;
+// a choice in the chat: the selected one marked and underlined, one that ends the talk in italics
+const row = (text: string, selected: boolean, ends: boolean) => {
+	const color = ends ? (selected ? 'gray' : 'dark_gray') : selected ? 'white' : 'gray';
+	const inner = selected ? text.replace(/}$/, ',underlined:true}') : text;
+	return `{text:"${selected ? '  \u25b6 ' : '     '}",color:"${color}"${ends ? ',italic:true' : ''},extra:[${inner}]}`;
+};
 
 export function generate(map: MapData): { datapack: Record<string, string> } {
 	const files: Record<string, string> = {};
@@ -34,7 +41,6 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 	const tick: string[] = [];
 	const presence: string[] = [];
 	const loads = ['kill @e[type=minecraft:mannequin,tag=mapcraft.npc]', 'kill @e[type=minecraft:interaction,tag=mapcraft.npc.click]', 'scoreboard players set #t MC_Npc 9'];
-	const dispatch: string[] = [];
 	let code = 0;
 
 	for (const n of npcs) {
@@ -83,40 +89,71 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 			...(n.lines.length && !n.entries.some((e) => !e.when) ? [`function ${fn(`${n.id}/line/${n.lines[0].id}`)}`] : []),
 		]);
 
-		const next = (line?: number) => (line === undefined ? [] : [`function ${fn(`${n.id}/line/${line}`)}`]);
+		const next = (line?: number) => [line === undefined ? 'function mapcraft:npc/conv/end' : `function ${fn(`${n.id}/line/${line}`)}`];
+		// the reply the player just chose, shown above the next line: one s/<code> per choice
+		const said = (text: string) => `tellraw @s [${YOU},{text:" : ",color:"gray"},{text:${snbt(text)},color:"gray"}]`;
 		for (const l of n.lines) {
 			const out = l.effects.flatMap(run);
 			if (l.speaker === 'npc' && n.timbre) out.push(`execute at @e[type=minecraft:mannequin,limit=1,tag=${tag}] run playsound ${n.timbre} voice @s ~ ~ ~`);
 			if (l.voice !== undefined) out.push(`function mapcraft:sound/say {sound:${snbt(l.voice)}}`);
-			out.push(`data modify storage mapcraft:npc d set value {title:${l.speaker === 'npc' ? component(n.name) : label('you', 'You')},body:${component(l.text)},actions:[]}`);
-			const add = (btn: string, when?: string) => `${when ? `execute ${when} run ` : ''}data modify storage mapcraft:npc d.actions append value ${btn}`;
+			out.push(
+				`scoreboard players set @s MC_NpcTalk ${n.id}`,
+				`scoreboard players set @s MC_NpcLine ${l.id}`,
+				'scoreboard players set @s MC_NpcSel 0',
+				// the shot: on the speaker (1 the NPC, 3 the player's double)
+				`scoreboard players set @s MC_NpcCam ${l.speaker === 'npc' ? 1 : 3}`,
+				`scoreboard players set #cine MC_Npc ${n.cinematic ? 1 : 0}`,
+				'function mapcraft:npc/conv/enter',
+			);
+			write(`${n.id}/line/${l.id}`, out);
+
+			// view: the chat pushed up, the reply that led here, the line, then the choices (the selected one: MC_NpcSel among the visible)
+			const speaker = l.speaker === 'npc' ? `{text:${snbt(n.name)},color:"gold",bold:true}` : YOU;
+			const view = [BLANK, 'execute if score @s MC_NpcSaid matches 1.. run function mapcraft:npc/conv/said', `tellraw @s [${speaker},{text:" : ",color:"gray"},{text:${snbt(l.text)}}]`, 'scoreboard players set #i MC_Npc 0'];
+			const pick = ['scoreboard players set #i MC_Npc 0'];
 			for (const c of l.choices) {
 				code += 1;
-				out.push(add(button(component(c.text), code), c.when && test(c.when)));
+				// a choice hidden by its condition is skipped: #i counts the visible ones
+				const at = (sub: string, cmd: string) => {
+					const subs = [c.when && test(c.when), sub].filter(Boolean);
+					return subs.length ? `execute ${subs.join(' ')} run ${cmd}` : cmd;
+				};
+				const ends = c.next === undefined;
+				const text = `{text:${snbt(c.text)}}`;
+				view.push(
+					at('if score #i MC_Npc = @s MC_NpcSel', `tellraw @s ${row(text, true, ends)}`),
+					at('unless score #i MC_Npc = @s MC_NpcSel', `tellraw @s ${row(text, false, ends)}`),
+					at('', 'scoreboard players add #i MC_Npc 1'),
+				);
+				pick.push(
+					at('if score #i MC_Npc = @s MC_NpcSel', 'scoreboard players set #real MC_Npc 1'),
+					at('if score #i MC_Npc = @s MC_NpcSel', `scoreboard players set @s MC_NpcPend ${code}`),
+					at('', 'scoreboard players add #i MC_Npc 1'),
+				);
 				write(`c/${code}`, [...c.effects.flatMap(run), ...next(c.next)]);
-				dispatch.push(`execute if score @s MC_Npc matches ${code} run function ${fn(`c/${code}`)}`);
+				write(`s/${code}`, [said(c.text)]);
 			}
-			out.push('execute store result score #n MC_Npc run data get storage mapcraft:npc d.actions');
-			if (l.next === undefined) {
-				out.push(add(`{label:${label('close', 'Close')}}`, 'if score #n MC_Npc matches 0'));
-			} else {
+			// no visible choice: Continue to the next line, or Close
+			let fallback = 0;
+			if (l.next !== undefined) {
 				code += 1;
-				out.push(add(button(label('continue', 'Continue'), code), 'if score #n MC_Npc matches 0'));
+				fallback = code;
 				write(`c/${code}`, next(l.next));
-				dispatch.push(`execute if score @s MC_Npc matches ${code} run function ${fn(`c/${code}`)}`);
 			}
-			out.push('function mapcraft:npc/dialog with storage mapcraft:npc d');
-			write(`${n.id}/line/${l.id}`, out);
+			view.push(
+				`execute if score #i MC_Npc matches 0 run tellraw @s ${row(l.next === undefined ? label('close', 'Close') : label('continue', 'Continue'), true, l.next === undefined)}`,
+				'scoreboard players operation @s MC_NpcN = #i MC_Npc',
+			);
+			pick.push(`execute if score #i MC_Npc matches 0 run scoreboard players set @s MC_NpcPend ${fallback}`);
+			write(`${n.id}/view/${l.id}`, view);
+			write(`${n.id}/pick/${l.id}`, pick);
 		}
 	}
 
 	write('load', loads);
 	write('presence', ['scoreboard players set #t MC_Npc 0', ...presence]);
-	write('dispatch', [...dispatch, 'scoreboard players set @s MC_Npc 0']);
 	write('tick', npcs.length
 		? [
-			'execute as @a[scores={MC_Npc=1..}] at @s run function mapcraft-data:npc/dispatch',
-			'scoreboard players enable @a MC_Npc',
 			...tick,
 			'scoreboard players add #t MC_Npc 1',
 			'execute if score #t MC_Npc matches 10.. run function mapcraft-data:npc/presence',
