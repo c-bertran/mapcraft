@@ -4,4 +4,4 @@ scoreboard players set #shape MC_Calc 1
 execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3.. run scoreboard players operation #shape MC_Calc = @s MC_BrushWidth
 execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3.. if score @s MC_BrushType matches 1 run scoreboard players add #shape MC_Calc 100
 execute if entity @s[tag=Draw] if score @s MC_BrushWidth matches 3.. if score @s MC_BrushType matches 2 run scoreboard players add #shape MC_Calc 200
-execute unless score @s MC_CursorShape = #shape MC_Calc run function mapcraft_editor:built_in/cursor/shape
+execute unless score @s MC_CursorShape = #shape MC_Calc run function mapcraft-editor:built_in/cursor/shape

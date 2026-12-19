@@ -22,7 +22,7 @@ vi.mock('@tauri-apps/plugin-fs', () => ({
 import { saveMapData, loadMapData, queueRequest } from './mapData';
 
 const E = '/m/datapacks/mapcraft-editor-data';
-const OV = 'data/mapcraft_editor_data/function/overlay';
+const OV = 'data/mapcraft-editor-data/function/overlay';
 const tick = () => JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/tick.json`)!);
 
 describe('saveMapData editor output', () => {
@@ -33,24 +33,24 @@ describe('saveMapData editor output', () => {
 		await saveMapData('/m', await loadMapData('/m'));
 		expect(state.files.get(`${E}/${OV}/zone/other.mcfunction`)).toBe('b');
 		expect(JSON.parse(state.files.get(`${E}/pack.mcmeta`)!).pack.min_format).toHaveLength(2);
-		expect(tick()).toEqual({ replace: false, values: ['mapcraft_editor_data:overlay/zone/tick'] });
+		expect(tick()).toEqual({ replace: false, values: ['mapcraft-editor-data:overlay/zone/tick'] });
 	});
 
 	it('writes a load function of the editor pack that schedules the play request, never a reload', async () => {
 		await saveMapData('/m', await loadMapData('/m'));
-		const sync = state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)!;
-		expect(sync).toContain('schedule function mapcraft_editor_data:request 1t replace');
+		const sync = state.files.get(`${E}/data/mapcraft-editor-data/function/sync.mcfunction`)!;
+		expect(sync).toContain('schedule function mapcraft-editor-data:request 1t replace');
 		expect(sync).not.toMatch(/reload|#applied/);
-		expect(JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/load.json`)!)).toEqual({ replace: false, values: ['mapcraft_editor_data:sync'] });
+		expect(JSON.parse(state.files.get(`${E}/data/minecraft/tags/function/load.json`)!)).toEqual({ replace: false, values: ['mapcraft-editor-data:sync'] });
 	});
 
 	it('writes a play request once, for the player or for creative and spectator, and none on the next save', async () => {
-		const R = `${E}/data/mapcraft_editor_data/function/request.mcfunction`;
+		const R = `${E}/data/mapcraft-editor-data/function/request.mcfunction`;
 		queueRequest(3, 40, 'Steve');
 		await saveMapData('/m', await loadMapData('/m'));
-		expect(state.files.get(R)).toMatch(/^function mapcraft_editor:sync\/request \{n:\d{10},/);
+		expect(state.files.get(R)).toMatch(/^function mapcraft-editor:sync\/request \{n:\d{10},/);
 		expect(state.files.get(R)).toContain('run:"execute as @a[name=Steve] run function mapcraft:cutscene/play_from {id:3,t:40}"}');
-		expect(state.files.get(`${E}/data/mapcraft_editor_data/function/sync.mcfunction`)).toContain('schedule function mapcraft_editor_data:request 1t replace');
+		expect(state.files.get(`${E}/data/mapcraft-editor-data/function/sync.mcfunction`)).toContain('schedule function mapcraft-editor-data:request 1t replace');
 		await saveMapData('/m', await loadMapData('/m'));
 		expect(state.files.get(R)).not.toContain('sync/request');
 		queueRequest(4, 0, 'a b');

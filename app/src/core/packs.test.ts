@@ -4,14 +4,14 @@ import { installPacks } from './packs';
 
 const mcmeta = (pack: object) => strToU8(JSON.stringify({ pack }));
 const dz = zipSync({ 'pack.mcmeta': mcmeta({ min_format: [1, 0], max_format: [1, 0], description: 'd' }), 'data/mapcraft/function/a.mcfunction': strToU8('say hi') });
-const ez = zipSync({ 'pack.mcmeta': mcmeta({ description: 'e' }), 'data/mapcraft_editor/function/b.mcfunction': strToU8('say edit') });
+const ez = zipSync({ 'pack.mcmeta': mcmeta({ description: 'e' }), 'data/mapcraft-editor/function/b.mcfunction': strToU8('say edit') });
 const rz = zipSync({ 'pack.mcmeta': mcmeta({ pack_format: 34, supported_formats: [1, 2], description: 'r' }), 'assets/minecraft/x.txt': strToU8('x') });
 
 describe('installPacks', () => {
   const files = installPacks(dz, ez, rz, { data_major: 121, data_minor: 0, resource_major: 97, resource_minor: 1 });
   it('places files under the right roots', () => {
     expect(Object.keys(files.datapack).sort()).toEqual([
-      'datapacks/mapcraft-editor/data/mapcraft_editor/function/b.mcfunction',
+      'datapacks/mapcraft-editor/data/mapcraft-editor/function/b.mcfunction',
       'datapacks/mapcraft-editor/pack.mcmeta',
       'datapacks/mapcraft/data/mapcraft/function/a.mcfunction',
       'datapacks/mapcraft/pack.mcmeta',

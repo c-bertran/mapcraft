@@ -1,2 +1,2 @@
 # GUI
-function mapcraft_editor:built_in/gui/tab/home/main
+function mapcraft-editor:built_in/gui/tab/home/main

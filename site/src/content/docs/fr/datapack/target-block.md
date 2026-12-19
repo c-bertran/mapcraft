@@ -8,7 +8,7 @@ description: "Lisez les coordonnées du bloc visé par chaque joueur avec le pac
 ## Modèle
 
 ```mcfunction
-function mapcraft_editor:built_in/targeted_block/main
+function mapcraft-editor:built_in/targeted_block/main
 ```
 
 ### Paramètres
@@ -25,13 +25,13 @@ Ces coordonnées permettent de vérifier quel bloc un joueur vise pendant la cr�
 
 ## Utilisation
 
-Appelez la fonction une seule fois. Elle suit le regard de chaque joueur depuis ses yeux, par pas d’un bloc. Elle ignore les blocs du tag `#mapcraft_editor:air` et enregistre le premier autre bloc rencontré.
+Appelez la fonction une seule fois. Elle suit le regard de chaque joueur depuis ses yeux, par pas d’un bloc. Elle ignore les blocs du tag `#mapcraft-editor:air` et enregistre le premier autre bloc rencontré.
 
 ## Exemple
 
 Mettez à jour les coordonnées et lisez la coordonnée X pour le joueur le plus proche.
 
 ```mcfunction
-function mapcraft_editor:built_in/targeted_block/main
+function mapcraft-editor:built_in/targeted_block/main
 scoreboard players get @p MC_PlayerTargetX
 ```

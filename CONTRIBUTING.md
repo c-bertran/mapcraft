@@ -47,7 +47,7 @@ On Windows, use Git Bash for the shell scripts.
 | `app/src/shellWatch.ts`, `app/src/core/shell.ts` | The log bridge: they read `latest.log` and parse the commands the game prints. |
 | `app/src-tauri/` | Tauri configuration and permissions. Almost no Rust. |
 | `datapack/` | The runtime datapack (namespace `mapcraft`), shipped with published maps. |
-| `datapack-editor/` | The editor datapack (namespace `mapcraft_editor`): in-game tools, overlays and dialogs. It is left out of exported maps. |
+| `datapack-editor/` | The editor datapack (namespace `mapcraft-editor`): in-game tools, overlays and dialogs. It is left out of exported maps. |
 | `resource-pack/` | The default resource pack. |
 | `scripts/` | Pack building, the boot test, and code generators (registries, brushes, advancement triggers, sample map). |
 | `tests/` | Boot test packs and the sample map every generator runs on. |

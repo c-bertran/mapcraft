@@ -84,7 +84,7 @@
 		tag @e[type=player] remove Copy
 		tag @e[type=player] remove CopyZoneCreate
 	# Bossbar
-		bossbar remove mapcraft_editor:progress
+		bossbar remove mapcraft-editor:progress
 	# Team
 		team remove MC_White
 		team remove MC_Green
@@ -101,5 +101,5 @@
 	gamerule max_command_sequence_length 65536
 	gamerule send_command_feedback true
 # Disable datapack
-	data remove storage mapcraft_editor:data item_block
+	data remove storage mapcraft-editor:data item_block
 	datapack disable "file/mapcraft-editor"

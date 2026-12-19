@@ -6,5 +6,5 @@ scoreboard players operation #ova mapcraft.state %= #10 mapcraft.state
 scoreboard players operation #ovg mapcraft.state = @s MC_Gui
 scoreboard players remove #ovg mapcraft.state 1000000000
 scoreboard players operation #ovg mapcraft.state /= #10 mapcraft.state
-execute store result storage mapcraft_editor:ov id int 1 run scoreboard players get #ovg mapcraft.state
-function mapcraft_editor:overlay/dialog/cutscene_do with storage mapcraft_editor:ov
+execute store result storage mapcraft-editor:ov id int 1 run scoreboard players get #ovg mapcraft.state
+function mapcraft-editor:overlay/dialog/cutscene_do with storage mapcraft-editor:ov

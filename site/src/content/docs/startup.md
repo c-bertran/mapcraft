@@ -24,5 +24,5 @@ Open the same world in Minecraft using the target version. If you already had th
 To get the editor cursor, enter this command in chat with commands enabled.
 
 ```mcfunction
-/function mapcraft_editor:tools/cursor
+/function mapcraft-editor:tools/cursor
 ```

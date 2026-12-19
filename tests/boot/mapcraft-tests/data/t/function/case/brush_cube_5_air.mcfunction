@@ -6,7 +6,7 @@ setblock 1 -50 0 glass
 setblock 3 -50 0 glass
 setblock 2 -48 2 glass
 summon marker 0 -50 0 {Tags:["t_brush","DrawAir"]}
-execute as @e[tag=t_brush] at @s run function mapcraft_editor:built_in/paintbrush/brush/cube/5/main
+execute as @e[tag=t_brush] at @s run function mapcraft-editor:built_in/paintbrush/brush/cube/5/main
 kill @e[tag=t_brush]
 setblock 20 -50 0 glass
 setblock 21 -50 0 glass

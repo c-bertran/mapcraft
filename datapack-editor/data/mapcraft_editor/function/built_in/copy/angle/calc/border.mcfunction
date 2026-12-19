@@ -28,4 +28,4 @@
 	execute if score @p[distance=0] MC_DirectionY matches 1 run scoreboard players operation @p[distance=0] MC_CopyY2 += @p[distance=0] MC_CopyVolumeY
 	execute if score @p[distance=0] MC_DirectionY matches -1 run scoreboard players operation @p[distance=0] MC_CopyY2 -= @p[distance=0] MC_CopyVolumeY
 # Tp
-	function mapcraft_editor:built_in/copy/angle/tp
+	function mapcraft-editor:built_in/copy/angle/tp

@@ -14,7 +14,7 @@ import { mapPackDir, EDITOR_DATA_DIR } from './core/packs';
 type Files = Record<string, string | Uint8Array>;
 type Generator = (map: MapData) => { datapack?: Files; resourcepack?: Files; editor?: Files };
 
-const EDITOR_NS = 'data/mapcraft_editor_data/function/overlay';
+const EDITOR_NS = 'data/mapcraft-editor-data/function/overlay';
 const DATA = 'data/mapcraft-data/';
 const generators: [Generator, string[], string][] = [
 	[zone, [`${DATA}function/zone`], 'zone'],
@@ -98,7 +98,7 @@ function requestFunction(n: number): string {
 	const { id, t, player } = request;
 	const target = player ? `@a[name=${player}]` : '@a[gamemode=!survival,gamemode=!adventure]';
 	const play = t > 0 ? `play_from {id:${id},t:${t}}` : `play {id:${id}}`;
-	return `function mapcraft_editor:sync/request {n:${n},run:"execute as ${target} run function mapcraft:cutscene/${play}"}\n`;
+	return `function mapcraft-editor:sync/request {n:${n},run:"execute as ${target} run function mapcraft:cutscene/${play}"}\n`;
 }
 
 const targets = new Map<string, string>();
@@ -151,19 +151,19 @@ export async function saveMapDataUnlocked(mapDir: string, data: MapData, recordH
 			throw new Error(`Invalid generated file path: ${path}`);
 	}
 	const ticks = Object.keys(editor).flatMap(
-		(p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? [],
+		(p) => p.match(/^data\/mapcraft-editor-data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? [],
 	);
 	editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({
 		replace: false,
-		values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`),
+		values: ticks.map((e) => `mapcraft-editor-data:overlay/${e}/tick`),
 	});
-	editor['data/mapcraft_editor_data/function/sync.mcfunction'] =
-		'scoreboard objectives add MC_Sync dummy\nschedule function mapcraft_editor_data:request 1t replace\n';
-	editor['data/mapcraft_editor_data/function/request.mcfunction'] = requestFunction(Math.floor(Date.now() / 1000));
+	editor['data/mapcraft-editor-data/function/sync.mcfunction'] =
+		'scoreboard objectives add MC_Sync dummy\nschedule function mapcraft-editor-data:request 1t replace\n';
+	editor['data/mapcraft-editor-data/function/request.mcfunction'] = requestFunction(Math.floor(Date.now() / 1000));
 	request = undefined;
 	editor['data/minecraft/tags/function/load.json'] = JSON.stringify({
 		replace: false,
-		values: ['mapcraft_editor_data:sync'],
+		values: ['mapcraft-editor-data:sync'],
 	});
 	const prev = beforeSave && recordHistory ? await loadMapData(mapDir) : undefined;
 	await saveMap(mapDir, data, { readTextFile, writeTextFile, rename });

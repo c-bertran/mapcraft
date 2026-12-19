@@ -9,7 +9,7 @@ scoreboard players set @e[tag=t_pl] MC_CursorY1 70
 scoreboard players set @e[tag=t_pl] MC_CursorY2 72
 scoreboard players set @e[tag=t_pl] MC_CursorZ1 3
 scoreboard players set @e[tag=t_pl] MC_CursorZ2 3
-execute as @e[tag=t_pl] at @s run function mapcraft_editor:built_in/box/selection
+execute as @e[tag=t_pl] at @s run function mapcraft-editor:built_in/box/selection
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.sel.4243]
 execute if score #t_n MC_Calc matches 13 run say PASS:sel_box_spawn
 execute unless score #t_n MC_Calc matches 13 run say FAIL:sel_box_spawn
@@ -25,10 +25,10 @@ execute store result score #t_b MC_Calc if entity @e[type=block_display,tag=mapc
 scoreboard players operation #t_a MC_Calc += #t_b MC_Calc
 execute if score #t_a MC_Calc matches 24 run say PASS:sel_box_align
 execute unless score #t_a MC_Calc matches 24 run say FAIL:sel_box_align
-execute as @e[tag=t_pl] at @s run function mapcraft_editor:built_in/box/selection
+execute as @e[tag=t_pl] at @s run function mapcraft-editor:built_in/box/selection
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.sel.4243]
 execute unless score #t_n MC_Calc matches 13 run say FAIL:sel_box_spawn
-execute as @e[tag=t_pl] at @s run function mapcraft_editor:built_in/box/clear
+execute as @e[tag=t_pl] at @s run function mapcraft-editor:built_in/box/clear
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.sel.4243]
 execute if score #t_n MC_Calc matches 0 run say PASS:sel_box_clear
 execute unless score #t_n MC_Calc matches 0 run say FAIL:sel_box_clear

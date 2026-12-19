@@ -5,13 +5,13 @@ $scoreboard players set @s MC_ZoneEdit $(id)
 tag @s remove Copy
 tag @s remove CopyZoneCreate
 # Mode tags first: cursor/summon colours the corners from them
-function mapcraft_editor:built_in/gui/menu/action/zone
-function mapcraft_editor:built_in/box/clear
+function mapcraft-editor:built_in/gui/menu/action/zone
+function mapcraft-editor:built_in/box/clear
 execute as @e[type=item_display,tag=Cursor] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run kill @s
 scoreboard players set @s MC_CursorClick 0
-$execute positioned $(x1) $(y1) $(z1) run function mapcraft_editor:built_in/cursor/summon
+$execute positioned $(x1) $(y1) $(z1) run function mapcraft-editor:built_in/cursor/summon
 scoreboard players set @s MC_CursorClick 1
-$execute positioned $(x2) $(y2) $(z2) run function mapcraft_editor:built_in/cursor/summon
+$execute positioned $(x2) $(y2) $(z2) run function mapcraft-editor:built_in/cursor/summon
 scoreboard players operation #cursor_owner MC_Calc = @s MC_PlayerID
 execute as @e[type=item_display,tag=Cursor] if score @s MC_CursorTemp = #cursor_owner MC_Calc run tag @s remove Allowed_Movement
 $scoreboard players set @s MC_CursorX1 $(x1)

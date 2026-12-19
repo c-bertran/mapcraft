@@ -3,8 +3,8 @@ execute unless entity @s[tag=MC_Edit] run return run tellraw @s {"translate":"MC
 $scoreboard players set @s MC_ZoneEdit -$(id)
 tag @s remove Copy
 tag @s remove CopyZoneCreate
-function mapcraft_editor:built_in/gui/menu/action/zone
-function mapcraft_editor:built_in/box/clear
+function mapcraft-editor:built_in/gui/menu/action/zone
+function mapcraft-editor:built_in/box/clear
 execute as @e[type=item_display,tag=Cursor] if score @s MC_CursorTemp = @p[distance=0] MC_PlayerID run kill @s
 scoreboard players set @s MC_CursorClick 0
-function mapcraft_editor:built_in/gui/tab/zone/main
+function mapcraft-editor:built_in/gui/tab/zone/main

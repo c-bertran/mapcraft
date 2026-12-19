@@ -7,7 +7,7 @@
 #   {-1;1}     |     {-1;-1}
 #           {-1;-2}
 
-function mapcraft_editor:built_in/fill/set_direction
+function mapcraft-editor:built_in/fill/set_direction
 execute if score @s MC_DirectionX matches -2 if score @s MC_DirectionZ matches 1 run scoreboard players set @s MC_CopySTAngle 0
 execute if score @s MC_DirectionX matches 1 if score @s MC_DirectionZ matches 1 run scoreboard players set @s MC_CopySTAngle 0
 execute if score @s MC_DirectionX matches 1 if score @s MC_DirectionZ matches -2 run scoreboard players set @s MC_CopySTAngle 90

@@ -1,1 +1,1 @@
-$data remove storage mapcraft_editor:undo rec."$(id)"
+$data remove storage mapcraft-editor:undo rec."$(id)"

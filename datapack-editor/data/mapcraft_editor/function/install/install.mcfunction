@@ -83,10 +83,10 @@
 		tag @e[type=player] remove Copy
 		tag @e[type=player] remove CopyZoneCreate
 	# Bossbar
-		bossbar add mapcraft_editor:progress {"text":"Progress","color":"green","bold": true}
-		bossbar set mapcraft_editor:progress color yellow
-		bossbar set mapcraft_editor:progress players @e[tag=MC_Edit,type=minecraft:player]
-		bossbar set mapcraft_editor:progress visible false
+		bossbar add mapcraft-editor:progress {"text":"Progress","color":"green","bold": true}
+		bossbar set mapcraft-editor:progress color yellow
+		bossbar set mapcraft-editor:progress players @e[tag=MC_Edit,type=minecraft:player]
+		bossbar set mapcraft-editor:progress visible false
 	# Team
 		team add MC_White
 		team modify MC_White color white
@@ -113,12 +113,12 @@
 	gamerule max_command_sequence_length 1000000000
 	gamerule send_command_feedback false
 # Item -> block, only where the block id differs from the item id (get_block)
-	data modify storage mapcraft_editor:data item_block set value {"minecraft:nether_star":"minecraft:end_portal","minecraft:ender_pearl":"minecraft:nether_portal","minecraft:water_bucket":"minecraft:water","minecraft:lava_bucket":"minecraft:lava","minecraft:wheat_seeds":"minecraft:short_grass","minecraft:snowball":"minecraft:powder_snow","minecraft:sweet_berries":"minecraft:sweet_berry_bush"}
-# Overlay entities (editor pack mapcraft_editor_data): a reload bumps the generation so stale ones die
+	data modify storage mapcraft-editor:data item_block set value {"minecraft:nether_star":"minecraft:end_portal","minecraft:ender_pearl":"minecraft:nether_portal","minecraft:water_bucket":"minecraft:water","minecraft:lava_bucket":"minecraft:lava","minecraft:wheat_seeds":"minecraft:short_grass","minecraft:snowball":"minecraft:powder_snow","minecraft:sweet_berries":"minecraft:sweet_berry_bush"}
+# Overlay entities (editor pack mapcraft-editor-data): a reload bumps the generation so stale ones die
 	scoreboard objectives add mapcraft.overlay dummy
 	scoreboard objectives add mapcraft.ovid dummy
 	scoreboard players add #generation mapcraft.overlay 1
-	schedule function mapcraft_editor:overlay/tick 10t
+	schedule function mapcraft-editor:overlay/tick 10t
 # Tell the app (log bridge) the pack reloaded; as @a so each player gets the line with their own name
 	execute as @a run tellraw @s [{"translate":"MC.command.editor","fallback":"/mapcraft editor %s","with":[{"selector":"@s"}]},{"text":" reloaded "},{"score":{"name":"#generation","objective":"mapcraft.overlay"}}]
 # Requests written by the app (sync/request) remember the last one run; nothing reloads on its own, the player reloads

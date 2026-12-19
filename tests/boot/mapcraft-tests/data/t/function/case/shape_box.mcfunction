@@ -10,7 +10,7 @@ scoreboard players set @e[tag=t_shp] MC_CursorY2 72
 scoreboard players set @e[tag=t_shp] MC_CursorZ1 3
 scoreboard players set @e[tag=t_shp] MC_CursorZ2 6
 scoreboard players set @e[tag=t_shp] MC_FillShape 2
-execute as @e[tag=t_shp] at @s run function mapcraft_editor:built_in/box/shape
+execute as @e[tag=t_shp] at @s run function mapcraft-editor:built_in/box/shape
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.shape.4246]
 execute if score #t_n MC_Calc matches 12 run say PASS:shape_box_wire
 execute unless score #t_n MC_Calc matches 12 run say FAIL:shape_box_wire
@@ -22,24 +22,24 @@ scoreboard players operation #t_a MC_Calc += #t_b MC_Calc
 execute if score #t_a MC_Calc matches 12 run say PASS:shape_box_centre
 execute unless score #t_a MC_Calc matches 12 run say FAIL:shape_box_centre
 scoreboard players set @e[tag=t_shp] MC_FillShape 1
-execute as @e[tag=t_shp] at @s run function mapcraft_editor:built_in/box/shape
+execute as @e[tag=t_shp] at @s run function mapcraft-editor:built_in/box/shape
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.shape.4246]
 execute if score #t_n MC_Calc matches 20 run say PASS:shape_box_wall
 execute unless score #t_n MC_Calc matches 20 run say FAIL:shape_box_wall
 scoreboard players set @e[tag=t_shp] MC_FillShape 0
-execute as @e[tag=t_shp] at @s run function mapcraft_editor:built_in/box/shape
+execute as @e[tag=t_shp] at @s run function mapcraft-editor:built_in/box/shape
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.shape.4246]
 execute if score #t_n MC_Calc matches 24 run say PASS:shape_box_curb
 execute unless score #t_n MC_Calc matches 24 run say FAIL:shape_box_curb
 # [Hide] removes the preview
 tag @e[tag=t_shp] add mapcraft.shape.off
-execute as @e[tag=t_shp] at @s run function mapcraft_editor:built_in/box/shape
+execute as @e[tag=t_shp] at @s run function mapcraft-editor:built_in/box/shape
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.shape.4246]
 execute if score #t_n MC_Calc matches 0 run say PASS:shape_box_hidden
 execute unless score #t_n MC_Calc matches 0 run say FAIL:shape_box_hidden
 tag @e[tag=t_shp] remove mapcraft.shape.off
-execute as @e[tag=t_shp] at @s run function mapcraft_editor:built_in/box/shape
-execute as @e[tag=t_shp] at @s run function mapcraft_editor:built_in/box/clear
+execute as @e[tag=t_shp] at @s run function mapcraft-editor:built_in/box/shape
+execute as @e[tag=t_shp] at @s run function mapcraft-editor:built_in/box/clear
 execute store result score #t_n MC_Calc if entity @e[tag=mapcraft.shape.4246]
 execute if score #t_n MC_Calc matches 0 run say PASS:shape_box_clear
 execute unless score #t_n MC_Calc matches 0 run say FAIL:shape_box_clear

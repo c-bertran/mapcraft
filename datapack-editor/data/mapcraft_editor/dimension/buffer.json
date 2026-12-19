@@ -1,5 +1,5 @@
 {
-	"type":"mapcraft_editor:buffer",
+	"type":"mapcraft-editor:buffer",
 	"generator":{
 		"type":"minecraft:flat",
 		"settings":{

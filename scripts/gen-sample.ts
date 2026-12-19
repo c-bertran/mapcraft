@@ -1,6 +1,6 @@
 // Generator contract: each editor adds app/src/core/gen/<editor>.ts exporting
 // generate(map: MapData): { datapack?: Record<string, string | Uint8Array>; resourcepack?: Record<...>; editor?: Record<...> }
-// editor = files of the editor pack (namespace mapcraft_editor_data), written to .cache/sample/editor-datapack
+// editor = files of the editor pack (namespace mapcraft-editor-data), written to .cache/sample/editor-datapack
 // with paths relative to the map-data datapack root / resource pack root; core files use relative imports
 // with the .ts extension and only erasable TS syntax (no enums, no parameter properties), so Node runs them as is.
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -38,8 +38,8 @@ for (const editor of ['zone', 'sound', 'cutscene', 'recipe', 'utility', 'advance
 }
 
 // Same rule as the writer (app/src/mapData.ts): the tick tag lists every overlay tick function.
-const ticks = Object.keys(merged.editor).flatMap((p) => p.match(/^data\/mapcraft_editor_data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
-merged.editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft_editor_data:overlay/${e}/tick`) });
+const ticks = Object.keys(merged.editor).flatMap((p) => p.match(/^data\/mapcraft-editor-data\/function\/overlay\/([^/]+)\/tick\.mcfunction$/)?.[1] ?? []);
+merged.editor['data/minecraft/tags/function/tick.json'] = JSON.stringify({ replace: false, values: ticks.map((e) => `mapcraft-editor-data:overlay/${e}/tick`) });
 
 rmSync(out, { recursive: true, force: true });
 for (const [kind, files] of Object.entries(merged)) {

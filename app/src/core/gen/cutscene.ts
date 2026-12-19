@@ -19,7 +19,7 @@ const TPS = 20;
 const NPC_ENTITY = 'minecraft:mannequin';
 const STEP = 4;
 const base = 'data/mapcraft-data/function/cutscene';
-const overlay = 'data/mapcraft_editor_data/function/overlay/cutscene';
+const overlay = 'data/mapcraft-editor-data/function/overlay/cutscene';
 const COLOR_PATH = 0xff8800;
 const COLOR_DIR = 0xffffff;
 const ACTOR_COLORS = [0x33aaff, 0x66cc66, 0xcc66ff, 0xffff55];
@@ -341,10 +341,10 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 	const bar = (a: Vec3, b: Vec3, color: number) => {
 		const { pos, scale, quat } = segment(a, b);
 		const args = [...kv('', pos), ...kv('s', scale), ...kv('q', quat)].join(',');
-		return `function mapcraft_editor:overlay/spawn/bar {${args},color:${color},tag:"${tag}"}`;
+		return `function mapcraft-editor:overlay/spawn/bar {${args},color:${color},tag:"${tag}"}`;
 	};
 	const label = (k: Vec3, name: string, kind: string, id: number) =>
-		`function mapcraft_editor:overlay/spawn/label {x:${onum(k[0])},y:${onum(k[1] + 0.5)},z:${onum(k[2])},text:${name},tag:"${tag}",kind:"${kind}",id:${id}}`;
+		`function mapcraft-editor:overlay/spawn/label {x:${onum(k[0])},y:${onum(k[1] + 0.5)},z:${onum(k[2])},text:${name},tag:"${tag}",kind:"${kind}",id:${id}}`;
 	const ks = [...c.camera.keys].sort((a, b) => a.t - b.t);
 	const shots = cameraShots(c);
 	const lines: string[] = [];
@@ -373,10 +373,10 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 		const code = 1000000000 + pid * 10;
 		const args = `c:${c.id},n:${i + 1},t:${tickOf(k.t)}`;
 		const title = `${c.name.replace(/["\\\r\n]/g, ' ').trim()} · point ${i + 1} · ${seconds} s`;
-		editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
+		editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft-editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
 		editor[`${overlay}/k${pid}_do.mcfunction`] = text([
-			`execute if score #ova mapcraft.state matches 1 run function mapcraft_editor:overlay/dialog/cutscene_delete {${args}}`,
-			`execute if score #ova mapcraft.state matches 2 run function mapcraft_editor:overlay/dialog/cutscene_move {${args}}`,
+			`execute if score #ova mapcraft.state matches 1 run function mapcraft-editor:overlay/dialog/cutscene_delete {${args}}`,
+			`execute if score #ova mapcraft.state matches 2 run function mapcraft-editor:overlay/dialog/cutscene_move {${args}}`,
 			`execute if score #ova mapcraft.state matches 3 run tp @s ${fmt([k.x, k.y - EYE_HEIGHT, k.z, k.rx, k.ry])}`,
 			`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tickOf(k.t)}}`,
 		]);
@@ -391,5 +391,5 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 	});
 
 	editor[`${overlay}/${c.id}.mcfunction`] = text(lines);
-	tick.push(`execute positioned ${pos3([ks[0].x, ks[0].y, ks[0].z])} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/cutscene/${c.id}`);
+	tick.push(`execute positioned ${pos3([ks[0].x, ks[0].y, ks[0].z])} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft-editor-data:overlay/cutscene/${c.id}`);
 }

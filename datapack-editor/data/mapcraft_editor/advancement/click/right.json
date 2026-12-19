@@ -29,6 +29,6 @@
 	},
 	"requirements": [["click", "overlay"]],
 	"rewards": {
-		"function": "mapcraft_editor:click/right"
+		"function": "mapcraft-editor:click/right"
 	}
 }

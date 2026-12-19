@@ -3,4 +3,4 @@
 scoreboard players remove #ray mapcraft.state 1
 execute as @e[type=interaction,tag=mapcraft.ovclick,dx=0,dy=0,dz=0] positioned ~-1 ~-1 ~-1 if entity @s[dx=0,dy=0,dz=0] run tag @s add mapcraft.ovhit
 execute if entity @e[type=interaction,tag=mapcraft.ovhit] run return 1
-execute if score #ray mapcraft.state matches 1.. positioned ^ ^ ^0.2 run function mapcraft_editor:click/label_ray
+execute if score #ray mapcraft.state matches 1.. positioned ^ ^ ^0.2 run function mapcraft-editor:click/label_ray

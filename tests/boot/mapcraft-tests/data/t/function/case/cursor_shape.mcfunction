@@ -6,16 +6,16 @@ scoreboard players set @e[tag=t_shape] MC_CursorClick 0
 scoreboard players set @e[tag=t_shape] MC_FillBlock 0
 scoreboard players set @e[tag=t_shape] MC_BrushType 2
 scoreboard players set @e[tag=t_shape] MC_BrushWidth 7
-execute as @e[tag=t_shape] at @s run function mapcraft_editor:built_in/cursor/summon
+execute as @e[tag=t_shape] at @s run function mapcraft-editor:built_in/cursor/summon
 execute if entity @e[type=item_display,tag=Cursor,tag=One,scores={MC_CursorTemp=4545},nbt={item:{components:{"minecraft:custom_model_data":{strings:["mapcraft:brush/diamond_7"]}}},transformation:{scale:[7f,7f,7f]}}] run say PASS:cursor_shape_summon
 execute unless entity @e[type=item_display,tag=Cursor,tag=One,scores={MC_CursorTemp=4545},nbt={item:{components:{"minecraft:custom_model_data":{strings:["mapcraft:brush/diamond_7"]}}},transformation:{scale:[7f,7f,7f]}}] run say FAIL:cursor_shape_summon
 scoreboard players set @e[tag=t_shape] MC_BrushType 0
 scoreboard players set @e[tag=t_shape] MC_BrushWidth 3
-execute as @e[tag=t_shape] at @s run function mapcraft_editor:built_in/cursor/width_draw
+execute as @e[tag=t_shape] at @s run function mapcraft-editor:built_in/cursor/width_draw
 execute if entity @e[type=item_display,tag=Cursor,scores={MC_CursorTemp=4545},nbt={item:{components:{"minecraft:custom_model_data":{strings:["mapcraft:brush/sphere_3"]}}},transformation:{scale:[3f,3f,3f],translation:[0f,1.5f,0f]}}] run say PASS:cursor_shape_change
 execute unless entity @e[type=item_display,tag=Cursor,scores={MC_CursorTemp=4545},nbt={item:{components:{"minecraft:custom_model_data":{strings:["mapcraft:brush/sphere_3"]}}},transformation:{scale:[3f,3f,3f],translation:[0f,1.5f,0f]}}] run say FAIL:cursor_shape_change
 tag @e[tag=t_shape] remove Draw
-execute as @e[tag=t_shape] at @s run function mapcraft_editor:built_in/cursor/width_draw
+execute as @e[tag=t_shape] at @s run function mapcraft-editor:built_in/cursor/width_draw
 execute if entity @e[type=item_display,tag=Cursor,scores={MC_CursorTemp=4545},nbt={item:{components:{"minecraft:custom_model_data":{strings:["mapcraft:cursor"]}}},transformation:{scale:[1f,1f,1f]}}] run say PASS:cursor_shape_one_block
 execute unless entity @e[type=item_display,tag=Cursor,scores={MC_CursorTemp=4545},nbt={item:{components:{"minecraft:custom_model_data":{strings:["mapcraft:cursor"]}}},transformation:{scale:[1f,1f,1f]}}] run say FAIL:cursor_shape_one_block
 kill @e[tag=Cursor,scores={MC_CursorTemp=4545}]

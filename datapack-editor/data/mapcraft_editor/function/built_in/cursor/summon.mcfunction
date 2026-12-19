@@ -15,7 +15,7 @@ execute if score @s MC_FillBlock matches 2 run tag @e[tag=Cursor,tag=Allowed_Mov
 scoreboard players operation @e[tag=Cursor,tag=Allowed_Movement,distance=..0.01,limit=1] MC_CursorTemp = @s MC_PlayerID
 
 scoreboard players reset @s MC_CursorShape
-function mapcraft_editor:built_in/cursor/width_draw
+function mapcraft-editor:built_in/cursor/width_draw
 
 # Specific rule for team
 execute if entity @s[tag=Select] run team join MC_Blue @e[tag=Cursor,tag=One,limit=1,distance=..0.01]

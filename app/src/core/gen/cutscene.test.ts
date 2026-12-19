@@ -197,10 +197,10 @@ describe('cutscene generator', () => {
 	});
 
 	it('overlay has 1 bar per segment, a look bar and a label per key', () => {
-		const f = editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'].trim().split('\n');
+		const f = editor['data/mapcraft-editor-data/function/overlay/cutscene/1.mcfunction'].trim().split('\n');
 		expect(f).toHaveLength(2 + 3 + 3);
 		expect(f.at(-1)).toContain('3 · 2 s');
-		const smooth = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], camera: { ...map.cutscenes[0].camera, smooth: true } }] }).editor['data/mapcraft_editor_data/function/overlay/cutscene/1.mcfunction'];
+		const smooth = generate({ ...map, cutscenes: [{ ...map.cutscenes[0], camera: { ...map.cutscenes[0].camera, smooth: true } }] }).editor['data/mapcraft-editor-data/function/overlay/cutscene/1.mcfunction'];
 		expect(smooth.trim().split('\n')).toHaveLength(16 + 3 + 3);
 	});
 });

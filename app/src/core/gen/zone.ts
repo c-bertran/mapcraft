@@ -7,7 +7,7 @@ type Zone = MapData['zones'][number];
 type Box = Zone['boxes'][number];
 
 const base = 'data/mapcraft-data/function/zone';
-const overlay = 'data/mapcraft_editor_data/function/overlay/zone';
+const overlay = 'data/mapcraft-editor-data/function/overlay/zone';
 const COLOR_ENABLED = 0x55ccff;
 const COLOR_DISABLED = 0xffaa00;
 
@@ -39,18 +39,18 @@ function overlayFiles(z: Zone, ovTick: string[], editor: Record<string, string>)
 		const tag = `mapcraft.ov.zone.${z.id}${i ? `.${i}` : ''}`;
 		const file = i ? `${z.id}_b${i}` : String(z.id);
 		const [cx, cy, cz] = [mid(b.x1, b.x2), mid(b.y1, b.y2), mid(b.z1, b.z2)];
-		ovTick.push(`execute positioned ${num(cx)} ${num(cy)} ${num(cz)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft_editor_data:overlay/zone/${file}`);
+		ovTick.push(`execute positioned ${num(cx)} ${num(cy)} ${num(cz)} if entity @a[tag=mapcraft.editing,tag=!mapcraft.overlay.off,distance=..24] unless entity @e[tag=${tag},distance=..64] run function mapcraft-editor-data:overlay/zone/${file}`);
 		const out = boxEdges(b.x1, b.y1, b.z1, b.x2, b.y2, b.z2).map(({ pos, scale }) =>
-			`function mapcraft_editor:overlay/spawn/bar {x:${num(pos[0])},y:${num(pos[1])},z:${num(pos[2])},sx:${num(scale[0])},sy:${num(scale[1])},sz:${num(scale[2])},qx:0,qy:0,qz:0,qw:1,color:${color},tag:"${tag}"}`);
-		if (!i) out.push(`function mapcraft_editor:overlay/spawn/label {x:${num(cx)},y:${num(Math.max(b.y1, b.y2) + 1.5)},z:${num(cz)},text:"${name} · #${z.id} · ${z.enabled ? 'enabled' : 'disabled'}",tag:"${tag}",kind:"zone",id:${z.id}}`);
+			`function mapcraft-editor:overlay/spawn/bar {x:${num(pos[0])},y:${num(pos[1])},z:${num(pos[2])},sx:${num(scale[0])},sy:${num(scale[1])},sz:${num(scale[2])},qx:0,qy:0,qz:0,qw:1,color:${color},tag:"${tag}"}`);
+		if (!i) out.push(`function mapcraft-editor:overlay/spawn/label {x:${num(cx)},y:${num(Math.max(b.y1, b.y2) + 1.5)},z:${num(cz)},text:"${name} · #${z.id} · ${z.enabled ? 'enabled' : 'disabled'}",tag:"${tag}",kind:"zone",id:${z.id}}`);
 		editor[`${overlay}/${file}.mcfunction`] = lines(out);
 	});
 	const f = z.boxes[0];
 	// MC_Gui code of the dialog buttons: + action (1 enable, 2 disable, 3 edit box 1, 4 teleport, 5 delete, 7 add a box, 8 open in Mapcraft; 6 is the confirmed delete)
 	const code = 100000 + z.id * 10;
 	const buttons = [1, 2, 3, 4, 5, 7, 8].map((n) => `c${n}:${code + n}`).join(',');
-	editor[`${overlay}/${z.id}_dialog.mcfunction`] = `function mapcraft_editor:overlay/dialog/zone {id:${z.id},name:"${name}",enabled:"${z.enabled ? 'on' : 'off'}",${buttons}}\n`;
-	editor[`${overlay}/${z.id}_edit.mcfunction`] = `function mapcraft_editor:overlay/dialog/zone_edit {id:${z.id},x1:${f.x1},y1:${f.y1},z1:${f.z1},x2:${f.x2},y2:${f.y2},z2:${f.z2}}\n`;
+	editor[`${overlay}/${z.id}_dialog.mcfunction`] = `function mapcraft-editor:overlay/dialog/zone {id:${z.id},name:"${name}",enabled:"${z.enabled ? 'on' : 'off'}",${buttons}}\n`;
+	editor[`${overlay}/${z.id}_edit.mcfunction`] = `function mapcraft-editor:overlay/dialog/zone_edit {id:${z.id},x1:${f.x1},y1:${f.y1},z1:${f.z1},x2:${f.x2},y2:${f.y2},z2:${f.z2}}\n`;
 	editor[`${overlay}/${z.id}_tp.mcfunction`] = `tp @s ${num(mid(f.x1, f.x2))} ${Math.min(f.y1, f.y2)} ${num(mid(f.z1, f.z2))}\n`;
 }
 

@@ -4,8 +4,8 @@ summon armor_stand 2.5 70.5 6.5 {NoGravity:1b,Invisible:1b,Rotation:[0f,0f],Tags
 scoreboard players set @e[tag=t_aim] MC_PlayerID 4444
 scoreboard players set @e[tag=t_aim] MC_CursorClick 0
 scoreboard players set @e[tag=t_aim] MC_FillBlock 0
-execute as @e[tag=t_aim] at @s run function mapcraft_editor:built_in/cursor/summon
-execute as @e[tag=t_aim] at @s run function mapcraft_editor:built_in/cursor/tp/5
+execute as @e[tag=t_aim] at @s run function mapcraft-editor:built_in/cursor/summon
+execute as @e[tag=t_aim] at @s run function mapcraft-editor:built_in/cursor/tp/5
 execute as @e[tag=Cursor,scores={MC_CursorTemp=4444}] store result score @s MC_Calc run data get entity @s Pos[1]
 execute as @e[tag=Cursor,scores={MC_CursorTemp=4444}] store result score #t_z MC_Calc run data get entity @s Pos[2] 10
 execute if entity @e[tag=Cursor,scores={MC_CursorTemp=4444,MC_Calc=72}] if score #t_z MC_Calc matches 115 run say PASS:cursor_aim_from_eyes

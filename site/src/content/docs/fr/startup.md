@@ -24,5 +24,5 @@ Ouvrez le même monde dans Minecraft avec la version visée. Si le monde était 
 Pour obtenir le curseur de l’éditeur, activez les commandes et saisissez cette commande dans le chat.
 
 ```mcfunction
-/function mapcraft_editor:tools/cursor
+/function mapcraft-editor:tools/cursor
 ```

@@ -13,7 +13,7 @@ interface ExportSink {
 const CHUNK_SIZE = 1024 * 1024;
 
 const EXCLUDED = new Set(['session.lock', 'mapcraft.yaml', 'map.zip']);
-const EDITOR_PACKS = [`${EDITOR_DATAPACK_DIR}/`, `${EDITOR_DATA_DIR}/`, 'dimensions/mapcraft_editor/', 'data/mapcraft_editor/', 'generated/mapcraft_editor/'];
+const EDITOR_PACKS = [`${EDITOR_DATAPACK_DIR}/`, `${EDITOR_DATA_DIR}/`, 'dimensions/mapcraft-editor/', 'data/mapcraft-editor/', 'generated/mapcraft-editor/'];
 const STORED = /\.(mca|mcc|png|jpe?g|ogg|zip|jar|gz)$/i;
 
 export function selectFiles(paths: string[]): string[] {

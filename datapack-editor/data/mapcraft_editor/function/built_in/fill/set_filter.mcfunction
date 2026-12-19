@@ -1,1 +1,1 @@
-$data modify storage mapcraft_editor:job new.tail set value " replace $(filter)"
+$data modify storage mapcraft-editor:job new.tail set value " replace $(filter)"

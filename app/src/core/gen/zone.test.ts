@@ -17,7 +17,7 @@ const map = parseMap(JSON.stringify({
 describe('zone generator', () => {
 	const { datapack, editor } = generate(map);
 	const f = 'data/mapcraft-data/function/zone';
-	const ov = 'data/mapcraft_editor_data/function/overlay/zone';
+	const ov = 'data/mapcraft-editor-data/function/overlay/zone';
 	it('matches snapshot', () => expect({ datapack, editor }).toMatchSnapshot());
 	it('tests every box of a zone, by hitbox or by feet', () => {
 		expect(datapack[`${f}/1/test.mcfunction`].match(/run tag @s add mc.zn/g)).toHaveLength(2);
@@ -44,7 +44,7 @@ describe('zone generator', () => {
 		expect(editor[`${ov}/1.mcfunction`].trim().split('\n')).toHaveLength(13);
 		expect(editor[`${ov}/1_b1.mcfunction`].trim().split('\n')).toHaveLength(12);
 		expect(editor[`${ov}/3.mcfunction`]).toContain('text:"cellar  x · #3 · disabled"');
-		expect(editor[`${ov}/3_dialog.mcfunction`]).toBe('function mapcraft_editor:overlay/dialog/zone {id:3,name:"cellar  x",enabled:"off",c1:100031,c2:100032,c3:100033,c4:100034,c5:100035,c7:100037,c8:100038}\n');
-		expect(editor[`${ov}/1_edit.mcfunction`]).toBe('function mapcraft_editor:overlay/dialog/zone_edit {id:1,x1:100,y1:64,z1:100,x2:104,y2:67,z2:102}\n');
+		expect(editor[`${ov}/3_dialog.mcfunction`]).toBe('function mapcraft-editor:overlay/dialog/zone {id:3,name:"cellar  x",enabled:"off",c1:100031,c2:100032,c3:100033,c4:100034,c5:100035,c7:100037,c8:100038}\n');
+		expect(editor[`${ov}/1_edit.mcfunction`]).toBe('function mapcraft-editor:overlay/dialog/zone_edit {id:1,x1:100,y1:64,z1:100,x2:104,y2:67,z2:102}\n');
 	});
 });

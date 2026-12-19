@@ -43,7 +43,7 @@ pnpm dev:app
 - [x] The world folder now has `datapacks/mapcraft/` and `datapacks/mapcraft-editor/`, and `.minecraft/resourcepacks/mapcraft-test/` exists.
 - [x] Open the world in Minecraft. In **Options > Resource Packs**, enable `mapcraft-test`.
 - [x] Run `/reload`. The chat shows no red error.
-- [x] `/function mapcraft_editor:tools/cursor` gives you the Cursor sword, and its in-game menu opens.
+- [x] `/function mapcraft-editor:tools/cursor` gives you the Cursor sword, and its in-game menu opens.
 - [x] While the game runs, the app does **not** show the orange "log" warning. It shows that warning when it can't read the game log.
 
 ## 5. Each editor

@@ -1,2 +1,2 @@
-function mapcraft_editor:built_in/gui/menu/cutscene
+function mapcraft-editor:built_in/gui/menu/cutscene
 tellraw @s [{"translate":"MC.gui.cutscene.create"},{"text":" "},{"translate":"MC.gui.selection.Start","color":"#25CF90","click_event":{"action":"run_command","command":"trigger MC_Gui set 6"}},{"text":"\n"},{"translate":"MC.gui.cutscene.point.add"},{"text":" "},{"translate":"MC.gui.cutscene.point.add.button","color":"#25CF90","click_event":{"action":"run_command","command":"trigger MC_Gui set 7"}},{"text":"    "},{"translate":"MC.gui.cutscene.point.remove"},{"text":" "},{"translate":"MC.gui.cutscene.point.remove.button","color":"#25CF90","click_event":{"action":"run_command","command":"trigger MC_Gui set 8"}}]
