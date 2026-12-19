@@ -62,3 +62,34 @@ describe('recipe reader', () => {
 		expect(() => writeSmithing(old)).toThrow('empty_template');
 	});
 });
+
+describe('recipe ingredients as lists and tags', () => {
+	const planks = ['minecraft:oak_planks', 'minecraft:birch_planks'];
+	it('round-trips a shapeless with a list slot', () => {
+		const d = writeTable({ cases: [planks, 'minecraft:stick', '', '', 'minecraft:chest'], count: 1, exact: false });
+		expect(d.ingredients).toEqual([planks, 'minecraft:stick']);
+		expect(readTable(d).cases).toEqual([planks, 'minecraft:stick', '', '', 'minecraft:chest']);
+		expect(writeTable(readTable(d))).toEqual(d);
+	});
+	it('gives one key letter to a repeated list and keeps a tag key', () => {
+		const d = writeTable({ cases: [planks, '#minecraft:logs', '', planks, '', '', '', '', '', 'minecraft:bowl'], count: 1, exact: true });
+		expect(d).toMatchObject({ key: { A: planks, B: '#minecraft:logs' }, pattern: ['AB ', 'A  ', '   '] });
+		expect(writeTable(readTable(d))).toEqual(d);
+	});
+	it('round-trips a furnace tag and a stonecutter list', () => {
+		const f = writeFurnace('minecraft:smelting', { recipe: '#minecraft:logs', result: 'minecraft:charcoal', experience: 0.15, time: 10 });
+		expect(f.ingredient).toBe('#minecraft:logs');
+		expect(writeFurnace('minecraft:smelting', readFurnace(f))).toEqual(f);
+		const s = writeStonecutter({ recipe: planks, result: 'minecraft:oak_slab', count: 2 });
+		expect(s.ingredient).toEqual(planks);
+		expect(writeStonecutter(readStonecutter(s))).toEqual(s);
+	});
+	it('writes a one-entry list as a plain id and rejects an empty list', () => {
+		expect(writeStonecutter({ recipe: ['minecraft:stone'], result: 'a', count: 1 }).ingredient).toBe('minecraft:stone');
+		expect(() => writeStonecutter({ recipe: [], result: 'a', count: 1 })).toThrow('empty_recipe');
+	});
+	it('still reads the old {item} and {tag} forms', () => {
+		expect(readFurnace({ ingredient: { tag: 'minecraft:logs' }, result: 'a' }).recipe).toBe('#minecraft:logs');
+		expect(readStonecutter({ ingredient: [{ item: 'a' }, { item: 'b' }], result: 'c' }).recipe).toEqual(['a', 'b']);
+	});
+});

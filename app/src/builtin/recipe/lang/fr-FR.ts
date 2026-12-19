@@ -19,10 +19,13 @@ export default {
 		base: 'base',
 		addition: 'ajout'
 	},
+	apply: 'Appliquer',
 	dialog: {
 		block: 'bloc',
 		item: 'objet',
-		search: 'recherche'
+		search: 'recherche',
+		tag: 'étiquette',
+		noMix: 'Un emplacement prend soit plusieurs objets, soit une étiquette, pas les deux.'
 	},
 	notify: {
 		created: 'recette {name} enregistrée',

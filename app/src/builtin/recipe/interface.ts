@@ -1,5 +1,5 @@
 import {
-	readFurnace, readSmithing, readStonecutter, readTable, readType,
+	type Ing, readFurnace, readSmithing, readStonecutter, readTable, readType,
 	writeFurnace, writeSmithing, writeStonecutter, writeTable
 } from '@/app/core/gen/recipe';
 
@@ -27,7 +27,7 @@ export interface Draft {
 	station: Station,
 	name: string,
 	group: string,
-	slots: string[],
+	slots: Ing[],
 	count: number,
 	exact: boolean,
 	experience: number,

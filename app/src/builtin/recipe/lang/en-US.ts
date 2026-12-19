@@ -19,10 +19,13 @@ export default {
 		base: 'base',
 		addition: 'addition'
 	},
+	apply: 'Apply',
 	dialog: {
 		block: 'block',
 		item: 'item',
-		search: 'search'
+		search: 'search',
+		tag: 'tag',
+		noMix: 'A slot takes either several items or one tag, not both.'
 	},
 	notify: {
 		created: 'recipe {name} saved',

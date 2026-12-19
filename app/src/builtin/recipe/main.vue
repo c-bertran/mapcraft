@@ -17,7 +17,7 @@
 		</McSplitterPanel>
 	</McSplitter>
 	<CreateDialog v-model:open="createOpen" @create="newRecipe" />
-	<PickDialog v-model:open="pickOpen" @selected="picked" />
+	<PickDialog v-model:open="pickOpen" :current="draft?.slots[pickIndex] ?? ''" :single="pickIndex === (draft?.slots.length ?? 0) - 1" @selected="picked" />
 </template>
 
 <script setup lang="ts">
@@ -29,6 +29,7 @@ import { useMapEditor } from '@/app/useMapEditor';
 import { capitalize } from '@/app/plugins/app';
 import { McButton, McEmpty, McSplitter, McSplitterPanel, McSplitterHandle } from '@/app/ui';
 import { closeRecipe, deleteRecipe, draft, newRecipe, openRecipe, saveDraft, selectedRecipeName, setRecipes } from './store';
+import type { Ing } from '@/app/core/gen/recipe';
 import { stationOf } from './interface';
 import RecipeList from './components/RecipeList.vue';
 import RecipeCanvas from './components/RecipeCanvas.vue';
@@ -53,15 +54,15 @@ const { t, toast, ready } = useMapEditor('recipe', (m) => {
 const createOpen = ref(false);
 const pickOpen = ref(false);
 const saving = ref(false);
-let pickIndex = 0;
+const pickIndex = ref(0);
 const layout = computed(() => stationOf(draft.value?.station ?? 'crafting').layout);
 
 const pick = (index: number) => {
-	pickIndex = index;
+	pickIndex.value = index;
 	pickOpen.value = true;
 };
-const picked = (id: string) => {
-	if (draft.value) draft.value.slots[pickIndex] = id;
+const picked = (id: Ing) => {
+	if (draft.value) draft.value.slots[pickIndex.value] = id;
 };
 
 const reason = (e: unknown) => {
