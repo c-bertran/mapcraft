@@ -2,8 +2,7 @@
 	<div class="cs-pad">
 		<TimeInput :item="state" :label="s('when')" />
 		<McInput v-model="state.data" :label="s('stateData')" :rows="4" mono :error="error" :help="s('stateHint')" />
-		<McSelect :model-value="state.transition ?? 'none'" :options="transitions" :label="s('stateTransition')" @update:model-value="setTransition" />
-		<div class="ed-hint">{{ s('stateTransitionHint') }}</div>
+		<McSelect :model-value="state.transition ?? 'none'" :options="transitions" :label="s('stateTransition')" :help="s('stateTransitionHint')" @update:model-value="setTransition" />
 		<div>
 			<div class="mc-label mb-1">{{ s('stateExamples') }}</div>
 			<div v-for="example in examples" :key="example" class="ed-hint mono">{{ example }}</div>
@@ -26,8 +25,7 @@ const examples = [
 	'{item:{id:"minecraft:paper",count:1,components:{"minecraft:item_model":"mymap:face/open"}}}',
 ];
 function setTransition(value: string | string[]) {
-	if (typeof value !== 'string' || value === 'none') delete props.state.transition;
-	else props.state.transition = value as NonNullable<State['transition']>;
+	props.state.transition = value === 'none' ? undefined : value as State['transition'];
 }
 const error = computed(() => {
 	const value = props.state.data;

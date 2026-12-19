@@ -67,28 +67,20 @@ const progress = (a: { t: number; transition: string }, b: { t: number }, time: 
 	return (curves[a.transition.replace(/_/g, '-')] ?? ((t: number) => t))(linear);
 };
 
-type PoseParts = Partial<Record<(typeof POSE_PARTS)[number], number[]>>;
-const POSE_PARTS = ['Head', 'Body', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'] as const;
+type PoseParts = Record<string, number[]>;
 // Vanilla armor stand defaults (minecraft.wiki, Armor Stand)
-const POSE_DEFAULT: Record<(typeof POSE_PARTS)[number], number[]> = {
+const POSE_DEFAULT: PoseParts = {
 	Head: [0, 0, 0], Body: [0, 0, 0], LeftArm: [-10, 0, -10], RightArm: [-15, 0, 10], LeftLeg: [-1, 0, -1], RightLeg: [1, 0, 1],
 };
-const roundPose = (p: PoseParts): PoseParts => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v.map((n) => Number(n.toFixed(2)) + 0)]));
 
 // Reads only `Pose:{Head:[x,y,z],...}`: undefined when the data has no Pose, null when it has one that is not strictly that shape.
 const parsePose = (data: string): PoseParts | undefined | null => {
 	const start = /[{,]\s*Pose\s*:\s*\{/.exec(data);
 	if (!start) return undefined;
-	const num = '-?(?:\\d+\\.?\\d*|\\.\\d+)[fdFD]?';
-	const body = /^((?:\s*(?:Head|Body|LeftArm|RightArm|LeftLeg|RightLeg)\s*:\s*\[[^\]]*\]\s*,?)*)\s*\}/.exec(data.slice(start.index + start[0].length));
-	if (!body) return null;
-	const pose: PoseParts = {};
-	for (const m of body[1].matchAll(/(\w+)\s*:\s*\[([^\]]*)\]/g)) {
-		const parts = m[2].split(',').map((s) => s.trim());
-		if (parts.length !== 3 || !parts.every((s) => new RegExp(`^${num}$`).test(s))) return null;
-		pose[m[1] as keyof PoseParts] = parts.map((s) => parseFloat(s));
-	}
-	return pose;
+	const n = String.raw`\s*-?(?:\d+\.?\d*|\.\d+)[fdFD]?\s*`;
+	const part = String.raw`\s*(Head|Body|LeftArm|RightArm|LeftLeg|RightLeg)\s*:\s*\[(${n}(?:,${n}){2})\]\s*,?`;
+	const body = new RegExp(String.raw`^((?:${part})*)\s*\}`).exec(data.slice(start.index + start[0].length));
+	return body && Object.fromEntries([...body[1].matchAll(new RegExp(part, 'g'))].map(([, k, v]) => [k, v.split(',').map(parseFloat)]));
 };
 
 export const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
@@ -274,17 +266,14 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 				const [pa, pb] = [parsePose(st.data), parsePose(next.data)];
 				if (pa === null || pb === null) each.push(`# Actor ${a.id} state at ${st.t} s has a Pose that cannot be read: no easing`);
 				else if (pa && pb) {
-					let prev = roundPose(pa);
+					// one Pose merge per tick, with the parts whose rounded angles changed
+					const parts = Object.keys(POSE_DEFAULT).filter((p) => pa[p] || pb[p]);
+					const ease = (p: string, u: number) => list3((pa[p] ?? POSE_DEFAULT[p]).map((v, n) => Number((v + ((pb[p] ?? POSE_DEFAULT[p])[n] - v) * u).toFixed(2)) + 0));
+					const shown = Object.fromEntries(parts.map((p) => [p, ease(p, 0)]));
 					for (let f = t + 1; f < Math.min(to + 1, tickOf(next.t)); f++) {
 						const u = progress({ t: st.t, transition: st.transition }, next, f / TPS);
-						const now = roundPose(Object.fromEntries(POSE_PARTS.filter((p) => pa[p] || pb[p]).map((p) => {
-							const [x, y] = [pa[p] ?? POSE_DEFAULT[p], pb[p] ?? POSE_DEFAULT[p]];
-							return [p, x.map((v, n) => v + (y[n] - v) * u)];
-						})));
-						const changed = POSE_PARTS.filter((p) => now[p]?.some((v, n) => v !== (prev[p] ?? POSE_DEFAULT[p])[n]));
-						if (!changed.length) continue;
-						atTick(f, `${who} run data merge entity @s {Pose:{${changed.map((p) => `${p}:${list3(now[p] ?? [])}`).join(',')}}}`);
-						prev = { ...prev, ...Object.fromEntries(changed.map((p) => [p, now[p]])) };
+						const changed = parts.filter((p) => ease(p, u) !== shown[p]).map((p) => `${p}:${shown[p] = ease(p, u)}`);
+						if (changed.length) atTick(f, `${who} run data merge entity @s {Pose:{${changed.join(',')}}}`);
 					}
 				}
 			}
@@ -393,6 +382,27 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 	const lines: string[] = [];
 	const smooth = c.camera.smooth;
 
+	// A key's label and, with a point id, its dialog and do files. MC_Gui codes 1000000000 + pid*10 + action (1 delete, 2 move to the player, 3 teleport, 4 preview), see built_in/gui/ovdialog_cutscene.
+	// An actor key has the point id 100000000 + cutscene*10000 + actor*100 + key number (cutscene < 1000, actor < 100, key < 100): no clash with a camera id, codes stay under 2^31-1.
+	const clean = (v: string) => v.replace(/["\\\r\n]/g, ' ').trim();
+	const point = (k: Key, n: number, pid: number | undefined, actor?: { id: number; name: string }, eye = 0) => {
+		const names = actor ? [actor.name] : [];
+		const seconds = `${Number(k.t.toFixed(2))} s`;
+		lines.push(label([k.x, k.y, k.z], JSON.stringify([...names, n, seconds].join(' · ')), pid ? 'cutscenekey' : 'cutscene', pid ?? c.id));
+		if (!pid) return;
+		const code = 1000000000 + pid * 10;
+		const args = `c:${c.id},${actor ? `a:${actor.id},` : ''}n:${n},t:${tickOf(k.t)}`;
+		const title = [c.name, ...names, `point ${n}`, seconds].map(clean).join(' · ');
+		const to = actor ? '_actor' : '';
+		editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft-editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
+		editor[`${overlay}/k${pid}_do.mcfunction`] = text([
+			`execute if score #ova mapcraft.state matches 1 run function mapcraft-editor:overlay/dialog/cutscene_delete${to} {${args}}`,
+			`execute if score #ova mapcraft.state matches 2 run function mapcraft-editor:overlay/dialog/cutscene_move${to} {${args}}`,
+			`execute if score #ova mapcraft.state matches 3 run tp @s ${fmt([k.x, k.y - eye, k.z, k.rx, k.ry])}`,
+			`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tickOf(k.t)}}`,
+		]);
+	};
+
 	ks.forEach((k, i) => {
 		const a: Vec3 = [k.x, k.y, k.z];
 		if (i > 0 && !k.cut) {
@@ -406,50 +416,15 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 		const pitch = k.ry * Math.PI / 180;
 		lines.push(bar(a, [k.x - Math.sin(yaw) * Math.cos(pitch), k.y - Math.sin(pitch), k.z + Math.cos(yaw) * Math.cos(pitch)], COLOR_DIR));
 
-		const pid = c.id * 1000 + i + 1;
-		const seconds = Number(k.t.toFixed(2));
-		const point = i < 999;
-		lines.push(label(a, `"${i + 1} · ${seconds} s"`, point ? 'cutscenekey' : 'cutscene', point ? pid : c.id));
-		if (!point) return;
-
-		// MC_Gui codes 1000000000 + pid*10 + action (1 delete, 2 move to the player, 3 teleport, 4 preview), see built_in/gui/ovdialog_cutscene
-		const code = 1000000000 + pid * 10;
-		const args = `c:${c.id},n:${i + 1},t:${tickOf(k.t)}`;
-		const title = `${c.name.replace(/["\\\r\n]/g, ' ').trim()} · point ${i + 1} · ${seconds} s`;
-		editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft-editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
-		editor[`${overlay}/k${pid}_do.mcfunction`] = text([
-			`execute if score #ova mapcraft.state matches 1 run function mapcraft-editor:overlay/dialog/cutscene_delete {${args}}`,
-			`execute if score #ova mapcraft.state matches 2 run function mapcraft-editor:overlay/dialog/cutscene_move {${args}}`,
-			`execute if score #ova mapcraft.state matches 3 run tp @s ${fmt([k.x, k.y - EYE_HEIGHT, k.z, k.rx, k.ry])}`,
-			`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tickOf(k.t)}}`,
-		]);
+		point(k, i + 1, i < 999 ? c.id * 1000 + i + 1 : undefined, undefined, EYE_HEIGHT);
 	});
 
-	// Actor keys: overlay id (point id) = 100000000 + cutscene*10000 + actor*100 + key number, so cutscene < 1000, actor id < 100, key number < 100.
-	// It never meets a camera id (cutscene*1000 + key number) below cutscene 100000; MC_Gui code = 1000000000 + pointid*10 + action stays under 2^31-1 (max 2099999994).
-	// Same actions as the camera dialog, routed by the same ovdialog_cutscene; the move and delete ask the app with the actor id.
 	c.actors.forEach((actor, i) => {
 		const keys = prepare(actor.keys);
-		const clean = (v: string) => v.replace(/["\\\r\n]/g, ' ').trim();
 		keys.forEach((k, j) => {
 			if (j) lines.push(bar([keys[j - 1].x, keys[j - 1].y, keys[j - 1].z], [k.x, k.y, k.z], ACTOR_COLORS[i % ACTOR_COLORS.length]));
-			if (c.id >= 1000 || actor.id >= 100 || j >= 99) {
-				if (!j) lines.push(label([k.x, k.y, k.z], JSON.stringify(actor.name), 'cutscene', c.id));
-				return;
-			}
-			const pid = 100000000 + c.id * 10000 + actor.id * 100 + j + 1;
-			const seconds = Number(k.t.toFixed(2));
-			lines.push(label([k.x, k.y, k.z], JSON.stringify(`${actor.name} · ${j + 1} · ${seconds} s`), 'cutscenekey', pid));
-			const code = 1000000000 + pid * 10;
-			const args = `c:${c.id},a:${actor.id},n:${j + 1},t:${tickOf(k.t)}`;
-			const title = `${clean(c.name)} · ${clean(actor.name)} · point ${j + 1} · ${seconds} s`;
-			editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft-editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
-			editor[`${overlay}/k${pid}_do.mcfunction`] = text([
-				`execute if score #ova mapcraft.state matches 1 run function mapcraft-editor:overlay/dialog/cutscene_delete_actor {${args}}`,
-				`execute if score #ova mapcraft.state matches 2 run function mapcraft-editor:overlay/dialog/cutscene_move_actor {${args}}`,
-				`execute if score #ova mapcraft.state matches 3 run tp @s ${fmt([k.x, k.y, k.z, k.rx, k.ry])}`,
-				`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tickOf(k.t)}}`,
-			]);
+			if (c.id < 1000 && actor.id < 100 && j < 99) point(k, j + 1, 100000000 + c.id * 10000 + actor.id * 100 + j + 1, actor);
+			else if (!j) lines.push(label([k.x, k.y, k.z], JSON.stringify(actor.name), 'cutscene', c.id));
 		});
 	});
 

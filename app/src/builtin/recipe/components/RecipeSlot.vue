@@ -1,25 +1,22 @@
 <template>
 	<div class="rc-slot" :class="{ big }">
-		<button type="button" class="pick" :title="items.length ? `${label} · ${items.join(', ')}` : label" :aria-label="`${label}: ${items.join(', ') || $t('builtin.recipe.chooseItem')}`" @click="$emit('pick')">
-			<McIcon v-if="isTag" name="sell" :size="18" />
-			<ItemTexture v-else-if="items.length" :id="items[0]" />
-			<span v-if="items.length > 1" class="alt">{{ items.length }}</span>
+		<button type="button" class="pick" :title="id ? `${label} · ${id}` : label" :aria-label="`${label}: ${id || $t('builtin.recipe.chooseItem')}`" @click="$emit('pick')">
+			<McIcon v-if="String(id).startsWith('#')" name="sell" :size="18" />
+			<ItemTexture v-else-if="id" :id="ingItems(id)[0]" />
+			<span v-if="ingItems(id).length > 1" class="alt">{{ ingItems(id).length }}</span>
 		</button>
-		<button v-if="items.length" type="button" class="clear" :aria-label="$t('builtin.recipe.removeItem')" :title="$t('builtin.recipe.removeItem')" @click="$emit('clear')">
+		<button v-if="id" type="button" class="clear" :aria-label="$t('builtin.recipe.removeItem')" :title="$t('builtin.recipe.removeItem')" @click="$emit('clear')">
 			<McIcon name="close" :size="16" />
 		</button>
 	</div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
 import { McIcon } from '@/app/ui';
 import ItemTexture from '@/app/ui/form/ItemTexture.vue';
 import { ingItems, type Ing } from '@/app/core/gen/recipe';
 
-const props = defineProps<{ id: Ing, label: string, big?: boolean }>();
-const items = computed(() => ingItems(props.id));
-const isTag = computed(() => items.value[0]?.startsWith('#') ?? false);
+defineProps<{ id: Ing, label: string, big?: boolean }>();
 defineEmits<{ pick: [], clear: [] }>();
 </script>
 

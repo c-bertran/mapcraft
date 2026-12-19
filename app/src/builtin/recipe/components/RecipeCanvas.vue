@@ -23,11 +23,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { Ing } from '@/app/core/gen/recipe';
 import { SLOTS, type Layout } from '../interface';
 import RecipeSlot from './RecipeSlot.vue';
 
-const props = defineProps<{ layout: Layout, slots: Ing[], count: number }>();
+const props = defineProps<{ layout: Layout, slots: (string | string[])[], count: number }>();
 const emit = defineEmits<{ pick: [index: number], clear: [index: number] }>();
 const { t } = useI18n();
 

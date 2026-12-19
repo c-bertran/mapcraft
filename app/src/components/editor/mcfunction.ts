@@ -1,100 +1,45 @@
 import { StreamLanguage, type StringStream } from '@codemirror/language';
 
-export interface McState {
-	first: boolean; // next word is a command name
-	fresh: boolean; // nothing but spaces seen yet on this line
-	macro: boolean;
-	key: boolean; // next word is a key (selector argument or SNBT field)
-	stack: string[]; // 's' selector/block-state [], 'c' compound {}, 'l' list []
-}
-
-const SUBCOMMANDS = new Set([
-	'as', 'at', 'positioned', 'rotated', 'facing', 'align', 'anchored', 'in', 'on', 'summon',
-	'if', 'unless', 'store', 'run',
-]);
-
-function top(state: McState): string | undefined {
-	return state.stack[state.stack.length - 1];
-}
+// first: next word is a command name; key: next word is a key (selector argument or SNBT field);
+// stack: 's' selector/block-state [], 'c' compound {}, 'l' list []
+interface McState { first: boolean; key: boolean; stack: string[] }
+const SUBCOMMANDS = new Set('as at positioned rotated facing align anchored in on summon if unless store run'.split(' '));
+export const startState = (): McState => ({ first: true, key: false, stack: [] });
 
 export function token(stream: StringStream, state: McState): string | null {
-	if (stream.sol()) {
-		state.first = true;
-		state.fresh = true;
-		state.macro = false;
-		state.key = false;
-		state.stack = [];
-	}
+	if (stream.sol()) Object.assign(state, startState());
 	if (stream.eatSpace()) return null;
-	const fresh = state.fresh;
 	const key = state.key;
-	state.fresh = false;
 	state.key = false;
+	const fresh = !stream.string.slice(0, stream.pos).trim(); // only spaces before on this line
 
-	if (fresh && stream.peek() === '#') {
-		stream.skipToEnd();
-		return 'comment';
-	}
-	if (fresh && stream.eat('$')) {
-		state.macro = true;
-		return 'meta';
-	}
-	if (state.macro && stream.match(/^\$\(\w+\)/)) {
-		// a macro variable may stand for a command: keep the command slot as is
-		state.fresh = fresh;
-		return 'variableName.special';
-	}
-	if (stream.match(/^"(?:[^"\\]|\\.)*"?/) || stream.match(/^'(?:[^'\\]|\\.)*'?/)) return 'string';
+	if (fresh && stream.peek() === '#') return stream.skipToEnd(), 'comment';
+	if (fresh && stream.eat('$')) return 'meta';
+	if (/^\s*\$/.test(stream.string) && stream.match(/^\$\(\w+\)/)) return 'variableName.special';
+	if (stream.match(/^(?:"(?:[^"\\]|\\.)*"?|'(?:[^'\\]|\\.)*'?)/)) return 'string';
 
-	const ch = stream.peek();
-	if (ch === '{' || ch === '[') {
+	const ch = stream.peek() ?? '';
+	if (ch && '{[]},'.includes(ch)) {
 		stream.next();
-		const t = top(state);
-		state.stack.push(ch === '{' ? 'c' : t === 'c' || t === 'l' ? 'l' : 's');
-		state.key = top(state) !== 'l';
-		return 'bracket';
+		const { stack } = state;
+		if (ch === '{' || ch === '[') stack.push(ch === '{' ? 'c' : 'cl'.includes(stack.at(-1) ?? '-') ? 'l' : 's');
+		else if (ch !== ',') stack.pop();
+		state.key = !'}]'.includes(ch) && 'cs'.includes(stack.at(-1) ?? '-');
+		return ch === ',' ? 'punctuation' : 'bracket';
 	}
-	if (ch === '}' || ch === ']') {
-		stream.next();
-		state.stack.pop();
-		return 'bracket';
-	}
-	if (ch === ',') {
-		stream.next();
-		const t = top(state);
-		state.key = t === 'c' || t === 's';
-		return 'punctuation';
-	}
-	if (stream.match(/^\.\./) || stream.match(/^[=:!<>]/)) return 'operator';
-
+	if (stream.match(/^(?:\.\.|[=:!<>])/)) return 'operator';
 	if (stream.match(/^@[aeprsn]\b/)) return 'className';
 	if (stream.match(/^[~^](?:-?\d*\.?\d+)?/)) return 'number.special';
 	if (key && stream.match(/^[\w.+-]+(?=\s*[=:])/)) return 'propertyName';
-	if (stream.match(/^#?[\w.-]+:[\w./-]+/) || stream.match(/^#[\w.-]+/)) return 'typeName';
+	if (stream.match(/^(?:#?[\w.-]+:[\w./-]+|#[\w.-]+)/)) return 'typeName';
 	if (stream.match(/^-?\d+(?:\.\d+)?[bBsSlLfFdD]?(?![\w:])/)) return 'number';
+	if (!stream.match(/^[\w.+-]+/)) return stream.next(), null;
 
-	if (stream.match(/^[\w.+-]+/)) {
-		const word = stream.current();
-		if (state.first) {
-			state.first = false;
-			return 'keyword';
-		}
-		if (SUBCOMMANDS.has(word) && state.stack.length === 0) {
-			if (word === 'run') state.first = true;
-			return 'controlKeyword';
-		}
-		if (word === 'true' || word === 'false') return 'atom';
-		return state.stack.length ? 'string' : null;
-	}
-	stream.next();
-	return null;
+	const word = stream.current();
+	if (state.first) return (state.first = false), 'keyword';
+	if (SUBCOMMANDS.has(word) && !state.stack.length) return (state.first = word === 'run'), 'controlKeyword'; // run starts a new command
+	if (word === 'true' || word === 'false') return 'atom';
+	return state.stack.length ? 'string' : null;
 }
 
-export const startState = (): McState => ({ first: true, fresh: true, macro: false, key: false, stack: [] });
-
-export const mcfunction = StreamLanguage.define<McState>({
-	name: 'mcfunction',
-	startState,
-	copyState: (s) => ({ ...s, stack: [...s.stack] }),
-	token,
-});
+export const mcfunction = StreamLanguage.define<McState>({ name: 'mcfunction', startState, token });

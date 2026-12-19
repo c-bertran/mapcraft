@@ -10,11 +10,11 @@ export type { FlowNode };
 
 export const OUT = 'out';
 export const IN = 'in';
-export const SEQUENCE = 'control.sequence';
-export const portsOf = (node: FlowNode): string[] => {
-	if (node.type === SEQUENCE) return Array.from({ length: Number(node.with.outputs) }, (_, i) => String(i + 1));
-	return NODES[node.type].kind === 'condition' ? ['yes', 'no'] : [OUT];
-};
+export const portsOf = (node: FlowNode): string[] => node.type === 'control.sequence' ? Array.from({ length: Number(node.with.outputs) }, (_, i) => String(i + 1)) : NODES[node.type].kind === 'condition' ? ['yes', 'no'] : [OUT];
+export function setSequenceOutputs(flow: Flow, id: number, outputs: number): void {
+	flow.nodes.find((n) => n.id === id)!.with.outputs = outputs;
+	flow.links = flow.links.filter((l) => l.from !== id || Number(l.port) <= outputs); // a removed output loses its links
+}
 const kindOf = (node: FlowNode) => NODES[node.type].kind;
 export const eventOf = (flow: Flow): FlowNode | undefined => flow.nodes.find((n) => kindOf(n) === 'event');
 const nextId = (ids: number[]): number => Math.max(0, ...ids) + 1;
@@ -24,16 +24,8 @@ export const activatorOfFlow = (flow: Flow, map: MapData): Activator | undefined
 	return e && activatorOf(e, map);
 };
 
-// Removing outputs removes the links that leave them
-export function setSequenceOutputs(flow: Flow, id: number, outputs: number): void {
-	const node = flow.nodes.find((n) => n.id === id);
-	if (!node) return;
-	node.with.outputs = outputs;
-	flow.links = flow.links.filter((l) => l.from !== id || Number(l.port) <= outputs);
-}
-
 const handle = (l: Link) => l.port ?? OUT;
-const portOf = (h?: string | null) => h && h !== OUT ? { port: h } : {};
+const portOf = (h?: string | null) => h && h !== OUT ? { port: h as 'yes' | 'no' } : {};
 
 export function toGraph(flow: Flow): { nodes: Node<{ id: number }>[]; edges: Edge[] } {
 	return {

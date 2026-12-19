@@ -2,7 +2,7 @@ import { exists, mkdir, readDir, readFile, remove, writeFile } from '@tauri-apps
 import { parseBuffer } from 'music-metadata';
 import { env } from '@/app/env';
 import { mapPackDir } from '@/app/core/packs';
-import { gainToTarget, integratedLoudness, samplePeak } from './loudness';
+import { gainToTarget, measure } from './loudness';
 import type { FileInfo } from './model';
 
 const root = (mapDir: string) => `${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}/assets/mapcraft/sounds`;
@@ -54,15 +54,9 @@ export function peaks(buf: AudioBuffer, n: number): number[] {
 }
 
 interface ImportOptions { mono: boolean, trim: boolean, normalize: boolean, gain: number, quality: number }
-export interface Level { lufs: number, peak: number }
-
-export const measure = (channels: Float32Array[], rate: number): Level => ({ lufs: integratedLoudness(channels, rate), peak: samplePeak(channels) });
-
-// Decodes a picked file with the webview and measures it.
-export async function measureFile(file: File): Promise<Level> {
-	const buf = await audioContext().decodeAudioData(await file.arrayBuffer());
-	return measure(Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c)), buf.sampleRate);
-}
+export const measureFile = (file: File) => file.arrayBuffer()
+	.then((b) => audioContext().decodeAudioData(b))
+	.then((buf) => measure(Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c)), buf.sampleRate));
 
 function process(buf: AudioBuffer, o: ImportOptions): Float32Array[] {
 	let chans = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c).slice());
@@ -75,12 +69,8 @@ function process(buf: AudioBuffer, o: ImportOptions): Float32Array[] {
 		while (b > a && !loud(b - 1)) b--;
 		chans = chans.map((c) => c.slice(a, b));
 	}
-	// Normalize replaces the manual gain; the peak cap keeps it from clipping.
-	const db = o.normalize ? (() => { const l = measure(chans, buf.sampleRate); return gainToTarget(l.lufs, l.peak); })() : o.gain;
-	if (db !== 0) {
-		const k = 10 ** (db / 20);
-		for (const c of chans) for (let i = 0; i < c.length; i++) c[i] *= k;
-	}
+	const k = 10 ** ((o.normalize ? gainToTarget(measure(chans, buf.sampleRate)) : o.gain) / 20);
+	if (k !== 1) for (const c of chans) c.forEach((x, i) => { c[i] = x * k; });
 	return chans;
 }
 

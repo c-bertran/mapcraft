@@ -37,31 +37,7 @@
 			<McIcon name="place" :size="16" />{{ $t('builtin.sound.music.areas') }}
 			<McButton variant="ghost" :size="24" icon="add" :disabled="!data?.zones.length" :aria-label="$t('builtin.sound.music.newArea')" @click="newArea" />
 		</h5>
-		<div class="snd-map">
-			<AreaMap ref="map" v-model:area="areaSel" v-model:zone="zoneSel" :music="s.lists[0]?.id" />
-			<div class="snd-card snd-edit">
-				<template v-if="current">
-					<div class="row gap-2">
-						<b class="grow">{{ $t('builtin.sound.music.area', { n: current.id }) }}</b>
-						<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t('builtin.sound.delete')" @click="removeArea(current)" />
-					</div>
-					<label class="ed-muted">{{ $t('builtin.sound.music.zone') }}</label>
-					<McSelect :model-value="String(current.zone)" :options="zones" @update:model-value="current.zone = Number($event); zoneSel = current.zone" />
-					<label class="ed-muted">{{ $t('builtin.sound.kind.music') }}</label>
-					<McSelect :model-value="String(current.music ?? '')" :options="withNone('keep', playable)" @update:model-value="current.music = $event ? Number($event) : undefined" />
-					<label class="ed-muted">{{ $t('builtin.sound.kind.ambience') }}</label>
-					<McSelect :model-value="String(current.ambience ?? '')" :options="withNone('noAmbience', ambiences)" @update:model-value="current.ambience = $event ? Number($event) : undefined" />
-					<McInput type="number" :model-value="current.priority ?? 0" :step="1" :prefix="$t('builtin.sound.music.priority')" @update:model-value="current.priority = Math.round(Number($event)) || undefined" />
-					<McSwitch :model-value="current.now ?? false" :label="$t('builtin.sound.music.now')" @update:model-value="current.now = $event || undefined" />
-				</template>
-				<template v-else-if="zoneSel !== undefined">
-					<b>{{ data?.zones.find((z) => z.id === zoneSel)?.name }}</b>
-					<span class="ed-muted">{{ $t('builtin.sound.music.map.noAreaOnZone') }}</span>
-					<McButton variant="primary" icon="add" :label="$t('builtin.sound.music.map.createArea')" @click="map?.createArea()" />
-				</template>
-				<span v-else class="ed-muted">{{ $t('builtin.sound.music.map.select') }}</span>
-			</div>
-		</div>
+		<AreaMap v-model:area="sel.area" v-model:zone="sel.zone" :music="s.lists[0]?.id" />
 		<table v-if="s.areas.length" class="mc-table snd-areas">
 			<thead>
 				<tr>
@@ -74,13 +50,13 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="a in s.areas" :key="a.id" :class="{ sel: a.id === areaSel }" @click="areaSel = a.id; zoneSel = a.zone">
+				<tr v-for="a in s.areas" :key="a.id" :class="{ sel: a.id === sel.area }" @click="sel = { area: a.id, zone: a.zone }">
 					<td><McSelect :model-value="String(a.zone)" :options="zones" @update:model-value="a.zone = Number($event)" /></td>
 					<td><McSelect :model-value="String(a.music ?? '')" :options="withNone('keep', playable)" @update:model-value="a.music = $event ? Number($event) : undefined" /></td>
 					<td><McSelect :model-value="String(a.ambience ?? '')" :options="withNone('noAmbience', ambiences)" @update:model-value="a.ambience = $event ? Number($event) : undefined" /></td>
 					<td class="num"><McInput type="number" :model-value="a.priority ?? 0" :step="1" @update:model-value="a.priority = Math.round(Number($event)) || undefined" /></td>
 					<td><McSwitch :model-value="a.now ?? false" :aria-label="$t('builtin.sound.music.now')" @update:model-value="a.now = $event || undefined" /></td>
-					<td><McButton variant="ghost" :size="24" icon="close" :aria-label="$t('builtin.sound.delete')" @click.stop="removeArea(a)" /></td>
+					<td><McButton variant="ghost" :size="24" icon="close" :aria-label="$t('builtin.sound.delete')" @click.stop="s.areas.splice(s.areas.indexOf(a), 1)" /></td>
 				</tr>
 			</tbody>
 		</table>
@@ -93,9 +69,9 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McButton, McIcon, McInput, McSegmented, McSelect, McSwitch } from '@/app/ui';
-import { addArea } from '../lib/areas';
 import { nextId } from '../lib/model';
 import { data, selected } from '../lib/state';
+import { addArea } from '../lib/areas';
 import AreaMap from './AreaMap.vue';
 import PadView from './PadView.vue';
 
@@ -109,10 +85,7 @@ const playable = computed(() => [
 ]);
 const ambiences = computed(() => (s.value?.events ?? []).filter((e) => e.kind === 'ambience').map((e) => ({ value: String(e.id), label: e.path })));
 const zones = computed(() => (data.value?.zones ?? []).map((x) => ({ value: String(x.id), label: `${x.name} #${x.id}` })));
-const areaSel = ref<number>();
-const zoneSel = ref<number>();
-const map = ref<InstanceType<typeof AreaMap>>();
-const current = computed(() => s.value?.areas.find((a) => a.id === areaSel.value));
+const sel = ref<{ area?: number; zone?: number }>({});
 const orders = computed(() => ['sequence', 'shuffle'].map((value) => ({ value, label: t(`builtin.sound.music.${value}`) })));
 const withNone = (key: string, options: { value: string, label: string }[]) => [{ value: '', label: t(`builtin.sound.music.${key}`) }, ...options];
 
@@ -135,14 +108,7 @@ function removeList(id: number) {
 
 function newArea() {
 	const zone = data.value!.zones[0].id;
-	areaSel.value = addArea(data.value!, zone, s.value!.lists[0]?.id);
-	zoneSel.value = zone;
-}
-
-function removeArea(a: { id: number }) {
-	const x = s.value!;
-	x.areas.splice(x.areas.findIndex((e) => e.id === a.id), 1);
-	if (areaSel.value === a.id) areaSel.value = undefined;
+	sel.value = { zone, area: addArea(data.value!, zone, s.value!.lists[0]?.id) };
 }
 </script>
 
@@ -157,8 +123,6 @@ function removeArea(a: { id: number }) {
 .snd-tracks li span { display: inline-block; width: calc(100% - 56px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .snd-tracks li:hover { background: var(--bg-hover); }
 .snd-tracks li.sel { background: var(--bg-selected); }
-.snd-map { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 8px; margin-bottom: 8px; }
-.snd-edit { align-self: start; }
 .snd-areas { width: 100%; background: var(--bg-panel); }
 .snd-areas tr.sel { background: var(--bg-selected); }
 </style>

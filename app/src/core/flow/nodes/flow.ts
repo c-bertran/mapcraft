@@ -9,7 +9,6 @@ const scopeOf = (w: With, ctx: Ctx) => (ctx.map.flags ?? []).find((f) => f.name 
 const delta = (op: string, v: number) => v < 0 ? [op === 'add' ? 'remove' : 'add', -v] as const : [op, v] as const;
 
 export const SEQUENCE_MAX = 10;
-
 export const flowNodes = [
 	node('event', 'flag.changed', [flag], { activator: 'none', tag: (w) => `flag/${str(w, 'flag')}` }),
 	node('event', 'flow.called', [], { activator: 'player' }),

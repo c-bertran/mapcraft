@@ -52,6 +52,12 @@
 				<McSwitch :model-value="e.everywhere ?? false" :label="$t('builtin.sound.insp.everywhereHint')" @update:model-value="opt('everywhere', $event || undefined)" />
 				<label>{{ $t('builtin.sound.insp.length') }}</label>
 				<span class="mono ed-muted">{{ e.length === undefined ? '—' : `${e.length.toFixed(2)} s` }}</span>
+				<label>{{ $t('builtin.sound.insp.disc') }}</label>
+				<McSwitch :model-value="!!e.disc" :disabled="e.length === undefined" :label="$t('builtin.sound.insp.discHint')" @update:model-value="e.disc = $event ? { comparator: 15 } : undefined" />
+				<label v-if="e.disc">{{ $t('builtin.sound.insp.discDescription') }}</label>
+				<McInput v-if="e.disc" :model-value="e.disc.description ?? ''" :placeholder="e.subtitle ?? e.path" @update:model-value="e.disc.description = String($event) || undefined" />
+				<label v-if="e.disc">{{ $t('builtin.sound.insp.discComparator') }}</label>
+				<McInput v-if="e.disc" type="number" :model-value="e.disc.comparator ?? 15" :min="0" :max="15" :step="1" @update:model-value="e.disc.comparator = Math.min(15, Math.max(0, Math.round(Number($event) || 0)))" />
 			</div>
 		</McSection>
 
@@ -118,10 +124,9 @@ const USE_ICONS = { cutscene: 'movie', area: 'select_all', spawn: 'home', list: 
 const { t } = useI18n();
 const toast = useToast();
 const e = current;
-const open = reactive({ sound: true, dialogue: true, playback: true, disc: true, variants: true, used: true, cmd: false });
+const open = reactive({ sound: true, dialogue: true, playback: true, variants: true, used: true, cmd: false });
 const draft = ref('');
 const vanilla = computed(() => e.value?.path.startsWith('minecraft:') ?? false);
-const discOk = computed(() => !vanilla.value && e.value?.length !== undefined);
 const kinds = computed(() => KINDS.map((value) => ({ value, label: t(`builtin.sound.kind.${value}`) })));
 const sources = computed(() => [
 	{ value: '', label: t('builtin.sound.insp.sourceDefault', { source: e.value ? DEFAULT_SOURCE[e.value.kind] : '' }) },
@@ -167,13 +172,6 @@ function seek(at: number) {
 function opt<K extends keyof SoundEvent>(key: K, value: SoundEvent[K] | '' | undefined) {
 	if (value === '' || value === undefined) delete e.value![key];
 	else e.value![key] = value as SoundEvent[K];
-}
-
-function setDisc<K extends 'description' | 'comparator'>(key: K, value: NonNullable<SoundEvent['disc']>[K] | undefined) {
-	const d = e.value?.disc;
-	if (!d) return;
-	if (value === undefined) delete d[key];
-	else d[key] = value;
 }
 
 function vopt<K extends keyof Variant>(v: Variant, key: K, value: Variant[K], fallback: Variant[K]) {

@@ -78,39 +78,30 @@ function channelFiles(c: Channel, files: Record<string, string>) {
 	});
 }
 
-// A disc: its jukebox song, and a macro function ({count}) giving discs of that song to @s.
-// The sound is not in the sound_event registry (it only exists in the resource pack), so the song names it inline.
-function discFiles(e: SoundEvent, disc: NonNullable<SoundEvent['disc']>, files: Record<string, string>) {
-	files[`${songs}/${e.path}.json`] = json({
-		sound_event: { sound_id: soundId(e.path) },
-		description: { text: disc.description ?? e.subtitle ?? e.path },
-		length_in_seconds: e.length,
-		comparator_output: disc.comparator,
-	});
-	files[`${base}/disc/${e.path}/give.mcfunction`] = lines(`$give @s minecraft:music_disc_13[minecraft:jukebox_playable="mapcraft-data:${e.path}"] $(count)`);
-}
-
 function eventFiles(e: SoundEvent, files: Record<string, string>) {
 	const id = soundId(e.path);
 	const dir = `${base}/event/${e.path}`;
 	files[`${dir}/play.mcfunction`] = lines(`playsound ${id} ${sourceOf(e)} @s ~ ~ ~`);
 	// minVolume 1: players outside the range hear it too, from about 2 blocks away
 	files[`${dir}/emit.mcfunction`] = lines(`playsound ${id} ${sourceOf(e)} @a ~ ~ ~ 1 1${e.everywhere ? ' 1' : ''}`);
-	const voice = e.kind === 'voice';
-	// A voice: its line stays on the action bar for the whole length (built_in/sound/say/tick shows it again every 30 ticks); stopping the voice clears it.
-	files[`${dir}/stop.mcfunction`] = lines(`stopsound @s * ${id}`, ...(voice && e.length ? [`execute if score @s MC_SoundSayTime matches 1.. if score @s MC_SoundSayId matches ${e.id} run function mapcraft:built_in/sound/say/clear`] : []));
-	if (voice) {
-		const title = `title @s actionbar ${component(voiceLine(e))}`;
-		// An unknown length shows the line once; the timer of an earlier voice must not keep refreshing it.
-		if (e.length) files[`${base}/line/${e.id}.mcfunction`] = lines(title);
+	// A voice with a known length keeps its line on the action bar (built_in/sound/say/tick shows it again every 30 ticks) until stopped; an unknown length shows it once.
+	const timed = e.kind === 'voice' && e.length;
+	const title = `title @s actionbar ${component(voiceLine(e))}`;
+	files[`${dir}/stop.mcfunction`] = lines(`stopsound @s * ${id}`, ...(timed ? [`execute if score @s MC_SoundSayTime matches 1.. if score @s MC_SoundSayId matches ${e.id} run function mapcraft:built_in/sound/say/clear`] : []));
+	if (timed) files[`${base}/line/${e.id}.mcfunction`] = lines(title);
+	if (e.kind === 'voice') {
 		files[`${dir}/say.mcfunction`] = lines(
 			`playsound ${id} ${sourceOf(e)} @s ~ ~ ~`,
-			...(e.length
+			...(timed
 				? [`scoreboard players set @s MC_SoundSayId ${e.id}`, `scoreboard players set @s MC_SoundSayTime ${ticks(e.length)}`, 'scoreboard players set @s MC_SoundSayNext 30', `function mapcraft-data:sound/line/${e.id}`]
 				: ['scoreboard players set @s MC_SoundSayTime 0', title]),
 		);
 	}
-	if (e.disc) discFiles(e, e.disc, files);
+	// A disc: its jukebox song (the sound is only in the resource pack, so the song names it inline) and a macro ({count}) giving discs to @s
+	if (e.disc) {
+		files[`${songs}/${e.path}.json`] = json({ sound_event: { sound_id: id }, description: { text: e.disc.description ?? e.subtitle ?? e.path }, length_in_seconds: e.length, comparator_output: e.disc.comparator });
+		files[`${base}/disc/${e.path}/give.mcfunction`] = lines(`$give @s minecraft:music_disc_13[minecraft:jukebox_playable="mapcraft-data:${e.path}"] $(count)`);
+	}
 	if (e.kind === 'ambience') {
 		files[`${base}/ambience/${e.id}.mcfunction`] = lines(
 			// MC_SoundAmbTime is 0 on play and > 0 at the end of the track: a non-looping ambience ends there.

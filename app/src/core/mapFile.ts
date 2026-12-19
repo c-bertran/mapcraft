@@ -54,11 +54,8 @@ const soundEvent = v.pipe(
 		speaker: v.optional(v.string()),
 		text: v.optional(v.string()),
 		length: v.optional(nonNegative),
-		// A music disc playing this sound in a jukebox: absent = not a disc. description defaults to the subtitle, else the path.
-		disc: v.optional(v.strictObject({
-			description: v.optional(v.string()),
-			comparator: v.optional(v.pipe(int, v.minValue(0), v.maxValue(15)), 15),
-		})),
+		// A music disc playing this sound in a jukebox: absent = not a disc; description defaults to the subtitle, else the path
+		disc: v.optional(v.strictObject({ description: v.optional(v.string()), comparator: v.optional(v.pipe(int, v.minValue(0), v.maxValue(15)), 15) })),
 		variants: v.array(variant),
 	}),
 	v.check((value) => !value.replace || value.path.startsWith('minecraft:'), 'Only a minecraft: sound can replace'),
@@ -314,8 +311,7 @@ const actor = v.pipe(
 		invulnerable: flag(true),
 		gravity: flag(true),
 		keys: list(v.strictObject(keyFields)),
-		// transition absent = the state applies at once (no Pose interpolation towards the next state)
-		states: v.optional(v.array(v.strictObject({ t: nonNegative, data: stateData, transition: v.optional(transition) }))),
+		states: v.optional(v.array(v.strictObject({ t: nonNegative, data: stateData, transition: v.optional(transition) }))), // no transition: no Pose easing towards the next state
 		face: v.optional(face),
 		rig: v.optional(id),
 		npc: v.optional(id),

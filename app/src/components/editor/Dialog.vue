@@ -5,12 +5,7 @@
     @update:open="onOpen"
   >
     <McCallout v-if="editor.error" variant="danger" role="alert">{{ editor.error }}</McCallout>
-    <CodeEditor
-      v-model="editor.text"
-      label="Minecraft function"
-      :disabled="editor.saving"
-      @save="saveFunction"
-    />
+    <CodeEditor v-model="editor.text" label="Minecraft function" :disabled="editor.saving" @save="saveFunction" />
     <template #footer>
       <McButton label="Cancel" :disabled="editor.saving" @click="closeFunction" />
       <McButton label="Save" variant="primary" :loading="editor.saving" @click="saveFunction" />

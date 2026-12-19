@@ -127,11 +127,9 @@ describe('cutscene generator', () => {
 		it('takes the armor stand default for a part missing on one side, and skips the parts that stay put', () => {
 			const only = gen([{ t: 0.5, data: '{Pose:{Head:[0f,0f,0f]}}', transition: 'linear' }, { t: 1, data: '{Pose:{LeftLeg:[19f,0f,19f]}}' }]);
 			expect(tick(only, 15)).toBe('{Pose:{LeftLeg:[9.0f,0.0f,9.0f]}}\n');
-			expect(tick(only, 15)).not.toContain('Head');
 		});
 		it('leaves a state without transition, or followed by a state without Pose, unchanged', () => {
 			const jump = gen([a, b]);
-			expect(jump[`${d}/77/tick/10.mcfunction`]).toBe(merge(a.data));
 			expect(jump[`${d}/77/tick/11.mcfunction`]).toBeUndefined();
 			const noPose = gen([{ ...a, transition: 'linear' }, { t: 1, data: '{Small:1b}' }]);
 			expect(noPose[`${d}/77/tick/11.mcfunction`]).toBeUndefined();

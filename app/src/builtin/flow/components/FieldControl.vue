@@ -1,6 +1,10 @@
 <template>
 	<div class="column gap-2">
 		<McSelect v-if="field.key === 'disc'" :label="label" :model-value="String(value)" :options="discs" @update:model-value="set($event)" />
+		<div v-else-if="field.key === 'outputs'" class="row gap-2 align-center">
+			<span class="grow">{{ label }}: {{ value }}</span>
+			<McButton v-for="d in [-1, 1]" :key="d" variant="ghost" :size="24" :icon="d < 0 ? 'remove' : 'add'" :disabled="Number(value) + d < (field.min ?? 1) || Number(value) + d > (field.max ?? 1)" :aria-label="$t(`${P}.insp.outputs.${d < 0 ? 'remove' : 'add'}`)" @click="set(Number(value) + d)" />
+		</div>
 		<McSelect v-else-if="kind in options" :label="label" :model-value="isText ? String(value) : Number(value)" :options="options[kind]" :help="hint" @update:model-value="set($event)" />
 		<McCombobox v-else-if="kind in combos" :label="label" :model-value="String(value)" :options="combos[kind]" @update:model-value="set($event)" />
 		<McInput v-else-if="kind in inputs" v-bind="inputs[kind]" :label="label" :model-value="kind === 'int' || kind === 'number' ? Number(value) : String(value)" :debounce="300" @update:model-value="input($event)" />
@@ -22,7 +26,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { McCombobox, McCoords, McInput, McItemPicker, McSelect, McSwitch } from '@/app/ui';
+import { McButton, McCombobox, McCoords, McInput, McItemPicker, McSelect, McSwitch } from '@/app/ui';
 import type { Activator, FieldDef, Pos, Val, Who, With } from '@/app/core/flow/types';
 import type { MapData } from '@/app/core/mapFile';
 import { activeRegistries } from '@/app/core/versions';
@@ -73,9 +77,7 @@ const options = computed(() => ({
 	select: choices.value,
 }) as Record<string, { label: string, value: string | number }[]>);
 
-// The disc of player.give: none, or a music disc event of the map
-const discs = computed(() => [{ label: t(`${P}.insp.noDisc`), value: '' }, ...named(props.map.sounds.events.filter((e) => e.disc).map((e) => e.path))]);
-
+const discs = computed(() => [{ label: t(`${P}.insp.noDisc`), value: '' }, ...named(props.map.sounds.events.filter((e) => e.disc).map((e) => e.path))]); // player.give: none, or a music disc of the map
 // A flow sound is a path without a namespace (the schema's rule).
 const combos = computed(() => ({
 	sound: props.map.sounds.events.filter((e) => !e.path.includes(':') && (!props.field.options || props.field.options.includes(e.kind))).map((e) => e.path),

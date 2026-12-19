@@ -26,18 +26,13 @@ export function receivePoint(cutscene: Cutscene, selection: Selection, time: num
 
 type PointEdit = { type: 'delete-point' | 'move-point'; id: number; index: number; tick: number; actor?: number };
 
-// An actor key (edit.actor is the actor id) is stored at the feet, so a moved key takes the player's feet, not the eyes
+// An actor key (edit.actor is the actor id) is stored at the feet: without an actor in the selection, receivePoint keeps the point as is
 export function applyPointEdit(cutscene: Cutscene, edit: PointEdit, position?: Position): boolean {
-	const actor = edit.actor === undefined ? undefined : cutscene.actors.find((a) => a.id === edit.actor);
-	if (edit.actor !== undefined && !actor) return false;
-	const keys = actor ? actor.keys : cutscene.camera.keys;
-	const key = [...keys].sort((a, b) => a.t - b.t)[edit.index - 1];
+	const keys = edit.actor === undefined ? cutscene.camera.keys : cutscene.actors.find((a) => a.id === edit.actor)?.keys;
+	const key = [...keys ?? []].sort((a, b) => a.t - b.t)[edit.index - 1];
 	if (!key || Math.round(key.t * 20) !== edit.tick) return false;
-	if (edit.type === 'delete-point') keys.splice(keys.indexOf(key), 1);
-	else if (position) {
-		const [x, y, z] = position.point;
-		Object.assign(key, { x, y, z, rx: position.rotation[0], ry: position.rotation[1] });
-	}
+	if (edit.type === 'delete-point') keys?.splice(keys.indexOf(key), 1);
+	else if (position) receivePoint(cutscene, { kind: 'key', key }, key.t, position, true);
 	return true;
 }
 
@@ -63,14 +58,13 @@ export default {
 		case 'move-point':
 		case 'delete-actor-point':
 		case 'move-actor-point': {
-			// <cutscene> [<actor>] <key number> <tick> then, to move, x y z rx ry
-			const actor = args[2].includes('actor');
-			const type = args[2].replace('-actor', '');
-			const n = args.slice(3, actor ? 7 : 6);
-			if (n.length !== (actor ? 4 : 3) || !n.every(isInteger) || Number(n.at(-2)) < 1) throw new Error('Invalid cutscene point');
-			const edit = { type, id: Number(n[0]), ...(actor ? { actor: Number(n[1]) } : {}), index: Number(n.at(-2)), tick: Number(n.at(-1)) };
-			if (type === 'delete-point') return commandFormat(args, edit, false);
-			const v = args.slice(3 + n.length, 8 + n.length).map(number);
+			// <cutscene> [<actor>] <key number> <tick>, then x y z rx ry to move
+			const a = args[2].includes('actor') ? 1 : 0;
+			const n = args.slice(3, 6 + a);
+			if (n.length !== 3 + a || !n.every(isInteger) || Number(n.at(-2)) < 1) throw new Error('Invalid cutscene point');
+			const edit = { type: args[2].replace('-actor', ''), id: Number(n[0]), ...(a ? { actor: Number(n[1]) } : {}), index: Number(n.at(-2)), tick: Number(n.at(-1)) };
+			if (edit.type === 'delete-point') return commandFormat(args, edit, false);
+			const v = args.slice(6 + a, 11 + a).map(number);
 			if (v.length !== 5 || !v.every(Number.isFinite)) throw new Error('Invalid cutscene point');
 			return commandFormat(args, { ...edit, coordinates: { point: v.slice(0, 3), rotation: v.slice(3) } }, false);
 		}

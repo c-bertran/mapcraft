@@ -3,16 +3,12 @@
 		<div class="rg-root">
 			<div class="rg-list">
 				<div class="ed-head justify-between">
-					<span>{{ s('rigs') }}</span>
-					<span class="rg-actions">
-						<IconBtn icon="upload_file" :label="s('rigImport')" @click="picker?.click()" />
-						<IconBtn icon="add" :label="s('rigAdd')" @click="add" />
-					</span>
-					<input ref="picker" type="file" accept=".bbmodel,.json" hidden @change="importFile" />
+					<span class="grow">{{ s('rigs') }}</span>
+					<IconBtn icon="upload_file" :label="s('rigImport')" @click="picker?.click()" />
+					<IconBtn icon="add" :label="s('rigAdd')" @click="add" />
+					<input ref="picker" type="file" accept=".bbmodel,.json" hidden @click="($event.target as HTMLInputElement).value = ''" @change="importFile" />
 				</div>
-				<div v-if="notes.length" class="rg-notes">
-					<div v-for="(n, i) in notes" :key="i" class="ed-hint">{{ n }}</div>
-				</div>
+				<div v-for="(n, i) in notes" :key="i" class="ed-hint p-2">{{ n }}</div>
 				<McList v-if="rigs.length" class="ed-list">
 					<McRow v-for="r in rigs" :key="r.id" icon="accessibility_new" :selected="r.id === rig?.id" @click="selected = r.id">
 						<span class="ed-name grow">{{ r.name }}</span>
@@ -144,12 +140,8 @@ function add() {
 
 const picker = ref<HTMLInputElement>();
 const notes = ref<string[]>([]);
-const PACK = 'assets/mapcraft_rig';
-
 async function importFile(event: Event) {
-	const input = event.target as HTMLInputElement;
-	const file = input.files?.[0];
-	input.value = '';
+	const file = (event.target as HTMLInputElement).files?.[0];
 	if (!file) return;
 	try {
 		const model = JSON.parse(await file.text()) as BbModel;
@@ -157,19 +149,14 @@ async function importFile(event: Event) {
 		const result = convertBbmodel(model, name);
 		if (!result.parts.length) throw new Error(result.warnings.join(' '));
 		const root = `${env.resource}/${mapPackDir(currentMapDir().split(/[\\/]/).pop()!)}`;
-		const rigDir = slug(name) || 'rig';
-		for (const dir of [`models/item`, `items`, `textures/item`]) {
-			await removeFile(`${root}/${PACK}/${dir}/${rigDir}`, { recursive: true }).catch(() => {});
-		}
+		await Promise.all(['models/item', 'items', 'textures/item'].map((d) => removeFile(`${root}/assets/mapcraft_rig/${d}/${slug(name) || 'rig'}`, { recursive: true }).catch(() => {})));
 		for (const [path, content] of Object.entries(result.files)) {
-			const full = `${root}/${path}`;
-			await mkdir(full.slice(0, full.lastIndexOf('/')), { recursive: true });
-			await writeFile(full, typeof content === 'string' ? new TextEncoder().encode(content) : content);
+			await mkdir(`${root}/${path.slice(0, path.lastIndexOf('/'))}`, { recursive: true });
+			await writeFile(`${root}/${path}`, typeof content === 'string' ? new TextEncoder().encode(content) : content);
 		}
-		const list = props.data.rigs ??= [];
-		const created: Rig = { id: Math.max(0, ...list.map((x) => x.id)) + 1, name, parts: result.parts };
-		list.push(created);
-		selected.value = created.id;
+		const id = Math.max(0, ...(props.data.rigs ??= []).map((x) => x.id)) + 1;
+		props.data.rigs.push({ id, name, parts: result.parts });
+		selected.value = id;
 		notes.value = [...(model.animations?.length ? [s('rigImportAnimations')] : []), ...result.warnings];
 		toast.info(s('rigImported', { n: result.parts.length }));
 	} catch (e) {
@@ -260,17 +247,6 @@ function setVec(part: RigPart, key: Vector, axis: number, value: string | number
 	gap: 8px;
 	min-width: 0;
 	min-height: 0;
-	overflow: auto;
-}
-.rg-actions {
-	display: flex;
-}
-.rg-notes {
-	display: flex;
-	flex-direction: column;
-	gap: 4px;
-	padding: 6px 8px;
-	max-height: 140px;
 	overflow: auto;
 }
 .rg-vec {

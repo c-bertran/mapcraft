@@ -31,16 +31,13 @@
 				</div>
 				<label>{{ $t('builtin.sound.import.gain') }}</label>
 				<McInput type="number" :model-value="opts.gain" :min="-24" :max="12" :step="0.5" suffix="dB" :disabled="opts.normalize" @update:model-value="opts.gain = Math.min(12, Math.max(-24, Number($event) || 0))" />
-				<template v-if="level">
-					<label />
-					<div class="column gap-1 ed-muted">
-						<span>{{ $t('builtin.sound.import.level', fmt(level)) }}</span>
-						<span v-if="after">{{ $t('builtin.sound.import.levelAfter', fmt(after)) }}</span>
-						<span v-if="picked.length > 1">{{ $t('builtin.sound.import.levelFile', { name: picked[0].name }) }}</span>
-					</div>
-				</template>
 				<label>{{ $t('builtin.sound.import.quality') }}</label>
 				<McSlider v-model="opts.quality" :min="0" :max="10" :step="1" />
+			</div>
+			<div v-if="level" class="column gap-1 ed-muted">
+				<span>{{ $t('builtin.sound.import.level', fmt(level)) }}</span>
+				<span v-if="gain !== 0">{{ $t('builtin.sound.import.levelAfter', fmt(level, gain)) }}</span>
+				<span v-if="picked.length > 1">{{ $t('builtin.sound.import.levelFile', { name: picked[0].name }) }}</span>
 			</div>
 			<div class="ed-hint">{{ $t('builtin.sound.import.hint') }}</div>
 		</template>
@@ -55,8 +52,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McButton, McCheckbox, McDialog, McIcon, McInput, McSegmented, McSlider, useToast } from '@/app/ui';
-import { importSound, measureFile, type Level } from '../lib/audio';
-import { gainToTarget } from '../lib/loudness';
+import { importSound, measureFile } from '../lib/audio';
+import { gainToTarget, type Level } from '../lib/loudness';
 import { KINDS, PATH_RE, PRESETS, folderOf, groupFiles, kindOfPath, nextId, normalizeName, type Kind, type SoundEvent } from '../lib/model';
 import { data, files, mapDir, noteFile, selected } from '../lib/state';
 
@@ -74,13 +71,8 @@ const done = ref(0);
 const state = reactive<Record<string, string>>({});
 const opts = reactive({ mono: true, trim: false, normalize: false, gain: 0, quality: 5 });
 const level = ref<Level>();
-const after = computed(() => {
-	const l = level.value;
-	if (!l) return undefined;
-	const db = opts.normalize ? gainToTarget(l.lufs, l.peak) : opts.gain;
-	return db === 0 ? undefined : { lufs: l.lufs + db, peak: l.peak + db };
-});
-const fmt = (l: Level) => ({ lufs: l.lufs.toFixed(1), peak: l.peak.toFixed(1) });
+const fmt = (l: Level, db = 0) => ({ lufs: (l.lufs + db).toFixed(1), peak: (l.peak + db).toFixed(1) });
+const gain = computed(() => (level.value && opts.normalize ? gainToTarget(level.value) : opts.gain));
 const kinds = computed(() => KINDS.map((value) => ({ value, label: t(`builtin.sound.kind.${value}`) })));
 const folderOk = computed(() => !folder.value || PATH_RE.test(folder.value));
 const groups = computed(() => {
@@ -96,7 +88,6 @@ watch(open, (o) => {
 	kind.value = kindOfPath(folder.value);
 	for (const k of Object.keys(state)) delete state[k];
 });
-// The first file's level, measured once decoded.
 watch(() => picked.value[0]?.file, (f) => {
 	level.value = undefined;
 	if (f) void measureFile(f).then((l) => { if (picked.value[0]?.file === f) level.value = l; }).catch(() => {});

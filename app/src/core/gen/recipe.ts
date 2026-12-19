@@ -13,20 +13,15 @@ type J = Record<string, any>;
 
 // An ingredient: an id, a "#tag", or a list of ids (a list cannot hold a tag).
 export type Ing = string | string[];
-
 const one = (x: unknown): string => {
 	if (typeof x === 'string') return x;
 	const o = (x ?? {}) as { item?: string, tag?: string };
 	return o.item ?? (o.tag ? `#${o.tag}` : '');
 };
 const ing = (v: unknown): Ing => (Array.isArray(v) ? v.map(one).filter(Boolean) : one(v));
-
 export const ingItems = (v: Ing | undefined): string[] => [v ?? ''].flat().filter(Boolean);
-const ingOut = (v: Ing): Ing => {
-	const items = ingItems(v);
-	return items.length === 1 ? items[0] : items;
-};
-const ingKey = (v: Ing) => ingItems(v).join(',');
+const ingKey = (v: Ing) => ingItems(v).join();
+const ingOut = (v: Ing): Ing => (ingItems(v).length === 1 ? ingItems(v)[0] : ingItems(v));
 const first = (v: Ing) => ingItems(v)[0] ?? '';
 
 const res = (v: unknown): { id: string, count: number } => {

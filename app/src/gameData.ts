@@ -94,13 +94,9 @@ export async function gameTags(): Promise<Record<string, string[]>> {
   return out;
 }
 
-// The real ids (#minecraft:enchantable/armor) of the vanilla tags of one registry, sorted.
-export async function gameTagIds(kind: 'block' | 'item' | 'entity_type'): Promise<string[]> {
-  const j = await gameJar();
-  return (j?.names ?? []).flatMap((f) => {
-    const m = TAG.exec(f);
-    return m && m[1] === kind ? [`#minecraft:${m[2]}`] : [];
-  }).sort();
+// The ids (#minecraft:enchantable/armor) of the vanilla tags of one registry, sorted.
+export async function gameTagIds(kind: string): Promise<string[]> {
+  return ((await gameJar())?.names ?? []).map((f) => TAG.exec(f)).filter((m) => m?.[1] === kind).map((m) => `#minecraft:${m![2]}`).sort();
 }
 
 const ADV = /^data\/minecraft\/advancement\/((?!recipes\/).*)\.json$/;
