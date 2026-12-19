@@ -118,9 +118,10 @@ const USE_ICONS = { cutscene: 'movie', area: 'select_all', spawn: 'home', list: 
 const { t } = useI18n();
 const toast = useToast();
 const e = current;
-const open = reactive({ sound: true, dialogue: true, playback: true, variants: true, used: true, cmd: false });
+const open = reactive({ sound: true, dialogue: true, playback: true, disc: true, variants: true, used: true, cmd: false });
 const draft = ref('');
 const vanilla = computed(() => e.value?.path.startsWith('minecraft:') ?? false);
+const discOk = computed(() => !vanilla.value && e.value?.length !== undefined);
 const kinds = computed(() => KINDS.map((value) => ({ value, label: t(`builtin.sound.kind.${value}`) })));
 const sources = computed(() => [
 	{ value: '', label: t('builtin.sound.insp.sourceDefault', { source: e.value ? DEFAULT_SOURCE[e.value.kind] : '' }) },
@@ -166,6 +167,13 @@ function seek(at: number) {
 function opt<K extends keyof SoundEvent>(key: K, value: SoundEvent[K] | '' | undefined) {
 	if (value === '' || value === undefined) delete e.value![key];
 	else e.value![key] = value as SoundEvent[K];
+}
+
+function setDisc<K extends 'description' | 'comparator'>(key: K, value: NonNullable<SoundEvent['disc']>[K] | undefined) {
+	const d = e.value?.disc;
+	if (!d) return;
+	if (value === undefined) delete d[key];
+	else d[key] = value;
 }
 
 function vopt<K extends keyof Variant>(v: Variant, key: K, value: Variant[K], fallback: Variant[K]) {

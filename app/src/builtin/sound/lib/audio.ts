@@ -2,6 +2,7 @@ import { exists, mkdir, readDir, readFile, remove, writeFile } from '@tauri-apps
 import { parseBuffer } from 'music-metadata';
 import { env } from '@/app/env';
 import { mapPackDir } from '@/app/core/packs';
+import { gainToTarget, integratedLoudness, samplePeak } from './loudness';
 import type { FileInfo } from './model';
 
 const root = (mapDir: string) => `${env.resource}/${mapPackDir(mapDir.split(/[\\/]/).pop()!)}/assets/mapcraft/sounds`;
@@ -52,7 +53,16 @@ export function peaks(buf: AudioBuffer, n: number): number[] {
 	});
 }
 
-interface ImportOptions { mono: boolean, trim: boolean, normalize: boolean, quality: number }
+interface ImportOptions { mono: boolean, trim: boolean, normalize: boolean, gain: number, quality: number }
+export interface Level { lufs: number, peak: number }
+
+export const measure = (channels: Float32Array[], rate: number): Level => ({ lufs: integratedLoudness(channels, rate), peak: samplePeak(channels) });
+
+// Decodes a picked file with the webview and measures it.
+export async function measureFile(file: File): Promise<Level> {
+	const buf = await audioContext().decodeAudioData(await file.arrayBuffer());
+	return measure(Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c)), buf.sampleRate);
+}
 
 function process(buf: AudioBuffer, o: ImportOptions): Float32Array[] {
 	let chans = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c).slice());
@@ -65,9 +75,11 @@ function process(buf: AudioBuffer, o: ImportOptions): Float32Array[] {
 		while (b > a && !loud(b - 1)) b--;
 		chans = chans.map((c) => c.slice(a, b));
 	}
-	if (o.normalize) {
-		const peak = Math.max(...chans.map((c) => c.reduce((m, x) => Math.max(m, Math.abs(x)), 0)));
-		if (peak > 0) for (const c of chans) c.forEach((x, i) => { c[i] = x * (0.891 / peak); }); // -1 dBFS
+	// Normalize replaces the manual gain; the peak cap keeps it from clipping.
+	const db = o.normalize ? (() => { const l = measure(chans, buf.sampleRate); return gainToTarget(l.lufs, l.peak); })() : o.gain;
+	if (db !== 0) {
+		const k = 10 ** (db / 20);
+		for (const c of chans) for (let i = 0; i < c.length; i++) c[i] *= k;
 	}
 	return chans;
 }
@@ -87,7 +99,7 @@ export async function importSound(mapDir: string, file: File, dest: string, o: I
 	const info = await fileInfo(bytes).catch(() => undefined);
 	let out: Uint8Array = bytes;
 	let result: FileInfo = { channels: info?.channels, duration: info?.duration };
-	if (!/vorbis/i.test(info?.codec ?? '') || o.trim || o.normalize || (o.mono && (info?.channels ?? 2) > 1)) {
+	if (!/vorbis/i.test(info?.codec ?? '') || o.trim || o.normalize || o.gain !== 0 || (o.mono && (info?.channels ?? 2) > 1)) {
 		const buf = await audioContext().decodeAudioData(bytes.slice().buffer);
 		const chans = process(buf, o);
 		out = await encode(chans, buf.sampleRate, o.quality);

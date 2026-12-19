@@ -45,7 +45,8 @@
 import { computed, reactive, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { McButton, McCheckbox, McDialog, McIcon, McInput, McSegmented, McSlider, useToast } from '@/app/ui';
-import { importSound } from '../lib/audio';
+import { importSound, measureFile, type Level } from '../lib/audio';
+import { gainToTarget } from '../lib/loudness';
 import { KINDS, PATH_RE, PRESETS, folderOf, groupFiles, kindOfPath, nextId, normalizeName, type Kind, type SoundEvent } from '../lib/model';
 import { data, files, mapDir, noteFile, selected } from '../lib/state';
 
@@ -61,7 +62,15 @@ const over = ref(false);
 const busy = ref(false);
 const done = ref(0);
 const state = reactive<Record<string, string>>({});
-const opts = reactive({ mono: true, trim: false, normalize: false, quality: 5 });
+const opts = reactive({ mono: true, trim: false, normalize: false, gain: 0, quality: 5 });
+const level = ref<Level>();
+const after = computed(() => {
+	const l = level.value;
+	if (!l) return undefined;
+	const db = opts.normalize ? gainToTarget(l.lufs, l.peak) : opts.gain;
+	return db === 0 ? undefined : { lufs: l.lufs + db, peak: l.peak + db };
+});
+const fmt = (l: Level) => ({ lufs: l.lufs.toFixed(1), peak: l.peak.toFixed(1) });
 const kinds = computed(() => KINDS.map((value) => ({ value, label: t(`builtin.sound.kind.${value}`) })));
 const folderOk = computed(() => !folder.value || PATH_RE.test(folder.value));
 const groups = computed(() => {
@@ -76,6 +85,11 @@ watch(open, (o) => {
 	folder.value = props.folder ?? '';
 	kind.value = kindOfPath(folder.value);
 	for (const k of Object.keys(state)) delete state[k];
+});
+// The first file's level, measured once decoded.
+watch(() => picked.value[0]?.file, (f) => {
+	level.value = undefined;
+	if (f) void measureFile(f).then((l) => { if (picked.value[0]?.file === f) level.value = l; }).catch(() => {});
 });
 watch(kind, (k) => {
 	opts.mono = PRESETS[k].mono;
