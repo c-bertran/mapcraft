@@ -68,6 +68,9 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 - [x] *Play in game*, then `/reload`: the cutscene plays once. *Play from the playhead* starts it at that time, with the actors in place.
 - [x] Right-click a camera point label in game: *Delete this point*, *Move it to my position*, *Teleport me to it* and *Preview from it* each do what they say, and the app follows.
 - [x] Make a rig (block parts, then an item part) in *Rigs*, give it to an actor, add bone keys and face keys with lips and auto blink: the parts move together, the bones turn at their time, the face changes and blinks.
+- [ ] Right-click an actor point label in game (one label per actor key, "<actor> · n · t s"): *Delete this point* and *Move it to my position* (your feet, not your eyes) change that actor key in the app, not a camera key; *Teleport me to it* puts your feet on the point; *Preview from it* plays from its time. A stale point (moved in the app first) is refused with a message.
+- [ ] In *Rigs*, import a Blockbench `.bbmodel` with 2+ nested bones, a rotated cube and an embedded texture: one part per bone with the right parents; `assets/mapcraft_rig/` (models, items, textures) appears in the map's resource pack; the notes list rounded rotations and say animations are not imported. In game, the rig is whole, faces the right way (not turned 180°) and its textures map correctly.
+- [ ] Give an armor stand actor two states with a `Pose`, the first with a transition (*Ease in-out*): in game the limbs move smoothly from one pose to the other. With *None (jump)* they snap at the second state's time, as before.
 
 **Advancements**
 
@@ -79,6 +82,17 @@ After every change: **save in the app**, then run `/reload` in the game and chec
 - [x] On the canvas, drag a node onto another: it moves, its id (`mapcraft-data:<id>`) is unchanged. Drag a node onto its own child: refused with a message.
 - [x] In a criterion, open *Raw JSON*, add a condition the form lacks, leave the field, save and reopen: it is kept (as a chip), and the game loads the pack with no `Couldn't load advancement` in the log.
 - [x] In a flow, *New detector…* then *Open in the advancement editor* land on the right screen.
+
+**Sound, flows, recipes, function editor**
+
+- [ ] Import a loud file: the dialog shows its peak (dBFS) and loudness (LUFS). With *Normalize*, the imported sound measures about -14 LUFS, or less when its peak would pass -1 dBFS; the gain input is disabled. With a gain of -6 dB it is clearly quieter. An `.ogg` imported with no option is byte-identical to the source.
+- [ ] Mark a music with a known length as a *Music disc* (description, comparator 7). Reopen the world (a new disc loads only at world open, not on `/reload`), run `function mapcraft-data:sound/disc/<path>/give {count:1}`: the disc plays the sound in a jukebox, its tooltip shows the description, a comparator next to the jukebox gives 7. A flow *Give an item* with that disc gives it.
+- [ ] `function mapcraft:sound/say {sound:"<voice>"}` on a voice longer than 5 s: the line stays in the action bar the whole time, without blinking. A second `say` replaces it at once; `sound/stop` on that voice and `sound/stop_all` clear it.
+- [ ] Play list A, wait for its 2nd track, `function mapcraft:sound/music/push {id:<B>}`, then `sound/music/pop`: list A comes back on its 2nd track (from that track's beginning), then goes on with the 3rd.
+- [ ] *Sound → Music*: drag on the map draws a zone and its area; click a zone to select its area; move and resize it; the table below follows the selection. The new zone shows in *Zones*. In game, entering it starts its music.
+- [ ] Flow with *Run in order* (3 outputs, a *Wait 40 t* on output 1): outputs 2 and 3 run at once, output 1's next node 2 s later. Add and remove outputs in the inspector; removing one deletes its links. The inspector shows the node's help text.
+- [ ] Recipe slot with 2 items (oak and birch planks) and another with the tag `#minecraft:planks`, plus a nested tag such as `#minecraft:enchantable/armor` in the list: saved, reopened intact, and each works in game with any of the items.
+- [ ] Function editor: commands, `execute` subcommands, selectors and their arguments, `~ ^`, SNBT, strings, numbers, comments and `$` / `$(var)` macro lines are coloured, in the light and dark themes. **Ctrl+S** saves, **Ctrl+Z** undoes, the editor is read-only while saving.
 
 - [x] Close and reopen the map. Everything is still there (`mapcraft.yaml` in the world folder).
 
