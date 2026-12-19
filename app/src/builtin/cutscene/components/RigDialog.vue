@@ -4,7 +4,14 @@
 			<div class="rg-list">
 				<div class="ed-head justify-between">
 					<span>{{ s('rigs') }}</span>
-					<IconBtn icon="add" :label="s('rigAdd')" @click="add" />
+					<span class="rg-actions">
+						<IconBtn icon="upload_file" :label="s('rigImport')" @click="picker?.click()" />
+						<IconBtn icon="add" :label="s('rigAdd')" @click="add" />
+					</span>
+					<input ref="picker" type="file" accept=".bbmodel,.json" hidden @change="importFile" />
+				</div>
+				<div v-if="notes.length" class="rg-notes">
+					<div v-for="(n, i) in notes" :key="i" class="ed-hint">{{ n }}</div>
 				</div>
 				<McList v-if="rigs.length" class="ed-list">
 					<McRow v-for="r in rigs" :key="r.id" icon="accessibility_new" :selected="r.id === rig?.id" @click="selected = r.id">
@@ -83,7 +90,12 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { McButton, McDialog, McEmpty, McInput, McList, McRow, McSegmented, McSelect, McTable, useToast } from '@/app/ui';
+import { mkdir, remove as removeFile, writeFile } from '@tauri-apps/plugin-fs';
+import { env } from '@/app/env';
+import { mapPackDir } from '@/app/core/packs';
+import { currentMapDir } from '@/app/useMapEditor';
 import type { MapData } from '@/app/core/mapFile';
+import { convertBbmodel, slug, type BbModel } from '../bbmodel';
 import { useSeq, type Rig, type RigPart } from '../interface';
 import { PART_ID, partErrors, partUsed, renamePart, rigUsers } from '../rig';
 import IconBtn from './IconBtn.vue';
@@ -128,6 +140,41 @@ function add() {
 	};
 	list.push(created);
 	selected.value = created.id;
+}
+
+const picker = ref<HTMLInputElement>();
+const notes = ref<string[]>([]);
+const PACK = 'assets/mapcraft_rig';
+
+async function importFile(event: Event) {
+	const input = event.target as HTMLInputElement;
+	const file = input.files?.[0];
+	input.value = '';
+	if (!file) return;
+	try {
+		const model = JSON.parse(await file.text()) as BbModel;
+		const name = file.name.replace(/\.(bbmodel|json)$/i, '');
+		const result = convertBbmodel(model, name);
+		if (!result.parts.length) throw new Error(result.warnings.join(' '));
+		const root = `${env.resource}/${mapPackDir(currentMapDir().split(/[\\/]/).pop()!)}`;
+		const rigDir = slug(name) || 'rig';
+		for (const dir of [`models/item`, `items`, `textures/item`]) {
+			await removeFile(`${root}/${PACK}/${dir}/${rigDir}`, { recursive: true }).catch(() => {});
+		}
+		for (const [path, content] of Object.entries(result.files)) {
+			const full = `${root}/${path}`;
+			await mkdir(full.slice(0, full.lastIndexOf('/')), { recursive: true });
+			await writeFile(full, typeof content === 'string' ? new TextEncoder().encode(content) : content);
+		}
+		const list = props.data.rigs ??= [];
+		const created: Rig = { id: Math.max(0, ...list.map((x) => x.id)) + 1, name, parts: result.parts };
+		list.push(created);
+		selected.value = created.id;
+		notes.value = [...(model.animations?.length ? [s('rigImportAnimations')] : []), ...result.warnings];
+		toast.info(s('rigImported', { n: result.parts.length }));
+	} catch (e) {
+		toast.error(s('rigImportFail', { error: e instanceof Error ? e.message : String(e) }));
+	}
 }
 
 function remove(r: Rig) {
@@ -213,6 +260,17 @@ function setVec(part: RigPart, key: Vector, axis: number, value: string | number
 	gap: 8px;
 	min-width: 0;
 	min-height: 0;
+	overflow: auto;
+}
+.rg-actions {
+	display: flex;
+}
+.rg-notes {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	padding: 6px 8px;
+	max-height: 140px;
 	overflow: auto;
 }
 .rg-vec {
