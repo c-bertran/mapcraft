@@ -7,6 +7,8 @@ execute if entity @s[tag=mapcraft.npc.cine] run function mapcraft:npc/cine/stop
 attribute @s minecraft:movement_speed modifier remove mapcraft:npc
 attribute @s minecraft:jump_strength modifier remove mapcraft:npc
 clear @s minecraft:paper[custom_data~{mapcraft_npc:1b}]
+# under the world first: the double dies there, its fall and death particles out of sight
+execute as @e[tag=mapcraft.npc.conv,tag=mapcraft.npc.mine] at @s run tp @s ~ -1000 ~
 kill @e[tag=mapcraft.npc.conv,tag=mapcraft.npc.mine]
 tag @s remove mapcraft.npc.talking
 tag @s remove mapcraft.npc.reply
