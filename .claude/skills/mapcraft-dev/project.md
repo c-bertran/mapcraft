@@ -59,12 +59,14 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
   - `cutscenes[{id, name, tag, description, duration, position, points[{x, y, z, rx, ry, duration, transition}]}]`
   - `music[{id, name, category, replace?, subtitle?, duration?, sounds[{name, type?, volume?, pitch?, weight?, stream?, preload?, attenuation_distance?}]}]`
   - `recipes[{name, data}]` and `advancements[{name, data}]`
-  - `npcs[{id, name, skin, x, y, z, rx, look, glow, zone?, timbre?, entries[{when?, line}], lines[{id, speaker, text, voice?, next?, choices[{text, next?, when?, effects}], effects}]}]`; `cutscenes[].actors[].npc?` reuses an NPC's look (not with `rig`).
+  - `npcs[{id, name, skin, x, y, z, rx, look, glow, cinematic, zone?, timbre?, entries[{when?, line}], lines[{id, speaker, text, voice?, next?, choices[{text, next?, when?, effects}], effects}]}]`; `cutscenes[].actors[].npc?` reuses an NPC's look (not with `rig`).
   - Ids are integers ≥ 1, because generated function and score names use them.
   - The file is hand-editable, so it is a trust boundary. Errors carry the line number (`MapFileError.line`), and a broken file is never overwritten.
   - Any schema change is part of the plan. A breaking change needs `version: 2` plus a migration, and the user's decision.
 - **Flow nodes** (`core/flow/nodes/*.ts`): `compile(node, ctx)` gets `ctx.map` (the whole `MapData`). An event fires as `function #mapcraft-data:on/<path>`; add its tag path to the `tags` Set in `core/gen/flow.ts`.
-- **NPC runtime** (`core/gen/npc.ts` + `datapack/.../npc/`): per NPC `npc/<id>/{spawn,tick,presence,talk,line/<l>}`; `MC_Npc` trigger (dialog buttons) and `MC_NpcId` objectives; scores `#hide<id>` / `#busy<id> MC_Npc` hide the NPC (flow, cutscene actor); default pack calls map data via `built_in/npc/call {fn:"tick"|"load"}`.
+- **NPC runtime** (`core/gen/npc.ts` + `datapack/.../npc/`): per NPC `npc/<id>/{spawn,tick,presence,talk,line/<l>,view/<l>,pick/<l>}`, per map `npc/c/<code>` (a choice's effects + next) and `npc/s/<code>` (the player's reply echoed); `MC_NpcId` on the NPC; scores `#hide<id>` / `#busy<id> MC_Npc` hide the NPC (flow, cutscene actor); default pack calls map data via `built_in/npc/call {fn:"tick"|"load"}` and the bridges `built_in/npc/{view,pick,choice,said}`.
+  - Conversations (`npc/conv/`, ticked from `main`): text in the chat, choices below it, selected with the wheel / Z S, confirmed with F, left click, sneak or jump; the player is frozen. Per-player state in scores (`MC_NpcTalk/Line/Sel/N/Said/Slot/Idle/Cam/Shot/Pend`) and tags (`mapcraft.npc.talking`, `.reply`, `.f`…); the anchor/camera/double entities carry the player's `MC_PlayerID` and `own`/`disown` tag them `mapcraft.npc.mine` for one call. Orphans die each tick; a talk ends if its anchor or NPC is gone.
+  - Cinematic (`npc.cinematic`, default true, `npc/cine/` + `npc/cam/`): the player spectates an item_display camera; a mannequin double with their skin and gear faces the NPC; over-the-shoulder shots only, side picked once per talk by ray casts (`#mapcraft:npc/camera_pass`). Text never goes through a macro: it is generated per line.
 - **Log bridge:**
   - In game, `/mapcraft` commands print `tellraw` lines. The 26.3 client logs them as `[CHAT] …`, with a translate fallback so that they show up even without the resource pack.
   - `core/shell.ts` parses them, and each editor's `shell.ts` handles its own commands.
@@ -110,11 +112,15 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - `/rotate <target> <rotation>` and `facing <pos>` / `facing entity <e> [eyes|feet]`. `/spectate [<target>] [<player>]`; a bare `spectate` stops.
   - `rotate @s facing entity @p eyes` aims from the executor's anchor: add `anchored eyes`, or a mob looks above the player's head.
 - Inline predicates (`execute if predicate {...}`) and advancement conditions use `type` (not `condition`): `{type:"minecraft:entity_properties",entity:"this",predicate:{"minecraft:type_specific/player":{input:{sneak:true}}}}`.
+- Skin copy: `item modify` a `player_head` in an item_display with `{type:"minecraft:fill_player_head",entity:"this"}`, read `item.components."minecraft:profile".name`, then `data merge entity <mannequin> {profile:"$(name)"}`.
+- Spectator FOV grows ×1.1 while flying; a negative `movement_speed` modifier narrows it. `spectate <e> @s` must be repeated each tick to stay attached.
+- Macros: a `$` line must contain a `$(…)` or the function fails to load; `execute if function` passes no macro args (call `with storage` and report through a score).
+- Loot tables (vanilla 26.4 jar): an entry's functions are `modifier: {type:…}` (or a list), a pool's conditions `condition: {type:…}`. The old `functions`/`conditions` keys are **ignored without any error**, so the boot test can't catch them. Inline item modifiers: `item modify … {type:"minecraft:fill_player_head",entity:"this"}`.
 - NPC building blocks (probe pack `tests/boot/npc-probe`, checked in game on 26.3/26.4, 2026-12-18):
   - `minecraft:mannequin`: player model, `profile:"Name"` / `{name}` / `{texture:"ns:path"}`, `immovable`, `pose`, `main_hand`, `hide_description`. Small `tp` steps animate its legs. `teleport_duration` is dropped on it.
   - Click: a separate `minecraft:interaction` (`width:0.8f,height:2.0f,response:1b`) teleported onto the NPC each tick. As a passenger it sits above the head and the body takes the clicks.
   - Right click → `player_interacted_with_entity`, left → `player_hurt_entity`. Revoke the advancement first in its reward: a reward that fails once leaves it granted and the click dead.
-  - `/dialog`: a `data/<ns>/dialog/*.json` file loads only when the world opens, never on `/reload` (functions naming it then fail to load). Generate dialogs inline: `dialog show @s {type:"minecraft:multi_action",...}`. Buttons: `{type:"minecraft:run_command",command:"trigger <obj> set N"}` (no slash, no op prompt).
+  - `/dialog` (not used any more: it pauses the game and cuts long labels): a `data/<ns>/dialog/*.json` file loads only when the world opens, never on `/reload` (functions naming it then fail to load). Generate dialogs inline: `dialog show @s {type:"minecraft:multi_action",...}`. Buttons: `{type:"minecraft:run_command",command:"trigger <obj> set N"}` (no slash, no op prompt).
 - 26.3 renames:
   - `minecraft:chain` → `minecraft:iron_chain`.
   - Game rules are snake_case: `command_block_output`, `max_command_sequence_length`, `send_command_feedback`. Registry `minecraft:game_rule`.
