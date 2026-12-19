@@ -103,6 +103,7 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 
 - 26.3 was released on 2026-09-15. Data pack format 121.0, resource pack format 97.1.
 - 26.4 was released on 2026-12-08. Data pack format 129.0, resource pack format 104.0. Adds ice/calcite/snow blocks, the frostbite mob, the freezing effect; removes the `minecraft:intentionally_empty` sound event. The default datapack, editor pack and functional tests pass unchanged on it.
+- Chunk palettes (26.x worlds): a block in its default state has no `Properties` at all (`oak_log{}` is `axis=y`, `oak_stairs{}` faces north); a non-default state lists them all. The registries carry `block_defaults` (from `reports/blocks.json`, `scripts/gen-registries.sh`) and the 3D resolver merges them under the stored ones.
 - 26.4 chunk NBT: the root `Status` key is now `status` (DataVersion 5136). `core/world/nbt.ts` reads both: a world mixes chunks from both versions until every chunk is rewritten.
 - Text components are SNBT (`{text:"x"}`), since 1.21.5. `CustomName:"X"`.
 - `click_event`: `run_command` and `suggest_command` use `command` (no leading `/` needed); `open_url` uses `url`. `hover_event` `show_text` uses `value`.
