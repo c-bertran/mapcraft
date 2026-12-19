@@ -60,6 +60,8 @@ cutscenes:
           - { t: 6, x: 110, y: 70, z: 110, rx: 90, ry: 0, transition: linear }
         states:
           - { t: 2, data: '{equipment:{mainhand:{id:"minecraft:bell",count:1}}}' }
+          - { t: 3, data: '{Pose:{Head:[0f,0f,0f],RightArm:[-15f,0f,10f]}}', transition: ease_in_out }
+          - { t: 5, data: '{Pose:{Head:[0f,40f,10f],RightArm:[-90f,0f,0f]}}' }
       - id: 2
         name: Head
         entity: minecraft:item_display

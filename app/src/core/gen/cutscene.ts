@@ -67,6 +67,30 @@ const progress = (a: { t: number; transition: string }, b: { t: number }, time: 
 	return (curves[a.transition.replace(/_/g, '-')] ?? ((t: number) => t))(linear);
 };
 
+type PoseParts = Partial<Record<(typeof POSE_PARTS)[number], number[]>>;
+const POSE_PARTS = ['Head', 'Body', 'LeftArm', 'RightArm', 'LeftLeg', 'RightLeg'] as const;
+// Vanilla armor stand defaults (minecraft.wiki, Armor Stand)
+const POSE_DEFAULT: Record<(typeof POSE_PARTS)[number], number[]> = {
+	Head: [0, 0, 0], Body: [0, 0, 0], LeftArm: [-10, 0, -10], RightArm: [-15, 0, 10], LeftLeg: [-1, 0, -1], RightLeg: [1, 0, 1],
+};
+const roundPose = (p: PoseParts): PoseParts => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, v.map((n) => Number(n.toFixed(2)) + 0)]));
+
+// Reads only `Pose:{Head:[x,y,z],...}`: undefined when the data has no Pose, null when it has one that is not strictly that shape.
+const parsePose = (data: string): PoseParts | undefined | null => {
+	const start = /[{,]\s*Pose\s*:\s*\{/.exec(data);
+	if (!start) return undefined;
+	const num = '-?(?:\\d+\\.?\\d*|\\.\\d+)[fdFD]?';
+	const body = /^((?:\s*(?:Head|Body|LeftArm|RightArm|LeftLeg|RightLeg)\s*:\s*\[[^\]]*\]\s*,?)*)\s*\}/.exec(data.slice(start.index + start[0].length));
+	if (!body) return null;
+	const pose: PoseParts = {};
+	for (const m of body[1].matchAll(/(\w+)\s*:\s*\[([^\]]*)\]/g)) {
+		const parts = m[2].split(',').map((s) => s.trim());
+		if (parts.length !== 3 || !parts.every((s) => new RegExp(`^${num}$`).test(s))) return null;
+		pose[m[1] as keyof PoseParts] = parts.map((s) => parseFloat(s));
+	}
+	return pose;
+};
+
 export const wrap180 = (d: number) => ((d + 180) % 360 + 360) % 360 - 180;
 
 export function prepare<T extends Key>(keys: T[]): T[] {
@@ -240,10 +264,29 @@ export function generate(map: MapData): { datapack: Record<string, string>; edit
 			atTick(from, `${where} summon ${npc ? NPC_ENTITY : rig ? 'minecraft:item_display' : a.entity} run function mapcraft-data:cutscene/${c.id}/actor/${a.id}/spawn`);
 
 			const who = `execute as ${ACTOR} if score @s MC_CutsceneActor matches ${a.id}`;
-			for (const st of a.states ?? []) {
+			const states = [...a.states ?? []].sort((x, y) => x.t - y.t);
+			for (const [i, st] of states.entries()) {
 				const t = tickOf(st.t);
 				if (t < from || t > to) each.push(`# Actor ${a.id} state at ${st.t} s is outside its window`);
 				else atTick(t, `${who} run data merge entity @s ${st.data}`);
+				const next = states[i + 1];
+				if (!st.transition || !next || t < from || t > to) continue;
+				const [pa, pb] = [parsePose(st.data), parsePose(next.data)];
+				if (pa === null || pb === null) each.push(`# Actor ${a.id} state at ${st.t} s has a Pose that cannot be read: no easing`);
+				else if (pa && pb) {
+					let prev = roundPose(pa);
+					for (let f = t + 1; f < Math.min(to + 1, tickOf(next.t)); f++) {
+						const u = progress({ t: st.t, transition: st.transition }, next, f / TPS);
+						const now = roundPose(Object.fromEntries(POSE_PARTS.filter((p) => pa[p] || pb[p]).map((p) => {
+							const [x, y] = [pa[p] ?? POSE_DEFAULT[p], pb[p] ?? POSE_DEFAULT[p]];
+							return [p, x.map((v, n) => v + (y[n] - v) * u)];
+						})));
+						const changed = POSE_PARTS.filter((p) => now[p]?.some((v, n) => v !== (prev[p] ?? POSE_DEFAULT[p])[n]));
+						if (!changed.length) continue;
+						atTick(f, `${who} run data merge entity @s {Pose:{${changed.map((p) => `${p}:${list3(now[p] ?? [])}`).join(',')}}}`);
+						prev = { ...prev, ...Object.fromEntries(changed.map((p) => [p, now[p]])) };
+					}
+				}
 			}
 			for (const part of rig ? rig.parts.filter((q) => q.item !== undefined).map((q) => q.id) : [undefined]) {
 				const on = part === undefined ? '' : ` on passengers if entity @s[tag=mapcraft.cutscene.p.${part}]`;

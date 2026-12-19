@@ -108,6 +108,42 @@ describe('cutscene generator', () => {
 		expect(Object.values(files).join('\n')).not.toContain('{Marker:1b}');
 	});
 
+	describe('eased armor stand poses', () => {
+		const camera = { smooth: false, keys: [{ ...k, t: 0, x: 0, y: 64, z: 0, cut: false }, { ...k, t: 2, x: 5, y: 64, z: 0, cut: false }] };
+		const gen = (states: object[]) => generate({ ...fixture, cutscenes: [{ ...fixture.cutscenes[0], camera, events: [], actors: fixture.cutscenes[0].actors.map((a) => a.id === 3 ? { ...a, states: states as never } : a) }] }).datapack;
+		const merge = (data: string) => `execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches 3 run data merge entity @s ${data}\n`;
+		const a = { t: 0.5, data: '{Pose:{Head:[0f,0f,0f],RightArm:[-90.0,0,0d]}}' };
+		const b = { t: 1, data: '{Pose:{Head:[0f,90f,0f]}}' };
+		const tick = (files: Record<string, string>, t: number) => files[`${d}/77/tick/${t}.mcfunction`]?.replace(/^.* run data merge entity @s /, '');
+		it('writes the changing parts on every tick between two states, with the easing curve', () => {
+			const files = gen([{ ...a, transition: 'ease_in_out' }, b]);
+			expect(files[`${d}/77/tick/10.mcfunction`]).toBe(merge(a.data));
+			expect(files[`${d}/77/tick/20.mcfunction`]).toBe(merge(b.data));
+			expect(tick(files, 11)).toBe('{Pose:{Head:[0.0f,1.78f,0.0f],RightArm:[-88.52f,0.0f,0.2f]}}\n');
+			expect(tick(files, 15)).toBe('{Pose:{Head:[0.0f,45.0f,0.0f],RightArm:[-52.5f,0.0f,5.0f]}}\n');
+			expect(tick(files, 19)).toBe('{Pose:{Head:[0.0f,88.22f,0.0f],RightArm:[-16.48f,0.0f,9.8f]}}\n');
+			expect(files[`${d}/77/tick/21.mcfunction`]).toBeUndefined();
+		});
+		it('takes the armor stand default for a part missing on one side, and skips the parts that stay put', () => {
+			const only = gen([{ t: 0.5, data: '{Pose:{Head:[0f,0f,0f]}}', transition: 'linear' }, { t: 1, data: '{Pose:{LeftLeg:[19f,0f,19f]}}' }]);
+			expect(tick(only, 15)).toBe('{Pose:{LeftLeg:[9.0f,0.0f,9.0f]}}\n');
+			expect(tick(only, 15)).not.toContain('Head');
+		});
+		it('leaves a state without transition, or followed by a state without Pose, unchanged', () => {
+			const jump = gen([a, b]);
+			expect(jump[`${d}/77/tick/10.mcfunction`]).toBe(merge(a.data));
+			expect(jump[`${d}/77/tick/11.mcfunction`]).toBeUndefined();
+			const noPose = gen([{ ...a, transition: 'linear' }, { t: 1, data: '{Small:1b}' }]);
+			expect(noPose[`${d}/77/tick/11.mcfunction`]).toBeUndefined();
+			expect(noPose[`${d}/77/each.mcfunction`]).not.toContain('# Actor');
+		});
+		it('comments a Pose it cannot read and does not ease it', () => {
+			const files = gen([{ t: 0.5, data: '{Pose:{Head:[0f,x,0f]}}', transition: 'linear' }, b]);
+			expect(files[`${d}/77/each.mcfunction`]).toContain('# Actor 3 state at 0.5 s has a Pose that cannot be read: no easing');
+			expect(files[`${d}/77/tick/11.mcfunction`]).toBeUndefined();
+		});
+	});
+
 	it('swaps the item model of a face actor on its key tick and flags that frame', () => {
 		const files = generate(fixture).datapack;
 		expect(files[`${d}/77/tick/3.mcfunction`]).toBe('execute as @e[tag=mapcraft.cutscene.actor] if score @s MC_CutsceneId = #id MC_CutsceneId if score @s MC_CutsceneActor matches 4 run data merge entity @s {item:{components:{"minecraft:item_model":"mapcraft:test/face_open"}}}\n');
