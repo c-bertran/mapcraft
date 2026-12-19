@@ -150,6 +150,16 @@ export default {
 		silence: 'Silence',
 		keep: 'Keep the current music',
 		noAmbience: 'No ambience',
+		map: {
+			hint: 'Click a zone to select its area · drag a zone to move it · square at the corner to resize · drag on empty ground to draw a new music zone',
+			emptyTitle: 'No zone yet',
+			emptyHint: 'Draw a box on the map to create a zone with a music area.',
+			zoneName: 'Music {n}',
+			noAreaOnZone: 'This zone has no music area.',
+			createArea: 'Create an area',
+			select: 'Click a zone on the map, or drag on empty ground to draw a new one.',
+		},
+		area: 'Area #{n}',
 	},
 	problem: {
 		hint: 'Missing files, files nobody uses, and sounds the game would play badly.',

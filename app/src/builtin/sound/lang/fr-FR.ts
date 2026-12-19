@@ -150,6 +150,16 @@ export default {
 		silence: 'Silence',
 		keep: 'Garder la musique en cours',
 		noAmbience: 'Pas d’ambiance',
+		map: {
+			hint: 'Cliquez une zone pour choisir son ambiance · glissez une zone pour la déplacer · carré au coin pour la redimensionner · glissez sur le sol vide pour dessiner une nouvelle zone de musique',
+			emptyTitle: 'Aucune zone',
+			emptyHint: 'Dessinez un rectangle sur la carte pour créer une zone avec une ambiance musicale.',
+			zoneName: 'Musique {n}',
+			noAreaOnZone: 'Cette zone n’a pas d’ambiance musicale.',
+			createArea: 'Créer une ambiance',
+			select: 'Cliquez une zone sur la carte, ou glissez sur le sol vide pour en dessiner une.',
+		},
+		area: 'Ambiance n°{n}',
 	},
 	problem: {
 		hint: 'Fichiers manquants, fichiers que personne n’utilise et sons que le jeu jouerait mal.',
