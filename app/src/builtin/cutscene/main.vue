@@ -361,7 +361,7 @@ function shellCommand(command: ipcCommand) {
 		void router.replace({ query: { id: String(ret.id) } });
 	} else if (ret.type === 'delete-point' || ret.type === 'move-point') {
 		const scene = data.value?.cutscenes.find((c) => c.id === ret.id);
-		if (!scene || !applyPointEdit(scene, { type: ret.type, id: ret.id, index: ret.index, tick: ret.tick }, ret.coordinates)) {
+		if (!scene || !applyPointEdit(scene, { type: ret.type, id: ret.id, actor: ret.actor, index: ret.index, tick: ret.tick }, ret.coordinates)) {
 			toast.error(s('pointStale'));
 			return;
 		}

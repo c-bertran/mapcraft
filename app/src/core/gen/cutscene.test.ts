@@ -234,3 +234,32 @@ describe('npc actors', () => {
 		expect(() => parseMap(mk({ rig: 1 }))).toThrow(/cannot also have a rig/);
 	});
 });
+
+describe('actor point dialog', () => {
+	const key = { rx: 90, ry: 5, transition: 'linear' as const };
+	const actor = { id: 3, name: 'Gu"ard', entity: 'minecraft:villager', keys: [{ ...key, t: 1, x: 5, y: 70, z: 6 }, { ...key, t: 0.5, x: 1, y: 64, z: 2 }] };
+	const gen = (c: object = {}, a: object = {}) => generate({ ...map, cutscenes: [{ ...map.cutscenes[0], actors: [{ ...actor, ...a }], ...c } as never] }).editor;
+	const p = 'data/mapcraft-editor-data/function/overlay/cutscene';
+
+	it('labels every actor key with an id outside the camera range and a feet-level dialog', () => {
+		const e = gen();
+		const lines = e[`${p}/1.mcfunction`].split('\n').filter((l) => l.includes('"Gu'));
+		expect(lines).toEqual([
+			'function mapcraft-editor:overlay/spawn/label {x:1.0,y:64.5,z:2.0,text:"Gu\\"ard · 1 · 0.5 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscenekey",id:100010301}',
+			'function mapcraft-editor:overlay/spawn/label {x:5.0,y:70.5,z:6.0,text:"Gu\\"ard · 2 · 1 s",tag:"mapcraft.ov.cutscene.1",kind:"cutscenekey",id:100010302}',
+		]);
+		expect(e[`${p}/k100010302_dialog.mcfunction`]).toBe('function mapcraft-editor:overlay/dialog/cutscene {title:"intro · Gu ard · point 2 · 1 s",c1:2000103021,c2:2000103022,c3:2000103023,c4:2000103024}\n');
+		expect(e[`${p}/k100010302_do.mcfunction`]).toBe([
+			'execute if score #ova mapcraft.state matches 1 run function mapcraft-editor:overlay/dialog/cutscene_delete_actor {c:1,a:3,n:2,t:20}',
+			'execute if score #ova mapcraft.state matches 2 run function mapcraft-editor:overlay/dialog/cutscene_move_actor {c:1,a:3,n:2,t:20}',
+			'execute if score #ova mapcraft.state matches 3 run tp @s 5.0 70.0 6.0 90.0 5.0',
+			'execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:1,t:20}',
+		].join('\n') + '\n');
+	});
+
+	it('keeps the single cutscene label when an id is out of range', () => {
+		const e = gen({}, { id: 100 });
+		expect(e[`${p}/1.mcfunction`]).toContain('text:"Gu\\"ard",tag:"mapcraft.ov.cutscene.1",kind:"cutscene",id:1}');
+		expect(Object.keys(e).some((f) => f.includes('/k1000'))).toBe(false);
+	});
+});

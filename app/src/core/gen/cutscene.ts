@@ -382,11 +382,31 @@ function drawOverlay(c: Cutscene, editor: Record<string, string>, tick: string[]
 		]);
 	});
 
+	// Actor keys: overlay id (point id) = 100000000 + cutscene*10000 + actor*100 + key number, so cutscene < 1000, actor id < 100, key number < 100.
+	// It never meets a camera id (cutscene*1000 + key number) below cutscene 100000; MC_Gui code = 1000000000 + pointid*10 + action stays under 2^31-1 (max 2099999994).
+	// Same actions as the camera dialog, routed by the same ovdialog_cutscene; the move and delete ask the app with the actor id.
 	c.actors.forEach((actor, i) => {
 		const keys = prepare(actor.keys);
+		const clean = (v: string) => v.replace(/["\\\r\n]/g, ' ').trim();
 		keys.forEach((k, j) => {
 			if (j) lines.push(bar([keys[j - 1].x, keys[j - 1].y, keys[j - 1].z], [k.x, k.y, k.z], ACTOR_COLORS[i % ACTOR_COLORS.length]));
-			else lines.push(label([k.x, k.y, k.z], JSON.stringify(actor.name), 'cutscene', c.id));
+			if (c.id >= 1000 || actor.id >= 100 || j >= 99) {
+				if (!j) lines.push(label([k.x, k.y, k.z], JSON.stringify(actor.name), 'cutscene', c.id));
+				return;
+			}
+			const pid = 100000000 + c.id * 10000 + actor.id * 100 + j + 1;
+			const seconds = Number(k.t.toFixed(2));
+			lines.push(label([k.x, k.y, k.z], JSON.stringify(`${actor.name} · ${j + 1} · ${seconds} s`), 'cutscenekey', pid));
+			const code = 1000000000 + pid * 10;
+			const args = `c:${c.id},a:${actor.id},n:${j + 1},t:${tickOf(k.t)}`;
+			const title = `${clean(c.name)} · ${clean(actor.name)} · point ${j + 1} · ${seconds} s`;
+			editor[`${overlay}/k${pid}_dialog.mcfunction`] = `function mapcraft-editor:overlay/dialog/cutscene {title:"${title}",c1:${code + 1},c2:${code + 2},c3:${code + 3},c4:${code + 4}}\n`;
+			editor[`${overlay}/k${pid}_do.mcfunction`] = text([
+				`execute if score #ova mapcraft.state matches 1 run function mapcraft-editor:overlay/dialog/cutscene_delete_actor {${args}}`,
+				`execute if score #ova mapcraft.state matches 2 run function mapcraft-editor:overlay/dialog/cutscene_move_actor {${args}}`,
+				`execute if score #ova mapcraft.state matches 3 run tp @s ${fmt([k.x, k.y, k.z, k.rx, k.ry])}`,
+				`execute if score #ova mapcraft.state matches 4 run function mapcraft:cutscene/play_from {id:${c.id},t:${tickOf(k.t)}}`,
+			]);
 		});
 	});
 

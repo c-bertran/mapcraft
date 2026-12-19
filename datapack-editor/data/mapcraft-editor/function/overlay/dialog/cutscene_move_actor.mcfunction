@@ -1,0 +1,2 @@
+# Args: c a n t (as cutscene_delete_actor). As the player: asks the app to move that actor key to the player's feet and rotation
+$tellraw @s [{"translate":"MC.command.cutscene","fallback":"/mapcraft cutscene %s","with":[{"selector":"@s"}]},{"text":" move-actor-point $(c) $(a) $(n) $(t) "},{"nbt":"Pos[0]","entity":"@s"},{"text":" "},{"nbt":"Pos[1]","entity":"@s"},{"text":" "},{"nbt":"Pos[2]","entity":"@s"},{"text":" "},{"nbt":"Rotation[0]","entity":"@s"},{"text":" "},{"nbt":"Rotation[1]","entity":"@s"}]
