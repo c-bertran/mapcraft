@@ -29,6 +29,16 @@
 					<McCheckbox v-model="opts.trim" :label="$t('builtin.sound.import.trim')" />
 					<McCheckbox v-model="opts.normalize" :label="$t('builtin.sound.import.normalize')" />
 				</div>
+				<label>{{ $t('builtin.sound.import.gain') }}</label>
+				<McInput type="number" :model-value="opts.gain" :min="-24" :max="12" :step="0.5" suffix="dB" :disabled="opts.normalize" @update:model-value="opts.gain = Math.min(12, Math.max(-24, Number($event) || 0))" />
+				<template v-if="level">
+					<label />
+					<div class="column gap-1 ed-muted">
+						<span>{{ $t('builtin.sound.import.level', fmt(level)) }}</span>
+						<span v-if="after">{{ $t('builtin.sound.import.levelAfter', fmt(after)) }}</span>
+						<span v-if="picked.length > 1">{{ $t('builtin.sound.import.levelFile', { name: picked[0].name }) }}</span>
+					</div>
+				</template>
 				<label>{{ $t('builtin.sound.import.quality') }}</label>
 				<McSlider v-model="opts.quality" :min="0" :max="10" :step="1" />
 			</div>
