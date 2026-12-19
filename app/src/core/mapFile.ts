@@ -446,9 +446,13 @@ const npc = v.strictObject({
 	zone: v.optional(id),
 	timbre: v.optional(str(/^([a-z0-9_.-]+:)?[a-z0-9_./-]+$/)),
 	entries: list(v.strictObject({ when: v.optional(npcCond), line: id })),
+	// where the editor's graph draws the start node and each line; unset ones are laid out automatically
+	start: v.optional(v.strictObject({ x: num, y: num })),
 	lines: list(
 		v.strictObject({
 			id,
+			x: v.optional(num),
+			y: v.optional(num),
 			speaker: v.optional(v.picklist(['npc', 'player']), 'npc'),
 			text: name,
 			voice: v.optional(soundPath),

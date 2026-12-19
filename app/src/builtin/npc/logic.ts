@@ -42,6 +42,15 @@ export function removeNpc(map: MapData, id: number) {
 	for (const c of map.cutscenes) for (const a of c.actors) if (a.npc === id) delete a.npc;
 }
 
+/** An unset optional key is removed, not stored as undefined. */
+export function opt<T extends object, K extends keyof T>(o: T, key: K, value: T[K] | undefined) {
+	if (value === undefined) delete o[key];
+	else o[key] = value;
+}
+
+const clip = (s: string) => (s.length > 32 ? `${s.slice(0, 32)}…` : s);
+export const lineOptions = (npc: Npc) => npc.lines.map((l) => ({ value: l.id, label: `#${l.id} ${clip(l.text)}` }));
+
 export function move<T>(list: T[], i: number, by: -1 | 1) {
 	const j = i + by;
 	if (j < 0 || j >= list.length) return;

@@ -25,8 +25,8 @@
 					</McWorld3D>
 				</McSplitterPanel>
 				<McSplitterHandle />
-				<McSplitterPanel :default-size="50" :min-size="15" class="ed-side">
-					<Dialogue v-if="selected" :npc="selected" :map="data" @edit="edit" />
+				<McSplitterPanel :default-size="50" :min-size="15">
+					<DialogueGraph v-if="selected" v-model:selected="selNode" :npc="selected" @edit="edit" />
 					<McEmpty v-else icon="forum" :title="$t(`${P}.select`)" />
 				</McSplitterPanel>
 			</McSplitter>
@@ -40,7 +40,12 @@
 					<span v-if="saveError" class="ed-err" :title="saveError"><McIcon name="error" :size="16" />{{ $t(`${P}.saveFail`) }}</span>
 					<McButton variant="ghost" :size="24" icon="delete" :aria-label="$t(`${P}.deleteAction`)" @click="remove(selected.id)" />
 				</header>
-				<Inspector :npc="selected" :map="data" @edit="edit" />
+				<div v-if="selNode" class="np-crumb">
+					<McButton variant="ghost" :size="24" icon="arrow_back" :label="$t(`${P}.backToNpc`)" @click="selNode = undefined" />
+				</div>
+				<LineEditor v-if="selLine" :key="selLine.id" :npc="selected" :line="selLine" :map="data" @edit="edit" @remove="removeSelLine" />
+				<EntriesEditor v-else-if="selNode === START" :npc="selected" :map="data" @edit="edit" />
+				<Inspector v-else :npc="selected" :map="data" @edit="edit" />
 			</template>
 			<McEmpty v-else icon="person" :title="$t(`${P}.select`)" />
 		</McSplitterPanel>
@@ -65,8 +70,11 @@ import type { Projector } from '@/app/ui/world/camera';
 import { onShellCommand } from '@/app/shellWatch';
 import { useMapEditor } from '@/app/useMapEditor';
 import type { ipcCommand } from '@/types';
-import { newNpc, nextId, removeNpc, type Npc } from './logic';
-import Dialogue from './components/Dialogue.vue';
+import { START, lineOf } from './graph';
+import { newNpc, nextId, removeLine, removeNpc, type Npc } from './logic';
+import DialogueGraph from './components/graph/DialogueGraph.vue';
+import EntriesEditor from './components/EntriesEditor.vue';
+import LineEditor from './components/LineEditor.vue';
 import Inspector from './components/Inspector.vue';
 import shell from './shell';
 
@@ -83,6 +91,13 @@ const shown = computed(() => {
 	const q = search.value.trim().toLowerCase();
 	return npcs.value.filter((n) => !q || n.name.toLowerCase().includes(q) || String(n.id) === q);
 });
+// the graph node shown in the inspector: `start`, `l<line id>`, or none for the NPC itself
+const selNode = ref<string>();
+const selLine = computed(() => {
+	const id = selNode.value === undefined ? undefined : lineOf(selNode.value);
+	return id === undefined ? undefined : selected.value?.lines.find((l) => l.id === id);
+});
+watch(selId, () => { selNode.value = undefined; });
 const asking = ref(false);
 const newName = ref('');
 
@@ -92,11 +107,19 @@ const refit = () => {
 	home.value = npcs.value.map((n) => [n.x, n.y, n.z]);
 };
 
-const edit = (fn: (n: Npc) => void) => {
+const edit = (fn: (n: Npc) => void, undo?: string) => {
 	if (!selected.value) return;
 	fn(selected.value);
-	void save();
+	if (selLine.value === undefined && selNode.value !== START) selNode.value = undefined;
+	void (undo ? saveUndoable(undo) : save());
 };
+
+function removeSelLine() {
+	const id = selLine.value?.id;
+	if (id === undefined) return;
+	selNode.value = undefined;
+	edit((n) => removeLine(n, id), t(`${P}.dlg.lineDeleted`, { n: id }));
+}
 
 function add(name: string | undefined, at?: [number, number, number]) {
 	if (!data.value) return;
@@ -217,4 +240,5 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .np-centre { height: 100%; min-height: 0; }
+.np-crumb { padding: 4px 8px 0; }
 </style>
