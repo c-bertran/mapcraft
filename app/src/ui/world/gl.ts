@@ -29,6 +29,33 @@ void main(){
 	frag=vec4(pixel.rgb*color,pixel.a);
 }`;
 
+// Players (NPCs) with their skin: 6 floats a vertex (x y z in blocks, u v in 0..1, shade), same projection as the blocks.
+const FIGURE_VERTEX = `layout(location=0) in vec3 pos;
+layout(location=1) in vec2 uv;
+layout(location=2) in float shade;
+uniform mat4 view;
+uniform vec2 scale;
+out vec2 tex;
+out float light;
+void main(){
+	vec4 p=view*vec4(pos,1.);
+	gl_Position=vec4(p.xy*scale,-1.0004*p.z-.20004,-p.z);
+	tex=uv; light=shade;
+}`;
+
+const FIGURE_FRAGMENT = `precision highp float;
+uniform sampler2D skin;
+in vec2 tex; in float light;
+out vec4 frag;
+void main(){
+	vec4 pixel=texture(skin,tex);
+	if(pixel.a<.1) discard;
+	frag=vec4(pixel.rgb*light,1.);
+}`;
+
+export type Figure = { vertices: Float32Array; rgba: Uint8Array };
+type DrawnFigure = { vao: WebGLVertexArrayObject; buffer: WebGLBuffer; texture: WebGLTexture; count: number };
+
 // vertex attributes: location, components, byte offset (16-byte vertices)
 const ATTRIBUTES = [
 	[0, 3, 0],
@@ -43,23 +70,30 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 	}
 	const gl: WebGL2RenderingContext = context;
 	const maxLayers = gl.getParameter(gl.MAX_ARRAY_TEXTURE_LAYERS) as number;
-	const program = gl.createProgram()!;
-	const shader = (type: number, source: string) => {
-		const s = gl.createShader(type)!;
-		gl.shaderSource(s, '#version 300 es\n' + source);
-		gl.compileShader(s);
-		if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-			throw new Error(gl.getShaderInfoLog(s) ?? 'Shader compilation failed');
+	const link = (vertex: string, fragment: string) => {
+		const p = gl.createProgram()!;
+		for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
+			const s = gl.createShader(type)!;
+			gl.shaderSource(s, '#version 300 es\n' + source);
+			gl.compileShader(s);
+			if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+				throw new Error(gl.getShaderInfoLog(s) ?? 'Shader compilation failed');
+			}
+			gl.attachShader(p, s);
+			gl.deleteShader(s);
 		}
-		gl.attachShader(program, s);
-		gl.deleteShader(s);
+		gl.linkProgram(p);
+		if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+			throw new Error(gl.getProgramInfoLog(p) ?? 'Program link failed');
+		}
+		return p;
 	};
-	shader(gl.VERTEX_SHADER, VERTEX);
-	shader(gl.FRAGMENT_SHADER, FRAGMENT);
-	gl.linkProgram(program);
-	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-		throw new Error(gl.getProgramInfoLog(program) ?? 'Program link failed');
-	}
+	const program = link(VERTEX, FRAGMENT);
+	const figureProgram = link(FIGURE_VERTEX, FIGURE_FRAGMENT);
+	const figureView = gl.getUniformLocation(figureProgram, 'view');
+	const figureScale = gl.getUniformLocation(figureProgram, 'scale');
+	gl.useProgram(figureProgram);
+	gl.uniform1i(gl.getUniformLocation(figureProgram, 'skin'), 1);
 	gl.useProgram(program);
 	const view = gl.getUniformLocation(program, 'view');
 	const origin = gl.getUniformLocation(program, 'origin');
@@ -69,6 +103,15 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 
 	let texture: WebGLTexture | undefined;
 	const tiles = new Map<string, Tile>();
+	let figures: DrawnFigure[] = [];
+	const dropFigures = () => {
+		for (const f of figures) {
+			gl.deleteVertexArray(f.vao);
+			gl.deleteBuffer(f.buffer);
+			gl.deleteTexture(f.texture);
+		}
+		figures = [];
+	};
 	const indices = gl.createBuffer()!;
 	let capacity = 0;
 
@@ -150,6 +193,34 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 			gl.bindVertexArray(null);
 			tiles.set(key, { vao, buffer, count: mesh.quads * 6, opaque: mesh.opaqueQuads * 6, origin: mesh.origin, bounds: mesh.bounds });
 		},
+		// replaces every figure: there are few, and they only change when an NPC moves or changes skin
+		figures(list: Figure[]) {
+			dropFigures();
+			reserve(Math.max(...list.map((f) => f.vertices.length / 24), 0));
+			gl.activeTexture(gl.TEXTURE1);
+			for (const f of list) {
+				const vao = gl.createVertexArray()!;
+				const buffer = gl.createBuffer()!;
+				gl.bindVertexArray(vao);
+				gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+				gl.bufferData(gl.ARRAY_BUFFER, f.vertices, gl.STATIC_DRAW);
+				for (const [loc, size, offset] of [[0, 3, 0], [1, 2, 12], [2, 1, 20]]) {
+					gl.enableVertexAttribArray(loc);
+					gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 24, offset);
+				}
+				gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
+				gl.bindVertexArray(null);
+				const t = gl.createTexture()!;
+				gl.bindTexture(gl.TEXTURE_2D, t);
+				gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, f.rgba);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+				gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+				figures.push({ vao, buffer, texture: t, count: (f.vertices.length / 24) * 6 });
+			}
+			gl.activeTexture(gl.TEXTURE0);
+		},
 		background(r: number, g: number, b: number) {
 			gl.clearColor(r / 255, g / 255, b / 255, 1);
 		},
@@ -181,6 +252,19 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 					water.push(t);
 				}
 			}
+			if (figures.length) {
+				gl.useProgram(figureProgram);
+				gl.uniformMatrix4fv(figureView, false, matrix);
+				gl.uniform2f(figureScale, sx, sy);
+				gl.activeTexture(gl.TEXTURE1);
+				for (const f of figures) {
+					gl.bindTexture(gl.TEXTURE_2D, f.texture);
+					gl.bindVertexArray(f.vao);
+					gl.drawElements(gl.TRIANGLES, f.count, gl.UNSIGNED_INT, 0);
+				}
+				gl.activeTexture(gl.TEXTURE0);
+				gl.useProgram(program);
+			}
 			const depth = (t: Tile) => matrix[2] * t.origin[0] + matrix[6] * t.origin[1] + matrix[10] * t.origin[2];
 			water.sort((a, b) => depth(a) - depth(b));
 			gl.enable(gl.BLEND);
@@ -195,6 +279,8 @@ export function worldRenderer(canvas: HTMLCanvasElement) {
 		},
 		dispose() {
 			clear();
+			dropFigures();
+			gl.deleteProgram(figureProgram);
 			gl.deleteBuffer(indices);
 			if (texture) {
 				gl.deleteTexture(texture);

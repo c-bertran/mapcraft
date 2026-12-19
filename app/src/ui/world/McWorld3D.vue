@@ -39,7 +39,7 @@ import McButton from '../form/McButton.vue';
 import McTooltip from '../McTooltip.vue';
 import { cameraViewMatrix, projector, screenRay, type Projector } from './camera';
 import type { WorldClient } from './client';
-import { worldRenderer } from './gl';
+import { worldRenderer, type Figure } from './gl';
 import './world.css';
 
 type Handler = { move(x: number, y: number): void; end?(): void };
@@ -52,6 +52,8 @@ const props = defineProps<{
 	paint?: (ctx: CanvasRenderingContext2D, project: Projector, pose: Pose) => void;
 	grab?: (x: number, y: number, e: PointerEvent) => Handler | undefined;
 	click?: (x: number, y: number) => void;
+	// skinned players drawn in the world (NPCs), hidden by the blocks in front of them
+	figures?: Figure[];
 }>();
 const emit = defineEmits<{ dblclick: [event: { x: number; y: number; hit: Hit }]; navigate: [] }>();
 
@@ -313,11 +315,16 @@ watch(
 	},
 );
 watch(() => [props.pose, props.paint], invalidate);
+watch(() => props.figures, (list) => {
+	renderer?.figures(list ?? []);
+	invalidate();
+});
 
 onMounted(() => {
 	performance.mark('world-gl');
 	try {
 		renderer = worldRenderer(canvas.value!);
+		renderer.figures(props.figures ?? []);
 		performance.measure('world gl init', 'world-gl');
 	} catch (e) {
 		error.value = message(e);

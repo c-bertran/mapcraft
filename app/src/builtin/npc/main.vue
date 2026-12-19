@@ -20,7 +20,7 @@
 		<McSplitterPanel :default-size="55" :min-size="30">
 			<McSplitter v-if="data" direction="vertical" auto-save-id="npc.v" class="np-centre">
 				<McSplitterPanel :default-size="50" :min-size="15">
-					<McWorld3D ref="view" :world="world" :map-dir="mapDir" :home="home" :paint="paint" :click="pick">
+					<McWorld3D ref="view" :world="world" :map-dir="mapDir" :home="home" :paint="paint" :click="pick" :figures="figures">
 						<template #notes>{{ $t(`${P}.pickHint`) }}</template>
 					</McWorld3D>
 				</McSplitterPanel>
@@ -67,6 +67,9 @@ import { useRoute } from 'vue-router';
 import { McButton, McDialog, McEmpty, McIcon, McInput, McList, McRow, McSplitter, McSplitterHandle, McSplitterPanel, McWorld3D } from '@/app/ui';
 import { tauriWorld } from '@/app/ui/world/tauri';
 import type { Projector } from '@/app/ui/world/camera';
+import type { Figure } from '@/app/ui/world/gl';
+import { skinOf } from '@/app/ui/world/skins';
+import { playerVertices } from '@/app/core/world/skin';
 import { onShellCommand } from '@/app/shellWatch';
 import { useMapEditor } from '@/app/useMapEditor';
 import type { ipcCommand } from '@/types';
@@ -149,7 +152,25 @@ function remove(id: number) {
 	void saveUndoable(t(`${P}.deleted`, { name }));
 }
 
-// An NPC is drawn as a 0.6 x 1.8 block box with a yaw arrow; yaw 0 faces south (+z) like an entity.
+// Each NPC stands in the 3D view with its skin; a skin change waits for the typing to stop (a player name asks Mojang).
+const figures = shallowRef<Figure[]>([]);
+const figureKey = computed(() => npcs.value.map((n) => `${JSON.stringify(n.skin)}@${n.x},${n.y},${n.z},${n.rx}`).join(';'));
+let figureRun = 0;
+let figureWait: ReturnType<typeof setTimeout> | undefined;
+watch(figureKey, () => {
+	clearTimeout(figureWait);
+	figureWait = setTimeout(() => {
+		const run = ++figureRun;
+		void Promise.all(npcs.value.map(async (n) => {
+			const skin = await skinOf(n.skin, mapDir);
+			return { vertices: playerVertices(skin.slim, n.x, n.y, n.z, n.rx), rgba: skin.rgba };
+		})).then((list) => {
+			if (run === figureRun) figures.value = list;
+		});
+	}, figures.value.length ? 400 : 0);
+}, { immediate: true });
+
+// The selected NPC gets a 0.6 x 1.8 block box with a yaw arrow; yaw 0 faces south (+z) like an entity.
 const box = (n: Npc) => [[-.3, 0, -.3], [.3, 0, -.3], [.3, 0, .3], [-.3, 0, .3]].flatMap(([dx, , dz]) => [[n.x + dx, n.y, n.z + dz], [n.x + dx, n.y + 1.8, n.z + dz]]);
 
 function paint(ctx: CanvasRenderingContext2D, project: Projector) {
@@ -160,7 +181,7 @@ function paint(ctx: CanvasRenderingContext2D, project: Projector) {
 		const c = v.color(current ? '--focus' : '--kind-trg');
 		const p = box(n).map((q) => project(q[0], q[1], q[2]));
 		ctx.strokeStyle = c;
-		ctx.lineWidth = current ? 3 : 1.5;
+		ctx.lineWidth = 2;
 		ctx.beginPath();
 		for (let i = 0; i < 8; i += 2) {
 			const [a, b, a2, b2] = [p[i], p[i + 1], p[(i + 2) % 8], p[(i + 3) % 8]];
@@ -168,11 +189,11 @@ function paint(ctx: CanvasRenderingContext2D, project: Projector) {
 			if (a && a2) { ctx.moveTo(...a); ctx.lineTo(...a2); }
 			if (b && b2) { ctx.moveTo(...b); ctx.lineTo(...b2); }
 		}
-		ctx.stroke();
+		if (current) ctx.stroke();
 		const yaw = n.rx * Math.PI / 180;
 		const from = project(n.x, n.y + 1.5, n.z);
 		const to = project(n.x - Math.sin(yaw), n.y + 1.5, n.z + Math.cos(yaw));
-		if (from && to) {
+		if (current && from && to) {
 			ctx.beginPath();
 			ctx.moveTo(...from);
 			ctx.lineTo(...to);
@@ -233,6 +254,7 @@ const newCommand = async (d: ipcCommand) => {
 
 const offShell = onShellCommand(newCommand);
 onBeforeUnmount(() => {
+	clearTimeout(figureWait);
 	offShell();
 	world.dispose();
 });
