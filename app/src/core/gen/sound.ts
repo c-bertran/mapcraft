@@ -2,6 +2,7 @@ import type { MapData } from '../mapFile.ts';
 import { registriesOf } from '../versions.ts';
 
 const base = 'data/mapcraft-data/function/sound';
+const songs = 'data/mapcraft-data/jukebox_song';
 type Sounds = MapData['sounds'];
 type SoundEvent = Sounds['events'][number];
 
@@ -76,6 +77,18 @@ function channelFiles(c: Channel, files: Record<string, string>) {
 	});
 }
 
+// A disc: its jukebox song, and a macro function ({count}) giving discs of that song to @s.
+// The sound is not in the sound_event registry (it only exists in the resource pack), so the song names it inline.
+function discFiles(e: SoundEvent, disc: NonNullable<SoundEvent['disc']>, files: Record<string, string>) {
+	files[`${songs}/${e.path}.json`] = json({
+		sound_event: { sound_id: soundId(e.path) },
+		description: { text: disc.description ?? e.subtitle ?? e.path },
+		length_in_seconds: e.length,
+		comparator_output: disc.comparator,
+	});
+	files[`${base}/disc/${e.path}/give.mcfunction`] = lines(`$give @s minecraft:music_disc_13[minecraft:jukebox_playable="mapcraft-data:${e.path}"] $(count)`);
+}
+
 function eventFiles(e: SoundEvent, files: Record<string, string>) {
 	const id = soundId(e.path);
 	const dir = `${base}/event/${e.path}`;
@@ -85,6 +98,7 @@ function eventFiles(e: SoundEvent, files: Record<string, string>) {
 	files[`${dir}/stop.mcfunction`] = lines(`stopsound @s * ${id}`);
 	// shortcut: the action bar shows the line once (about 3 s), not for the whole voice length; add a per-player timer if long lines need it.
 	if (e.kind === 'voice') files[`${dir}/say.mcfunction`] = lines(`playsound ${id} ${sourceOf(e)} @s ~ ~ ~`, `title @s actionbar ${component(voiceLine(e))}`);
+	if (e.disc) discFiles(e, e.disc, files);
 	if (e.kind === 'ambience') {
 		files[`${base}/ambience/${e.id}.mcfunction`] = lines(
 			// MC_SoundAmbTime is 0 on play and > 0 at the end of the track: a non-looping ambience ends there.

@@ -1,6 +1,7 @@
 <template>
 	<div class="column gap-2">
-		<McSelect v-if="kind in options" :label="label" :model-value="isText ? String(value) : Number(value)" :options="options[kind]" :help="hint" @update:model-value="set($event)" />
+		<McSelect v-if="field.key === 'disc'" :label="label" :model-value="String(value)" :options="discs" @update:model-value="set($event)" />
+		<McSelect v-else-if="kind in options" :label="label" :model-value="isText ? String(value) : Number(value)" :options="options[kind]" :help="hint" @update:model-value="set($event)" />
 		<McCombobox v-else-if="kind in combos" :label="label" :model-value="String(value)" :options="combos[kind]" @update:model-value="set($event)" />
 		<McInput v-else-if="kind in inputs" v-bind="inputs[kind]" :label="label" :model-value="kind === 'int' || kind === 'number' ? Number(value) : String(value)" :debounce="300" @update:model-value="input($event)" />
 		<McItemPicker v-else-if="kind === 'item' || kind === 'entity'" :label="label" :kind="kind === 'item' ? 'item' : 'entity_type'" :model-value="String(value)" @update:model-value="set($event)" />
@@ -71,6 +72,9 @@ const options = computed(() => ({
 	gamemode: choices.value,
 	select: choices.value,
 }) as Record<string, { label: string, value: string | number }[]>);
+
+// The disc of player.give: none, or a music disc event of the map
+const discs = computed(() => [{ label: t(`${P}.insp.noDisc`), value: '' }, ...named(props.map.sounds.events.filter((e) => e.disc).map((e) => e.path))]);
 
 // A flow sound is a path without a namespace (the schema's rule).
 const combos = computed(() => ({

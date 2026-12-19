@@ -204,6 +204,7 @@ execute if score #c2_2 MC_Flow matches 0 run function mapcraft-data:flow/2/n5
   "data/mapcraft-data/function/flow/2/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n3 player.give","color":"gray"}]
 give @s minecraft:diamond 2
 function mapcraft-data:flow/2/n4
+function mapcraft-data:flow/2/n9
 ",
   "data/mapcraft-data/function/flow/2/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n4 player.effect","color":"gray"}]
 effect give @s minecraft:speed 10 1
@@ -226,6 +227,9 @@ execute if score #c2_7 MC_Flow matches 0 run function mapcraft-data:flow/2/n8
 ",
   "data/mapcraft-data/function/flow/2/n8.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n8 player.gamemode","color":"gray"}]
 gamemode survival @s
+",
+  "data/mapcraft-data/function/flow/2/n9.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n9 player.give","color":"gray"}]
+function mapcraft-data:sound/disc/music/market/give {count:1}
 ",
   "data/mapcraft-data/function/flow/20/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off20 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
 execute if score #off20 MC_Flow matches 1 run return 0

@@ -60,6 +60,7 @@ export default {
 			clickNode: 'Click a node to set it.',
 			deleteNode: 'Delete this node',
 			pickZone: 'Zone',
+			noDisc: 'No disc',
 			selector: 'Selector',
 			wholeAdvancement: 'The whole advancement',
 			openAdvancement: 'Open in the advancement editor',
@@ -71,7 +72,7 @@ export default {
 			flagHint: { map: 'One value for the whole map', player: 'One value per player' }
 		},
 		field: {
-			zone: 'Zone', npc: 'NPC', yaw: 'Facing (degrees)', cutscene: 'Cutscene', sound: 'Sound', music: 'Music or list', flag: 'Flag', flow: 'Flow',
+			zone: 'Zone', npc: 'NPC', yaw: 'Facing (degrees)', cutscene: 'Cutscene', sound: 'Sound', disc: 'Music disc (instead of the item)', music: 'Music or list', flag: 'Flag', flow: 'Flow',
 			limit: 'Runs', cooldown: 'Cooldown (s)', every: 'Every (s)', op: 'Operation', value: 'Value', chance: 'Chance (%)',
 			tag: 'Tag', objective: 'Objective', item: 'Item', slot: 'Hand', gamemode: 'Game mode', pos: 'Position', where: 'Where',
 			text: 'Text', count: 'Count', effect: 'Effect', seconds: 'Seconds', amplifier: 'Level (0 = I)', add: 'Add the tag',
@@ -116,6 +117,7 @@ export default {
 			missing_cutscene: '{field}: cutscene {value} does not exist.',
 			missing_cutscene_event: '{field}: the cutscene has no event {value}.',
 			missing_sound: '{field}: sound {value} does not exist.',
+			missing_disc: 'disc: this sound is not a music disc.',
 			missing_music: '{field}: music or list {value} does not exist.',
 			missing_flag: '{field}: flag {value} does not exist.',
 			missing_advancement: '{field}: advancement {value} does not exist.',

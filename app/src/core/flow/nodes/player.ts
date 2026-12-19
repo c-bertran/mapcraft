@@ -36,8 +36,13 @@ export const playerNodes = [
 			return [asWho(w, where === 'chat' ? `tellraw @s ${text}` : `title @s ${where} ${text}`)];
 		},
 	}),
-	node('action', 'player.give', [{ key: 'item', kind: 'item' }, { key: 'count', kind: 'int', default: 1 }, WHO], {
-		compile: (w) => [asWho(w, `give @s ${str(w, 'item')} ${Math.max(1, num(w, 'count'))}`)],
+	// disc: the path of a music disc event of the map; when set, it is given in place of the item
+	node('action', 'player.give', [{ key: 'item', kind: 'item' }, { key: 'count', kind: 'int', default: 1 }, { key: 'disc', kind: 'text', default: '' }, WHO], {
+		compile: (w) => {
+			const count = Math.max(1, num(w, 'count'));
+			return [asWho(w, str(w, 'disc') ? `function mapcraft-data:sound/disc/${str(w, 'disc')}/give {count:${count}}` : `give @s ${str(w, 'item')} ${count}`)];
+		},
+		check: (w, map) => str(w, 'disc') && !map.sounds.events.some((e) => e.path === str(w, 'disc') && e.disc) ? 'missing_disc' : undefined,
 	}),
 	node('action', 'player.effect', [{ key: 'effect', kind: 'effect' }, { key: 'seconds', kind: 'int', default: 10 }, { key: 'amplifier', kind: 'int', default: 0 }, WHO], {
 		compile: (w) => [asWho(w, `effect give @s ${str(w, 'effect')} ${Math.max(1, num(w, 'seconds'))} ${Math.min(255, Math.max(0, num(w, 'amplifier')))}`)],

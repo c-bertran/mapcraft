@@ -12,7 +12,7 @@ const map = parseMap(JSON.stringify({
 		settings: { mute_vanilla_music: true, spawn_music: 10 },
 		events: [
 			{ id: 1, path: 'music/village', kind: 'music', subtitle: 'Village theme', intro: 'music/intro', length: 60, variants: [{ file: 'music/village', stream: true }] },
-			{ id: 2, path: 'music/intro', kind: 'music', loop: false, length: 4.01, variants: [{ file: 'music/intro' }] },
+			{ id: 2, path: 'music/intro', kind: 'music', loop: false, length: 4.01, disc: { comparator: 3 }, variants: [{ file: 'music/intro' }] },
 			{ id: 3, path: 'sfx/step', kind: 'sfx', range: 8, variants: [{ file: 'sfx/step_01' }, { file: 'sfx/step_02', weight: 2, pitch: 0.9 }, { event: 'minecraft:block.grass.step' }] },
 			{ id: 4, path: 'voice/guard/halt', kind: 'voice', speaker: 'Guard', text: 'Halt! "Who"', length: 1.5, variants: [{ file: 'voice/guard/halt' }] },
 			{ id: 5, path: 'amb/fire', kind: 'ambience', loop: false, length: 20, everywhere: true, variants: [{ file: 'amb/fire' }] },
@@ -78,6 +78,12 @@ describe('sound generator', () => {
 	it('resolves a voice line from its sound and keeps a silent line', () => {
 		expect(resolveDialogue(map.sounds, { id: 1, t: 2, voice: 'voice/guard/halt', display: 'subtitle' })).toEqual({ id: 1, t: 2, voice: 'voice/guard/halt', speaker: 'Guard', text: 'Halt! "Who"', duration: 1.5, display: 'subtitle' });
 		expect(resolveDialogue(map.sounds, { id: 2, t: 0, text: 'hm', duration: 1, display: 'chat' })).toMatchObject({ text: 'hm', duration: 1 });
+	});
+
+	it('writes a jukebox song and a give function for a disc', () => {
+		expect(JSON.parse(datapack['data/mapcraft-data/jukebox_song/music/intro.json'])).toEqual({ sound_event: { sound_id: 'mapcraft:music/intro' }, description: { text: 'music/intro' }, length_in_seconds: 4.01, comparator_output: 3 });
+		expect(datapack[`${f}/disc/music/intro/give.mcfunction`]).toBe('$give @s minecraft:music_disc_13[minecraft:jukebox_playable="mapcraft-data:music/intro"] $(count)\n');
+		expect(Object.keys(datapack).filter((p) => p.includes('jukebox_song'))).toHaveLength(1);
 	});
 
 	it('writes empty files for a map without sounds', () => {

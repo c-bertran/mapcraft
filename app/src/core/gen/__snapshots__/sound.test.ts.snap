@@ -22,6 +22,8 @@ execute if entity @s[tag=mc.z.1] run scoreboard players set #area MC_Sound 2
 execute if entity @s[tag=mc.z.2] run scoreboard players set #area MC_Sound 1
 execute unless score @s MC_SoundArea = #area MC_Sound run function mapcraft:built_in/sound/area/enter
 ",
+    "data/mapcraft-data/function/sound/disc/music/intro/give.mcfunction": "$give @s minecraft:music_disc_13[minecraft:jukebox_playable="mapcraft-data:music/intro"] $(count)
+",
     "data/mapcraft-data/function/sound/event/amb/fire/emit.mcfunction": "playsound mapcraft:amb/fire ambient @a ~ ~ ~ 1 1 1
 ",
     "data/mapcraft-data/function/sound/event/amb/fire/play.mcfunction": "playsound mapcraft:amb/fire ambient @s ~ ~ ~
@@ -91,6 +93,17 @@ execute if score @s MC_SoundMusicStep matches 0 run return run function mapcraft
 scoreboard players set @s MC_SoundMusicEnd 81
 scoreboard players set @s MC_SoundMusicTime 0
 scoreboard players set @s MC_SoundMusicStep 1
+",
+    "data/mapcraft-data/jukebox_song/music/intro.json": "{
+  "sound_event": {
+    "sound_id": "mapcraft:music/intro"
+  },
+  "description": {
+    "text": "music/intro"
+  },
+  "length_in_seconds": 4.01,
+  "comparator_output": 3
+}
 ",
   },
   "resourcepack": {

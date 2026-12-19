@@ -109,7 +109,7 @@ sounds:
   events:
     - { id: 1, path: music/village, kind: music, subtitle: Village theme, intro: music/village_intro, loop: true, length: 42.5, variants: [{ file: music/village, volume: 0.8, stream: true }] }
     - { id: 2, path: music/village_intro, kind: music, length: 4, variants: [{ file: music/village_intro }] }
-    - { id: 3, path: music/market, kind: music, length: 30, variants: [{ file: music/market, stream: true }] }
+    - { id: 3, path: music/market, kind: music, length: 30, disc: { description: Market Day, comparator: 7 }, variants: [{ file: music/market, stream: true }] }
     - { id: 4, path: amb/fire, kind: ambience, loop: true, length: 12, variants: [{ file: amb/fire }] }
     - { id: 5, path: sfx/step/gravel, kind: sfx, source: player, range: 12, subtitle: Footsteps, variants: [{ file: sfx/step/gravel_01 }, { file: sfx/step/gravel_02, weight: 2, pitch: 0.95 }, { event: minecraft:block.gravel.step }] }
     - { id: 6, path: voice/guard/welcome, kind: voice, speaker: Guard, text: 'Welcome to the village, "traveller".', length: 2.2, variants: [{ file: voice/guard/welcome }] }
@@ -149,6 +149,7 @@ flows:
       - { id: 1, type: zone.exit, x: 40, y: 120, with: { zone: 2, limit: cooldown, cooldown: 30 } }
       - { id: 2, type: random, x: 260, y: 120, with: { chance: 25 } }
       - { id: 3, type: player.give, x: 480, y: 60, with: { item: 'minecraft:diamond', count: 2 } }
+      - { id: 9, type: player.give, x: 920, y: 60, with: { item: 'minecraft:stone', disc: music/market } }
       - { id: 4, type: player.effect, x: 700, y: 60, with: { effect: 'minecraft:speed', seconds: 10, amplifier: 1 } }
       - { id: 5, type: player.has_tag, x: 480, y: 200, with: { tag: seen_well } }
       - { id: 6, type: player.tag, x: 700, y: 200, with: { tag: seen_well, add: true } }
@@ -158,6 +159,7 @@ flows:
       - { from: 1, to: 2 }
       - { from: 2, port: yes, to: 3 }
       - { from: 3, to: 4 }
+      - { from: 3, to: 9 }
       - { from: 2, port: no, to: 5 }
       - { from: 5, port: no, to: 6 }
       - { from: 5, port: yes, to: 7 }

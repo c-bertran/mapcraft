@@ -60,6 +60,7 @@ export default {
 			clickNode: 'Cliquez un nœud pour le régler.',
 			deleteNode: 'Supprimer ce nœud',
 			pickZone: 'Zone',
+			noDisc: 'Aucun disque',
 			selector: 'Sélecteur',
 			wholeAdvancement: 'Tout le progrès',
 			openAdvancement: 'Ouvrir dans l\'éditeur de progrès',
@@ -71,7 +72,7 @@ export default {
 			flagHint: { map: 'Une valeur pour toute la carte', player: 'Une valeur par joueur' }
 		},
 		field: {
-			zone: 'Zone', npc: 'PNJ', yaw: 'Orientation (degrés)', cutscene: 'Cinématique', sound: 'Son', music: 'Musique ou liste', flag: 'Drapeau', flow: 'Flux',
+			zone: 'Zone', npc: 'PNJ', yaw: 'Orientation (degrés)', cutscene: 'Cinématique', sound: 'Son', disc: 'Disque (à la place de l\'objet)', music: 'Musique ou liste', flag: 'Drapeau', flow: 'Flux',
 			limit: 'S\'exécute', cooldown: 'Délai (s)', every: 'Toutes les (s)', op: 'Opération', value: 'Valeur', chance: 'Chance (%)',
 			tag: 'Étiquette', objective: 'Objectif', item: 'Objet', slot: 'Main', gamemode: 'Mode de jeu', pos: 'Position', where: 'Où',
 			text: 'Texte', count: 'Quantité', effect: 'Effet', seconds: 'Secondes', amplifier: 'Niveau (0 = I)', add: 'Ajouter l\'étiquette',
@@ -116,6 +117,7 @@ export default {
 			missing_cutscene: '{field} : la cinématique {value} n\'existe pas.',
 			missing_cutscene_event: '{field} : la cinématique n\'a pas d\'événement {value}.',
 			missing_sound: '{field} : le son {value} n\'existe pas.',
+			missing_disc: 'disc : ce son n\'est pas un disque.',
 			missing_music: '{field} : la musique ou la liste {value} n\'existe pas.',
 			missing_flag: '{field} : le drapeau {value} n\'existe pas.',
 			missing_advancement: '{field} : le progrès {value} n\'existe pas.',
