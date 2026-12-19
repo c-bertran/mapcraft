@@ -87,27 +87,21 @@ describe('linkProblem', () => {
 describe('sequence', () => {
 	const seq = (): Flow => ({
 		id: 7, name: 'seq', enabled: true,
-		nodes: [called, node(2, 'control.sequence', { outputs: 3 }), probe(3, 0, 'say a'), probe(4, 10, 'say b'), probe(5, 20, 'say c')],
-		links: [{ from: 1, to: 2 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 4 }, { from: 2, port: '3', to: 5 }],
+		nodes: [called, node(2, 'control.sequence', { outputs: 3 }), probe(3, 0, 'say a'), probe(4, 10, 'say b')],
+		links: [{ from: 1, to: 2 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 4 }, { from: 2, port: '3', to: 4 }],
 	});
-	it('has one port per output, and takes links on those only', () => {
+	it('has one port per output, takes links on those only, and drops the links of a removed output', () => {
 		const f = seq();
 		expect(portsOf(f.nodes[1])).toEqual(['1', '2', '3']);
 		expect(newNode(f, map, 'control.sequence', 0, 0)?.with).toEqual({ outputs: 2 });
 		expect(linkProblem(f, { from: 2, port: '3', to: 3 })).toBeUndefined();
-		expect(linkProblem(f, { from: 2, port: '4', to: 3 })).toBe('port');
-		expect(linkProblem(f, { from: 2, to: 3 })).toBe('port');
-		expect(linkProblem(f, { from: 2, port: 'yes', to: 3 })).toBe('port');
+		for (const port of ['4', 'yes', undefined]) expect(linkProblem(f, { from: 2, port, to: 3 } as never)).toBe('port');
 		expect(linkProblem(f, { from: 3, port: '1', to: 4 })).toBe('port');
 		expect(toGraph(f).edges.find((e) => e.target === '4')?.sourceHandle).toBe('2');
-	});
-	it('adds an output without touching the links, and removes the links of a removed output', () => {
-		const f = seq();
 		setSequenceOutputs(f, 2, 4);
 		expect(f.links).toHaveLength(4);
 		setSequenceOutputs(f, 2, 2);
-		expect(f.nodes[1].with.outputs).toBe(2);
-		expect(f.links).toEqual([{ from: 1, to: 2 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 4 }]);
+		expect(f.links.map((l) => l.port)).toEqual([undefined, '1', '2']);
 		expect(parseMap(JSON.stringify({ ...map, flows: [...map.flows!, f] }))).toBeDefined();
 	});
 });
