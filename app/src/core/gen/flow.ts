@@ -141,7 +141,8 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 					...next(n.id, 'no', `execute if score ${result} matches 0 run `),
 				]);
 			} else {
-				write(file, [head, ...(missing.length ? missing : def.compile!(n.with, ctx)), ...next(n.id, undefined)]);
+				const ports = n.type === 'control.sequence' ? Array.from({ length: num(n.with, 'outputs') }, (_, i) => String(i + 1)) : [undefined];
+				write(file, [head, ...(missing.length ? missing : def.compile!(n.with, ctx)), ...ports.flatMap((p) => next(n.id, p))]);
 			}
 			if (n.type === 'raw.file') files[`${dir}/user/n${n.id}.mcfunction`] = `# Flow ${f} node ${n.id}\n`;
 		}

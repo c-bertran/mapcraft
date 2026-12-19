@@ -3,7 +3,7 @@
 		v-if="node"
 		class="fl-node"
 		:class="[kind, { sel: ctx.selected.value === node.id, bad: ctx.bad.value.has(node.id), off: !ctx.flow.value?.enabled }]"
-		:style="{ '--c': `var(${COLOR[def.module]})` }"
+		:style="{ '--c': `var(${COLOR[def.module]})`, ...(seq ? { minHeight: `${seq.length * 22 + 40}px` } : {}) }"
 	>
 		<span v-if="kind === 'event'" class="act">{{ $t(`${P}.act.${act}`) }}</span>
 		<Handle v-else :id="IN" type="target" :position="Position.Left" class="in" />
@@ -14,14 +14,15 @@
 			<div class="t">{{ $t(`${P}.node.${node.type}`) }}</div>
 			<div class="s">{{ line }}</div>
 		</div>
-		<template v-for="p in ports" :key="p">
-			<Handle :id="p" type="source" :position="Position.Right" :class="['out', p]" />
-			<span v-if="p !== OUT" class="pl" :class="p">{{ $t(`${P}.${p}`) }}</span>
+		<template v-for="(p, i) in ports" :key="p">
+			<Handle :id="p" type="source" :position="Position.Right" :class="['out', p]" :style="seq ? { top: `${top(i)}px` } : undefined" />
+			<span v-if="p !== OUT" class="pl" :class="p" :style="seq ? { top: `${top(i) - 8}px` } : undefined">{{ seq ? p : $t(`${P}.${p}`) }}</span>
 			<button
 				v-if="!linked.has(p)"
 				type="button"
 				class="plus nodrag nopan"
 				:class="p"
+				:style="seq ? { top: `${top(i)}px` } : undefined"
 				:title="$t(`${P}.addNext`)"
 				:aria-label="$t(`${P}.addNext`)"
 				@click.stop="ctx.openMenu(node.id, p, $event)"
@@ -35,7 +36,7 @@ import { computed, inject } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Handle, Position } from '@vue-flow/core';
 import { NODES, activatorOf } from '@/app/core/flow/registry';
-import { IN, OUT, portsOf } from '../graph';
+import { IN, OUT, SEQUENCE, portsOf } from '../graph';
 import { PREFIX as P, summary } from '../summary';
 import { COLOR } from './colors';
 import { CTX } from './ctx';
@@ -46,7 +47,10 @@ const ctx = inject(CTX)!;
 const node = computed(() => ctx.flow.value?.nodes.find((n) => n.id === props.data.id));
 const def = computed(() => NODES[node.value?.type ?? '']);
 const kind = computed(() => def.value.kind);
-const ports = computed(() => portsOf(def.value.type));
+const ports = computed(() => portsOf(node.value!));
+// the outputs of a sequence are stacked, one per line
+const seq = computed(() => node.value?.type === SEQUENCE ? ports.value : undefined);
+const top = (i: number) => 33 + i * 22;
 const linked = computed(() => new Set<string>((ctx.flow.value?.links ?? []).filter((l) => l.from === props.data.id).map((l) => l.port ?? OUT)));
 const act = computed(() => ctx.map.value && node.value ? activatorOf(node.value, ctx.map.value) : 'none');
 const line = computed(() => ctx.map.value && node.value ? summary(node.value, ctx.map.value, t) : '');

@@ -49,7 +49,7 @@ function fieldSchema(f: FieldDef): v.GenericSchema<unknown, Val> {
 		case 'criterion': return v.union([v.literal(''), v.pipe(v.string(), v.regex(FLAG_NAME, 'A criterion name is [a-z0-9_], 1 to 32 characters'))]);
 		case 'sound': return v.pipe(v.string(), v.regex(/^[a-z0-9_.-]+(\/[a-z0-9_.-]+)*$/, 'A sound path is [a-z0-9_.-] segments joined by /'));
 		case 'flag': return v.pipe(v.string(), v.regex(FLAG_NAME, 'A flag name is [a-z0-9_], 1 to 32 characters'));
-		case 'int': return v.pipe(v.number(), v.integer());
+		case 'int': return v.pipe(v.number(), v.integer(), v.minValue(f.min ?? -Infinity), v.maxValue(f.max ?? Infinity));
 		case 'number': return v.pipe(v.number(), v.minValue(0));
 		case 'text': case 'command': return v.string();
 		case 'item': case 'entity': case 'effect': return resource;

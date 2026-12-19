@@ -19,6 +19,34 @@ const codes = (map: MapData) => problems(map).map((p) => `${p.level}:${p.code}${
 const enter = { type: 'zone.enter', with: { zone: 1 } };
 const timer = { type: 'map.timer', with: { seconds: 5 } };
 
+describe('sequence links', () => {
+	const flows = (links: object[], outputs = 2) => JSON.stringify({
+		version: 2,
+		flows: [{ id: 1, name: 'f', links, nodes: [
+			{ id: 1, type: 'map.load', x: 0, y: 0 },
+			{ id: 2, type: 'control.sequence', x: 0, y: 0, with: { outputs } },
+			{ id: 3, type: 'raw.cmd', x: 0, y: 0, with: { commands: 'say x' } },
+		] }],
+	});
+	it('accepts the ports 1 to its outputs', () => {
+		expect(parseMap(flows([{ from: 1, to: 2 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 3 }])).flows![0].links).toHaveLength(3);
+		expect(parseMap(flows([{ from: 2, port: '1', to: 3 }], 1)).flows).toHaveLength(1);
+	});
+	it.each([['3'], ['0'], ['01'], ['yes'], [undefined]])('refuses the port %s of a sequence with 2 outputs', (port) => {
+		expect(() => parseMap(flows([{ from: 2, ...(port ? { port } : {}), to: 3 }]))).toThrow(/sequence/);
+	});
+	it('refuses a port on a plain node, and outputs out of 1..10', () => {
+		expect(() => parseMap(flows([{ from: 1, port: '1', to: 3 }]))).toThrow(/port/);
+		expect(() => parseMap(flows([], 0))).toThrow();
+		expect(() => parseMap(flows([], 11))).toThrow();
+		expect(() => parseMap(flows([], 1.5))).toThrow();
+	});
+	it('defaults to 2 outputs', () => {
+		const text = flows([]).replace(',"with":{"outputs":2}', '');
+		expect(parseMap(text).flows![0].nodes[1].with).toEqual({ outputs: 2 });
+	});
+});
+
 describe('flow problems', () => {
 	it('finds none in the sample map', () => expect(problems(sample)).toEqual([]));
 	it('lists the catalogue the sample uses entirely', () => {

@@ -10,7 +10,11 @@ export type { FlowNode };
 
 export const OUT = 'out';
 export const IN = 'in';
-export const portsOf = (type: string): string[] => NODES[type].kind === 'condition' ? ['yes', 'no'] : [OUT];
+export const SEQUENCE = 'control.sequence';
+export const portsOf = (node: FlowNode): string[] => {
+	if (node.type === SEQUENCE) return Array.from({ length: Number(node.with.outputs) }, (_, i) => String(i + 1));
+	return NODES[node.type].kind === 'condition' ? ['yes', 'no'] : [OUT];
+};
 const kindOf = (node: FlowNode) => NODES[node.type].kind;
 export const eventOf = (flow: Flow): FlowNode | undefined => flow.nodes.find((n) => kindOf(n) === 'event');
 const nextId = (ids: number[]): number => Math.max(0, ...ids) + 1;
@@ -20,8 +24,16 @@ export const activatorOfFlow = (flow: Flow, map: MapData): Activator | undefined
 	return e && activatorOf(e, map);
 };
 
+// Removing outputs removes the links that leave them
+export function setSequenceOutputs(flow: Flow, id: number, outputs: number): void {
+	const node = flow.nodes.find((n) => n.id === id);
+	if (!node) return;
+	node.with.outputs = outputs;
+	flow.links = flow.links.filter((l) => l.from !== id || Number(l.port) <= outputs);
+}
+
 const handle = (l: Link) => l.port ?? OUT;
-const portOf = (h?: string | null) => h && h !== OUT ? { port: h as 'yes' | 'no' } : {};
+const portOf = (h?: string | null) => h && h !== OUT ? { port: h } : {};
 
 export function toGraph(flow: Flow): { nodes: Node<{ id: number }>[]; edges: Edge[] } {
 	return {
@@ -55,7 +67,7 @@ export function linkProblem(flow: Flow, link: Link): LinkProblem | undefined {
 	const to = flow.nodes.find((n) => n.id === link.to);
 	if (!from || !to) return 'missing';
 	if (kindOf(to) === 'event') return 'into_event';
-	if ((kindOf(from) === 'condition') !== (link.port !== undefined)) return 'port';
+	if (!portsOf(from).includes(link.port ?? OUT)) return 'port';
 	if (flow.links.some((l) => l.from === link.from && l.to === link.to && l.port === link.port)) return 'duplicate';
 	const seen = new Set<number>();
 	const todo = [link.to];
@@ -142,7 +154,7 @@ export function newFlow(map: MapData, name: string, type?: string, zone?: number
 }
 
 const SHIFT: Record<string, number> = { yes: -40, no: 80 };
-export const placeAfter = (from: FlowNode, port: string): { x: number; y: number } => ({ x: from.x + 260, y: from.y + (SHIFT[port] ?? 0) });
+export const placeAfter = (from: FlowNode, port: string): { x: number; y: number } => ({ x: from.x + 260, y: from.y + (SHIFT[port] ?? ((Number(port) - 1) * 70 || 0)) });
 
 interface Preview { path: string; text: string }
 

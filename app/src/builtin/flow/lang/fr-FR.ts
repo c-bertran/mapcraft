@@ -69,6 +69,7 @@ export default {
 			selectorHint: `Par exemple {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Rien n\'est généré : le flux n\'a pas d\'événement.',
 			rawFile: 'Le fichier est créé une fois, puis il est à vous : modifiez-le dans function/flow/(flux)/user/.',
+			outputs: { add: 'Ajouter une sortie', remove: 'Retirer la dernière sortie (et ses liens)' },
 			flagHint: { map: 'Une valeur pour toute la carte', player: 'Une valeur par joueur' }
 		},
 		field: {
@@ -76,7 +77,7 @@ export default {
 			limit: 'S\'exécute', cooldown: 'Délai (s)', every: 'Toutes les (s)', op: 'Opération', value: 'Valeur', chance: 'Chance (%)',
 			tag: 'Étiquette', objective: 'Objectif', item: 'Objet', slot: 'Main', gamemode: 'Mode de jeu', pos: 'Position', where: 'Où',
 			text: 'Texte', count: 'Quantité', effect: 'Effet', seconds: 'Secondes', amplifier: 'Niveau (0 = I)', add: 'Ajouter l\'étiquette',
-			who: 'Qui', now: 'Tout de suite', ticks: 'Ticks (20 = 1 s)', enabled: 'Activée', condition: 'Condition', commands: 'Commandes', entity: 'Type d\'entité',
+			who: 'Qui', now: 'Tout de suite', ticks: 'Ticks (20 = 1 s)', outputs: 'Sorties', enabled: 'Activée', condition: 'Condition', commands: 'Commandes', entity: 'Type d\'entité',
 			event: 'Événement de la cinématique',
 			advancement: 'Progrès', criterion: 'Critère', grant: 'Donner (désactivé : retirer)', scope: 'Portée'
 		},
@@ -141,6 +142,7 @@ export default {
 			lack_advancement: 'La carte n\'a pas encore de progrès.',
 			lack_flow: 'La carte n\'a pas d\'autre flux.'
 		},
+		help: { control: { sequence: 'Exécute la sortie 1, puis la sortie 2, et ainsi de suite, le tout dans le même tick. Un Attendre dans une sortie ne retient que ce qui le suit dans cette sortie : il ne retarde pas les sorties suivantes.' } },
 		node: {
 			zone: {
 				enter: 'Un joueur entre dans une zone', exit: 'Un joueur sort d\'une zone', occupied: 'Une zone reçoit son premier joueur', empty: 'Le dernier joueur sort d\'une zone', inside: 'Un joueur est dans une zone', entity_enter: 'Une entité entre dans une zone', entity_exit: 'Une entité sort d\'une zone',
@@ -156,7 +158,7 @@ export default {
 			},
 			flag: { changed: 'Un drapeau change', test: 'Tester un drapeau', set: 'Changer un drapeau' },
 			flow: { called: 'Le flux est appelé', call: 'Appeler un flux', set: 'Activer ou désactiver un flux' },
-			control: { wait: 'Attendre' },
+			control: { sequence: 'Exécuter dans l\'ordre', wait: 'Attendre' },
 			random: 'Au hasard',
 			map: { load: 'La carte se charge', timer: 'Toutes les N secondes', join: 'Un joueur se connecte', respawn: 'Un joueur réapparaît' },
 			raw: { if: 'Condition execute', cmd: 'Commandes', file: 'Fichier de fonction' }

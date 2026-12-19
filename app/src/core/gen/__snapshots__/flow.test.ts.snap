@@ -239,6 +239,38 @@ function mapcraft-data:flow/20/n2
   "data/mapcraft-data/function/flow/20/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" › n2 npc.say","color":"gray"}]
 tellraw @s [{text:"Mira the guard",color:"gold",bold:true},{text:" : ",color:"gray"},{text:"Safe travels."}]
 ",
+  "data/mapcraft-data/function/flow/21/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off21 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off21 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" runs on flow.called","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/21/n2
+",
+  "data/mapcraft-data/function/flow/21/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" › n2 control.sequence","color":"gray"}]
+function mapcraft-data:flow/21/n3
+function mapcraft-data:flow/21/n5
+function mapcraft-data:flow/21/n6
+",
+  "data/mapcraft-data/function/flow/21/n3.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" › n3 waits 40 ticks","color":"gray"}]
+execute store result score @s mc.w.21.3 run time query gametime
+scoreboard players add @s mc.w.21.3 40
+tag @s add mc.w.21.3
+schedule function mapcraft-data:flow/21/n3_resume 40t append
+",
+  "data/mapcraft-data/function/flow/21/n3_go.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" › n3 wait over","color":"gray"}]
+tag @s remove mc.w.21.3
+function mapcraft-data:flow/21/n4
+",
+  "data/mapcraft-data/function/flow/21/n3_resume.mcfunction": "execute store result score #now MC_Flow run time query gametime
+execute as @e[tag=mc.w.21.3] if score @s mc.w.21.3 <= #now MC_Flow at @s run function mapcraft-data:flow/21/n3_go
+",
+  "data/mapcraft-data/function/flow/21/n4.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" › n4 raw.cmd","color":"gray"}]
+say one, after the wait
+",
+  "data/mapcraft-data/function/flow/21/n5.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" › n5 raw.cmd","color":"gray"}]
+say two
+",
+  "data/mapcraft-data/function/flow/21/n6.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" › n6 raw.cmd","color":"gray"}]
+say three
+",
   "data/mapcraft-data/function/flow/3/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off3 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
 execute if score #off3 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
@@ -398,16 +430,20 @@ execute if score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ",
 execute unless score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" on npc/1/talk: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 execute if score #off20 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" on npc/1/end: ","color":"gray"},{"text":"off","color":"red"}]
 execute unless score #off20 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" on npc/1/end: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off21 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" on flow.called: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off21 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 21 \\"Sequence\\"","color":"light_purple"},{"text":" on flow.called: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 ",
   "data/mapcraft-data/function/flow/init.mcfunction": "execute unless score @s mcf.visited = @s mcf.visited run scoreboard players set @s mcf.visited 0
 ",
   "data/mapcraft-data/function/flow/join.mcfunction": "function mapcraft-data:flow/init
 tag @s remove mc.w.1.7
+tag @s remove mc.w.21.3
 function #mapcraft-data:on/join
 ",
   "data/mapcraft-data/function/flow/load.mcfunction": "scoreboard objectives add mcf.visited dummy
 scoreboard objectives add mc.w.1.7 dummy
 scoreboard objectives add mc.fc.2 dummy
+scoreboard objectives add mc.w.21.3 dummy
 scoreboard players set #t40 MC_Flow 40
 scoreboard players set #t1200 MC_Flow 1200
 execute unless score #init.gate_open MC_Flag matches 0 run scoreboard players set #gate_open MC_Flag 0
@@ -454,6 +490,8 @@ execute unless score #init19 MC_Flow matches 0 run scoreboard players set #off19
 scoreboard players set #init19 MC_Flow 0
 execute unless score #init20 MC_Flow matches 0 run scoreboard players set #off20 MC_Flow 0
 scoreboard players set #init20 MC_Flow 0
+execute unless score #init21 MC_Flow matches 0 run scoreboard players set #off21 MC_Flow 0
+scoreboard players set #init21 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load
 ",

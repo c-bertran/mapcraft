@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { FLAG_NAME, NODES, nodeSchema, type FlowNode } from './registry.ts';
 
 const id = v.pipe(v.number(), v.integer(), v.minValue(1));
-const link = v.strictObject({ from: id, to: id, port: v.optional(v.picklist(['yes', 'no'])) });
+const link = v.strictObject({ from: id, to: id, port: v.optional(v.string()) });
 type Link = v.InferOutput<typeof link>;
 
 const unique = (values: unknown[]) => new Set(values).size === values.length;
@@ -25,7 +25,11 @@ function graphProblem(nodes: FlowNode[], links: Link[]): string | undefined {
 		const to = byId.get(l.to);
 		if (!from || !to) return 'A link names a missing node';
 		if (NODES[to.type].kind === 'event') return 'A link must not go into an event node';
-		if ((NODES[from.type].kind === 'condition') !== (l.port !== undefined)) return 'A link has a port exactly when it leaves a condition';
+		if (from.type === 'control.sequence') {
+			if (!/^[1-9][0-9]*$/.test(l.port ?? '') || Number(l.port) > Number(from.with.outputs)) return `A link leaving a sequence has a port from 1 to its outputs (${String(from.with.outputs)})`;
+		} else if (NODES[from.type].kind === 'condition') {
+			if (l.port !== 'yes' && l.port !== 'no') return 'A link leaving a condition has the port yes or no';
+		} else if (l.port !== undefined) return 'A link has a port only when it leaves a condition or a sequence';
 	}
 	const state = new Map<number, 1 | 2>();
 	const cycle = (n: number): boolean => {

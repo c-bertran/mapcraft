@@ -335,7 +335,33 @@ flows:
       - { id: 2, type: npc.say, x: 260, y: 120, with: { npc: 1, text: 'Safe travels.' } }
     links:
       - { from: 1, to: 2 }
+  - id: 21
+    name: Sequence
+    nodes:
+      - { id: 1, type: flow.called, x: 40, y: 120, with: {} }
+      - { id: 2, type: control.sequence, x: 260, y: 120, with: { outputs: 3 } }
+      - { id: 3, type: control.wait, x: 480, y: 60, with: { ticks: 40 } }
+      - { id: 4, type: raw.cmd, x: 700, y: 60, with: { commands: 'say one, after the wait' } }
+      - { id: 5, type: raw.cmd, x: 480, y: 160, with: { commands: 'say two' } }
+      - { id: 6, type: raw.cmd, x: 480, y: 260, with: { commands: 'say three' } }
+    links:
+      - { from: 1, to: 2 }
+      - { from: 2, port: '1', to: 3 }
+      - { from: 3, to: 4 }
+      - { from: 2, port: '2', to: 5 }
+      - { from: 2, port: '3', to: 6 }
 recipes:
+  - name: planks_chest
+    data:
+      type: minecraft:crafting_shaped
+      key: { A: "#minecraft:planks" }
+      pattern: ["AAA", "A A", "AAA"]
+      result: { id: minecraft:chest, count: 1 }
+  - name: slab_cut
+    data:
+      type: minecraft:stonecutting
+      ingredient: [minecraft:oak_planks, minecraft:birch_planks]
+      result: { id: minecraft:oak_slab, count: 2 }
   - name: stick_to_diamond
     data:
       type: minecraft:crafting_shapeless

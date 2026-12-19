@@ -8,6 +8,8 @@ const flowField: FieldDef = { key: 'flow', kind: 'flow' };
 const scopeOf = (w: With, ctx: Ctx) => (ctx.map.flags ?? []).find((f) => f.name === str(w, 'flag'))?.scope;
 const delta = (op: string, v: number) => v < 0 ? [op === 'add' ? 'remove' : 'add', -v] as const : [op, v] as const;
 
+export const SEQUENCE_MAX = 10;
+
 export const flowNodes = [
 	node('event', 'flag.changed', [flag], { activator: 'none', tag: (w) => `flag/${str(w, 'flag')}` }),
 	node('event', 'flow.called', [], { activator: 'player' }),
@@ -30,5 +32,6 @@ export const flowNodes = [
 	node('action', 'flow.set', [flowField, { key: 'enabled', kind: 'bool', default: true }], {
 		compile: (w) => [`scoreboard players set #off${num(w, 'flow')} MC_Flow ${w.enabled === true ? 0 : 1}`],
 	}),
+	node('action', 'control.sequence', [{ key: 'outputs', kind: 'int', default: 2, min: 1, max: SEQUENCE_MAX }], { compile: () => [] }),
 	node('action', 'control.wait', [{ key: 'ticks', kind: 'int', default: 20 }], { compile: () => [] }),
 ];

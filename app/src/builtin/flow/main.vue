@@ -239,7 +239,7 @@ function add(type: string, from?: Port, at?: { x: number, y: number }) {
 	const n = newNode(f, data.value, type, spot.x, spot.y);
 	if (!n) return;
 	f.nodes.push(n);
-	if (src) f.links.push({ from: src.id, to: n.id, ...(from!.port === OUT ? {} : { port: from!.port as 'yes' | 'no' }) });
+	if (src) f.links.push({ from: src.id, to: n.id, ...(from!.port === OUT ? {} : { port: from!.port }) });
 	select(n.id);
 	changed();
 }
@@ -253,7 +253,7 @@ function pick(type: string) {
 const linkOf = (c: { source: string, target: string, sourceHandle?: string | null }): Link => ({
 	from: Number(c.source),
 	to: Number(c.target),
-	...(c.sourceHandle && c.sourceHandle !== OUT ? { port: c.sourceHandle as 'yes' | 'no' } : {}),
+	...(c.sourceHandle && c.sourceHandle !== OUT ? { port: c.sourceHandle } : {}),
 });
 // Vue Flow also calls this for every stored edge (they have an id): those are kept, their problems show in the Problems panel
 const valid = (c: { id?: string, source: string, target: string, sourceHandle?: string | null }) => !!c.id || (!!flow.value && !linkProblem(flow.value, linkOf(c)));

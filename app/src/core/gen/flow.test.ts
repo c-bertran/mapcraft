@@ -137,6 +137,23 @@ describe('flow generator', () => {
 		].join('\n'));
 	});
 
+	it('runs the outputs of a sequence in order in the same tick, a wait holding only its own branch', () => {
+		const n = compile(
+			[enter, { type: 'control.sequence', with: { outputs: 3 } }, { type: 'control.wait', with: { ticks: 10 } }, cmd('say after wait'), cmd('say two'), cmd('say three'), cmd('say one more')],
+			[{ from: 1, to: 2 }, { from: 2, port: '3', to: 6 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 5 }, { from: 3, to: 4 }, { from: 2, port: '1', to: 7 }],
+		);
+		expect(code(n[`${f}/1/n2.mcfunction`])).toBe([
+			'function mapcraft-data:flow/1/n3',
+			'function mapcraft-data:flow/1/n7',
+			'function mapcraft-data:flow/1/n5',
+			'function mapcraft-data:flow/1/n6',
+			'',
+		].join('\n'));
+		expect(n[`${f}/1/n3.mcfunction`]).toContain('schedule function mapcraft-data:flow/1/n3_resume 10t append');
+		expect(n[`${f}/1/n3_go.mcfunction`]).toContain('function mapcraft-data:flow/1/n4');
+		expect(code(n[`${f}/1/n5.mcfunction`])).toBe('say two\n');
+	});
+
 	it('keeps the chain going when a node names something missing', () => {
 		const n = compile(
 			[enter, { type: 'cutscene.play', with: { cutscene: 8 } }, { type: 'flag.test', with: { flag: 'zz' } }, cmd('say ok')],

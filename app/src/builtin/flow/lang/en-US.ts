@@ -69,6 +69,7 @@ export default {
 			selectorHint: `For example {'@'}e[type=zombie,distance=..5]`,
 			noFile: 'Nothing is generated: the flow has no event.',
 			rawFile: 'The file is created once, then yours: edit it in function/flow/(flow)/user/.',
+			outputs: { add: 'Add an output', remove: 'Remove the last output (and its links)' },
 			flagHint: { map: 'One value for the whole map', player: 'One value per player' }
 		},
 		field: {
@@ -76,7 +77,7 @@ export default {
 			limit: 'Runs', cooldown: 'Cooldown (s)', every: 'Every (s)', op: 'Operation', value: 'Value', chance: 'Chance (%)',
 			tag: 'Tag', objective: 'Objective', item: 'Item', slot: 'Hand', gamemode: 'Game mode', pos: 'Position', where: 'Where',
 			text: 'Text', count: 'Count', effect: 'Effect', seconds: 'Seconds', amplifier: 'Level (0 = I)', add: 'Add the tag',
-			who: 'Who', now: 'Right now', ticks: 'Ticks (20 = 1 s)', enabled: 'Enabled', condition: 'Condition', commands: 'Commands',
+			who: 'Who', now: 'Right now', ticks: 'Ticks (20 = 1 s)', outputs: 'Outputs', enabled: 'Enabled', condition: 'Condition', commands: 'Commands',
 			event: 'Cutscene event',
 			advancement: 'Advancement', criterion: 'Criterion', grant: 'Grant (off: revoke)', scope: 'Scope'
 		},
@@ -141,6 +142,7 @@ export default {
 			lack_advancement: 'The map has no advancement yet.',
 			lack_flow: 'The map has no other flow yet.'
 		},
+		help: { control: { sequence: 'Runs output 1, then output 2, and so on, all in the same tick. A Wait in one output only holds what follows it in that output: it does not delay the next outputs.' } },
 		node: {
 			zone: {
 				enter: 'A player enters a zone', exit: 'A player leaves a zone', occupied: 'A zone gets its first player', empty: 'The last player leaves a zone', inside: 'A player is in a zone', entity_enter: 'An entity enters a zone', entity_exit: 'An entity leaves a zone',
@@ -156,7 +158,7 @@ export default {
 			},
 			flag: { changed: 'A flag changes', test: 'Test a flag', set: 'Change a flag' },
 			flow: { called: 'The flow is called', call: 'Call a flow', set: 'Enable or disable a flow' },
-			control: { wait: 'Wait' },
+			control: { sequence: 'Run in order', wait: 'Wait' },
 			random: 'Random',
 			map: { load: 'The map loads', timer: 'Every N seconds', join: 'A player joins', respawn: 'A player respawns' },
 			raw: { if: 'Execute condition', cmd: 'Commands', file: 'Function file' }

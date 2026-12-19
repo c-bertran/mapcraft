@@ -9,7 +9,8 @@ type FieldKind = 'zone' | 'npc' | 'cutscene' | 'cutscene_event' | 'advancement' 
 	| 'text' | 'command' | 'item' | 'entity' | 'effect' | 'gamemode' | 'select' | 'pos' | 'who' | 'bool';
 
 // options: the values of a select, or the sound kinds allowed for a sound
-export interface FieldDef { key: string; kind: FieldKind; default?: Val; options?: string[] }
+// min, max: the bounds of an int
+export interface FieldDef { key: string; kind: FieldKind; default?: Val; options?: string[]; min?: number; max?: number }
 
 export type Module = 'zone' | 'npc' | 'cutscene' | 'advancement' | 'sound' | 'player' | 'flow' | 'map' | 'raw';
 export type Activator = 'player' | 'entity' | 'none';

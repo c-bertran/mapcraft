@@ -46,8 +46,14 @@
 						:values="node.with"
 						@update:model-value="setField(f.key, $event)"
 					/>
+					<div v-if="node.type === SEQUENCE" class="row gap-2 align-center">
+						<span class="grow">{{ $t(`${P}.field.outputs`) }}: {{ node.with.outputs }}</span>
+						<McButton variant="ghost" :size="24" icon="remove" :disabled="Number(node.with.outputs) <= 1" :aria-label="$t(`${P}.insp.outputs.remove`)" @click="setOutputs(Number(node.with.outputs) - 1)" />
+						<McButton variant="ghost" :size="24" icon="add" :disabled="Number(node.with.outputs) >= SEQUENCE_MAX" :aria-label="$t(`${P}.insp.outputs.add`)" @click="setOutputs(Number(node.with.outputs) + 1)" />
+					</div>
+					<div v-if="$te(`${P}.help.${node.type}`)" class="ed-muted">{{ $t(`${P}.help.${node.type}`) }}</div>
 					<div v-if="node.type === 'raw.file'" class="ed-muted">{{ $t(`${P}.insp.rawFile`) }}</div>
-					<div v-else-if="!fields.length" class="ed-muted">—</div>
+					<div v-else-if="!fields.length && node.type !== SEQUENCE" class="ed-muted">—</div>
 				</div>
 			</McSection>
 			<McSection v-model:open="open.gen" :title="$t(`${P}.insp.generated`)" :summary="$t(`${P}.insp.preview`)">
@@ -67,7 +73,8 @@ import { McButton, McEmpty, McInput, McSection, McSwitch } from '@/app/ui';
 import { NODES } from '@/app/core/flow/registry';
 import type { Val } from '@/app/core/flow/types';
 import type { MapData } from '@/app/core/mapFile';
-import { activatorOfFlow, eventOf, previewOf, type Flow, type FlowNode } from '../graph';
+import { SEQUENCE_MAX } from '@/app/core/flow/nodes/flow';
+import { SEQUENCE, activatorOfFlow, eventOf, previewOf, setSequenceOutputs, type Flow, type FlowNode } from '../graph';
 import { PREFIX as P } from '../summary';
 import { COLOR } from './colors';
 import FieldControl from './FieldControl.vue';
@@ -79,7 +86,7 @@ const open = reactive({ flow: true, files: true, node: true, gen: true });
 const def = computed(() => NODES[props.node?.type ?? '']);
 const event = computed(() => eventOf(props.flow));
 const act = computed(() => activatorOfFlow(props.flow, props.map));
-const fields = computed(() => def.value.fields.filter((f) => f.key !== 'cooldown' || props.node?.with.limit === 'cooldown'));
+const fields = computed(() => def.value.fields.filter((f) => (f.key !== 'cooldown' || props.node?.with.limit === 'cooldown') && props.node?.type !== SEQUENCE));
 const files = computed(() => previewOf(props.map, props.flow.id, props.node?.id));
 const editFlow = (fn: (flow: Flow) => void) => emit('edit', fn);
 
@@ -87,6 +94,8 @@ const name = (v: string | number) => {
 	const s = String(v);
 	if (s.trim()) editFlow((f) => { f.name = s; });
 };
+
+const setOutputs = (n: number) => editFlow((f) => setSequenceOutputs(f, props.node!.id, n));
 
 const setField = (key: string, v: Val) => emit('editNode', (n) => {
 	n.with[key] = v;

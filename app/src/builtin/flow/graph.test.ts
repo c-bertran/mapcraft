@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseMap } from '@/app/core/mapFile';
 import type { MapData } from '@/app/core/mapFile';
-import { fromGraph, linkProblem, menuItems, newFlow, newNode, previewOf, toGraph, type Flow } from './graph';
+import { fromGraph, linkProblem, menuItems, newFlow, newNode, portsOf, previewOf, setSequenceOutputs, toGraph, type Flow } from './graph';
 import { zoneEvents, zoneUsers } from './uses';
 
 const zone = { id: 3, name: 'gate', boxes: [{ x1: 0, y1: 0, z1: 0, x2: 1, y2: 1, z2: 1 }], detect: 'body' as const, enabled: true };
@@ -81,6 +81,34 @@ describe('linkProblem', () => {
 	it('allows a second link from the same port, and a join', () => {
 		expect(linkProblem(f, { from: 2, port: 'yes', to: 4 })).toBeUndefined();
 		expect(linkProblem(f, { from: 3, to: 4 })).toBeUndefined();
+	});
+});
+
+describe('sequence', () => {
+	const seq = (): Flow => ({
+		id: 7, name: 'seq', enabled: true,
+		nodes: [called, node(2, 'control.sequence', { outputs: 3 }), probe(3, 0, 'say a'), probe(4, 10, 'say b'), probe(5, 20, 'say c')],
+		links: [{ from: 1, to: 2 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 4 }, { from: 2, port: '3', to: 5 }],
+	});
+	it('has one port per output, and takes links on those only', () => {
+		const f = seq();
+		expect(portsOf(f.nodes[1])).toEqual(['1', '2', '3']);
+		expect(newNode(f, map, 'control.sequence', 0, 0)?.with).toEqual({ outputs: 2 });
+		expect(linkProblem(f, { from: 2, port: '3', to: 3 })).toBeUndefined();
+		expect(linkProblem(f, { from: 2, port: '4', to: 3 })).toBe('port');
+		expect(linkProblem(f, { from: 2, to: 3 })).toBe('port');
+		expect(linkProblem(f, { from: 2, port: 'yes', to: 3 })).toBe('port');
+		expect(linkProblem(f, { from: 3, port: '1', to: 4 })).toBe('port');
+		expect(toGraph(f).edges.find((e) => e.target === '4')?.sourceHandle).toBe('2');
+	});
+	it('adds an output without touching the links, and removes the links of a removed output', () => {
+		const f = seq();
+		setSequenceOutputs(f, 2, 4);
+		expect(f.links).toHaveLength(4);
+		setSequenceOutputs(f, 2, 2);
+		expect(f.nodes[1].with.outputs).toBe(2);
+		expect(f.links).toEqual([{ from: 1, to: 2 }, { from: 2, port: '1', to: 3 }, { from: 2, port: '2', to: 4 }]);
+		expect(parseMap(JSON.stringify({ ...map, flows: [...map.flows!, f] }))).toBeDefined();
 	});
 });
 
