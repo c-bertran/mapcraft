@@ -44,6 +44,14 @@
     "fs:allow-watch",
     "fs:allow-unwatch",
     {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://api.mojang.com/users/profiles/minecraft/*" },
+        { "url": "https://sessionserver.mojang.com/session/minecraft/profile/*" },
+        { "url": "https://textures.minecraft.net/texture/*" }
+      ]
+    },
+    {
       "identifier": "fs:scope",
       "allow": [
         { "path": "$HOME" }, { "path": "$HOME/**" },
