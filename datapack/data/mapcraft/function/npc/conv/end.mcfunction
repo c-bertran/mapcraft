@@ -1,4 +1,5 @@
-# Ends the talk of @s (its entities tagged mine): camera back, player released, chat cleared
+# Ends the talk of @s (its entities tagged mine): camera back, player released.
+# No blank lines here: they would show an empty chat box for 10 s; the talk lines fade on their own
 execute if entity @s[tag=mapcraft.npc.cine] run function mapcraft:npc/cine/stop
 attribute @s minecraft:movement_speed modifier remove mapcraft:npc
 attribute @s minecraft:jump_strength modifier remove mapcraft:npc
@@ -15,4 +16,3 @@ tag @s remove mapcraft.npc.left
 scoreboard players set @s MC_NpcTalk 0
 scoreboard players set @s MC_NpcPend -1
 title @s actionbar ""
-tellraw @s {text:"\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n"}

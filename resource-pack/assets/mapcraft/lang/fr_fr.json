@@ -102,6 +102,6 @@
 	"MC.gui.npc.hint" : "Placer d\u00e9place le PNJ s\u00e9lectionn\u00e9 dans l'application (ou en cr\u00e9e un s'il n'y en a pas).",
 	"MC.npc.talk" : "Clic droit pour parler",
 	"MC.npc.controls" : "Molette ou Z/S : choisir · F, clic, saut ou sneak : valider",
-	"MC.npc.controls.cine" : "Z/S : choisir · Saut ou sneak : valider",
+	"MC.npc.controls.cine" : "Z/S : choisir · Saut : valider",
 	"MC.npc.f" : "F : valider"
 }
