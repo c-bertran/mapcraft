@@ -58,6 +58,12 @@ describe('block baker', () => {
 		expect(new Set(coords('minecraft:stone_stairs', { facing: 'south' }, 2))).toEqual(new Set([256]));
 		expect(new Set(coords('minecraft:stone_stairs', { facing: 'south' }, 1))).toEqual(new Set([128, 256]));
 	});
+	it('fills the properties a palette leaves out with the default state', () => {
+		const withDefaults = makeResolver(resources, { 'minecraft:stone_stairs': 'facing=south,half=bottom' });
+		const south = withDefaults('minecraft:stone_stairs', {}).parts.flat().flatMap((m) => m.quads);
+		expect(south[0].geometry.dir).toBe(3);
+		expect(withDefaults('stone_stairs', { facing: 'east' }).parts.flat()[0].quads[0].geometry.dir).toBe(5);
+	});
 	it('tints the grass top and its relief colour', () => {
 		const state = resolve('minecraft:grass_block', { snowy: 'false' });
 		expect(state.tint).toBe(1);

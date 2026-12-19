@@ -12,7 +12,7 @@ type Pending = {
 	drop?: (keys: string[]) => void;
 };
 
-export function worldClient(io: WorldIo, jar: { path: string; version: string }) {
+export function worldClient(io: WorldIo, jar: { path: string; version: string; defaults?: Record<string, string> }) {
 	const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
 	const pending = new Map<number, Pending>();
 	let next = 0;
@@ -52,9 +52,9 @@ export function worldClient(io: WorldIo, jar: { path: string; version: string })
 			const info = await io.stat(jar.path);
 			if (!info) throw new Error('Minecraft client jar unavailable');
 			const key = `${jar.version}:${info.size}:${info.mtime}`;
-			if (await send<boolean>({ type: 'resources', key })) return;
+			if (await send<boolean>({ type: 'resources', key, defaults: jar.defaults })) return;
 			const bytes = await io.read(jar.path);
-			await send({ type: 'resources', key, bytes }, {}, [bytes.buffer]);
+			await send({ type: 'resources', key, bytes, defaults: jar.defaults }, {}, [bytes.buffer]);
 		})().catch((e) => {
 			ready = undefined;
 			throw e;

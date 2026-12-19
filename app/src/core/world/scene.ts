@@ -66,8 +66,8 @@ export class Scene {
 	palettes = new WeakMap<Section, Uint16Array>();
 	fluid: FluidModel;
 
-	constructor(resources: Baked) {
-		this.resolve = makeResolver(resources);
+	constructor(resources: Baked, defaults?: Record<string, string>) {
+		this.resolve = makeResolver(resources, defaults);
 		this.fluid = resources.fluid;
 	}
 

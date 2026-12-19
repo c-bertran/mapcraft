@@ -294,14 +294,26 @@ function multiply(rgb: number, tint: number) {
 	return (channel(16) << 16) | (channel(8) << 8) | channel(0);
 }
 
-export function makeResolver(resources: Baked) {
+// `defaults`: block id → its default state ("axis=y,..."). Since 26.x a chunk palette stores a block in its default
+// state without any Properties, which would otherwise match no variant (a log then lay along x, stairs faced east).
+export function makeResolver(resources: Baked, defaults: Record<string, string> = {}) {
 	const cache = new Map<string, BakedState>();
-	return (name: string, properties: Record<string, string>): BakedState => {
-		const key = name + JSON.stringify(properties);
+	const parsed = new Map<string, Record<string, string>>();
+	const defaultsOf = (name: string) => {
+		let d = parsed.get(name);
+		if (!d) {
+			d = Object.fromEntries((defaults[name] ?? '').split(',').filter(Boolean).map((pair) => pair.split('=')));
+			parsed.set(name, d);
+		}
+		return d;
+	};
+	return (name: string, given: Record<string, string>): BakedState => {
+		const key = name + JSON.stringify(given);
 		const previous = cache.get(key);
 		if (previous) {
 			return previous;
 		}
+		const properties = { ...defaultsOf(id(name)), ...given };
 		const rules = resources.definition(id(name));
 		let selected = rules.filter((r) => !r.when || matches(r.when, properties));
 		if (!selected.length && !Object.keys(properties).length && rules.length) {

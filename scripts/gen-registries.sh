@@ -30,6 +30,11 @@ const keys = (n) => {
 // enchantments are data-driven: take them from the generated data pack
 const ench = (dir => fs.readdirSync(dir).filter(f => f.endsWith(".json")).map(f => "minecraft:" + f.slice(0, -5)).sort())(
   `${out}/data/minecraft/enchantment`);
+// the default state of each block with properties: since 26.x a chunk palette stores a default state without Properties
+const blocks = JSON.parse(fs.readFileSync(`${out}/reports/blocks.json`, "utf8"));
+const block_defaults = Object.fromEntries(Object.keys(blocks).sort().filter((id) => blocks[id].properties).map((id) => [
+  id, Object.entries(blocks[id].states.find((s) => s.default).properties).map(([k, v]) => k + "=" + v).join(","),
+]));
 const pv = vj.pack_version;
 const r = {
   version, data_major: pv.data_major, data_minor: pv.data_minor,
@@ -38,7 +43,8 @@ const r = {
   entity_type: keys("minecraft:entity_type"), sound_event: keys("minecraft:sound_event"),
   mob_effect: keys("minecraft:mob_effect"), enchantment: ench,
   trigger_type: keys("minecraft:trigger_type"), recipe_type: keys("minecraft:recipe_serializer"),
+  block_defaults,
 };
 fs.writeFileSync(dest, JSON.stringify(r, null, 2) + "\n");
-console.log(Object.entries(r).map(([k, v]) => k + "=" + (Array.isArray(v) ? v.length : v)).join(" "));
+console.log(Object.entries(r).map(([k, v]) => k + "=" + (Array.isArray(v) ? v.length : typeof v === "object" ? Object.keys(v).length : v)).join(" "));
 JS

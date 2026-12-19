@@ -3,7 +3,7 @@ import { chunkBounds, Scene, voxelRay } from '../../core/world/scene.ts';
 import { indexZip, unpackEntry, type ZipEntry } from '../../core/world/zip.ts';
 
 export type Request =
-	| { type: 'resources'; key: string; bytes?: Uint8Array }
+	| { type: 'resources'; key: string; bytes?: Uint8Array; defaults?: Record<string, string> }
 	| { type: 'textures' }
 	| { type: 'regions'; keys: Record<string, string> }
 	| { type: 'region'; rr: string; key: string; bytes: Uint8Array }
@@ -79,7 +79,7 @@ async function handle(call: number, data: Request, timings: Record<string, numbe
 			});
 		}
 		const json = cache.json;
-		scene = new Scene(bakeResources({ read: (path) => json[path] && unpackEntry(json[path]) }, cache.textures));
+		scene = new Scene(bakeResources({ read: (path) => json[path] && unpackEntry(json[path]) }, cache.textures), data.defaults);
 		sceneKey = data.key;
 		loaded = undefined;
 		return { result: true };
