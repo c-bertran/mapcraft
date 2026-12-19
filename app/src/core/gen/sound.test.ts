@@ -49,13 +49,15 @@ describe('sound generator', () => {
 		expect(datapack[`${f}/event/sfx/step/emit.mcfunction`]).toBe('playsound mapcraft:sfx/step block @a ~ ~ ~ 1 1\n');
 		expect(datapack[`${f}/event/amb/fire/emit.mcfunction`]).toBe('playsound mapcraft:amb/fire ambient @a ~ ~ ~ 1 1 1\n');
 		expect(datapack[`${f}/event/sfx/step/stop.mcfunction`]).toBe('stopsound @s * mapcraft:sfx/step\n');
-		expect(datapack[`${f}/event/voice/guard/halt/say.mcfunction`]).toBe('playsound mapcraft:voice/guard/halt voice @s ~ ~ ~\ntitle @s actionbar "Guard: Halt! \\"Who\\""\n');
+		expect(datapack[`${f}/event/voice/guard/halt/say.mcfunction`]).toBe('playsound mapcraft:voice/guard/halt voice @s ~ ~ ~\nscoreboard players set @s MC_SoundSayId 4\nscoreboard players set @s MC_SoundSayTime 30\nscoreboard players set @s MC_SoundSayNext 30\nfunction mapcraft-data:sound/line/4\n');
+		expect(datapack[`${f}/line/4.mcfunction`]).toBe('title @s actionbar "Guard: Halt! \\"Who\\""\n');
+		expect(datapack[`${f}/event/voice/guard/halt/stop.mcfunction`]).toBe('stopsound @s * mapcraft:voice/guard/halt\nexecute if score @s MC_SoundSayTime matches 1.. if score @s MC_SoundSayId matches 4 run function mapcraft:built_in/sound/say/clear\n');
 		expect(Object.keys(datapack).some((p) => p.includes('minecraft'))).toBe(false);
 	});
 
 	it('plays an intro once then loops the music, and a shuffled list until its count', () => {
 		expect(datapack[`${f}/music/1.mcfunction`].split('\n')[0]).toBe('execute if score @s MC_SoundMusicStep matches 2.. run scoreboard players set @s MC_SoundMusicStep 1');
-		expect(datapack[`${f}/music/1/0.mcfunction`]).toBe('playsound mapcraft:music/intro music @s ~ ~ ~\nscoreboard players set @s MC_SoundMusicEnd 81\nscoreboard players set @s MC_SoundMusicTime 0\nscoreboard players set @s MC_SoundMusicStep 1\n');
+		expect(datapack[`${f}/music/1/0.mcfunction`]).toBe('playsound mapcraft:music/intro music @s ~ ~ ~\nscoreboard players set @s MC_SoundMusicEnd 81\nscoreboard players set @s MC_SoundMusicTime 0\nscoreboard players set @s MC_SoundMusicTrack 0\nscoreboard players set @s MC_SoundMusicStep 1\n');
 		expect(datapack[`${f}/music/2.mcfunction`].split('\n')[0]).toContain('matches 1.. run return run function mapcraft:sound/music/stop');
 		const list = datapack[`${f}/music/10.mcfunction`].split('\n');
 		expect(list.slice(0, 2)).toEqual(['execute if score @s MC_SoundMusicStep matches 2.. run return run function mapcraft:sound/music/stop', 'execute store result score #r MC_Sound run random value 0..1']);

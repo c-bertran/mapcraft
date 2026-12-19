@@ -57,7 +57,7 @@ function channels(s: Sounds): Channel[] {
 	return [...music, ...lists].sort((a, b) => a.id - b.id);
 }
 
-// Runs as the player; MC_SoundMusicStep counts the tracks started. Each track file plays it and arms the end tick.
+// Runs as the player; MC_SoundMusicStep counts the tracks started. Each track file plays it, arms the end tick and keeps its index in MC_SoundMusicTrack (music/pop restarts it).
 function channelFiles(c: Channel, files: Record<string, string>) {
 	const dir = `${base}/music/${c.id}`;
 	const n = c.tracks.length;
@@ -72,6 +72,7 @@ function channelFiles(c: Channel, files: Record<string, string>) {
 			`playsound ${soundId(t.path)} ${sourceOf(t)} @s ~ ~ ~`,
 			`scoreboard players set @s MC_SoundMusicEnd ${ticks(t.length) + Math.round(c.gap * 20)}`,
 			'scoreboard players set @s MC_SoundMusicTime 0',
+			`scoreboard players set @s MC_SoundMusicTrack ${k}`,
 			c.shuffle ? 'scoreboard players add @s MC_SoundMusicStep 1' : `scoreboard players set @s MC_SoundMusicStep ${k + 1}`,
 		);
 	});
@@ -95,9 +96,20 @@ function eventFiles(e: SoundEvent, files: Record<string, string>) {
 	files[`${dir}/play.mcfunction`] = lines(`playsound ${id} ${sourceOf(e)} @s ~ ~ ~`);
 	// minVolume 1: players outside the range hear it too, from about 2 blocks away
 	files[`${dir}/emit.mcfunction`] = lines(`playsound ${id} ${sourceOf(e)} @a ~ ~ ~ 1 1${e.everywhere ? ' 1' : ''}`);
-	files[`${dir}/stop.mcfunction`] = lines(`stopsound @s * ${id}`);
-	// shortcut: the action bar shows the line once (about 3 s), not for the whole voice length; add a per-player timer if long lines need it.
-	if (e.kind === 'voice') files[`${dir}/say.mcfunction`] = lines(`playsound ${id} ${sourceOf(e)} @s ~ ~ ~`, `title @s actionbar ${component(voiceLine(e))}`);
+	const voice = e.kind === 'voice';
+	// A voice: its line stays on the action bar for the whole length (built_in/sound/say/tick shows it again every 30 ticks); stopping the voice clears it.
+	files[`${dir}/stop.mcfunction`] = lines(`stopsound @s * ${id}`, ...(voice && e.length ? [`execute if score @s MC_SoundSayTime matches 1.. if score @s MC_SoundSayId matches ${e.id} run function mapcraft:built_in/sound/say/clear`] : []));
+	if (voice) {
+		const title = `title @s actionbar ${component(voiceLine(e))}`;
+		// An unknown length shows the line once; the timer of an earlier voice must not keep refreshing it.
+		if (e.length) files[`${base}/line/${e.id}.mcfunction`] = lines(title);
+		files[`${dir}/say.mcfunction`] = lines(
+			`playsound ${id} ${sourceOf(e)} @s ~ ~ ~`,
+			...(e.length
+				? [`scoreboard players set @s MC_SoundSayId ${e.id}`, `scoreboard players set @s MC_SoundSayTime ${ticks(e.length)}`, 'scoreboard players set @s MC_SoundSayNext 30', `function mapcraft-data:sound/line/${e.id}`]
+				: ['scoreboard players set @s MC_SoundSayTime 0', title]),
+		);
+	}
 	if (e.disc) discFiles(e, e.disc, files);
 	if (e.kind === 'ambience') {
 		files[`${base}/ambience/${e.id}.mcfunction`] = lines(

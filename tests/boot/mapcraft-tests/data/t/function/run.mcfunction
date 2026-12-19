@@ -34,6 +34,8 @@ function t:case/zone_delete
 function t:case/npc_place
 function t:case/zone_add_box
 function t:case/sound
+function t:case/sound_say
+function t:case/sound_pop_track
 function t:case/jukebox_song
 summon minecraft:block_display 1 80 1 {block_state:"minecraft:white_concrete",Tags:["mapcraft.editor","t.probe"]}
 schedule function t:case/editor_guard_keeps 60t

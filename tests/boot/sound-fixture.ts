@@ -16,8 +16,11 @@ export const fixture: MapData = {
 			{ id: 1, path: 'm/a', kind: 'music', length: 0.1, variants: [file('m/a')] }, // 2 ticks, loops
 			{ id: 2, path: 'm/b', kind: 'music', length: 0.05, loop: false, variants: [file('m/b')] }, // 1 tick
 			{ id: 4, path: 'amb/wind', kind: 'ambience', length: 0.1, variants: [file('amb/wind')] },
+			{ id: 7, path: 'v/a', kind: 'voice', text: 'A', length: 3, variants: [file('v/a')] }, // 60 ticks
+			{ id: 8, path: 'v/b', kind: 'voice', speaker: 'B', text: 'Hello', length: 5, variants: [file('v/b')] }, // 100 ticks
+			{ id: 9, path: 'v/c', kind: 'voice', text: 'C', variants: [file('v/c')] }, // no length
 		],
-		lists: [{ id: 3, name: 'ab', tracks: ['m/a', 'm/b'], loop: false }],
+		lists: [{ id: 3, name: 'ab', tracks: ['m/a', 'm/b'], loop: false }, { id: 5, name: 'aba', tracks: ['m/a', 'm/b', 'm/a'], loop: false }],
 		areas: [{ id: 1, zone: 1, music: 1, ambience: 4, now: true }],
 	},
 };

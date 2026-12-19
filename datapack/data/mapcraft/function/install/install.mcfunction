@@ -41,6 +41,11 @@
 	scoreboard objectives add MC_SoundMusicStep dummy
 	scoreboard objectives add MC_SoundMusicNext dummy
 	scoreboard objectives add MC_SoundMusicSaved dummy
+	scoreboard objectives add MC_SoundMusicTrack dummy
+	scoreboard objectives add MC_SoundMusicTrackSaved dummy
+	scoreboard objectives add MC_SoundSayId dummy
+	scoreboard objectives add MC_SoundSayTime dummy
+	scoreboard objectives add MC_SoundSayNext dummy
 	scoreboard objectives add MC_SoundAmb dummy
 	scoreboard objectives add MC_SoundAmbTime dummy
 	scoreboard objectives add MC_SoundAmbEnd dummy

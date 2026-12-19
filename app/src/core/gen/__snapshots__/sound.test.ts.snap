@@ -53,9 +53,15 @@ execute unless score @s MC_SoundArea = #area MC_Sound run function mapcraft:buil
     "data/mapcraft-data/function/sound/event/voice/guard/halt/play.mcfunction": "playsound mapcraft:voice/guard/halt voice @s ~ ~ ~
 ",
     "data/mapcraft-data/function/sound/event/voice/guard/halt/say.mcfunction": "playsound mapcraft:voice/guard/halt voice @s ~ ~ ~
-title @s actionbar "Guard: Halt! \\"Who\\""
+scoreboard players set @s MC_SoundSayId 4
+scoreboard players set @s MC_SoundSayTime 30
+scoreboard players set @s MC_SoundSayNext 30
+function mapcraft-data:sound/line/4
 ",
     "data/mapcraft-data/function/sound/event/voice/guard/halt/stop.mcfunction": "stopsound @s * mapcraft:voice/guard/halt
+execute if score @s MC_SoundSayTime matches 1.. if score @s MC_SoundSayId matches 4 run function mapcraft:built_in/sound/say/clear
+",
+    "data/mapcraft-data/function/sound/line/4.mcfunction": "title @s actionbar "Guard: Halt! \\"Who\\""
 ",
     "data/mapcraft-data/function/sound/music/1.mcfunction": "execute if score @s MC_SoundMusicStep matches 2.. run scoreboard players set @s MC_SoundMusicStep 1
 execute if score @s MC_SoundMusicStep matches 0 run return run function mapcraft-data:sound/music/1/0
@@ -64,11 +70,13 @@ execute if score @s MC_SoundMusicStep matches 1 run return run function mapcraft
     "data/mapcraft-data/function/sound/music/1/0.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
 scoreboard players set @s MC_SoundMusicEnd 81
 scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicTrack 0
 scoreboard players set @s MC_SoundMusicStep 1
 ",
     "data/mapcraft-data/function/sound/music/1/1.mcfunction": "playsound mapcraft:music/village music @s ~ ~ ~
 scoreboard players set @s MC_SoundMusicEnd 1200
 scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicTrack 1
 scoreboard players set @s MC_SoundMusicStep 2
 ",
     "data/mapcraft-data/function/sound/music/10.mcfunction": "execute if score @s MC_SoundMusicStep matches 2.. run return run function mapcraft:sound/music/stop
@@ -79,11 +87,13 @@ execute if score #r MC_Sound matches 1 run return run function mapcraft-data:sou
     "data/mapcraft-data/function/sound/music/10/0.mcfunction": "playsound mapcraft:music/village music @s ~ ~ ~
 scoreboard players set @s MC_SoundMusicEnd 1240
 scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicTrack 0
 scoreboard players add @s MC_SoundMusicStep 1
 ",
     "data/mapcraft-data/function/sound/music/10/1.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
 scoreboard players set @s MC_SoundMusicEnd 121
 scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicTrack 1
 scoreboard players add @s MC_SoundMusicStep 1
 ",
     "data/mapcraft-data/function/sound/music/2.mcfunction": "execute if score @s MC_SoundMusicStep matches 1.. run return run function mapcraft:sound/music/stop
@@ -92,6 +102,7 @@ execute if score @s MC_SoundMusicStep matches 0 run return run function mapcraft
     "data/mapcraft-data/function/sound/music/2/0.mcfunction": "playsound mapcraft:music/intro music @s ~ ~ ~
 scoreboard players set @s MC_SoundMusicEnd 81
 scoreboard players set @s MC_SoundMusicTime 0
+scoreboard players set @s MC_SoundMusicTrack 0
 scoreboard players set @s MC_SoundMusicStep 1
 ",
     "data/mapcraft-data/jukebox_song/music/intro.json": "{

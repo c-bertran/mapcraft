@@ -29,6 +29,11 @@
 	scoreboard objectives remove MC_SoundMusicStep
 	scoreboard objectives remove MC_SoundMusicNext
 	scoreboard objectives remove MC_SoundMusicSaved
+	scoreboard objectives remove MC_SoundMusicTrack
+	scoreboard objectives remove MC_SoundMusicTrackSaved
+	scoreboard objectives remove MC_SoundSayId
+	scoreboard objectives remove MC_SoundSayTime
+	scoreboard objectives remove MC_SoundSayNext
 	scoreboard objectives remove MC_SoundAmb
 	scoreboard objectives remove MC_SoundAmbTime
 	scoreboard objectives remove MC_SoundAmbEnd
