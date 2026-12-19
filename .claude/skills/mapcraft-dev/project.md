@@ -57,7 +57,9 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
   - `info?{name, minecraftVersion}`
   - `triggers[{id, name, onlyOnce, x1..z2}]`
   - `cutscenes[{id, name, tag, description, duration, position, points[{x, y, z, rx, ry, duration, transition}]}]`
-  - `music[{id, name, category, replace?, subtitle?, duration?, sounds[{name, type?, volume?, pitch?, weight?, stream?, preload?, attenuation_distance?}]}]`
+  - `sounds{settings, events[{id, path, kind, …, length?, disc?{description?, comparator=15}, variants}], lists, areas[{id, zone, music?, ambience?, priority?, now?}]}`; a disc needs a map sound with a known `length`.
+  - `cutscenes[].actors[].states[{t, data, transition?}]`: `transition` eases the `Pose` toward the next state's `Pose`, absent = jump.
+  - `flows[].links[].port`: `yes`/`no` from a condition, `'1'..'N'` from `control.sequence` (`outputs` ≤ 10), none otherwise.
   - `recipes[{name, data}]` and `advancements[{name, data}]`
   - `npcs[{id, name, skin, x, y, z, rx, look, glow, cinematic, zone?, timbre?, entries[{when?, line}], start?{x,y}, lines[{id, x?, y?, speaker, text, voice?, next?, choices[{text, next?, when?, effects}], effects}]}]`; `cutscenes[].actors[].npc?` reuses an NPC's look (not with `rig`).
   - Ids are integers ≥ 1, because generated function and score names use them.
@@ -85,8 +87,8 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - Aliases: `@/main` (app/), `@/app` (app/src), `@/api`, `@/builtin`, `@/components`, `@/i18n`, `@/layouts`, `@/meta`, `@/pages`, `@/router`, `@/store`, `@/types`.
 - Every user-facing string goes in both `en-US` and `fr-FR`. App strings live in `app/src/i18n/<lang>/`, editor strings in `builtin/<editor>/lang/`.
 - Keep the existing Vue/Quasar style of the file you touch (Options or Composition API, as the file already does).
-- The code editor is a Quasar textarea with atomic save. There is no Ace or CodeMirror, and none should be added without asking.
-- Known limit: recipe tag/array ingredients show only their first entry in the UI.
+- The function editor (`components/editor/`) is CodeMirror 6 with a `StreamLanguage` tokenizer (`mcfunction.ts`, tested); saving stays `.tmp` then rename (`editor.ts`).
+- Recipe slots hold `Ing = string | string[]` (several ids, or one `#tag`; a list never mixes a tag). Tag suggestions: `gameTagIds(kind)` in `gameData.ts` (real nested ids; `gameTags()` keys flatten `/`).
 
 ## Datapack conventions
 
@@ -106,6 +108,9 @@ one line per fact, no history. When a line is wrong, fix or delete it. Last full
 - Chunk palettes (26.x worlds): a block in its default state has no `Properties` at all (`oak_log{}` is `axis=y`, `oak_stairs{}` faces north); a non-default state lists them all. The registries carry `block_defaults` (from `reports/blocks.json`, `scripts/gen-registries.sh`) and the 3D resolver merges them under the stored ones.
 - 26.4 chunk NBT: the root `Status` key is now `status` (DataVersion 5136). `core/world/nbt.ts` reads both: a world mixes chunks from both versions until every chunk is rewritten.
 - Text components are SNBT (`{text:"x"}`), since 1.21.5. `CustomName:"X"`.
+- `jukebox_song`: `sound_event` must be inline `{sound_id:"mapcraft:<path>"}` (resource-pack sounds are not in the `sound_event` registry); `minecraft:jukebox_playable` is the bare song id. It is a dynamic registry: a new song loads at world open only, not on `/reload`.
+- Item models: element coordinates -16..32; element rotation on one axis, -45..45 by 22.5 (minecraft.wiki Model). Blockbench imports go to the map resource pack under `assets/mapcraft_rig/` (user assets, never wiped by a save).
+- Action bar: about 60 ticks then a fade; the voice `say` line is shown again every 30 ticks.
 - `click_event`: `run_command` and `suggest_command` use `command` (no leading `/` needed); `open_url` uses `url`. `hover_event` `show_text` uses `value`.
 - SNBT escapes: `\b \f \n \r \s \t \\ \' \" \xhh \uhhhh \Uhhhhhhhh \N{name}`.
 - Attributes have no `generic.` prefix (`minecraft:movement_speed`). Entity layout: `attributes:[{id, base, modifiers}]`.
