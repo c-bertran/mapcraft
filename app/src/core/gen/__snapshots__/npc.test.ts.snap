@@ -2,6 +2,8 @@
 
 exports[`npc generator > matches snapshot 1`] = `
 {
+  "data/mapcraft-data/function/npc/1/end.mcfunction": "function #mapcraft-data:on/npc/1/end
+",
   "data/mapcraft-data/function/npc/1/line/1.mcfunction": "scoreboard players remove #keys MC_Flag 2
 function #mapcraft-data:on/flag/keys
 execute at @e[type=minecraft:mannequin,limit=1,tag=mapcraft.npc.1] run playsound minecraft:entity.villager.ambient voice @s ~ ~ ~
@@ -73,6 +75,8 @@ tellraw @s [{translate:"MC.npc.you",fallback:"You",color:"aqua",bold:true},{text
 scoreboard players set #i MC_Npc 0
 execute if score #i MC_Npc matches 0 run tellraw @s {text:"  ▶ ",color:"white",extra:[{translate:"MC.npc.continue",fallback:"Continue",underlined:true}]}
 scoreboard players operation @s MC_NpcN = #i MC_Npc
+",
+  "data/mapcraft-data/function/npc/2/end.mcfunction": "function #mapcraft-data:on/npc/2/end
 ",
   "data/mapcraft-data/function/npc/2/line/1.mcfunction": "scoreboard players set @s MC_NpcTalk 2
 scoreboard players set @s MC_NpcLine 1

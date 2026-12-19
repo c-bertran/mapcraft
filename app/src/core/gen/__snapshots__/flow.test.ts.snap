@@ -227,6 +227,14 @@ execute if score #c2_7 MC_Flow matches 0 run function mapcraft-data:flow/2/n8
   "data/mapcraft-data/function/flow/2/n8.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 2 \\"Well\\"","color":"light_purple"},{"text":" › n8 player.gamemode","color":"gray"}]
 gamemode survival @s
 ",
+  "data/mapcraft-data/function/flow/20/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off20 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
+execute if score #off20 MC_Flow matches 1 run return 0
+execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" runs on npc.end","color":"gray"},{"text":" for ","color":"gray"},{"selector":"@s"}]
+function mapcraft-data:flow/20/n2
+",
+  "data/mapcraft-data/function/flow/20/n2.mcfunction": "execute if score #on MC_Trace matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" › n2 npc.say","color":"gray"}]
+tellraw @s [{text:"Mira the guard",color:"gold",bold:true},{text:" : ",color:"gray"},{text:"Safe travels."}]
+",
   "data/mapcraft-data/function/flow/3/entry.mcfunction": "execute if score #on MC_Trace matches 1 if score #off3 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 3 \\"Cellar\\"","color":"light_purple"},{"text":" skipped: flow disabled","color":"yellow"}]
 execute if score #off3 MC_Flow matches 1 run return 0
 execute store result score #now MC_Flow run time query gametime
@@ -384,6 +392,8 @@ execute if score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ",
 execute unless score #off18 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 18 \\"Golden apple eaten\\"","color":"light_purple"},{"text":" on advancement/4/done: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 execute if score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" on npc/1/talk: ","color":"gray"},{"text":"off","color":"red"}]
 execute unless score #off19 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 19 \\"Talk to Mira\\"","color":"light_purple"},{"text":" on npc/1/talk: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
+execute if score #off20 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" on npc/1/end: ","color":"gray"},{"text":"off","color":"red"}]
+execute unless score #off20 MC_Flow matches 1 run tellraw @a [{"text":"[Mapcraft] ","color":"gold"},{"text":"flow 20 \\"Mira says goodbye\\"","color":"light_purple"},{"text":" on npc/1/end: ","color":"gray"},{"text":"on","color":"green"},{"text":", limit each","color":"gray"}]
 ",
   "data/mapcraft-data/function/flow/init.mcfunction": "execute unless score @s mcf.visited = @s mcf.visited run scoreboard players set @s mcf.visited 0
 ",
@@ -438,6 +448,8 @@ execute unless score #init18 MC_Flow matches 0 run scoreboard players set #off18
 scoreboard players set #init18 MC_Flow 0
 execute unless score #init19 MC_Flow matches 0 run scoreboard players set #off19 MC_Flow 0
 scoreboard players set #init19 MC_Flow 0
+execute unless score #init20 MC_Flow matches 0 run scoreboard players set #off20 MC_Flow 0
+scoreboard players set #init20 MC_Flow 0
 execute as @a run function mapcraft-data:flow/init
 function #mapcraft-data:on/load
 ",
@@ -474,7 +486,11 @@ execute if score #m MC_Flow matches 0 run function #mapcraft-data:on/timer/60
 ",
   "data/mapcraft-data/tags/function/on/load.json": "{"values":["mapcraft-data:flow/6/entry","mapcraft-data:flow/9/entry"]}
 ",
+  "data/mapcraft-data/tags/function/on/npc/1/end.json": "{"values":["mapcraft-data:flow/20/entry"]}
+",
   "data/mapcraft-data/tags/function/on/npc/1/talk.json": "{"values":["mapcraft-data:flow/19/entry"]}
+",
+  "data/mapcraft-data/tags/function/on/npc/2/end.json": "{"values":[]}
 ",
   "data/mapcraft-data/tags/function/on/npc/2/talk.json": "{"values":[]}
 ",

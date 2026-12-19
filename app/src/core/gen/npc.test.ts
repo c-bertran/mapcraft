@@ -134,8 +134,13 @@ describe('npc generator', () => {
 		expect(at('tick')).toContain('execute if score #t MC_Npc matches 10.. run function mapcraft-data:npc/presence');
 		expect(at('presence')).toContain('function mapcraft-data:npc/2/presence');
 	});
-	it('adds the talk event tag through the flow generator', async () => {
+	it('adds the talk and end event tags through the flow generator', async () => {
 		const { generate: flow } = await import('./flow');
-		expect(Object.keys(flow(doc([npc()])).datapack)).toContain('data/mapcraft-data/tags/function/on/npc/1/talk.json');
+		const keys = Object.keys(flow(doc([npc()])).datapack);
+		expect(keys).toContain('data/mapcraft-data/tags/function/on/npc/1/talk.json');
+		expect(keys).toContain('data/mapcraft-data/tags/function/on/npc/1/end.json');
+	});
+	it('runs the end event tag when the default pack ends a talk', () => {
+		expect(at('1/end')).toBe('function #mapcraft-data:on/npc/1/end\n');
 	});
 });

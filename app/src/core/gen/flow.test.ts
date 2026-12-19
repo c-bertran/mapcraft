@@ -106,6 +106,8 @@ describe('flow generator', () => {
 		expect(all).toContain('data modify storage mapcraft:npc p2 set value {x:121.0d,y:64.0d,z:110.0d,rx:90.0f}');
 		expect(all).toContain('tp @e[tag=mapcraft.npc.2] 121.0 64.0 110.0 90.0 0');
 		expect(datapack[`${t}/npc/1/talk.json`]).toBe(`${JSON.stringify({ values: ['mapcraft-data:flow/19/entry'] })}\n`);
+		expect(datapack[`${t}/npc/1/end.json`]).toBe(`${JSON.stringify({ values: ['mapcraft-data:flow/20/entry'] })}\n`);
+		expect(datapack[`${t}/npc/2/end.json`]).toBe(`${JSON.stringify({ values: [] })}\n`);
 	});
 
 	it('writes no tag for an entity event of a zone that tracks no entity', () => {

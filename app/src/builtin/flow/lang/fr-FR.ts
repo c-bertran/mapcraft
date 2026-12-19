@@ -144,7 +144,7 @@ export default {
 				enter: 'Un joueur entre dans une zone', exit: 'Un joueur sort d\'une zone', occupied: 'Une zone reçoit son premier joueur', empty: 'Le dernier joueur sort d\'une zone', inside: 'Un joueur est dans une zone', entity_enter: 'Une entité entre dans une zone', entity_exit: 'Une entité sort d\'une zone',
 				contains: 'Le joueur est dans une zone', count: 'Compter les entités d\'une zone', set: 'Activer ou désactiver une zone'
 			},
-			npc: { talk: 'Un joueur parle à un PNJ', say: 'Un PNJ dit une phrase', show: 'Afficher un PNJ', hide: 'Masquer un PNJ', tp: 'Déplacer un PNJ' },
+			npc: { talk: 'Un joueur parle à un PNJ', end: 'Une conversation avec un PNJ se termine', say: 'Un PNJ dit une phrase', show: 'Afficher un PNJ', hide: 'Masquer un PNJ', tp: 'Déplacer un PNJ' },
 			cutscene: { start: 'Une cinématique commence', event: 'Une cinématique atteint un événement', end: 'Une cinématique se termine', play: 'Lancer une cinématique', stop: 'Arrêter la cinématique' },
 			advancement: { done: 'Un progrès est obtenu', has: 'Le joueur a un progrès', set: 'Donner ou retirer un progrès' },
 			sound: { play: 'Jouer un son', emit: 'Émettre un son en un point', say: 'Jouer une voix', stop: 'Arrêter les sons', music: 'Mettre une musique en file' },

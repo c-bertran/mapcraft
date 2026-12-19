@@ -8,6 +8,8 @@ const hide = (value: 0 | 1) => (w: { npc?: unknown }) => [`scoreboard players se
 
 export const npcNodes = [
 	node('event', 'npc.talk', [npc], { activator: 'player', tag: (w) => `npc/${num(w, 'npc')}/talk` }),
+	// any end: Close, a choice or line without a next one, or the NPC gone mid-talk; the player is released by then
+	node('event', 'npc.end', [npc], { activator: 'player', tag: (w) => `npc/${num(w, 'npc')}/end` }),
 	node('action', 'npc.say', [npc, { key: 'text', kind: 'text' }, WHO], {
 		compile: (w, ctx) => {
 			const name = ctx.map.npcs?.find((n) => n.id === num(w, 'npc'))?.name ?? `NPC ${num(w, 'npc')}`;

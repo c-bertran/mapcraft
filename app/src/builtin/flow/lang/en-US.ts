@@ -144,7 +144,7 @@ export default {
 				enter: 'A player enters a zone', exit: 'A player leaves a zone', occupied: 'A zone gets its first player', empty: 'The last player leaves a zone', inside: 'A player is in a zone', entity_enter: 'An entity enters a zone', entity_exit: 'An entity leaves a zone',
 				contains: 'The player is in a zone', count: 'Count the entities in a zone', set: 'Enable or disable a zone'
 			},
-			npc: { talk: 'A player talks to an NPC', say: 'An NPC says a line', show: 'Show an NPC', hide: 'Hide an NPC', tp: 'Move an NPC' },
+			npc: { talk: 'A player talks to an NPC', end: 'A talk with an NPC ends', say: 'An NPC says a line', show: 'Show an NPC', hide: 'Hide an NPC', tp: 'Move an NPC' },
 			cutscene: { start: 'A cutscene starts', event: 'A cutscene reaches an event', end: 'A cutscene ends', play: 'Play a cutscene', stop: 'Stop the cutscene' },
 			advancement: { done: 'An advancement is done', has: 'The player has an advancement', set: 'Grant or revoke an advancement' },
 			sound: { play: 'Play a sound', emit: 'Emit a sound at a point', say: 'Play a voice line', stop: 'Stop the sounds', music: 'Queue a music' },

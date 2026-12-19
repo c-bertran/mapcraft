@@ -82,6 +82,9 @@ export function generate(map: MapData): { datapack: Record<string, string> } {
 			`execute if score #want MC_Npc matches 0 run kill @e[tag=${tag}]`,
 		]);
 
+		// called by the default pack once the talk is over (built_in/npc/ended)
+		write(`${n.id}/end`, [`function #mapcraft-data:on/npc/${n.id}/end`]);
+
 		write(`${n.id}/talk`, [
 			`function #mapcraft-data:on/npc/${n.id}/talk`,
 			...n.entries.map((e) => `${e.when ? `execute ${test(e.when)} run ` : ''}return run function ${fn(`${n.id}/line/${e.line}`)}`),
