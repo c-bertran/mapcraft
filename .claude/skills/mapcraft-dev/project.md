@@ -159,6 +159,7 @@ Dropping one: the reverse, plus `datapack/spyglass.json` and `tests/sample-map/m
   - `--version <v>` downloads and caches that jar (SHA-1 checked) into `.cache/server/<v>/`.
   - Only the first parse error of each function is logged.
 - The real checks are the CI commands (`.github/workflows/ci.yml`): func = `BOOT_WAIT='TESTS:DONE' bash scripts/boot-test.sh datapack datapack-editor tests/boot/mapcraft-tests`; runtime = `BOOT_WAIT='RUNTIME:DONE' … datapack tests/boot/runtime-tests`; sample = `node scripts/gen-sample.ts` then `… datapack datapack-editor .cache/sample/datapack .cache/sample/editor-datapack`; overlay = `BOOT_WAIT='OVERLAY:DONE'`. Without `datapack-editor` the func run is all FAIL noise.
+- A functional case must print `FAIL:<name>` when it fails: `boot-test.sh` turns red only on a `FAIL:` line, and CI never counts the PASS lines. A PASS-only (or FAIL-only removed) case fails silently.
 - The boot test proves that data **loads** on a real server. It doesn't prove in-game behavior: functional cases go in `tests/boot/mapcraft-tests` (`PASS:<name>` / `FAIL:<name>`).
 - The functional harness:
   - Tests sit in chunks (0,0) and (1,0); chunk (-1,0) fails at load.
